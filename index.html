@@ -87,7 +87,89 @@
 .kpi-report-date input{width:136px;max-width:100%;min-height:28px;padding:2px 6px;border:1px solid rgba(125,145,165,.35);border-radius:8px;background:var(--card-bg,#fff);color:inherit;font:inherit;cursor:pointer;color-scheme:light dark}
 .kpi-report-date input:focus-visible{outline:2px solid #6394ca;outline-offset:2px}
 @media(max-width:720px){.kpi-report-date{flex-wrap:wrap;white-space:normal}.kpi-report-date input{width:145px}}
-</style></head><body><div id="app" v-cloak class="relative min-h-full flex flex-col" style="z-index:10;">
+</style>
+<style>
+/* KPI header layout: preserve legible tabs when report date/actions are present.
+   Fix is scoped to KPI; calculations, export and other headers are unchanged. */
+#app .kpi-header-row > .segment-control {
+  width:100%; max-width:100%; box-sizing:border-box;
+  display:flex; flex-wrap:nowrap; align-items:center;
+  justify-content:flex-start; gap:4px; padding:4px;
+  overflow-x:auto; overflow-y:hidden;
+  scrollbar-width:thin;
+}
+#app .kpi-header-row > .segment-control > .segment-btn {
+  flex:0 0 auto; min-width:max-content; white-space:nowrap;
+  padding:10px 15px; font-size:13px; font-weight:650;
+  line-height:1.2;
+}
+#app .kpi-header-row > .kpi-header-actions {
+  display:flex; align-items:center; justify-self:end;
+  justify-content:flex-end; flex-wrap:nowrap; gap:8px; min-width:0;
+}
+#app .kpi-report-date {
+  flex:0 0 auto; box-sizing:border-box;
+  display:inline-flex; align-items:center; gap:7px;
+  padding:4px 8px; font-size:11.5px; border-radius:11px;
+  min-height:36px; white-space:nowrap;
+}
+#app .kpi-report-date > span { flex:0 0 auto; }
+#app .kpi-report-date input[type="date"] {
+  flex:0 0 auto; box-sizing:border-box;
+  width:122px; min-width:0; max-width:122px; min-height:26px;
+  padding:2px 4px; font-size:11.5px;
+}
+@media (min-width:1001px) {
+  #app .kpi-header-row {
+    display:grid;
+    grid-template-columns:max-content minmax(170px,1fr) max-content;
+    column-gap:12px; row-gap:12px; align-items:center;
+  }
+  #app .kpi-header-row > .back-to-hub { grid-column:1; grid-row:1; }
+  #app .kpi-header-row > .flex.items-center.gap-4.shrink-0 {
+    grid-column:2; grid-row:1; width:auto; max-width:none;
+    min-width:0; gap:10px;
+  }
+  #app .kpi-header-row > .segment-control {
+    grid-column:1/-1; grid-row:2; justify-self:stretch;
+  }
+  #app .kpi-header-row > .kpi-header-actions {
+    grid-column:3; grid-row:1;
+  }
+}
+@media (min-width:721px) and (max-width:1000px) {
+  #app .kpi-header-row {
+    display:grid; grid-template-columns:max-content minmax(0,1fr);
+    gap:10px 12px; align-items:center;
+  }
+  #app .kpi-header-row > .back-to-hub {grid-column:1;grid-row:1;}
+  #app .kpi-header-row > .flex.items-center.gap-4.shrink-0 {
+    grid-column:2; grid-row:1; min-width:0;
+  }
+  #app .kpi-header-row > .segment-control {grid-column:1/-1;grid-row:2;}
+  #app .kpi-header-row > .kpi-header-actions {grid-column:1/-1;grid-row:3;}
+}
+@media (max-width:720px) {
+  #app .kpi-header-row > .segment-control {
+    grid-column:1/-1; grid-row:auto;
+  }
+  #app .kpi-header-row > .segment-control > .segment-btn {
+    padding:9px 12px; font-size:12px;
+  }
+  #app .kpi-header-row > .kpi-header-actions {
+    grid-column:1/-1;grid-row:auto;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;justify-self:stretch;
+  }
+  #app .kpi-header-row > .kpi-header-actions > .kpi-report-date {
+    grid-column:1/-1;width:100%; justify-content:space-between;
+  }
+  #app .kpi-header-row > .kpi-header-actions > .kpi-action-btn {
+    width:100%;
+  }
+}
+</style>
+</head><body><div id="app" v-cloak class="relative min-h-full flex flex-col" style="z-index:10;">
 <div v-if="view!=='settings'" class="theme-toolbar"><button type="button" class="settings-entry" @click="openSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.7 2.2-2 .9L4 5.5 1.7 9.7 3.4 11v2l-1.7 1.3L4 18.5l2.3-.6 2 .9L9 21h6l.7-2.2 2-.9 2.3.6 2.3-4.2-1.7-1.3v-2l1.7-1.3L20 5.5l-2.3.6-2-.9L15 3z"/><circle cx="12" cy="12" r="3.1"/></svg><span>{{ tr('Ustawienia') }}</span></button></div>
 <button v-if="view === 'hub'" class="changelog-pill" @click="view = 'changelog'" :title="tr(hasUnreadChangelog ? 'Dostępne są nowe wpisy!' : 'Co nowego')"><span class="ico-wrap">✨</span><span>{{ tr(3) }}</span><span v-if="hasUnreadChangelog" class="badge" style="padding: 0 8px; font-size: 0.65rem; letter-spacing: 0.5px;">{{ tr(4) }}</span></button>
 <template v-if="view === 'hub'">
