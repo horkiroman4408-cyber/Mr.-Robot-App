@@ -582,6 +582,10 @@ const kpiStatusFilters=[{value:'all',label:'Wszyscy'},{value:'above',label:'✓ 
 const kpiSortOptions=[{value:'perHour',label:'Szt./h'},{value:'items',label:'Sztuki'},{value:'time',label:'Czas'},{value:'login',label:'Login'}];
 const STAGE_LABELS={read:'Czytanie pliku…',excel:'Parsowanie Excel…',parse:'Przetwarzanie wierszy…'};
 const kpiTab=ref('audit'),kpiStatsTab=ref('audit'),kpiTopCountNorm=ref(3),kpiTopCountItems=ref(3);
+// Presentation date for KPI reports. Does not filter or recalculate any loaded data.
+const kpiReportDate=ref((()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;})());
+function kpiReportDateLabel(){const s=String(kpiReportDate.value||'');const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return '';const year=Number(m[1]),month=Number(m[2]),day=Number(m[3]);const d=new Date(year,month-1,day);if(d.getFullYear()!==year||d.getMonth()!==month-1||d.getDate()!==day)return '';return `${m[3]}.${m[2]}.${m[1]}`;}
+
 const kpiAudit=reactive({records:[],fileName:'',drag:false,loading:false,progress:{percent:0,label:''},savedAt:'',statusFilter:'all',sortBy:'perHour',sortDir:'desc',selectedGroups:[],selectedFirmy:[],selectedProcesy:[],selectedBrands:[],selectedShifts:[...allShiftKeys]});
 Object.defineProperty(kpiAudit,'loaded',{get(){return this.records.length>0;}});
 const kpiScalanie=reactive({records:[],fileName:'',drag:false,loading:false,progress:{percent:0,label:''},savedAt:'',statusFilter:'all',sortBy:'perHour',sortDir:'desc',selectedGroups:[],selectedFirmy:[],selectedProcesy:[],selectedBrands:[],selectedShifts:[...allShiftKeys]});
@@ -753,13 +757,14 @@ const kpiNvReportRows=computed(()=>{const byLogin=new Map();for(const r of kpiNv
 function kpiExportNv(){const reportRows=kpiNvReportRows.value;const now=new Date();const dd=String(now.getDate()).padStart(2,'0'),mm=String(now.getMonth()+1).padStart(2,'0'),yyyy=now.getFullYear(),hh=String(now.getHours()).padStart(2,'0'),mi=String(now.getMinutes()).padStart(2,'0'),ss=String(now.getSeconds()).padStart(2,'0');const dateStr=`${dd}.${mm}.${yyyy} ${hh}:${mi}:${ss}`;const wsData=[];wsData.push(['NADWE / VAS','','','','','','']);wsData.push(['Report wygenerowano:\n'+dateStr,'NUMBER OF ITEMS','','TOTAL TIME IN THE MASK [H]','','ITEMS PER HOUR','']);wsData.push(['USER LOGIN','NADWE','VAS','NADWE','VAS','NADWE','VAS']);for(const entry of reportRows){const n=entry.NADWE,v=entry.VAS;wsData.push([entry.login,n?n.items:'',v?v.items:'',n?n.time:'',v?v.time:'',n?n.perHour:'',v?v.perHour:'']);}const ws=XLSX.utils.aoa_to_sheet(wsData);ws['!cols']=[{wch:14},{wch:12},{wch:12},{wch:22},{wch:22},{wch:14},{wch:14}];ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:6}},{s:{r:1,c:1},e:{r:1,c:2}},{s:{r:1,c:3},e:{r:1,c:4}},{s:{r:1,c:5},e:{r:1,c:6}}];const nvBorder={style:'thin',color:{rgb:'BFBFBF'}};const nvBorderAll={top:nvBorder,bottom:nvBorder,left:nvBorder,right:nvBorder};for(let r=0;r<=2;r++)for(let c=0;c<=6;c++){const ref=XLSX.utils.encode_cell({r,c});if(!ws[ref])ws[ref]={t:'s',v:''};ws[ref].s={font:{name:'Calibri',sz:r===0?13:11,bold:true},fill:{fgColor:{rgb:'E6E6E6'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:nvBorderAll};}for(let r=3;r<wsData.length;r++){for(let c=0;c<=6;c++){const ref=XLSX.utils.encode_cell({r,c});if(!ws[ref])continue;const st={font:{name:'Calibri',sz:11},alignment:{horizontal:c===0?'left':'center',vertical:'center'},border:nvBorderAll};if(c>=5){const col=kpiNvColorFor(ws[ref].v,kpiNvNormThreshold.value);if(col)st.fill={fgColor:{rgb:col}};}ws[ref].s=st;}}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'NADWE_VAS');XLSX.writeFile(wb,'NADWE_VAS_ECM_KPI_report.xlsx');showToast('Wygenerowano plik');}
 const kpiAnyLoaded=computed(()=>kpiAudit.records.length>0||kpiScalanie.records.length>0||kpiRozk.records.length>0||kpiNv.records.length>0);
 const kpiCanGlobalExport=kpiAnyLoaded;
-function kpiExportGlobalXlsx(){const sections=[];const add=(title,recs,norm,color)=>{if(recs.length)sections.push({title,records:recs,norm:Number(norm)||0,color});};add('AUDYT',kpiAuditFilteredByGroup.value,kpiNormThreshold.value,'475569');add('SCALANIE',kpiScalanieFilteredByGroup.value,kpiScalanieNormThreshold.value,'475569');add('ROZKŁADANIE',kpiRozkFilteredByGroup.value.filter(r=>r.rodzaj===null),kpiRozkNormThreshold.value,'475569');add('NADWE',kpiNvFilteredByGroup.value.filter(r=>r.rodzaj==='NADWE'),kpiNvNormThreshold.value,'475569');add('VAS',kpiNvFilteredByGroup.value.filter(r=>r.rodzaj==='VAS'),kpiNvNormThreshold.value,'475569');if(!sections.length){showToast('Brak danych');return;}
+function kpiExportGlobalXlsx(){const sections=[];const add=(title,recs,norm,color)=>{if(recs.length)sections.push({title,records:recs,norm:Number(norm)||0,color});};add('AUDYT',kpiAuditFilteredByGroup.value,kpiNormThreshold.value,'475569');add('SCALANIE',kpiScalanieFilteredByGroup.value,kpiScalanieNormThreshold.value,'475569');for(const [kind,label] of [['SCAL','SCAL'],['RSORT','RSORT'],['Zwroty','ZWROTY']])add('ROZKŁADANIE · '+label,kpiRozkFilteredByGroup.value.filter(r=>rozkKey(r)===kind),kpiRozkNormThreshold.value,'475569');add('NADWE',kpiNvFilteredByGroup.value.filter(r=>r.rodzaj==='NADWE'),kpiNvNormThreshold.value,'475569');add('VAS',kpiNvFilteredByGroup.value.filter(r=>r.rodzaj==='VAS'),kpiNvNormThreshold.value,'475569');if(!sections.length){showToast('Brak danych');return;}
 const COLS=4;const now=new Date();const p2=n=>String(n).padStart(2,'0');const dateStr=`${p2(now.getDate())}.${p2(now.getMonth()+1)}.${now.getFullYear()} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+const reportDate=kpiReportDateLabel()||dateStr.slice(0,10);
 const rows=[],styles=[],merges=[],heights=[];const blank=()=>Array(COLS).fill('');
 const thin={style:'thin',color:{rgb:'BFBFBF'}};const borderAll={top:thin,bottom:thin,left:thin,right:thin};const font=(o={})=>({name:'Calibri',sz:11,...o});
 const push=(row,rowStyles,h)=>{rows.push(row);styles.push(rowStyles);heights.push(h?{hpt:h}:{});};
 push(['MR. ROBOT · KPI NORMS — RAPORT ZBIORCZY','','',''],Array(COLS).fill({font:font({sz:14,bold:true,color:{rgb:'FFFFFF'}}),fill:{fgColor:{rgb:'1E293B'}},alignment:{horizontal:'left',vertical:'center',indent:1}}),28);merges.push({s:{r:0,c:0},e:{r:0,c:COLS-1}});
-push([`Wygenerowano: ${dateStr}   ·   Sekcje: ${sections.map(s=>s.title).join(', ')}`,'','',''],Array(COLS).fill({font:font({sz:10,italic:true,color:{rgb:'475569'}}),fill:{fgColor:{rgb:'F1F5F9'}},alignment:{horizontal:'left',vertical:'center',indent:1}}),20);merges.push({s:{r:1,c:0},e:{r:1,c:COLS-1}});
+push([`Data raportu: ${reportDate}   ·   Wygenerowano: ${dateStr}   ·   Sekcje: ${sections.map(s=>s.title).join(', ')}`,'','',''],Array(COLS).fill({font:font({sz:10,italic:true,color:{rgb:'475569'}}),fill:{fgColor:{rgb:'F1F5F9'}},alignment:{horizontal:'left',vertical:'center',indent:1}}),20);merges.push({s:{r:1,c:0},e:{r:1,c:COLS-1}});
 for(const sec of sections){push(blank(),Array(COLS).fill({}),10);
 const tr=rows.length;const below=sec.records.filter(r=>r.perHour<sec.norm).length;
 push([`${sec.title}`,'',`NORMA: ${sec.norm} szt./h`,`Poniżej normy: ${below} / ${sec.records.length}`],[{font:font({sz:12,bold:true,color:{rgb:'FFFFFF'}}),fill:{fgColor:{rgb:sec.color}},alignment:{horizontal:'left',vertical:'center',indent:1},border:borderAll},{fill:{fgColor:{rgb:sec.color}},border:borderAll},{font:font({bold:true,color:{rgb:'FFFFFF'}}),fill:{fgColor:{rgb:sec.color}},alignment:{horizontal:'center',vertical:'center'},border:borderAll},{font:font({bold:true,color:{rgb:'FFFFFF'}}),fill:{fgColor:{rgb:sec.color}},alignment:{horizontal:'center',vertical:'center'},border:borderAll}],22);merges.push({s:{r:tr,c:0},e:{r:tr,c:1}});
@@ -778,7 +783,7 @@ function kpiPrintGlobalReport(){
  const add=(title,records,norm)=>{if(records.length)sections.push({title,records:[...records].sort((a,b)=>b.perHour-a.perHour),norm:Number(norm)||0});};
  add('AUDYT',kpiAuditFilteredByGroup.value,kpiNormThreshold.value);
  add('SCALANIE',kpiScalanieFilteredByGroup.value,kpiScalanieNormThreshold.value);
- add('ROZKŁADANIE',kpiRozkFilteredByGroup.value.filter(r=>r.rodzaj===null),kpiRozkNormThreshold.value);
+ for(const [kind,label] of [['SCAL','SCAL'],['RSORT','RSORT'],['Zwroty','ZWROTY']])add('ROZKŁADANIE · '+label,kpiRozkFilteredByGroup.value.filter(r=>rozkKey(r)===kind),kpiRozkNormThreshold.value);
  add('NADWE',kpiNvFilteredByGroup.value.filter(r=>r.rodzaj==='NADWE'),kpiNvNormThreshold.value);
  add('VAS',kpiNvFilteredByGroup.value.filter(r=>r.rodzaj==='VAS'),kpiNvNormThreshold.value);
  if(!sections.length){showToast('Brak danych');return false;}
@@ -788,9 +793,7 @@ function kpiPrintGlobalReport(){
  const txt=(pl,ru,en,uk)=>({pl,ru,en,uk}[lang]||pl);
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=(x,d=0)=>{const n=Number(x);return Number.isFinite(n)?n.toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';};
- const now=new Date();const p2=n=>String(n).padStart(2,'0');const day=`${p2(now.getDate())}.${p2(now.getMonth()+1)}.${now.getFullYear()}`;
- const totalRows=sections.reduce((n,s)=>n+s.records.length,0);
- const twoColumns=sections.length>=4 || totalRows>20;
+ const day=kpiReportDateLabel()||(()=>{const now=new Date();const p2=n=>String(n).padStart(2,'0');return `${p2(now.getDate())}.${p2(now.getMonth()+1)}.${now.getFullYear()}`;})();
  const scoreTone=(value,norm)=>{
   const v=Number(value), n=Number(norm)||0;
   if(!Number.isFinite(v))return {bg:'#eef2f6',fg:'#22354a'};
@@ -808,30 +811,37 @@ function kpiPrintGlobalReport(){
   const rgb=ca.map((ch,k)=>Math.round(ch+(cb[k]-ch)*t));
   return {bg:`rgb(${rgb.join(',')})`,fg:'#203047'};
  };
- // Keep two-column reports independent: a tall NADWE table must not push VAS down in the other column.
- const columns=[[],[]];
- const columnHeights=[0,0];
- const ordered=sections.map((sec,i)=>({sec,i}));
- if(twoColumns){
-  // Assign the taller process groups first to balance their real row counts.
-  // Preserve the original process order within each printed column.
-  [...ordered].sort((a,b)=>b.sec.records.length-a.sec.records.length).forEach(({sec,i})=>{
-   const target=columnHeights[0]<=columnHeights[1]?0:1;
-   columns[target].push({sec,i});
-   columnHeights[target]+=sec.records.length+4;
-  });
-  columns.forEach(list=>list.sort((a,b)=>a.i-b.i));
- }else columns[0]=ordered;
- const processHtml=sections.map(sec=>{
+ // Pagination is done before printing, not by shrinking the typography.
+ // Each A4 landscape page has a repeated report header and complete table headers.
+ // A process may continue on the next page, but rows are never dropped.
+ const PAGE_BUDGET=26, HEADER_COST=3;
+ const pages=[];
+ let current=[],remaining=PAGE_BUDGET;
+ const flush=()=>{if(current.length){pages.push(current);current=[];remaining=PAGE_BUDGET;}};
+ for(const sec of sections){
+  let offset=0;
+  while(offset<sec.records.length){
+   if(remaining<=HEADER_COST){flush();}
+   const take=Math.min(sec.records.length-offset,remaining-HEADER_COST);
+   if(take<=0){flush();continue;}
+   current.push({sec,records:sec.records.slice(offset,offset+take),continued:offset>0});
+   remaining-=take+HEADER_COST;
+   offset+=take;
+   if(offset<sec.records.length)flush();
+  }
+ }
+ flush();
+ const renderProcess=({sec,records,continued})=>{
   const good=sec.records.filter(r=>Number(r.perHour)>=sec.norm).length;
-  const rows=sec.records.map(r=>{
+  const rows=records.map(r=>{
    const tone=scoreTone(r.perHour,sec.norm);
    return `<tr><td class="login">${esc(r.login)}</td><td>${fmt(r.items,0)}</td><td>${fmt(r.time,2)}</td><td class="score" style="background:${tone.bg};color:${tone.fg}">${fmt(r.perHour,2)}</td></tr>`;
   }).join('');
-  return `<section class="process-card"><div class="process-summary"><div class="process-name">${esc(sec.title)}</div><div class="process-meta"><span class="meta-chip"><span class="meta-icon">◎</span>${esc(txt('Norma','Норма','Target','Норма'))}: ${fmt(sec.norm,0)} szt./h</span><span class="meta-divider" aria-hidden="true"></span><span class="meta-chip"><span class="meta-icon">◌</span>${esc(txt('W normie','В норме','On target','У нормі'))}: ${good} / ${sec.records.length}</span></div></div><table><colgroup><col style="width:25%"><col style="width:18%"><col style="width:27%"><col style="width:30%"></colgroup><thead><tr><th>LOGIN</th><th>${esc(txt('LICZBA SZTUK','КОЛ-ВО ШТУК','NUMBER OF ITEMS','КІЛЬКІСТЬ ШТУК'))}</th><th>${esc(txt('CZAS W PROCESIE (h)','ВРЕМЯ В ПРОЦЕССЕ (ч)','TIME IN PROCESS (h)','ЧАС У ПРОЦЕСІ (г)'))}</th><th>KPI (szt./h)</th></tr></thead><tbody>${rows}</tbody></table></section>`;
- });
- const contentHtml=twoColumns?columns.map((group,i)=>`<div class="process-column" data-column="${i}">${group.map(({i})=>processHtml[i]).join('')}</div>`).join(''):`<div class="process-column">${processHtml.join('')}</div>`;
+  const title=sec.title+(continued?' · '+txt('ciąg dalszy','продолжение','continued','продовження'):'');
+  return `<section class="process-card"><div class="process-summary"><div class="process-name">${esc(title)}</div><div class="process-meta"><span class="meta-chip"><span class="meta-icon">◎</span>${esc(txt('Norma','Норма','Target','Норма'))}: ${fmt(sec.norm,0)} szt./h</span><span class="meta-divider" aria-hidden="true"></span><span class="meta-chip"><span class="meta-icon">◌</span>${esc(txt('W normie','В норме','On target','У нормі'))}: ${good} / ${sec.records.length}</span></div></div><table><colgroup><col style="width:25%"><col style="width:18%"><col style="width:27%"><col style="width:30%"></colgroup><thead><tr><th>LOGIN</th><th>${esc(txt('LICZBA SZTUK','КОЛ-ВО ШТУК','NUMBER OF ITEMS','КІЛЬКІСТЬ ШТУК'))}</th><th>${esc(txt('CZAS W PROCESIE (h)','ВРЕМЯ В ПРОЦЕССЕ (ч)','TIME IN PROCESS (h)','ЧАС У ПРОЦЕСІ (г)'))}</th><th>KPI (szt./h)</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+ };
  const sectionsMeta=sections.map(s=>s.title).join(', ');
+ const contentHtml=pages.map((page,index)=>`<main class="sheet"><header class="topbar"><div class="brandline"><div class="brandicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1.1" fill="currentColor" stroke="none"/><rect x="10.5" y="7" width="3" height="11" rx="1.1" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx="1.1" fill="currentColor" stroke="none"/></svg></div><div class="brandtitle"><span class="main">INCYDENTY</span><span class="sep" aria-hidden="true"></span><span class="sub">RAPORT KPI</span></div></div><div class="topside"><div class="datechip">${day}</div><div class="sectionsmeta">${esc(txt('Strona','Страница','Page','Сторінка'))} ${index+1} / ${pages.length}</div></div></header><div class="sections-grid">${page.map(renderProcess).join('')}</div></main>`).join('');
  const html=`<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><title>INCYDENTY · RAPORT KPI · ${day}</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
  @page{size:A4 landscape;margin:12mm 14mm}
  *,*::before,*::after{box-sizing:border-box}
@@ -840,7 +850,7 @@ function kpiPrintGlobalReport(){
  .actions{max-width:281mm;margin:10px auto 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:13px "Segoe UI",Arial,sans-serif}
  .actions button{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #c4cfdb;padding:9px 16px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;color:#15263b}
  .warning{display:none;color:#a33238;line-height:1.4;font-size:12px}
- .sheet{width:269mm;max-width:100%;height:186mm;margin:0 auto;overflow:hidden;background:#fff;border-radius:0}
+ .sheet{width:269mm;max-width:100%;height:186mm;margin:0 auto 9mm;overflow:hidden;background:#fff;border-radius:0;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}
  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10mm;margin-bottom:3mm;padding:2.5mm 4mm;border-radius:6mm;background:linear-gradient(135deg,#0e2442 0%,#14355f 55%,#0d2748 100%);color:#fff}
  .brandline{display:flex;align-items:center;gap:4mm;min-width:0}
  .brandicon{width:12.5mm;height:12.5mm;border-radius:4mm;border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);flex:0 0 auto}
@@ -853,25 +863,25 @@ function kpiPrintGlobalReport(){
  .datechip{display:inline-flex;align-items:center;gap:2.5mm;font-size:10.5pt;font-weight:850;white-space:nowrap}
  .datechip svg{width:5.2mm;height:5.2mm;flex:0 0 auto}
  .sectionsmeta{font-size:8.7pt;opacity:.96;line-height:1.2;max-width:92mm}
- .sections-grid{display:grid;grid-template-columns:${twoColumns?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)'};gap:3mm;align-items:start}
+ .sections-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:3mm;align-items:start}
  .process-column{display:flex;flex-direction:column;gap:3mm;min-width:0}
  .process-card{border:1px solid #c9d3de;border-radius:5mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid;background:#fff}
  .process-summary{display:flex;align-items:center;justify-content:space-between;gap:4mm;padding:1mm 2mm 1mm 1.8mm;background:#f8fafc;border-bottom:1px solid #d9e2eb}
- .process-name{display:flex;align-items:center;min-width:43mm;max-width:54mm;padding:1.5mm 5.4mm;border-radius:3.4mm;background:linear-gradient(135deg,#102741 0%,#17365f 100%);color:#fff;font-size:${twoColumns?'11.2':'12.2'}pt;font-weight:900;letter-spacing:.02em}
+ .process-name{display:flex;align-items:center;min-width:43mm;max-width:54mm;padding:1.5mm 5.4mm;border-radius:3.4mm;background:linear-gradient(135deg,#102741 0%,#17365f 100%);color:#fff;font-size:12.2pt;font-weight:900;letter-spacing:.02em}
  .process-meta{display:flex;align-items:center;justify-content:flex-end;gap:3mm;flex:1;min-width:0;flex-wrap:nowrap}
  .meta-divider{width:.45mm;height:6mm;background:#c4ced8;border-radius:999px;flex:0 0 auto}
- .meta-chip{display:inline-flex;align-items:center;gap:1.4mm;font-size:${twoColumns?'8.3':'9.2'}pt;font-weight:760;color:#14263d;white-space:nowrap}
- .meta-icon{font-size:${twoColumns?'8.8':'10'}pt;line-height:1;opacity:.9}
+ .meta-chip{display:inline-flex;align-items:center;gap:1.4mm;font-size:9.2pt;font-weight:760;color:#14263d;white-space:nowrap}
+ .meta-icon{font-size:10pt;line-height:1;opacity:.9}
  table{width:100%;border-collapse:collapse;table-layout:fixed}
- th{background:#f1f5f9;color:#17293e;font-weight:800;font-size:${twoColumns?'8.2':'9.2'}pt;text-align:center;padding:1.3mm 1.2mm;border-bottom:1px solid #d9e2eb}
- td{font-size:${twoColumns?'9.2':'10.3'}pt;line-height:1.2;padding:1.15mm 1.4mm;border-bottom:1px solid #e1e7ee;text-align:center;height:${twoColumns?'5.2':'5.4'}mm;white-space:nowrap}
+ th{background:#f1f5f9;color:#17293e;font-weight:800;font-size:9.2pt;text-align:center;padding:1.3mm 1.2mm;border-bottom:1px solid #d9e2eb}
+ td{font-size:10.3pt;line-height:1.2;padding:1.15mm 1.4mm;border-bottom:1px solid #e1e7ee;text-align:center;height:5.4mm;white-space:nowrap}
  tbody tr:nth-child(even){background:#f8fafc}
  tbody tr:last-child td{border-bottom:0}
  td.login{text-align:left;font-weight:850;padding-left:2.5mm;letter-spacing:.01em}
  td.score{font-weight:900}
- @media print{html,body{margin:0!important;padding:0!important;width:auto!important;min-width:0!important;height:auto!important;overflow:visible!important}.actions{display:none!important}.sheet{margin:0!important;padding:0!important;width:100%!important;max-width:100%!important;height:186mm!important;box-shadow:none!important;border:0!important;overflow:visible!important}.sections-grid,.process-column{max-width:100%!important}}
- @media screen{.sheet{box-shadow:0 10px 34px rgba(22,40,63,.12);border:1px solid #e0e5eb}.actions{position:sticky;top:0;background:#fff;z-index:5;padding:5px 0}}
- </style></head><body><div class="actions"><button id="print" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>${esc(txt('Drukuj / PDF','Печать / PDF','Print / PDF','Друк / PDF'))}</button><span class="warning" id="warning">${esc(txt('Raport nie mieści się czytelnie na jednym A4. Zawęź filtry KPI i spróbuj ponownie.','Отчёт не помещается на один A4 без уменьшения шрифта. Сузь фильтры KPI и попробуй снова.','Report does not fit clearly on one A4 page. Narrow the KPI filters and try again.','Звіт не вміщується на один читабельний аркуш A4. Звузьте фільтри KPI та спробуйте ще раз.'))}</span></div><main class="sheet" id="sheet"><header class="topbar"><div class="brandline"><div class="brandicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1.1" fill="currentColor" stroke="none"/><rect x="10.5" y="7" width="3" height="11" rx="1.1" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx="1.1" fill="currentColor" stroke="none"/></svg></div><div class="brandtitle"><span class="main">INCYDENTY</span><span class="sep" aria-hidden="true"></span><span class="sub">RAPORT KPI</span></div></div><div class="topside"><div class="datechip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>${day}</div><div class="sectionsmeta">${esc(txt('Sekcje','Секции','Sections','Секції'))}: ${esc(sectionsMeta)}</div></div></header><div class="sections-grid" id="sections">${contentHtml}</div></main><script>(function(){const sheet=document.getElementById('sheet'),sections=document.getElementById('sections'),button=document.getElementById('print'),warning=document.getElementById('warning');function measure(){const bottom=sheet.getBoundingClientRect().bottom;const ends=[...sections.querySelectorAll('.process-column')].map(col=>col.getBoundingClientRect().bottom);const end=Math.max(sections.getBoundingClientRect().bottom,...ends);const overflow=end>bottom-3||sheet.scrollHeight>sheet.clientHeight+3;button.disabled=overflow;warning.style.display=overflow?'inline':'none';return !overflow;}button.addEventListener('click',function(){if(measure())window.print();});window.addEventListener('load',measure);window.addEventListener('beforeprint',measure);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);requestAnimationFrame(measure);})();</script></body></html>`;
+ @media print{html,body{margin:0!important;padding:0!important;width:auto!important;min-width:0!important;height:auto!important;overflow:visible!important}.actions{display:none!important}.sheet{margin:0!important;padding:0!important;width:100%!important;max-width:100%!important;height:186mm!important;box-shadow:none!important;border:0!important;overflow:hidden!important;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}.sections-grid,.process-column{max-width:100%!important}}
+ @media screen{.sheet{box-shadow:0 10px 34px rgba(22,40,63,.12);border:1px solid #e0e5eb}.actions{position:sticky;top:0;background:#fff;z-index:5;padding:5px 0}.page-count{color:#53677b;font-weight:700}}
+ </style></head><body><div class="actions"><button id="print" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v-2"/><path d="M6 14h12v7H6z"/></svg>${esc(txt('Drukuj / PDF','Печать / PDF','Print / PDF','Друк / PDF'))}</button><span class="page-count">${pages.length} × A4</span></div>${contentHtml}<script>document.getElementById('print').addEventListener('click',()=>window.print());</script></body></html>`;
  popup.document.open();popup.document.write(html);popup.document.close();popup.focus();return true;
 }
 
@@ -3184,7 +3194,7 @@ kpiOnAuditFile,kpiOnAuditDrop,kpiResetAudit,kpiExportAudit,
 kpiOnScalanieFile,kpiOnScalanieDrop,kpiResetScalanie,kpiExportScalanie,
 kpiOnRozkFile,kpiOnRozkDrop,kpiResetRozk,kpiExportRozk,
 kpiOnNvFile,kpiOnNvDrop,kpiResetNv,kpiExportNv,kpiNvColorFor,kpiNvCellStyle,
-kpiAnyLoaded,kpiCanGlobalExport,kpiExportGlobalXlsx,kpiPrintGlobalReport,
+kpiAnyLoaded,kpiCanGlobalExport,kpiReportDate,kpiExportGlobalXlsx,kpiPrintGlobalReport,
 mpScannerInput,mpScannerLookup,mpScannerResult,mpScannerCameraOpen,mpScannerCameraBusy,mpScannerError,mpScannerSearch,mpScannerCopy,mpScannerStart,mpScannerStop,
 toteStatsOpen,toteMp,toteRs,toteOptions,toteFilters,toteResults,toteStats,toteSearched,toteCanSearch,
 toteStatsMp,toteStatsRs,toteMpLoaded,toteRsLoaded,
