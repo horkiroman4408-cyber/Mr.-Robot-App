@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.27.0-about-license-ui-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-shift-hours-preserved-20261203-1">
+<link rel="stylesheet" href="css/styles.css?v=3.27.0-about-license-ui-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-obsada-tomorrow-display-20261209-1">
 <link rel="stylesheet" href="css/mrbot.css">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <script src="js/i18n.js"></script>
@@ -734,10 +734,15 @@
   </section>
  </template>
  <section v-else-if="obsada.state.tab==='nextday'" class="obs-surface obs-tomorrow-section">
-  <div class="obs-headline"><div><h2 class="obs-section-title">{{ eMsg('Plan na jutro','План на завтра','Tomorrow’s plan','План на завтра') }}</h2><p class="obs-quiet">{{ eMsg('Wydruk z zapisanych przydziałów w Planowanie. Bez zmiany bazy.','Печатный список из сохранённого плана. База не меняется.','Printable list from saved assignments. Your database is not changed.','Список для друку зі збереженого плану. База не змінюється.') }}</p></div><span class="obs-pill">{{ obsadaPlan.tomorrowPlan.total }} {{ eMsg('osób','сотрудников','people','працівників') }}</span></div>
+  <div class="obs-headline"><div><h2 class="obs-section-title">{{ eMsg('Plan na jutro','План на завтра','Tomorrow’s plan','План на завтра') }}</h2><p class="obs-quiet">{{ eMsg('Wydruk z zapisanych przydziałów w Planowanie. Bez zmiany bazy.','Печатный список из сохранённого плана. База не меняется.','Printable list from saved assignments. Your database is not changed.','Список для друку зі збереженого плану. База не змінюється.') }}</p></div><span v-if="obsadaPlan.state.printShowTeamCount" class="obs-pill">{{ obsadaPlan.tomorrowPlan.total }} {{ eMsg('osób','сотрудников','people','працівників') }}</span></div>
   <div class="obs-tomorrow-controls">
    <label>{{ eMsg('Data planu','Дата плана','Plan date','Дата плану') }}<mr-obsada-date :lang="uiLanguage" v-model="obsadaPlan.state.printDay"></mr-obsada-date></label>
    <label>{{ eMsg('Zespoły','Команды','Teams','Команди') }}<mr-obsada-select :lang="uiLanguage" v-model="obsadaPlan.state.printShift"><option value="all">{{ eMsg('Wszystkie zespoły','Все команды','All teams','Усі команди') }}</option><option v-for="sh in obsadaPlan.shifts.filter(s=>obsadaPlan.tomorrowPlanAvailableShifts.includes(s.value))" :key="sh.value" :value="sh.value">{{ sh.label }}</option></mr-obsada-select></label>
+   <fieldset class="obs-tomorrow-display-filters"><legend>{{ eMsg('Pokaż w planie i PDF','Показывать в плане и PDF','Show in plan and PDF','Показувати в плані та PDF') }}</legend>
+    <label><input type="checkbox" v-model="obsadaPlan.state.printShowShiftTime" @change="obsadaPlan.saveTomorrowDisplayPrefs()">{{ eMsg('Godziny zmiany','Время смены','Shift hours','Години зміни') }}</label>
+    <label><input type="checkbox" v-model="obsadaPlan.state.printShowTeamCount" @change="obsadaPlan.saveTomorrowDisplayPrefs()">{{ eMsg('Liczba osób','Количество сотрудников','People count','Кількість працівників') }}</label>
+    <label><input type="checkbox" v-model="obsadaPlan.state.printShowTeamName" @change="obsadaPlan.saveTomorrowDisplayPrefs()">{{ eMsg('Nazwa zespołu','Название команды','Team name','Назва команди') }}</label>
+   </fieldset>
    <label class="obs-tomorrow-check"><input type="checkbox" v-model="obsadaPlan.state.printShowAbsent">{{ eMsg('Uwzględnij WOLNY / URLOP','Показывать выходные / отпуска','Include days off / leave','Показувати вихідні / відпустки') }}</label>
    <div class="obs-tomorrow-actions">
    <button type="button" class="obs-bridge-small-btn obs-tomorrow-excel" :disabled="!obsadaPlan.tomorrowPlan.teams.length" @click="obsadaPlan.openTomorrowExport()">⬇ {{ eMsg('Eksport Excel','Экспорт Excel','Export Excel','Експорт Excel') }}</button>
@@ -771,7 +776,7 @@
   <template v-else>
    <div class="obs-tomorrow-report-head"><div><span>INCYDENTY</span><h3>{{ eMsg('PLAN OBSADY','ПЛАН РАССТАНОВКИ','STAFFING PLAN','ПЛАН РОЗСТАНОВКИ') }}</h3></div><strong>{{ obsadaPlan.state.printDay.split('-').reverse().join('.') }}</strong></div>
    <div class="obs-tomorrow-grid" :class="{'is-one':obsadaPlan.tomorrowPlan.teams.length===1,'has-absent':obsadaPlan.tomorrowPlan.absentPeople.length>0}">
-    <article v-for="item in obsadaPlan.tomorrowPlan.teams" :key="item.shift" class="obs-tomorrow-team"><header><div><strong>{{ item.name }}</strong><small>{{ item.label }}</small></div><span>{{ item.total }} {{ eMsg('osób','чел.','people','осіб') }}</span></header>
+    <article v-for="item in obsadaPlan.tomorrowPlan.teams" :key="item.shift" class="obs-tomorrow-team"><header v-if="(obsadaPlan.state.printShowTeamName && item.name!==item.label) || obsadaPlan.state.printShowShiftTime || obsadaPlan.state.printShowTeamCount"><div><strong v-if="obsadaPlan.state.printShowTeamName && item.name!==item.label">{{ item.name }}</strong><small v-if="obsadaPlan.state.printShowShiftTime">{{ item.label }}</small></div><span v-if="obsadaPlan.state.printShowTeamCount">{{ item.people.length }} {{ eMsg('osób','чел.','people','осіб') }}</span></header>
      <div class="obs-tomorrow-table"><div v-for="person in item.people" :key="person.login" class="obs-tomorrow-worker"><b>{{ person.login }}</b><div><template v-if="person.parts.length"><div v-for="(part,j) in person.parts" :key="j" class="obs-tomorrow-process"><span>{{ part.key }}</span></div></template><span v-else class="obs-tomorrow-muted">{{ eMsg('Bez przydziału','Без назначения','Unassigned','Без призначення') }}</span><div v-if="obsadaPlan.state.printShowAbsent" v-for="(part,j) in person.absences" :key="'absence'+j" class="obs-tomorrow-process obs-tomorrow-muted"><span>{{ part.key==='EARLY_EXIT'?eMsg('Wcześniejsze wyjście','Ранний уход','Early departure','Ранній вихід'):part.key==='LATE_ARRIVAL'?eMsg('Spóźnienie','Опоздание','Late arrival','Запізнення'):part.key }}</span></div></div></div></div>
     </article>
     <article v-if="obsadaPlan.tomorrowPlan.absentPeople.length" class="obs-tomorrow-team obs-tomorrow-absent"><header><div><strong>{{ eMsg('Nieobecni','Отсутствуют','Absent','Відсутні') }}</strong><small>WOLNY / URLOP</small></div></header><div class="obs-tomorrow-table"><div v-for="person in obsadaPlan.tomorrowPlan.absentPeople" :key="person.login" class="obs-tomorrow-worker"><b>{{ person.login }}</b><div class="obs-tomorrow-process">{{ person.status }}</div></div></div></article>
@@ -3349,7 +3354,7 @@
 <script src="js/obsada.js?v=3.24.0-obsada-roster-20261113"></script>
 <script src="js/obsada-module.js?v=3.24.0-obsada-contract-repair-20261113"></script>
 <script src="js/obsada-merge.js?v=3.26.0-obsada-file-exchange-1"></script>
-<script src="js/obsada-planner.js?v=3.27.0-shift-hours-preserved-20261203-1"></script>
+<script src="js/obsada-planner.js?v=3.27.0-obsada-tomorrow-display-20261209-1"></script>
 <script src="js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1"></script>
 <script src="js/obsada-unified-history.js?v=3.26.0-worker-actions-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>

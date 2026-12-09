@@ -1132,6 +1132,12 @@ html:is([data-theme="dark"],[data-theme="graphite"]) #app .obs-share-sync-chip.i
 .obs-tomorrow-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:18px 0 20px}
 .obs-tomorrow-controls>label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:600;min-width:175px}
 .obs-tomorrow-controls .obs-tomorrow-check{flex-direction:row;align-items:center;font-weight:500;min-width:auto;padding-bottom:10px;gap:8px}
+/* Presentation-only toggles: preview and A4 print share the same flags. */
+.obs-tomorrow-controls .obs-tomorrow-display-filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-width:0;margin:0;padding:7px 12px;border:1px solid var(--obs-border,#d9e1ea);border-radius:12px;background:var(--obs-surface,#fff)}
+.obs-tomorrow-display-filters legend{padding:0 4px;font-size:11px;font-weight:650;color:var(--obs-muted,#64748b)}
+.obs-tomorrow-display-filters label{display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--obs-text,#22314a)}
+.obs-tomorrow-display-filters input[type=checkbox]{accent-color:var(--obs-accent,#b54b61);margin:0}
+.obs-tomorrow-team>header>div:empty{display:none}
 .obs-tomorrow-print{margin-left:auto;min-height:40px}
 .obs-tomorrow-report-head{display:flex;align-items:end;justify-content:space-between;gap:12px;border-bottom:2px solid var(--obs-border,#d9e1ea);padding:12px 2px;margin-bottom:16px}
 .obs-tomorrow-report-head span{font-size:11px;letter-spacing:.11em;font-weight:700;opacity:.66}
