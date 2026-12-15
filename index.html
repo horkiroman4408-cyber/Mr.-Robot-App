@@ -9,9 +9,44 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.28.0-home-balanced-tiles-20261215-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
+<link rel="stylesheet" href="css/styles.css?v=3.28.0-home-hover-only-20261215-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
 <link rel="stylesheet" href="css/mrbot.css">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
+<!-- Homepage feature hints: hover controls open state on desktop;
+     touch taps and keyboard keep native <details> behavior. -->
+<script>
+(function () {
+  var selector = '#app .mr-hub-three-column .obsada-wide-feature';
+  var fineHover = function () { return window.matchMedia('(hover: hover) and (pointer: fine)').matches; };
+  var fromMouse = function (event) { return event.pointerType === 'mouse' || event.pointerType === 'pen'; };
+
+  // Native closed <details> hides its contents even if CSS requests display:block.
+  // Set the open state for as long as a physical mouse is over a feature.
+  document.addEventListener('pointerenter', function (event) {
+    var tile = event.target;
+    if (!tile.matches || !tile.matches(selector) || !fineHover() || !fromMouse(event)) return;
+    tile.open = true;
+  }, true);
+
+  document.addEventListener('pointerleave', function (event) {
+    var tile = event.target;
+    if (!tile.matches || !tile.matches(selector) || !fineHover() || !fromMouse(event)) return;
+    tile.open = false;
+    var summary = tile.querySelector('.obsada-wide-feature-summary');
+    if (summary) summary.blur();
+  }, true);
+
+  document.addEventListener('click', function (event) {
+    // Do not let a mouse click close the hovered hint or latch it open.
+    // Keyboard-generated clicks and touch taps still work normally.
+    if (event.detail === 0 || event.pointerType === 'touch' || !fineHover()) return;
+    var summary = event.target && event.target.closest && event.target.closest(selector + ' > .obsada-wide-feature-summary');
+    if (!summary) return;
+    event.preventDefault();
+    summary.blur();
+  }, true);
+})();
+</script>
 <script src="js/i18n.js"></script>
 <script src="js/theme.js"></script>
 <script src="js/vendor-tailwind.js"></script>
