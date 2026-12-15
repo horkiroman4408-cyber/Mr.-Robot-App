@@ -2113,3 +2113,38 @@ html.mr-mobile-lite #app .kpi-header-actions>button{width:100%;padding:.52rem .4
   .mr-data-hub-card.float-up{animation:none!important}
   .mr-data-hub-card{transition:none!important;translate:0 0!important;scale:1!important}
 }
+
+
+/* Home · all top-level cards: consistent hover lift (composes with float-up).
+   The float-up entrance keeps ownership of transform via animation-fill-mode: both.
+   Individual translate/scale properties let hover work even after the entrance.
+   Scope to primary home tiles only: nested Obsada controls do not lift separately. */
+.mr-mobile-home-grid > .app-card {
+  translate: 0 0;
+  scale: 1;
+  transition: translate .32s cubic-bezier(.34,1.4,.64,1),
+              scale .32s cubic-bezier(.34,1.4,.64,1),
+              box-shadow .32s ease, border-color .32s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mr-mobile-home-grid > .app-card:hover {
+    translate: 0 -6px;
+    scale: 1.009;
+    /* Neutralise the old hover transform if the entrance is not running. */
+    transform: none;
+  }
+  .mr-mobile-home-grid > .app-card:active {
+    translate: 0 -2px;
+    scale: .996;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mr-mobile-home-grid > .app-card.float-up { animation: none !important; }
+  .mr-mobile-home-grid > .app-card {
+    translate: 0 0 !important;
+    scale: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
