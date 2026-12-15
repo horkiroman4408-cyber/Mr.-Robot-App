@@ -2148,3 +2148,104 @@ html.mr-mobile-lite #app .kpi-header-actions>button{width:100%;padding:.52rem .4
     transition: none !important;
   }
 }
+
+
+/* MR.ROBOT 3.28.0 · Main hub grid and Obsada-style informational tiles.
+   Layout ONLY: all module state, source text, routes and app storage stay unchanged. */
+#app .mr-hub-main{max-width:1440px;width:100%;}
+#app .mr-home-desktop-hero{max-width:1440px;padding-top:32px;padding-bottom:25px;}
+#app .mr-home-desktop-hero .w-24.h-24{width:66px;height:66px;border-radius:22px;}
+#app .mr-home-desktop-hero .w-24.h-24 svg{width:41px;height:41px;}
+#app .mr-home-desktop-hero h1{font-size:clamp(35px,3vw,44px);}
+#app .mr-home-desktop-hero .mb-6{margin-bottom:14px;}
+#app .mr-hub-three-column{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px;row-gap:18px;align-items:stretch;}
+#app .mr-hub-three-column > .app-card{min-width:0;min-height:0;}
+#app .mr-hub-three-column > .mr-hub-featured{grid-column:span 2;}
+#app .mr-hub-three-column > .mr-hub-tile-card{display:flex;flex-direction:column;gap:14px;padding:22px;isolation:isolate;overflow:visible;}
+#app .mr-hub-three-column > .mr-hub-tile-card::before{border-radius:inherit;}
+#app .mr-hub-tile-intro{display:grid;gap:10px;min-width:0;}
+#app .mr-hub-tile-intro .flex.items-start.gap-5{gap:13px;align-items:center;}
+#app .mr-hub-tile-intro .app-icon{height:55px;width:55px;flex:0 0 55px;border-radius:17px;}
+#app .mr-hub-tile-intro .app-icon svg{width:29px;height:29px;}
+#app .mr-hub-tile-intro .app-title{font-size:21px;line-height:1.15;letter-spacing:-.03em;}
+#app .mr-hub-tile-intro .app-sub{font-size:11px;line-height:1.35;}
+#app .mr-hub-tile-intro .app-desc{font-size:12px;line-height:1.52;margin:0;color:var(--mr-c12,#64748b);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+#app .mr-hub-tile-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-width:0;flex:1;align-content:start;isolation:isolate;}
+#app .mr-hub-tile-features .obsada-wide-feature{grid-column:auto;min-width:0;margin:0;padding:9px 8px;min-height:73px;gap:5px;border-radius:12px;}
+#app .mr-hub-tile-features .obsada-wide-feature:nth-child(n+4){grid-column:auto;}
+#app .mr-hub-tile-features .obsada-wide-feature-summary{gap:4px;}
+#app .mr-hub-tile-features .obsada-wide-feature-icon{width:24px;height:24px;border-radius:7px;font-size:15px;line-height:1;}
+#app .mr-hub-tile-features .obsada-wide-feature b{font-size:10.5px;line-height:1.26;overflow-wrap:anywhere;}
+#app .mr-hub-tile-features .obsada-wide-feature small{font-size:9.5px;line-height:1.25;margin-top:2px;overflow-wrap:anywhere;}
+#app .mr-hub-tile-features .obsada-wide-feature-popover{z-index:25;}
+#app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-tile-action{margin-top:auto;}
+#app .mr-hub-tile-action .launch-btn{margin:0;width:100%;min-height:38px;border-radius:999px;font-size:12px;padding:9px 13px;}
+/* Accent color is shared by the module's existing title, buttons and tooltip surfaces. */
+:where(#app) .mr-hub-kpi{--module-accent:#1478d7;--module-border:rgba(20,120,215,.27);--module-soft:rgba(20,120,215,.08);}
+:where(#app) .mr-hub-tote{--module-accent:#168968;--module-border:rgba(22,137,104,.24);--module-soft:rgba(22,137,104,.08);}
+:where(#app) .mr-hub-audyt{--module-accent:#8c43c1;--module-border:rgba(140,67,193,.25);--module-soft:rgba(140,67,193,.085);}
+:where(#app) .mr-hub-inne{--module-accent:#c57c0b;--module-border:rgba(197,124,11,.25);--module-soft:rgba(197,124,11,.08);}
+/* Make Inne's four items a balanced 2 by 2 matrix. */
+#app .mr-hub-inne .mr-hub-tile-features{grid-template-columns:repeat(2,minmax(0,1fr));}
+/* Obsada stays the existing full functional component; only its physical placement changes. */
+#app .mr-hub-three-column > .app-card.obsada-wide.mr-hub-featured{grid-column:span 2;grid-template-columns:minmax(168px,.9fr) minmax(0,1.55fr) minmax(116px,.58fr);gap:14px;padding:22px;align-items:center;}
+#app .mr-hub-featured .obsada-wide-features{gap:7px;}
+#app .mr-hub-featured .obsada-wide-feature{padding:9px 9px;min-height:74px;}
+#app .mr-hub-featured .obsada-wide-feature-icon{width:26px;height:26px;font-size:16px;}
+#app .mr-hub-featured .obsada-wide-feature b{font-size:11px;}
+#app .mr-hub-featured .obsada-wide-feature small{font-size:10px;}
+#app .mr-hub-featured .obsada-wide-action .launch-btn{min-height:42px;font-size:12px;padding:9px 12px;}
+#app .mr-hub-featured .app-desc{font-size:12px;}
+#app .mr-hub-featured .app-icon{width:60px;height:60px;border-radius:18px;}
+#app .mr-hub-featured .app-title{font-size:23px;}
+#app .mr-hub-featured .obsada-wide-intro{gap:11px;}
+/* Popovers remain above the grid. Avoid clipping the hover cards by neighbors. */
+#app .mr-hub-three-column>.app-card:hover,
+#app .mr-hub-three-column>.app-card:focus-within{z-index:10;}
+#app .mr-hub-three-column>.app-card:has(.obsada-wide-feature[open]){z-index:20;}
+/* Obey the user's existing themes: dark/graphite/ivory accents override defaults. */
+html:is([data-theme="dark"],[data-theme="graphite"],[data-theme="ivory"]) #app .mr-hub-tile-card .obsada-wide-feature{
+ background:var(--module-soft);border-color:var(--module-border);
+}
+@media (min-width:1450px){#app .mr-hub-main{padding-left:12px;padding-right:12px;}}
+@media (min-width:1100px) and (max-width:1399px){
+ #app .mr-hub-three-column{gap:13px;}
+ #app .mr-hub-three-column>.mr-hub-tile-card{padding:17px;gap:11px;}
+ #app .mr-hub-tile-features{gap:5px;}
+ #app .mr-hub-tile-features .obsada-wide-feature{padding:8px 6px;min-height:69px;}
+ #app .mr-hub-tile-features .obsada-wide-feature b{font-size:9.8px;}
+ #app .mr-hub-tile-features .obsada-wide-feature small{font-size:9px;}
+ #app .mr-hub-three-column>.app-card.obsada-wide.mr-hub-featured{gap:10px;padding:17px;grid-template-columns:minmax(140px,.85fr) minmax(0,1.55fr) minmax(108px,.6fr);}
+}
+/* Tablet/compact desktop: 2 columns. Place shorter Inne next to MP; wide Obsada after them. */
+@media (min-width:720px) and (max-width:1099px){
+ #app .mr-hub-three-column{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;}
+ #app .mr-hub-three-column>.mr-hub-featured{order:5;grid-column:1/-1;}
+ #app .mr-hub-three-column>.mr-hub-inne{order:4;}
+ #app .mr-hub-three-column>.mr-hub-kpi{order:1;}
+ #app .mr-hub-three-column>.mr-hub-tote{order:2;}
+ #app .mr-hub-three-column>.mr-hub-audyt{order:3;}
+ #app .mr-hub-three-column>.app-card.obsada-wide.mr-hub-featured{grid-column:1/-1;grid-template-columns:minmax(170px,1fr) minmax(0,1.35fr) minmax(125px,.65fr);}
+}
+/* Very small desktop and mobile: one column without horizontal scroll. */
+@media (max-width:719px){
+ #app .mr-hub-three-column{grid-template-columns:minmax(0,1fr);gap:13px;}
+ #app .mr-hub-three-column>.mr-hub-featured{grid-column:1/-1;}
+ #app .mr-hub-three-column>.mr-hub-tile-card{padding:17px;}
+ #app .mr-hub-three-column>.app-card.obsada-wide.mr-hub-featured{grid-template-columns:minmax(0,1fr);padding:19px;gap:16px;}
+ #app .mr-hub-three-column>.mr-hub-tile-card .mr-hub-tile-features{grid-template-columns:repeat(2,minmax(0,1fr));}
+ #app .mr-home-desktop-hero{padding-top:24px;padding-bottom:22px;}
+ #app .mr-hub-featured .obsada-wide-action{grid-column:auto;}
+ #app .mr-hub-featured .obsada-wide-action .launch-btn{width:100%;}
+}
+@media (max-width:380px){
+ #app .mr-hub-three-column>.mr-hub-tile-card .mr-hub-tile-features{grid-template-columns:repeat(2,minmax(0,1fr));}
+ #app .mr-hub-tile-features .obsada-wide-feature[open]{grid-column:1/-1;}
+}
+@media (hover:none){
+ #app .mr-hub-tile-features .obsada-wide-feature[open]{grid-column:1/-1;}
+ #app .mr-hub-tile-features .obsada-wide-feature-popover{width:100%;}
+}
+@media(prefers-reduced-motion:reduce){
+ #app .mr-hub-three-column .obsada-wide-feature{transition:none!important;transform:none!important;}
+}
