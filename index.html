@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.27.0-obsada-notices-20261215-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
+<link rel="stylesheet" href="css/styles.css?v=3.28.0-data-hub-20261215-2"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
 <link rel="stylesheet" href="css/mrbot.css">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <script src="js/i18n.js"></script>
@@ -331,43 +331,20 @@
   <div class="obsada-wide-action"><button type="button" class="launch-btn">{{ eMsg('Otwórz Obsada','Открыть Obsada','Open Obsada','Відкрити Obsada') }} <span class="arrow">→</span></button></div>
 </div>
 </div>
-<div v-if="mrMemoryItems.length || mrRestore.phase==='checking'" id="mr-memory-manager" class="mr-saved-bar float-up mr-memory-panel">
- <div class="mr-memory-head">
-  <div class="mr-mgr-title"><span class="mr-mgr-icon" aria-hidden="true">💾</span><div><strong>{{ tr(109).replace('💾 ', '') }}</strong><small>{{ mrRestoreText('manager') }}</small></div></div>
-  <div class="mr-mgr-summary" v-if="mrMemoryItems.length">
-   <span><b>{{ mrMemoryItems.length }}</b> {{ mrRestoreText('total').toLowerCase() }}</span>
-   <span><b>{{ mrMemoryItems.filter(item => item.status === 'done').length }}</b> {{ mrRestoreText('ready').toLowerCase() }}</span>
-   <span v-if="mrRestoreStats.waiting || mrRestoreStats.active"><b>{{ mrRestoreStats.waiting }}</b> {{ mrRestoreText('waiting').toLowerCase() }}</span>
-   <span v-if="mrMemoryBytes"><b>{{ mrMemorySize(mrMemoryBytes) }}</b> {{ mrRestoreText('totalSize').toLowerCase() }}</span>
+ <section id="mr-local-data-summary" class="mr-data-hub-card float-up" :aria-label="eMsg('Dane lokalne','Локальные данные','Local data','Локальні дані')">
+  <div class="mr-data-hub-heading">
+   <span class="mr-data-hub-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12v7c0 1.66 3.58 3 8 3s8-1.34 8-3v-7"/></svg></span>
+   <div class="mr-data-hub-copy"><strong>{{ eMsg('Dane lokalne','Локальные данные','Local data','Локальні дані') }}</strong><small>{{ eMsg('Pliki Excel, baza Obsada i kopie zapasowe','Файлы Excel, база Obsada и резервные копии','Excel files, Obsada database and backups','Файли Excel, база Obsada та резервні копії') }}</small></div>
   </div>
-  <span v-else class="mr-memory-count" role="status">{{ mrRestoreText('reading') }}</span>
-  <div class="mr-memory-spacer"></div>
-  <button v-if="mrMemoryItems.length" class="grafik-btn mr-mgr-toggle" type="button" :aria-expanded="mrRestore.expanded" @click="mrRestore.expanded=!mrRestore.expanded">{{ mrRestore.expanded ? mrRestoreText('hide') : mrRestoreText('details') }} <span aria-hidden="true">{{ mrRestore.expanded ? '▴' : '▾' }}</span></button>
-  <button v-if="mrMemoryItems.length" class="grafik-btn danger mr-mgr-clear" type="button" @click="mrClearAllSaved">{{ tr(110) }}</button>
- </div>
- <div v-if="mrRestoreActive || mrRestoreStats.failed || mrRestoreStats.skipped" class="mr-mgr-live">
-  <span v-if="mrRestoreActive" role="status">⏳ {{ mrRestoreText('active') }}: <b>{{ mrRestoreActive.label }}</b><span v-if="mrRestorePercent(mrRestoreActive.slot)"> · {{ mrRestorePercent(mrRestoreActive.slot) }}%</span></span>
-  <span v-if="mrRestoreStats.failed" class="mr-memory-error">⚠ {{ mrRestoreText('failed') }}: {{ mrRestoreStats.failed }}</span>
-  <span v-if="mrRestoreStats.skipped">📱 {{ mrRestoreText('skipped') }}: {{ mrRestoreStats.skipped }}</span>
- </div>
- <div v-if="mrRestore.items.length && mrRestore.phase==='running'" class="mr-memory-meter" role="progressbar" :aria-label="mrRestoreText('progress')" :aria-valuenow="mrRestoreStats.percent" aria-valuemin="0" aria-valuemax="100"><div :style="{width:mrRestoreStats.percent+'%'}"></div></div>
- <div v-if="mrRestore.expanded" class="mr-mgr-body">
-  <div class="mr-mgr-list">
-   <div v-for="item in mrMemoryItems" :key="item.slot" class="mr-mgr-file">
-    <div class="mr-mgr-fileicon" aria-hidden="true">{{ (item.slot==='pracownicy'||item.slot==='pracownicyMohito')?'📅':item.slot==='employeeTraining'?'🎓':'📄' }}</div>
-    <div class="mr-mgr-filemain"><b>{{ item.label }}</b><span class="mr-mgr-filename" :title="item.name">{{ item.name || 'Excel' }}</span>
-     <div class="mr-mgr-meta"><span>🗓 {{ mrRestoreText('added') }}: {{ mrMemoryDate(item.savedAt) }}</span><span v-if="item.size!=null">{{ mrRestoreText('size') }}: {{ mrMemorySize(item.size) }}</span></div>
-    </div>
-    <div class="mr-mgr-actions">
-     <button v-if="mobileLite && mrMobileCanRestore(item.slot)" class="mr-mobile-restore-button" type="button" @click="mrRestoreOneMobile(item.slot)">{{ mrMobileText('restore') }}</button>
-     <span class="mr-memory-status" :class="'mr-memory-'+item.status">{{ mrRestoreStatus(item) }}<span v-if="item.status==='loading' && mrRestorePercent(item.slot)"> {{ mrRestorePercent(item.slot) }}%</span></span>
-     <button class="mr-mgr-delete" type="button" :title="mrRestoreText('remove')" :aria-label="mrRestoreText('remove')+' '+item.label" :disabled="item.status==='loading'||item.status==='removing'||(item.slot==='pracownicy'?pracownicy.loading:item.slot==='employeeTraining'?employeeTraining.loading:false)" @click="mrMemoryRemove(item.slot)"><span aria-hidden="true">✕</span><span class="mr-mgr-delete-label">{{ item.status==='removing'?mrRestoreText('removing'):mrRestoreText('remove') }}</span></button>
-    </div>
-   </div>
+  <div class="mr-data-hub-metrics" role="status">
+   <span>{{ eMsg('Pliki Excel','Файлы Excel','Excel files','Файли Excel') }}: <b>{{ mrMemoryItems.length }}</b><small v-if="mrMemoryBytes"> · {{ mrMemorySize(mrMemoryBytes) }}</small></span>
+   <span>{{ eMsg('Przydziały Obsada','Назначения Obsada','Obsada assignments','Призначення Obsada') }}: <b>{{ obsadaPlan.state.records.length }}</b></span>
+   <span v-if="mrRestore.phase==='checking' || mrRestoreStats.active"><span class="mr-data-hub-live" aria-hidden="true"></span>{{ mrRestore.phase==='checking'?mrRestoreText('reading'):mrRestoreText('active') }}</span>
+   <span v-else-if="mrRestoreStats.failed" class="mr-data-hub-warning">{{ mrRestoreText('failed') }}: {{ mrRestoreStats.failed }}</span>
   </div>
-  <p class="mr-mgr-note">{{ mrRestoreText('note') }}</p>
- </div>
-</div>
+  <button type="button" class="mr-data-hub-open" @click="openSettingsDataCenter('files')">{{ eMsg('Zarządzaj','Управление','Manage','Керувати') }}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+ </section>
+
 </div></main>
 <footer class="app-footer"><span class="divider"></span><span class="sig">© 2026 <b>Mr. Robot</b> · Made by Raman Horki · LPP</span><span class="divider"></span></footer>
 </template>
@@ -2695,17 +2672,44 @@
    </div>
    <section id="mr-data-center" v-if="obsadaPlan.state.dataCenterOpen" class="mr-data-center glass-strong" :aria-label="eMsg('Dane i kopie zapasowe','Данные и резервные копии','Data and backups','Дані й резервні копії')">
     <div class="mr-data-center-head"><div><h3>{{ eMsg('Dane i kopie zapasowe','Данные и резервные копии','Data and backups','Дані й резервні копії') }}</h3><p>{{ eMsg('Pliki w przeglądarce i kopie XLSX na dysku są przechowywane oddzielnie.','Файлы браузера и резервные XLSX на диске хранятся отдельно.','Browser files and disk backups are stored separately.','Файли браузера та резервні XLSX на диску зберігаються окремо.') }}</p></div><button type="button" class="mr-data-quiet-btn" @click="obsadaPlan.state.dataCenterOpen=false" :aria-label="eMsg('Zamknij','Закрыть','Close','Закрити')">×</button></div>
+    <div class="mr-data-overview" :aria-label="eMsg('Podsumowanie danych','Сводка данных','Data overview','Огляд даних')">
+     <div class="mr-data-overview-card"><span class="mr-data-overview-icon" aria-hidden="true">▤</span><div><small>{{ eMsg('Pliki Excel','Файлы Excel','Excel files','Файли Excel') }}</small><strong>{{ mrMemoryItems.length }}</strong><span>{{ mrMemoryBytes?mrMemorySize(mrMemoryBytes):eMsg('W przeglądarce','В браузере','In this browser','У браузері') }}</span></div></div>
+     <div class="mr-data-overview-card"><span class="mr-data-overview-icon" aria-hidden="true">▦</span><div><small>{{ eMsg('Baza Obsada','База Obsada','Obsada database','База Obsada') }}</small><strong>{{ obsadaPlan.state.records.length.toLocaleString(uiLanguage==='pl'?'pl-PL':uiLanguage==='ru'?'ru-RU':uiLanguage==='uk'?'uk-UA':'en-GB') }}</strong><span>{{ eMsg('Przydziały godzinowe','Почасовые назначения','Hourly assignments','Погодинні призначення') }}</span></div></div>
+     <div class="mr-data-overview-card"><span class="mr-data-overview-icon" aria-hidden="true">▣</span><div><small>{{ eMsg('Kopie zapasowe','Резервные копии','Backups','Резервні копії') }}</small><strong>{{ obsadaPlan.state.backupsAccess==='granted'?obsadaPlan.state.backups.length:'—' }}</strong><span>MrRobot / Backup</span></div></div>
+    </div>
     <div class="mr-data-tabs" role="tablist" :aria-label="eMsg('Obszar danych','Тип данных','Data type','Тип даних')">
      <button type="button" role="tab" :aria-selected="obsadaPlan.state.dataCenterTab==='files'" :class="{'is-active':obsadaPlan.state.dataCenterTab==='files'}" @click="obsadaPlan.state.dataCenterTab='files'">{{ eMsg('Pliki Excel','Файлы Excel','Excel files','Файли Excel') }}</button>
      <button type="button" role="tab" :aria-selected="obsadaPlan.state.dataCenterTab==='database'" :class="{'is-active':obsadaPlan.state.dataCenterTab==='database'}" @click="obsadaPlan.state.dataCenterTab='database'">{{ eMsg('Baza Obsada','База Obsada','Obsada database','База Obsada') }}</button>
      <button type="button" role="tab" :aria-selected="obsadaPlan.state.dataCenterTab==='backups'" :class="{'is-active':obsadaPlan.state.dataCenterTab==='backups'}" @click="obsadaPlan.state.dataCenterTab='backups';obsadaPlan.backupsRefresh()">Backup <span v-if="obsadaPlan.state.backups.length">{{ obsadaPlan.state.backups.length }}</span></button>
     </div>
-    <div v-if="obsadaPlan.state.dataCenterTab==='files'" class="mr-data-inner">
-     <div class="mr-data-stats"><span><b>{{ mrMemoryItems.length }}</b> {{ eMsg('plików zapisanych w przeglądarce','файлов в браузере','files in browser','файлів у браузері') }}</span><span v-if="mrMemoryBytes">{{ mrMemorySize(mrMemoryBytes) }}</span></div>
-     <p>{{ eMsg('Te pliki są oddzielne od kopii Obsada w folderze Backup. Ich usunięcie nie usuwa kopii na dysku.','Эти файлы не связаны с резервными копиями Obsada в Backup. Очистка браузерных файлов не удаляет копии на диске.','These files are separate from Obsada backups on disk. Clearing browser files does not remove disk backups.','Ці файли відокремлені від копій Obsada на диску. Видалення файлів браузера не видаляє резервних копій.') }}</p>
-     <button class="mr-data-primary" type="button" :disabled="!mrMemoryItems.length" @click="openSettingsMemory">{{ eMsg('Zarządzaj plikami Excel','Управление файлами Excel','Manage Excel files','Керувати файлами Excel') }}</button>
-    </div>
-    <div v-else-if="obsadaPlan.state.dataCenterTab==='database'" class="mr-data-inner">
+         <div v-if="obsadaPlan.state.dataCenterTab==='files'" class="mr-data-inner mr-data-excel-inner">
+      <div class="mr-data-files-header">
+       <div class="mr-data-files-intro"><strong>{{ eMsg('Pliki zapisane w przeglądarce','Файлы, сохранённые в браузере','Files saved in this browser','Файли, збережені у браузері') }}</strong><small>{{ eMsg('Usunięcie pliku wyczyści również jego wczytane dane w odpowiednim module. Nie usuwa kopii Obsada na dysku.','Удаление файла также очистит загруженные из него данные соответствующего модуля. Резервные копии Obsada на диске не затрагиваются.','Removing a file also clears its loaded module data. Obsada backups on disk are unaffected.','Видалення файлу також очистить його дані у відповідному модулі. Копії Obsada на диску не зміняться.') }}</small></div>
+       <button v-if="mrMemoryItems.length" type="button" class="mr-data-quiet-btn mr-data-delete-all" @click="mrClearAllSaved()">{{ eMsg('Usuń wszystkie','Удалить все','Delete all','Видалити всі') }}</button>
+      </div>
+      <div v-if="mrRestoreActive || mrRestoreStats.failed || mrRestoreStats.skipped" class="mr-mgr-live">
+       <span v-if="mrRestoreActive" role="status">⏳ {{ mrRestoreText('active') }}: <b>{{ mrRestoreActive.label }}</b><span v-if="mrRestorePercent(mrRestoreActive.slot)"> · {{ mrRestorePercent(mrRestoreActive.slot) }}%</span></span>
+       <span v-if="mrRestoreStats.failed" class="mr-memory-error">⚠ {{ mrRestoreText('failed') }}: {{ mrRestoreStats.failed }}</span>
+       <span v-if="mrRestoreStats.skipped">{{ mrRestoreText('skipped') }}: {{ mrRestoreStats.skipped }}</span>
+      </div>
+      <div v-if="mrRestore.items.length && mrRestore.phase==='running'" class="mr-memory-meter" role="progressbar" :aria-label="mrRestoreText('progress')" :aria-valuenow="mrRestoreStats.percent" aria-valuemin="0" aria-valuemax="100"><div :style="{width:mrRestoreStats.percent+'%'}"></div></div>
+      <div v-if="mrMemoryItems.length" class="mr-mgr-list mr-data-excel-list">
+       <div v-for="item in mrMemoryItems" :key="item.slot" class="mr-mgr-file">
+        <div class="mr-mgr-fileicon" aria-hidden="true">{{ (item.slot==='pracownicy'||item.slot==='pracownicyMohito')?'📅':item.slot==='employeeTraining'?'🎓':'📄' }}</div>
+        <div class="mr-mgr-filemain"><b>{{ item.label }}</b><span class="mr-mgr-filename" :title="item.name">{{ item.name || 'Excel' }}</span>
+         <div class="mr-mgr-meta"><span>{{ mrRestoreText('added') }}: {{ mrMemoryDate(item.savedAt) }}</span><span v-if="item.size!=null">{{ mrRestoreText('size') }}: {{ mrMemorySize(item.size) }}</span></div>
+        </div>
+        <div class="mr-mgr-actions">
+         <button v-if="mobileLite && mrMobileCanRestore(item.slot)" class="mr-mobile-restore-button" type="button" @click="mrRestoreOneMobile(item.slot)">{{ mrMobileText('restore') }}</button>
+         <span class="mr-memory-status" :class="'mr-memory-'+item.status">{{ mrRestoreStatus(item) }}<span v-if="item.status==='loading' && mrRestorePercent(item.slot)"> {{ mrRestorePercent(item.slot) }}%</span></span>
+         <button class="mr-mgr-delete" type="button" :title="mrRestoreText('remove')" :aria-label="mrRestoreText('remove')+' '+item.label" :disabled="item.status==='loading'||item.status==='removing'||(item.slot==='pracownicy'?pracownicy.loading:item.slot==='employeeTraining'?employeeTraining.loading:false)" @click="mrMemoryRemove(item.slot)"><span aria-hidden="true">✕</span><span class="mr-mgr-delete-label">{{ item.status==='removing'?mrRestoreText('removing'):mrRestoreText('remove') }}</span></button>
+        </div>
+       </div>
+      </div>
+      <div v-else class="mr-data-empty" role="status"><span aria-hidden="true">▤</span><strong>{{ mrRestore.phase==='checking'?mrRestoreText('reading'):eMsg('Brak zapisanych plików Excel','Нет сохранённых файлов Excel','No saved Excel files','Немає збережених файлів Excel') }}</strong><small>{{ eMsg('Pliki pojawią się tutaj po zapisaniu ich w odpowiednim module.','Файлы появятся здесь после сохранения в соответствующем модуле.','Files will appear here after saving them in their module.','Файли з’являться тут після збереження у відповідному модулі.') }}</small></div>
+      <p class="mr-data-files-note">{{ mrRestoreText('note') }}</p>
+     </div>
+<div v-else-if="obsadaPlan.state.dataCenterTab==='database'" class="mr-data-inner">
      <div class="mr-data-stats"><span><b>{{ obsadaPlan.state.records.length }}</b> {{ eMsg('przydziałów godzinowych','почасовых назначений','hourly assignments','погодинних призначень') }}</span><span><b>{{ obsadaPlan.state.teamGroups.length }}</b> {{ eMsg('zespołów','команд','teams','команд') }}</span></div>
      <p>{{ eMsg('Aktualna baza Obsada jest zapisywana lokalnie. Backup na dysku wymaga dostępu do folderu MrRobot.','Текущая база Obsada сохраняется локально. Для резервных копий на диске нужен доступ к папке MrRobot.','Your current Obsada database is local. Disk backups require access to your MrRobot folder.','Поточна база Obsada зберігається локально. Для резервних копій потрібен доступ до теки MrRobot.') }}</p>
      <div class="mr-data-stats"><span>{{ eMsg('Folder','Папка','Folder','Тека') }}: <b>{{ obsadaPlan.state.folderName||eMsg('Nie wybrano','Не выбрана','Not selected','Не обрано') }}</b></span><span>{{ obsadaPlan.syncTimeText||'' }}</span></div>
