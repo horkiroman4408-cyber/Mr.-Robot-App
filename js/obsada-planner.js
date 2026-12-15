@@ -817,7 +817,15 @@ function create({reactive,computed,roster,source,sourceName,language}){
  const processSuggestions=computed(()=>processCatalog.value.filter(name=>!state.processFilter.trim()||name.toLocaleLowerCase('pl-PL').includes(state.processFilter.trim().toLocaleLowerCase('pl-PL'))).slice(0,9));
  function selectProcessSuggestion(name){state.processDropdownOpen=false;return addProcess(name);}
  const allProcessCards=computed(()=>processes.value.map(name=>({name,people:displayedAssignments.value.filter(r=>processKey(r.process)===processKey(name))})));
- const processCards=computed(()=>allProcessCards.value.filter(p=>!state.hiddenProcesses.includes(processKey(p.name))).filter(p=>!state.processFilter||p.name.toLowerCase().includes(state.processFilter.toLowerCase())).filter(p=>state.showAllProcesses||p.people.length>0||state.additionalProcesses.includes(p.name)||state.processFilter.trim()||!displayedAssignments.value.length).slice(0,state.showAllProcesses?999:(!displayedAssignments.value.length?12:999)));
+ // A hidden process is a display preference, not a deletion of assignments.
+ // On any day with real work on that process, restore its card automatically.
+ // Keeping the hidden list unchanged also preserves the user's preference on empty days.
+ const dayOccupiedProcesses=computed(()=>new Set(state.records.filter(r=>r.day===state.day).map(r=>processKey(r.process))));
+ const processCards=computed(()=>allProcessCards.value
+  .filter(p=>!state.hiddenProcesses.includes(processKey(p.name))||dayOccupiedProcesses.value.has(processKey(p.name))||p.people.length>0)
+  .filter(p=>!state.processFilter||p.name.toLowerCase().includes(state.processFilter.toLowerCase()))
+  .filter(p=>state.showAllProcesses||p.people.length>0||dayOccupiedProcesses.value.has(processKey(p.name))||state.additionalProcesses.includes(p.name)||state.processFilter.trim()||!displayedAssignments.value.length)
+  .slice(0,state.showAllProcesses?999:(!displayedAssignments.value.length?12:999)));
  const currentPeopleCount=computed(()=>teamAssigned.value.size);
  const readonlyTimeline=computed(()=>{
   const codes=new Set();
@@ -1264,8 +1272,9 @@ function create({reactive,computed,roster,source,sourceName,language}){
  async function hideProcess(name){if(!canEditShift())return false;
   const key=processKey(name);
   if(!key||state.hiddenProcesses.includes(key))return false;
-  // Never hide an occupied card, even if the assignments are for another hour of this shift.
-  if(state.records.some(r=>r.day===state.day&&r.shift===state.shift&&processKey(r.process)===key)){
+  // Never hide a card used by anyone on the selected day, including other
+  // simultaneous shifts. Hiding must never conceal existing planned work.
+  if(state.records.some(r=>r.day===state.day&&processKey(r.process)===key)){
    state.error=({ru:'Сначала убери назначения сотрудников с этого процесса на выбранной смене.',pl:'Najpierw usuń przydziały z tego procesu w bieżącej zmianie.',en:'Remove assignments for this process from the shift first.',uk:'Спершу приберіть призначення з цього процесу на зміні.'}[language?.()]||'Najpierw usuń przydziały z tego procesu w bieżącej zmianie.');
    return false;
   }
