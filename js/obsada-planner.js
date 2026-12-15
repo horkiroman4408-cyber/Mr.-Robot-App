@@ -797,18 +797,12 @@ function create({reactive,computed,roster,source,sourceName,language}){
  function removeStaffMember(person){if(!focusStaffEntry(person))return false;return removeTeamMember(person.login);}
  // Existing sources are suggestions; historic-only processes do not flood the visible cards.
  const processCatalog=computed(()=>{
-  const names=[...(source()?.intervals||[]).flatMap(s=>(s.people||[]).map(p=>p.process)),
-   ...(source()?.intervals||[]).flatMap(s=>Object.keys(s.officialSummary||{})),
-   ...(state.stanSnapshot?.intervals||[]).flatMap(s=>(s.people||[]).map(p=>p.process)),
-   ...state.records.map(r=>r.process),...state.importedHistory.map(r=>r.process),...state.additionalProcesses];
+  const names=[...state.records.map(r=>r.process),...state.importedHistory.map(r=>r.process),...state.additionalProcesses];
   const distinct=new Map();for(const name of names){const label=norm(name).replace(/\s+/g,' '),key=processKey(label);if(key&&!distinct.has(key))distinct.set(key,label);}
   return [...distinct.values()].sort((a,b)=>a.localeCompare(b,'pl'));
  });
  const processes=computed(()=>{
-  const names=[...(source()?.intervals||[]).flatMap(s=>(s.people||[]).map(p=>p.process)),
-   ...(source()?.intervals||[]).flatMap(s=>Object.keys(s.officialSummary||{})),
-   ...(state.stanSnapshot?.intervals||[]).flatMap(s=>(s.people||[]).map(p=>p.process)),
-   ...state.records.map(r=>r.process),...state.additionalProcesses];
+  const names=[...state.records.map(r=>r.process),...state.additionalProcesses];
   const distinct=new Map();for(const name of names){const key=processKey(name);if(key&&!distinct.has(key))distinct.set(key,findProcessMatch(processCatalog.value,name)||norm(name));}
   return [...distinct.values()].sort((a,b)=>a.localeCompare(b,'pl'));
  });
@@ -834,7 +828,6 @@ function create({reactive,computed,roster,source,sourceName,language}){
    if(separator>=0&&key.slice(0,separator)===state.day)codes.add(key.slice(separator+1));
   }
   for(const r of state.records)if(r.day===state.day)codes.add(r.shift);
-  if(state.stanSnapshot?.day===state.day&&state.stanSnapshot.shift)codes.add(state.stanSnapshot.shift);
   // Empty local days still have the current reference shift as a fallback.
   const first=[...codes].find(code=>SHIFT_OPTIONS.some(s=>s[0]===code))||state.shift;
   return combinedTimeline(state.day,first,state.shiftTeams,state.records);
@@ -868,23 +861,9 @@ function create({reactive,computed,roster,source,sourceName,language}){
   if(!hour)return {origin:'empty',groups:[],count:0,conflicts:[]};
   const planned=rosterAtTimestamp(state.records.filter(r=>!isWorkerAbsentAt(r.login,r.day,r.shift,hour.start)),hour.start,state.day,state.shift);
   if(planned.count)return planned;
-  // A local roster may deliberately be empty this hour; never back-fill its
-  // absence with an older SharePoint STAN snapshot.
-  if(state.records.some(r=>r.day===state.day&&hour.shifts.includes(r.shift)))return planned;
-  const stan=state.stanSnapshot;
-  // STAN is only a current-day snapshot of its own schedule, not an archive.
-  if(!stan?.day||stan.day!==state.day||!hour.shifts.includes(stan.shift))return planned;
-  const stanHour=makeSlots(stan.day,stan.shift).find(slot=>slot.start===hour.start);
-  if(!stanHour)return planned;
-  const iv=(stan.intervals||[]).find(v=>v.label?.startsWith(stanHour.from+'-')||v.label?.startsWith(stanHour.from+'–')||v.label?.startsWith(stanHour.from+' —')||v.label?.startsWith(stanHour.from+' '));
-  if(!iv)return planned;
-  const byLogin=new Map();for(const p of iv.people||[])if(p.login&&p.process&&!byLogin.has(p.login)&&!isWorkerAbsentAt(p.login,stan.day,stan.shift,hour.start))byLogin.set(p.login,p);
-  const map=new Map();for(const p of byLogin.values()){
-   const key=processKey(p.process);
-   if(!map.has(key))map.set(key,{name:p.process,people:[]});
-   map.get(key).people.push({login:p.login,shift:stan.shift,day:stan.day});
-  }
-  return {origin:'stan',groups:[...map.values()].map(g=>({...g,count:g.people.length})),count:byLogin.size,conflicts:[]};
+  // Obsada uses only the local planning database. Legacy STAN snapshot records
+  // remain readable in old backups but can never back-fill today's roster.
+  return planned;
  });
  const readonlyDepartments=computed(()=>splitRosterDepartments(readonlyRoster.value,state.otherDepartmentProcesses,state.functionalProcesses));
  const readonlyProcessChoices=computed(()=>{

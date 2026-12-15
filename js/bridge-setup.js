@@ -85,7 +85,7 @@
     panel.querySelectorAll('[data-bridge-url]').forEach(el=>{el.textContent=browserUrl();});
     panel.querySelectorAll('[data-bridge-compat-note]').forEach(el=>{el.hidden=!['brave','vivaldi','opera'].includes(state.browser);});
     panel.querySelectorAll('[data-bridge-help]').forEach(b=>{const active=b.dataset.bridgeHelp===state.helpMode;b.classList.toggle('is-selected',active);b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});
-    ['install','openreports','sharepoint'].forEach(mode=>{const content=get('mr-bridge-help-'+mode);if(content)content.hidden=mode!==state.helpMode;});
+    ['install','openreports'].forEach(mode=>{const content=get('mr-bridge-help-'+mode);if(content)content.hidden=mode!==state.helpMode;});
     panel.querySelectorAll('[data-bridge-guide]').forEach(b=>{const active=b.dataset.bridgeGuide===state.guideMode;b.classList.toggle('is-selected',active);b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});
     const installSteps=get('mr-bridge-guide-install'),updateSteps=get('mr-bridge-guide-update');if(installSteps)installSteps.hidden=state.guideMode!=='install';if(updateSteps)updateSteps.hidden=state.guideMode!=='update';
     const install=get('mr-bridge-install-toggle'),installBody=get('mr-bridge-install-body');
@@ -139,8 +139,8 @@
   document.addEventListener('keydown',ev=>{
     const helpTab=ev.target.closest?.('[data-bridge-help]');
     if(helpTab&&get('settings-openreports')?.contains(helpTab)&&['ArrowLeft','ArrowRight','Home','End'].includes(ev.key)){
-      ev.preventDefault();const modes=['install','openreports','sharepoint'];const idx=modes.indexOf(state.helpMode);
-      state.helpMode=ev.key==='Home'?modes[0]:ev.key==='End'?modes[2]:modes[(idx+(ev.key==='ArrowRight'?1:2))%3];
+      ev.preventDefault();const modes=['install','openreports'];const idx=modes.indexOf(state.helpMode);
+      state.helpMode=ev.key==='Home'?modes[0]:ev.key==='End'?modes[2]:modes[(idx+(ev.key==='ArrowRight'?1:1))%modes.length];
       draw();get('mr-bridge-help-'+state.helpMode+'-tab')?.focus();return;
     }
     const tab=ev.target.closest?.('[data-bridge-guide]');

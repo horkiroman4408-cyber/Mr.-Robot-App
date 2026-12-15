@@ -308,7 +308,7 @@ function spFolderDatabase(){return new Promise((resolve,reject)=>{const req=inde
 let spCachedFolder=null;
 async function spFolderGet(){const db=await spFolderDatabase();try{return await new Promise((resolve,reject)=>{const req=db.transaction('handles').objectStore('handles').get('downloadFolder');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}finally{db.close();}}
 async function spFolderPut(handle){spCachedFolder=handle;const db=await spFolderDatabase();try{await new Promise((resolve,reject)=>{const tx=db.transaction('handles','readwrite');tx.objectStore('handles').put(handle,'downloadFolder');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}finally{db.close();}}
-spFolderGet().then(handle=>{spCachedFolder=handle;obsadaBridge.folderName=handle?.name==='SharePoint'?'':(handle?.name||'');}).catch(()=>{});
+// Legacy SharePoint folder handle retained in storage for backward compatibility; not read on startup.
 function spAskBridge(type,timeout=15000,payload={}){
  const nonce='sp-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
  return new Promise((resolve,reject)=>{
@@ -435,8 +435,7 @@ async function obsadaManualSyncFile(event){
  try{await obsadaPlan.syncFromSharePoint(obsada.state.model,file.name,obsadaPlan.state.stanDate,obsadaPlan.state.stanShift);obsadaBridge.message=eMsg('Plik ręczny zsynchronizowany z bazą lokalną.','Файл вручную синхронизирован с локальной базой.','Manual file synchronized locally.','Файл синхронізовано з локальною базою.');}
  catch(err){obsadaBridge.error=String(err.message||err);}
 }
-document.addEventListener('mr-openreports-bridge-ready',()=>obsadaBridgeCheck());
-setTimeout(obsadaBridgeCheck,900);
+// SharePoint integration retired: no automatic status/polling requests.
 
 const view=ref('hub');const toast=ref('');const mobileLite=!!window.MR_MOBILE_LITE;
 // Visual-only marker for theme-specific module accents; it does not affect application logic.
