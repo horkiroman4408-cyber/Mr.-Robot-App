@@ -156,7 +156,7 @@
   let pendingStatusRefresh=false;
   new MutationObserver(changes=>{
     const panel=get('settings-openreports'),dot=get('mr-bridge-indicator-dot');
-    if(panel!==lastPanel||dot!==lastIndicator){lastPanel=panel;lastIndicator=dot;draw();if(panel){checkUpdates();requestFolderStatus();}return;}
+    if(panel!==lastPanel||dot!==lastIndicator){lastPanel=panel;lastIndicator=dot;draw();if(panel){renderFolderStatus();checkUpdates();requestFolderStatus();}return;}
     // Vue may create a new uploader after a view transition. Only refresh
     // when an actual Bridge status target was added, never on our own text update.
     if(!pendingStatusRefresh&&changes.some(c=>Array.from(c.addedNodes).some(n=>n.nodeType===1&&
@@ -174,11 +174,12 @@
   const FOLDER_STATUS_TIMEOUT_MS=4000;
   let folderTimer=null;
   let folderStatus={phase:'idle',detail:null};
+  let folderRequestAt=0;
   const folderLabels={
-    pl:{checking:'Sprawdzanie…',unavailable:'Nie można odczytać statusu',ok:'Wybrany',missing:'Nie wybrano folderu',expired:'Wymaga ponownej zgody'},
-    ru:{checking:'Проверка…',unavailable:'Статус недоступен',ok:'Выбрана',missing:'Папка не выбрана',expired:'Нужно подтвердить доступ'},
-    en:{checking:'Checking…',unavailable:'Status unavailable',ok:'Selected',missing:'No folder selected',expired:'Permission needs renewal'},
-    uk:{checking:'Перевірка…',unavailable:'Статус недоступний',ok:'Обрана',missing:'Папку не вибрано',expired:'Потрібно поновити дозвіл'}
+    pl:{checking:'Sprawdzanie…',unavailable:'Brak odpowiedzi rozszerzenia',ok:'Wybrany',missing:'Nie wybrano folderu',expired:'Wymaga ponownej zgody'},
+    ru:{checking:'Проверка…',unavailable:'Расширение не ответило',ok:'Выбрана',missing:'Папка не выбрана',expired:'Нужно подтвердить доступ'},
+    en:{checking:'Checking…',unavailable:'No response from extension',ok:'Selected',missing:'No folder selected',expired:'Permission needs renewal'},
+    uk:{checking:'Перевірка…',unavailable:'Розширення не відповіло',ok:'Обрана',missing:'Папку не вибрано',expired:'Потрібно поновити дозвіл'}
   };
   function renderFolderStatus(){
     const slot=get('mr-bp-or-folder');if(!slot)return;
@@ -192,10 +193,13 @@
   }
   function requestFolderStatus(){
     if(!get('settings-openreports'))return;
+    // Repeated view notifications must not restart an already running timeout.
+    if(folderStatus.phase==='checking' && Date.now()-folderRequestAt<FOLDER_STATUS_TIMEOUT_MS)return;
     if(folderTimer)clearTimeout(folderTimer);
+    folderRequestAt=Date.now();
     folderStatus={phase:'checking',detail:null};renderFolderStatus();
     document.dispatchEvent(new Event('mr-bridge-openreports-folder-status-query'));
-    // Do not mistake absence of the optional extension reply for 'folder not selected'.
+    // The extension reply is optional. No reply is not proof of missing folder access.
     if(folderStatus.phase==='checking')folderTimer=setTimeout(()=>{
       folderTimer=null;
       if(folderStatus.phase==='checking'){folderStatus={phase:'unavailable',detail:null};renderFolderStatus();}
