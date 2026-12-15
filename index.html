@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.27.0-obsada-notices-20261215-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-obsada-tomorrow-display-20261209-1">
+<link rel="stylesheet" href="css/styles.css?v=3.27.0-obsada-notices-20261215-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-settings-ui-20261215-1">
 <link rel="stylesheet" href="css/mrbot.css">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <script src="js/i18n.js"></script>
@@ -2539,34 +2539,20 @@
     <p class="settings-help">{{ tr('Dane plików, EAN, nazwy kolumn i formaty eksportu nie są tłumaczone.') }}</p>
    </section>
    <section id="settings-openreports" class="settings-card glass-strong mr-bridge-settings" aria-label="OpenReports Bridge">
-    <div class="mr-bp-heading-row"><div class="settings-card-heading"><span class="settings-eyebrow" id="mr-bridge-category">{{ eMsg('Integracje','Интеграции','Integrations','Інтеграції') }}</span><h2>Mr. Robot Bridge</h2><p id="mr-bridge-description">{{ eMsg('Rozszerzenie do obsługi raportów WMS z OpenReports.','Расширение для работы с отчётами WMS из OpenReports.','Extension for WMS reports from OpenReports.','Розширення для звітів WMS з OpenReports.') }}</p></div>
-     <a class="mr-bridge-download mr-bp-header-download" href="downloads/OpenReports-Bridge-v0.3.29.zip" download="OpenReports-Bridge-v0.3.29.zip" id="mr-bridge-download">Pobierz Bridge</a>
+    <div class="mr-bp-heading-row"><div class="settings-card-heading"><span class="settings-eyebrow" id="mr-bridge-category">{{ eMsg('Integracje','Интеграции','Integrations','Інтеграції') }}</span><h2>Mr. Robot Bridge</h2><p id="mr-bridge-description">{{ eMsg('Raporty WMS i lokalne pliki, w jednym miejscu.','Отчёты WMS и локальные файлы в одном месте.','WMS reports and local files in one place.','Звіти WMS і локальні файли в одному місці.') }}</p></div><div class="mr-bp-global-state"><span class="mr-bridge-dot" id="mr-bridge-dot" aria-hidden="true"></span><strong id="mr-bridge-status" role="status" aria-live="polite">{{ eMsg('Sprawdzanie…','Проверка…','Checking…','Перевірка…') }}</strong></div></div>
+    <div class="mr-bp-dashboard">
+      <section class="mr-bp-tile" aria-label="OpenReports">
+        <div class="mr-bp-tile-main"><span class="mr-bp-tile-symbol mr-bp-tile-symbol--reports" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 16v-4m4 4V8m4 8v-6"/></svg></span><div class="mr-bp-tile-copy"><strong>OpenReports</strong><small>{{ eMsg('Raporty WMS przez rozszerzenie','Отчёты WMS через расширение','WMS reports via extension','Звіти WMS через розширення') }}</small></div><span class="mr-bp-tile-state"><span class="mr-bp-mini-dot" id="mr-bp-or-dot"></span><span id="mr-bp-or-state">{{ eMsg('Sprawdzanie…','Проверка…','Checking…','Перевірка…') }}</span></span></div>
+        <div class="mr-bp-tile-line"><div class="mr-bp-tile-version" id="mr-bridge-installed-version" hidden><span id="mr-bridge-installed-label"></span> <strong id="mr-bridge-installed-value"></strong><span class="mr-bridge-version-health" id="mr-bridge-version-health" hidden></span></div><a class="mr-bridge-download mr-bp-header-download" href="downloads/OpenReports-Bridge-v0.3.29.zip" download="OpenReports-Bridge-v0.3.29.zip" id="mr-bridge-download">{{ eMsg('Pobierz Bridge','Скачать Bridge','Download Bridge','Завантажити Bridge') }}</a></div>
+        <div class="mr-bp-tile-foot"><span class="mr-bp-foot-label">{{ eMsg('Folder raportów','Папка отчётов','Reports folder','Папка звітів') }}</span><span class="mr-bp-folder-value" id="mr-bp-or-folder">{{ eMsg('Sprawdzanie…','Проверка…','Checking…','Перевірка…') }}</span></div>
+      </section>
+      <section class="mr-bp-tile" aria-label="MrRobot folder">
+        <div class="mr-bp-tile-main"><span class="mr-bp-tile-symbol" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span><div class="mr-bp-tile-copy"><strong>Folder MrRobot</strong><small>{{ eMsg('Pliki lokalne i import','Локальные файлы и импорт','Local files and import','Локальні файли та імпорт') }}</small></div><span class="mr-bp-folder-status" :class="{'is-ready':!!obsadaBridge.folderName}">{{ obsadaBridge.folderName?eMsg('Wybrany','Выбрана','Selected','Обрана'):eMsg('Nie wybrano','Не выбрана','Not selected','Не обрано') }}</span></div>
+        <div class="mr-bp-tile-foot"><div class="mr-bp-folder-path"><span class="mr-bp-foot-label">{{ eMsg('Lokalizacja','Расположение','Location','Розташування') }}</span><strong>{{ obsadaBridge.folderName||'Pobrane / MrRobot' }}</strong></div><button type="button" class="mr-bp-action" :disabled="obsadaBridge.setupBusy" @click="obsadaBridgeChooseFolder">{{ obsadaBridge.folderName?eMsg('Zmień folder','Изменить папку','Change folder','Змінити папку'):eMsg('Wybierz folder','Выбрать папку','Choose folder','Обрати папку') }}</button></div>
+        <p class="mr-bp-tile-hint">{{ eMsg('Folder lokalnej bazy Obsada. Nie zmienia dostępu do OpenReports.','Папка локальной базы Obsada. Не влияет на подключение OpenReports.','Local Obsada database folder. Does not affect OpenReports access.','Папка локальної бази Obsada. Не впливає на доступ OpenReports.') }}</p>
+        <div v-if="obsadaBridge.error" class="mr-bp-folder-feedback" role="alert">{{ obsadaBridge.error }}</div><div v-else-if="obsadaBridge.message" class="mr-bp-folder-feedback" role="status">{{ obsadaBridge.message }}</div>
+      </section>
     </div>
-    <div class="mr-bridge-topline">
-     <div class="mr-bridge-status-stack">
-    <div class="mr-bridge-connection"><span class="mr-bridge-dot" id="mr-bridge-dot" aria-hidden="true"></span><strong id="mr-bridge-status" role="status" aria-live="polite">{{ eMsg('Sprawdzanie połączenia…','Проверка подключения…','Checking connection…','Перевірка підключення…') }}</strong></div>
-    <div class="mr-bridge-installed-version" id="mr-bridge-installed-version" hidden aria-live="polite">
-     <span id="mr-bridge-installed-label"></span>
-     <strong id="mr-bridge-installed-value"></strong>
-     <span class="mr-bridge-version-health" id="mr-bridge-version-health" hidden></span>
-    </div>
-     </div>
-    </div>
-    <div class="mr-bp-services" aria-label="Bridge integration status">
-     <div class="mr-bp-service"><span class="mr-bp-service-icon" aria-hidden="true">W</span><div class="mr-bp-service-body"><strong>OpenReports</strong><small>{{ eMsg('Raporty WMS · dostęp przez rozszerzenie','Отчёты WMS · доступ через расширение','WMS reports · extension access','Звіти WMS · доступ через розширення') }}</small></div><span class="mr-bp-service-state"><span class="mr-bp-mini-dot" id="mr-bp-or-dot"></span><span id="mr-bp-or-state">{{ eMsg('Sprawdzanie…','Проверка…','Checking…','Перевірка…') }}</span></span></div>
-     
-    </div>
-    <details class="mr-bp-details" id="mr-bridge-permissions">
-     <summary><span class="mr-bp-details-title"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>{{ eMsg('Dostęp i foldery','Доступ и папки','Access and folders','Доступ і папки') }}</span><svg class="mr-bp-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-     <div class="mr-bp-details-content">
-      <div class="mr-bp-row"><div><strong>OpenReports</strong><small>{{ eMsg('Dostęp do OpenReports przyznawany przy instalacji Bridge','Доступ к OpenReports выдаётся при установке Bridge','OpenReports access is granted on Bridge installation','Доступ до OpenReports надається під час встановлення Bridge') }}</small></div><span class="mr-bp-inline-note">{{ eMsg('Bez dodatkowej zgody','Без отдельного разрешения','No separate prompt','Без окремого дозволу') }}</span></div>
-      <div class="mr-bp-row"><button type="button" class="mr-bp-action" :disabled="!obsadaBridge.connected||obsadaBridge.permissionGranted||obsadaBridge.permissionPending" @click="obsadaBridgePermissionOpen">{{ obsadaBridge.permissionGranted?eMsg('Zezwolono','Разрешено','Allowed','Дозволено'):eMsg('Zezwól','Разрешить','Allow','Дозволити') }}</button></div>
-      <div class="mr-bp-row"><div><strong>{{ eMsg('Foldery MrRobot','Папки MrRobot','MrRobot folders','Папки MrRobot') }}</strong><small>{{ obsadaBridge.folderName?eMsg('Połączono: ','Подключено: ','Connected: ','Підключено: ')+obsadaBridge.folderName:eMsg('Utwórz folder MrRobot w Pobrane i wybierz go tutaj. Pozostałe foldery Robot utworzy sam.','Создай папку MrRobot в «Загрузках» и выбери её здесь. Остальные папки Robot создаст сам.','Create the MrRobot folder in Downloads and select it here. Robot creates the subfolders.','Створи папку MrRobot у Завантаженнях та вибери її тут. Решту папок Robot створить сам.') }}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="mr-bp-action" :disabled="obsadaBridge.setupBusy" @click="obsadaBridgeChooseFolder">{{ eMsg('Wybierz MrRobot','Выбрать MrRobot','Select MrRobot','Вибрати MrRobot') }}</button></div></div>
-      <div v-if="obsadaBridge.error" class="obs-quiet" role="alert" style="color:#b83b50; padding:5px 12px">{{ obsadaBridge.error }}</div>
-      <div v-else-if="obsadaBridge.message" class="obs-quiet" role="status" style="padding:5px 12px">{{ obsadaBridge.message }}</div>
-      <div class="mr-bp-footer"><span>{{ eMsg('OpenReports działa niezależnie od lokalnej bazy Obsada.','OpenReports работает отдельно от локальной базы Obsada.','OpenReports works independently of the local Obsada database.','OpenReports працює незалежно від локальної бази Obsada.') }}</span><button type="button" class="mr-bp-check" @click="obsadaBridgeCheck">{{ eMsg('Sprawdź status','Проверить статус','Check status','Перевірити статус') }}</button></div>
-     </div>
-    </details>
     <div class="mr-bridge-info" id="mr-bridge-info">
      <div class="mr-bridge-update" id="mr-bridge-update" hidden aria-live="polite">
       <div class="mr-bridge-update-title" id="mr-bridge-update-title"></div>
@@ -2574,7 +2560,7 @@
      </div>
      <div class="mr-bridge-install-panel">
       <button type="button" id="mr-bridge-install-toggle" class="mr-bridge-install-toggle" aria-expanded="false" aria-controls="mr-bridge-install-body">
-       <span class="mr-bridge-install-toggle-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6v14c-2.5-1.5-5.5-1.5-8-.5V5.5Zm8 .5c2.5-1.5 5.5-1.5 8-.5v14c-2.5-1-5.5-1-8 .5"/></svg><span id="mr-bridge-install-label">{{ eMsg('Konfiguracja i pomoc','Настройка и помощь','Setup and help','Налаштування і допомога') }}</span></span>
+       <span class="mr-bridge-install-toggle-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6v14c-2.5-1.5-5.5-1.5-8-.5V5.5Zm8 .5c2.5-1.5 5.5-1.5 8-.5v14c-2.5-1-5.5-1-8 .5"/></svg><span id="mr-bridge-install-label">{{ eMsg('Zaawansowane i pomoc','Дополнительно и помощь','Advanced and help','Додатково та допомога') }}</span></span>
        <svg class="mr-bridge-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div id="mr-bridge-install-body" class="mr-bridge-install-body" hidden>
@@ -3309,7 +3295,7 @@
 <script src="js/pwa-register.js?v=3.27.0-update-card-20261215-1"></script>
 <script src="js/mrbot-knowledge.js"></script>
 <script src="js/mrbot-dialogue-data.js"></script>
-<script src="js/bridge-setup.js?v=3.26.0-bridge-storage-2"></script>
+<script src="js/bridge-setup.js?v=3.27.0-bridge-settings-ui-20261215-1"></script>
 <script src="js/mrbot.js"></script>
 </body>
 </html>

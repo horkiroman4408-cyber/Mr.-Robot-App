@@ -1553,3 +1553,37 @@ html[data-theme="graphite"] .mr-obs-control-layer.obsada-module{
 #app .obs-shift-change-removal p{margin:0 0 10px;line-height:1.5}
 #app .obs-shift-change-confirm{display:flex;flex-direction:row;align-items:flex-start;gap:9px;cursor:pointer;line-height:1.45}
 #app .obs-shift-change-confirm input{margin-top:3px;flex-shrink:0;accent-color:#b74961}
+
+/* Bridge settings v3.27.0: compact, two-service layout; themed and responsive. */
+#settings-openreports .mr-bp-heading-row{align-items:center;margin-bottom:16px}
+#settings-openreports .mr-bp-global-state{display:inline-flex;align-items:center;gap:8px;min-height:31px;padding:6px 12px;border:1px solid var(--mr-c105,rgba(140,160,180,.25));background:var(--mr-c106,rgba(150,160,170,.07));border-radius:999px;font-size:12px;white-space:nowrap;flex-shrink:0}
+#settings-openreports .mr-bp-global-state strong{font-weight:750}
+#settings-openreports .mr-bp-global-state .mr-bridge-dot{margin:0}
+#settings-openreports .mr-bp-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:15px 0 12px}
+#settings-openreports .mr-bp-tile{min-width:0;border:1px solid var(--mr-c105,rgba(140,160,180,.24));border-radius:17px;background:var(--mr-c106,rgba(150,160,170,.045));padding:16px;display:flex;flex-direction:column;gap:14px}
+#settings-openreports .mr-bp-tile-main{display:flex;align-items:center;gap:11px;min-width:0}
+#settings-openreports .mr-bp-tile-symbol{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:var(--mr-c15,rgba(80,125,170,.09));color:var(--mr-c11,inherit)}
+#settings-openreports .mr-bp-tile-copy{min-width:0;flex:1;display:grid;gap:4px}
+#settings-openreports .mr-bp-tile-copy strong{font-size:14px;font-weight:760}
+#settings-openreports .mr-bp-tile-copy small{font-size:11px;opacity:.7;line-height:1.4}
+#settings-openreports .mr-bp-tile-state,#settings-openreports .mr-bp-folder-status{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;white-space:nowrap}
+#settings-openreports .mr-bp-folder-status{opacity:.68}
+#settings-openreports .mr-bp-folder-status.is-ready{opacity:1;color:var(--mr-success,#159461)}
+#settings-openreports .mr-bp-tile-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:37px}
+#settings-openreports .mr-bp-tile-version{display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:inherit;font-size:11px;line-height:1.35;min-width:0}
+#settings-openreports .mr-bp-tile-version[hidden]{display:none!important}
+#settings-openreports .mr-bp-tile-version #mr-bridge-installed-label{opacity:.65}
+#settings-openreports .mr-bp-tile-version strong{font-size:12px;font-weight:750}
+#settings-openreports .mr-bp-tile-line .mr-bp-header-download{margin:0;padding:8px 11px;font-size:11px;border-radius:10px}
+#settings-openreports .mr-bp-tile-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;border-top:1px solid var(--mr-c105,rgba(140,160,180,.2));padding-top:12px}
+#settings-openreports .mr-bp-foot-label{font-size:11px;color:inherit;opacity:.7}
+#settings-openreports .mr-bp-folder-value{font-size:11px;text-align:right;overflow-wrap:anywhere;min-width:0}
+#settings-openreports .mr-bp-folder-path{min-width:0;display:grid;gap:4px}
+#settings-openreports .mr-bp-folder-path strong{font-size:12px;overflow-wrap:anywhere;font-weight:680}
+#settings-openreports .mr-bp-tile-foot .mr-bp-action{white-space:nowrap;flex-shrink:0}
+#settings-openreports .mr-bp-tile-hint{margin:0;font-size:11px;line-height:1.5;opacity:.65}
+#settings-openreports .mr-bp-folder-feedback{font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+#settings-openreports .mr-bridge-info{padding:0}
+#settings-openreports .mr-bridge-install-panel{margin:0}
+@media(max-width:900px){#settings-openreports .mr-bp-dashboard{grid-template-columns:1fr}}
+@media(max-width:540px){#settings-openreports .mr-bp-heading-row{align-items:flex-start}#settings-openreports .mr-bp-global-state{margin-top:0}#settings-openreports .mr-bp-tile{padding:13px}#settings-openreports .mr-bp-tile-main{flex-wrap:wrap}#settings-openreports .mr-bp-tile-state,#settings-openreports .mr-bp-folder-status{margin-left:50px}#settings-openreports .mr-bp-tile-foot{flex-wrap:wrap}#settings-openreports .mr-bp-folder-value{text-align:left}}

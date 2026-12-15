@@ -1,4 +1,4 @@
-/* Mr. Robot Bridge: installation, version status and OpenReports/SharePoint integrations. */
+/* Mr. Robot Bridge: installation, version status and OpenReports and local folder settings. */
 (function () { 'use strict';
   const get = id => document.getElementById(id);
   const translations = {
@@ -140,7 +140,7 @@
     const helpTab=ev.target.closest?.('[data-bridge-help]');
     if(helpTab&&get('settings-openreports')?.contains(helpTab)&&['ArrowLeft','ArrowRight','Home','End'].includes(ev.key)){
       ev.preventDefault();const modes=['install','openreports'];const idx=modes.indexOf(state.helpMode);
-      state.helpMode=ev.key==='Home'?modes[0]:ev.key==='End'?modes[2]:modes[(idx+(ev.key==='ArrowRight'?1:1))%modes.length];
+      state.helpMode=ev.key==='Home'?modes[0]:ev.key==='End'?modes[modes.length-1]:modes[(idx+(ev.key==='ArrowRight'?1:modes.length-1))%modes.length];
       draw();get('mr-bridge-help-'+state.helpMode+'-tab')?.focus();return;
     }
     const tab=ev.target.closest?.('[data-bridge-guide]');
@@ -156,7 +156,7 @@
   let pendingStatusRefresh=false;
   new MutationObserver(changes=>{
     const panel=get('settings-openreports'),dot=get('mr-bridge-indicator-dot');
-    if(panel!==lastPanel||dot!==lastIndicator){lastPanel=panel;lastIndicator=dot;draw();if(panel)checkUpdates();return;}
+    if(panel!==lastPanel||dot!==lastIndicator){lastPanel=panel;lastIndicator=dot;draw();if(panel){checkUpdates();document.dispatchEvent(new Event('mr-bridge-openreports-folder-status-query'));}return;}
     // Vue may create a new uploader after a view transition. Only refresh
     // when an actual Bridge status target was added, never on our own text update.
     if(!pendingStatusRefresh&&changes.some(c=>Array.from(c.addedNodes).some(n=>n.nodeType===1&&
