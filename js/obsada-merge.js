@@ -57,6 +57,7 @@ function plan(local,remote){
  }
  const shiftTeams=mergeObject('shiftTeams','newTeams');
  const teamTemplates=mergeObject('teamTemplates','newTemplates');
+ const teamGroups=mergeGroups('teamGroups',x=>x.id,'newTeams');
  // A saved STAN snapshot is a single dated snapshot, not historical data.
  let stan=local.stan||null;
  if(remote.stan&&!stan)stan=remote.stan;
@@ -64,13 +65,25 @@ function plan(local,remote){
  const hiddenProcesses=unique([...safeArray(local.hiddenProcesses),...safeArray(remote.hiddenProcesses)]);
  const excludedHistory=unique([...safeArray(local.excludedHistory),...safeArray(remote.excludedHistory)]);
  const confirmations={...(local.confirmations||{})};for(const [k,v] of Object.entries(remote.confirmations||{}))if(!confirmations[k]||Date.parse(v)>Date.parse(confirmations[k]))confirmations[k]=v;
- const draft={records:rows,history,statuses,shiftTeams,teamTemplates,stan,hiddenProcesses,excludedHistory,confirmations,tombstones:[...tombstones.values()]};
+ const draft={records:rows,history,statuses,shiftTeams,teamGroups,teamTemplates,stan,hiddenProcesses,excludedHistory,confirmations,tombstones:[...tombstones.values()]};
  function apply(choices={}){
   function resolve(x){if(Array.isArray(x))return x.flatMap(y=>{const v=resolve(y);return Array.isArray(v)?v:[v];});if(!x||typeof x!=='object')return x;if(x.__conflict)return resolve(choices[x.__conflict]==='theirs'?x.theirs:x.mine);return x;}
-  const out={...draft};for(const k of ['records','history','statuses','shiftTeams','teamTemplates','stan']){
+  const out={...draft};for(const k of ['records','history','statuses','shiftTeams','teamGroups','teamTemplates','stan']){
    const v=draft[k];if(Array.isArray(v))out[k]=resolve(v);else if(v&&typeof v==='object'&&!v.__conflict)out[k]=Object.fromEntries(Object.entries(v).map(([a,b])=>[a,resolve(b)]));else out[k]=resolve(v);
   }
   out.records=out.records.filter(Boolean);
+  // New team identities and the legacy combined shift roster must agree.
+  for(const g of out.teamGroups||[]){
+   const k=g.day+'|'+g.shift;
+   out.shiftTeams[k]=unique([...(out.shiftTeams[k]||[]),...(g.members||[])]);
+  }
+  // No person may belong to two separate rosters on the same day and shift.
+  const seen=new Set();for(const g of out.teamGroups||[])for(const login of g.members||[]){
+   const k=[g.day,g.shift,login].join('|');
+   if(seen.has(k))throw Error('TEAM_INSTANCE_DUPLICATE_MEMBER');
+   seen.add(k);
+  }
+
   return out;
  }
  return {conflicts,counts,apply};

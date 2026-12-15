@@ -5,6 +5,7 @@ const STORAGE='mrrobot-obsada-plan-v1', FILE='MrRobot_Obsada_Baza.xlsx';
 const HIST_HEADERS=['DATA','LOGIN_TH','PROCES','GODZINY','ARKUSZ','TYP','SUROWE'];
 const STATUS_HEADERS=['DATA','LOGIN_TH','STATUS','ARKUSZ'];
 const TEAM_HEADERS=['DATA_ZMIANY','GRAFIK','LOGIN_TH'];
+const TEAM_INSTANCE_HEADERS=['ID_ZESPOLU','DATA_ZMIANY','GRAFIK','NAZWA_ZESPOLU','LOGIN_TH'];
 const TEMPLATE_HEADERS=['NAZWA_ZESPOLU','LOGIN_TH'];
 const CONFIRM_HEADERS=['DATA_ZMIANY','GRAFIK','POTWIERDZONO'];
 const HIDDEN_PROCESS_HEADERS=['PROCES'];
@@ -220,7 +221,7 @@ function shiftHourForTimestamp(day,shift,timestamp){return makeSlots(day,shift).
 function autoHourConfirmed(r,now=Date.now()){const slot=makeSlots(r.day,r.shift)[Number(r.slot)];return Boolean(slot&&slot.end<=now);}
 function finishedHourCount(records,now=Date.now()){return records.reduce((n,r)=>n+(autoHourConfirmed(r,now)?1:0),0);}
 function sheetRows(records,confirmations={}){const shifts=new Map();for(const r of records){const key=shiftKey(r.day,r.shift);if(!shifts.has(key))shifts.set(key,{day:r.day,shift:r.shift});}return {shifts:[['DATA_ZMIANY','GRAFIK'],...[...shifts.values()].sort((a,b)=>a.day.localeCompare(b.day)).map(x=>[x.day,x.shift])],assignments:[['DATA_ZMIANY','GRAFIK','GODZINA_OD','GODZINA_DO','LOGIN_TH','PROCES','STATUS','ZMIENIONO'],...records.slice().sort((a,b)=>a.day.localeCompare(b.day)||a.shift.localeCompare(b.shift)||a.slot-b.slot||a.login.localeCompare(b.login)).map(r=>{const slot=makeSlots(r.day,r.shift)[r.slot];const format=stamp=>{const d=new Date(stamp);return localDate(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes());};return [r.day,r.shift,format(slot.start),format(slot.end),r.login,r.process,autoHourConfirmed(r)?'POTWIERDZONE_AUTO':'PLAN',r.updated||''];})]};}
-function buildWorkbook(XLSX,records,history=[],statuses=[],teams={},stan=null,hiddenProcesses=[],confirmations={},excludedHistory=[],teamTemplates={},tombstones=[]){const wb=XLSX.utils.book_new();const rows=sheetRows(records,confirmations);const hist=[HIST_HEADERS,...history.map(r=>[r.date,r.login,r.process,r.hours,r.source,r.sourceType,r.raw||''])];const days=[STATUS_HEADERS,...statuses.map(r=>[r.date,r.login,r.status,r.source])];const teamRows=[TEAM_HEADERS,...Object.entries(teams).flatMap(([key,people])=>{const [day,shift]=key.split('|');return (Array.isArray(people)?people:[]).map(login=>[day,shift,login]);})];const stanRows=[[...STAN_HEADERS,...STAN_DATE_COLUMNS],...(stan?.intervals||[]).flatMap(iv=>(iv.people||[]).map(p=>[iv.label,p.login,p.process,stan.updatedAt||'',stan.day||'',stan.shift||'']))];for(const [sheet,data] of [['PRZYDZIALY',rows.assignments],['ZMIANY',rows.shifts],['HISTORIA_IMPORTOWANA',hist],['STATUSY',days],['ZESPOLY',teamRows],['STAN_SNAPSHOT',stanRows],['PROCESY_UKRYTE',[HIDDEN_PROCESS_HEADERS,...hiddenProcesses.map(name=>[name])]],['POTWIERDZENIA',[CONFIRM_HEADERS,...Object.entries(confirmations).sort().map(([key,at])=>[...key.split('|'),at])]],['WYKLUCZENIA',[EXCLUDED_HEADERS,...excludedHistory.map(key=>[key])]],['SZABLONY_ZESPOLOW',[TEMPLATE_HEADERS,...Object.entries(teamTemplates).flatMap(([name,people])=>(Array.isArray(people)?people:[]).map(login=>[name,login]))]],['SYNC_USUNIECIA',[TOMBSTONE_HEADERS,...tombstones.map(t=>[t.key,t.at])]],['INFO',[['MR_ROBOT_OBSADA_BAZA','2'],['FORMAT','Imported history and planned hours are distinct. Do not sum as verified work.'],['GENERATED',new Date().toISOString()]]]]){const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=data[0].map((_,i)=>({wch:i===5?28:20}));XLSX.utils.book_append_sheet(wb,ws,sheet);}return wb;}
+function buildWorkbook(XLSX,records,history=[],statuses=[],teams={},stan=null,hiddenProcesses=[],confirmations={},excludedHistory=[],teamTemplates={},tombstones=[],teamGroups=[]){const wb=XLSX.utils.book_new();const rows=sheetRows(records,confirmations);const hist=[HIST_HEADERS,...history.map(r=>[r.date,r.login,r.process,r.hours,r.source,r.sourceType,r.raw||''])];const days=[STATUS_HEADERS,...statuses.map(r=>[r.date,r.login,r.status,r.source])];const teamRows=[TEAM_HEADERS,...Object.entries(teams).flatMap(([key,people])=>{const [day,shift]=key.split('|');return (Array.isArray(people)?people:[]).map(login=>[day,shift,login]);})];const groupRows=[TEAM_INSTANCE_HEADERS,...teamGroups.flatMap(g=>(g.members?.length?g.members:['']).map(login=>[g.id,g.day,g.shift,g.name||'',login]))];const stanRows=[[...STAN_HEADERS,...STAN_DATE_COLUMNS],...(stan?.intervals||[]).flatMap(iv=>(iv.people||[]).map(p=>[iv.label,p.login,p.process,stan.updatedAt||'',stan.day||'',stan.shift||'']))];for(const [sheet,data] of [['PRZYDZIALY',rows.assignments],['ZMIANY',rows.shifts],['HISTORIA_IMPORTOWANA',hist],['STATUSY',days],['ZESPOLY',teamRows],['ZESPOLY_ID',groupRows],['STAN_SNAPSHOT',stanRows],['PROCESY_UKRYTE',[HIDDEN_PROCESS_HEADERS,...hiddenProcesses.map(name=>[name])]],['POTWIERDZENIA',[CONFIRM_HEADERS,...Object.entries(confirmations).sort().map(([key,at])=>[...key.split('|'),at])]],['WYKLUCZENIA',[EXCLUDED_HEADERS,...excludedHistory.map(key=>[key])]],['SZABLONY_ZESPOLOW',[TEMPLATE_HEADERS,...Object.entries(teamTemplates).flatMap(([name,people])=>(Array.isArray(people)?people:[]).map(login=>[name,login]))]],['SYNC_USUNIECIA',[TOMBSTONE_HEADERS,...tombstones.map(t=>[t.key,t.at])]],['INFO',[['MR_ROBOT_OBSADA_BAZA','2'],['FORMAT','Imported history and planned hours are distinct. Do not sum as verified work.'],['GENERATED',new Date().toISOString()]]]]){const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=data[0].map((_,i)=>({wch:i===5?28:20}));XLSX.utils.book_append_sheet(wb,ws,sheet);}return wb;}
 function readWorkbook(XLSX,wb){if(!wb.Sheets.PRZYDZIALY)throw Error('NO_LOCAL_ASSIGNMENTS_SHEET');const rows=XLSX.utils.sheet_to_json(wb.Sheets.PRZYDZIALY,{header:1,raw:false,defval:''});if(rows[0]?.slice(0,6).join('|')!==['DATA_ZMIANY','GRAFIK','GODZINA_OD','GODZINA_DO','LOGIN_TH','PROCES'].join('|'))throw Error('INVALID_LOCAL_DATABASE');const records=[];for(const row of rows.slice(1)){if(!norm(row[0]))continue;const day=norm(row[0]),shift=norm(row[1]),from=norm(row[2]),login=norm(row[4]),process=norm(row[5]);const slots=makeSlots(day,shift),slot=slots.find(s=>`${localDate(new Date(s.start))} ${s.from}`===from);const record={day,shift,slot:slot?.index,login,process,updated:norm(row[7])};if(!validRecord(record))throw Error('INVALID_LOCAL_RECORD');records.push(record);}const keys=new Set();for(const r of records){const key=[r.day,r.shift,r.slot,r.login].join('|');if(keys.has(key))throw Error('DUPLICATE_LOCAL_RECORD');keys.add(key);}return records;}
 function readDatabase(XLSX,wb){
  const records=readWorkbook(XLSX,wb);
@@ -228,6 +229,17 @@ function readDatabase(XLSX,wb){
  const history=lines('HISTORIA_IMPORTOWANA',HIST_HEADERS).map(r=>({date:norm(r[0]),login:norm(r[1]),process:norm(r[2]),hours:Number(String(r[3]).replace(',','.')),source:norm(r[4]),sourceType:norm(r[5])||'main',raw:norm(r[6])}));
  const statuses=lines('STATUSY',STATUS_HEADERS).map(r=>({date:norm(r[0]),login:norm(r[1]),status:norm(r[2]),source:norm(r[3])}));
  const shiftTeams={};for(const r of lines('ZESPOLY',TEAM_HEADERS)){const day=norm(r[0]),shift=norm(r[1]),login=norm(r[2]);if(!/^\d{4}-\d\d-\d\d$/.test(day)||!SHIFT_OPTIONS.some(x=>x[0]===shift)||!login)throw Error('INVALID_SHIFT_TEAM');const k=shiftKey(day,shift);if(!shiftTeams[k])shiftTeams[k]=[];if(!shiftTeams[k].includes(login))shiftTeams[k].push(login);}
+ const teamGroups=[];
+ const byId=new Map();
+ for(const row of lines('ZESPOLY_ID',TEAM_INSTANCE_HEADERS)){
+  const [id,day,shift,name,login]=row.map(norm);
+  if(!id||!/^\d{4}-\d\d-\d\d$/.test(day)||!SHIFT_OPTIONS.some(x=>x[0]===shift)||name.length>80)throw Error('INVALID_TEAM_INSTANCE');
+  let group=byId.get(id);
+  if(!group){group={id,day,shift,name,members:[]};byId.set(id,group);teamGroups.push(group);}
+  else if(group.day!==day||group.shift!==shift||group.name!==name)throw Error('INVALID_TEAM_INSTANCE_ID');
+  if(login&&!group.members.includes(login))group.members.push(login);
+ }
+ const owner=new Set();for(const group of teamGroups)for(const login of group.members){const key=shiftKey(group.day,group.shift)+'|'+login;if(owner.has(key))throw Error('DUPLICATE_TEAM_MEMBER');owner.add(key);}
  const stanRows=lines('STAN_SNAPSHOT',STAN_HEADERS);const stanIntervals=new Map();for(const r of stanRows){const label=norm(r[0]),login=norm(r[1]),process=norm(r[2]);if(!label||!login||!process)throw Error('INVALID_STAN_SNAPSHOT');if(!stanIntervals.has(label))stanIntervals.set(label,{label,people:[]});stanIntervals.get(label).people.push({login,process});}
  const hiddenProcesses=[...new Set(lines('PROCESY_UKRYTE',HIDDEN_PROCESS_HEADERS).map(r=>processKey(r[0])).filter(Boolean))];
  const confirmations={};for(const r of lines('POTWIERDZENIA',CONFIRM_HEADERS)){const [day,shift,at]=r.map(norm);if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!SHIFT_OPTIONS.some(x=>x[0]===shift)||!at||Number.isNaN(Date.parse(at)))throw Error('INVALID_SHIFT_CONFIRMATION');confirmations[shiftKey(day,shift)]=at;}
@@ -238,7 +250,7 @@ function readDatabase(XLSX,wb){
  const stan=stanRows.length?{updatedAt:norm(stanRows[0][3]),day:norm(stanRows[0][4]),shift:norm(stanRows[0][5]),intervals:[...stanIntervals.values()]}:null;
  if(history.some(r=>!/^\d{4}-\d\d-\d\d$/.test(r.date)||!r.login||!r.process||!(r.hours>0&&r.hours<=24)))throw Error('INVALID_HISTORICAL_RECORD');
  if(statuses.some(r=>!/^\d{4}-\d\d-\d\d$/.test(r.date)||!r.login||!r.status))throw Error('INVALID_STATUS_RECORD');
- return {records,history,statuses,shiftTeams,stan,hiddenProcesses,confirmations,excludedHistory,teamTemplates,tombstones};
+ return {records,history,statuses,shiftTeams,teamGroups,stan,hiddenProcesses,confirmations,excludedHistory,teamTemplates,tombstones};
 }
 function replaceImported(existing, incoming, sourceNames, keyFn){
  // Only replace employee/day cells actually present in the new workbook.
@@ -261,15 +273,68 @@ function create({reactive,computed,roster,source,sourceName,language}){
  function saveTomorrowDisplayPrefs(){
   try{root.localStorage?.setItem(TOMORROW_DISPLAY_KEY,JSON.stringify(Object.fromEntries(Object.keys(tomorrowDisplayDefaults).map(key=>[key,!!state[key]]))));}catch(_){/* Private mode or storage disabled: toggles still work for this session. */}
  }
- const state=reactive({day:localDate(),printDay:nextDate(),printShift:'all',printShowAbsent:false,...tomorrowDisplay,shift:'06-18',mode:false,records:[],selectedLogin:'',search:'',newProcess:'',from:0,to:1,folderName:'',busy:false,dirty:false,status:'',error:'',active:false,additionalProcesses:[],hiddenProcesses:[],historyWindow:'week',importedHistory:[],importedStatuses:[],importedSource:'',importedAt:'',unrecognized:0,stanSnapshot:null,stanDate:'',stanShift:'',showDatabase:false,staffFilter:'all',processFilter:'',processDropdownOpen:false,showAllProcesses:false,visibleWorkers:45,removingLogin:'',shiftTeams:{},teamTemplates:{},templateName:'',selectedTemplate:'',confirmations:{},excludedHistory:[],teamSearch:'',teamPicker:false,undoAvailable:false,undoLabel:'',lastExcelSync:'',lastBrowserSave:'',syncError:'',pendingChanges:0,tombstones:[],mergePreview:null,mergeChoices:{},mergeFileName:'',mergeBusy:false,mergeMessage:'',mergeFolderAccess:'unknown',stanChanges:[],stanReviewDay:'',stanReviewShift:'',stanNotice:'',actionLogin:'',actionPanel:'menu',processHighlight:'',actionSelected:[],actionType:'WOLNY',actionFrom:localDate(),actionTo:localDate(),actionHour:0,readonlyHourStamp:null,combinedView:true,extraTemplate:'',extraShift:'14-22',teamConflictPreview:null,teamConflictChoices:{},teamSetupOpen:false,teamSetupMode:'saved',teamSetupTemplate:'',teamSetupShift:'14-22',teamSetupName:'',teamRosterOpen:false,dayTeamMenu:'',processMenuLogin:'',dayTeamScheduleOpen:false,dayTeamTargetShift:'',dayTeamNewShift:'',dayTeamDropConfirm:false,templateManagerOpen:false,templateDraftName:'',templateDraftMembers:[],templateDraftSearch:'',templateDraftError:'',otherDepartmentProcesses:readOtherDepartmentSelection(),functionalProcesses:readFunctionalProcessSelection(),otherDepartmentSettingsOpen:false,departmentDragProcess:"",departmentDragOver:""});
+ const state=reactive({day:localDate(),printDay:nextDate(),printShift:'all',printShowAbsent:false,...tomorrowDisplay,shift:'06-18',mode:false,records:[],selectedLogin:'',search:'',newProcess:'',from:0,to:1,folderName:'',busy:false,dirty:false,status:'',error:'',active:false,additionalProcesses:[],hiddenProcesses:[],historyWindow:'week',importedHistory:[],importedStatuses:[],importedSource:'',importedAt:'',unrecognized:0,stanSnapshot:null,stanDate:'',stanShift:'',showDatabase:false,staffFilter:'all',processFilter:'',processDropdownOpen:false,showAllProcesses:false,visibleWorkers:45,removingLogin:'',shiftTeams:{},teamGroups:[],activeTeamId:'',teamTemplates:{},templateName:'',selectedTemplate:'',confirmations:{},excludedHistory:[],teamSearch:'',teamPicker:false,undoAvailable:false,undoLabel:'',lastExcelSync:'',lastBrowserSave:'',syncError:'',pendingChanges:0,tombstones:[],mergePreview:null,mergeChoices:{},mergeFileName:'',mergeBusy:false,mergeMessage:'',mergeFolderAccess:'unknown',stanChanges:[],stanReviewDay:'',stanReviewShift:'',stanNotice:'',actionLogin:'',actionPanel:'menu',processHighlight:'',actionSelected:[],actionType:'WOLNY',actionFrom:localDate(),actionTo:localDate(),actionHour:0,readonlyHourStamp:null,combinedView:true,extraTemplate:'',extraShift:'14-22',teamConflictPreview:null,teamConflictChoices:{},teamSetupOpen:false,teamSetupMode:'saved',teamSetupTemplate:'',teamSetupShift:'14-22',teamSetupName:'',teamRosterOpen:false,dayTeamMenu:'',processMenuLogin:'',dayTeamScheduleOpen:false,dayTeamTargetShift:'',dayTeamNewShift:'',dayTeamDropConfirm:false,templateManagerOpen:false,templateDraftName:'',templateDraftMembers:[],templateDraftSearch:'',templateDraftError:'',otherDepartmentProcesses:readOtherDepartmentSelection(),functionalProcesses:readFunctionalProcessSelection(),otherDepartmentSettingsOpen:false,departmentDragProcess:"",departmentDragOver:""});
+
+ // Team instance identity is independent from working hours. Legacy ZESPOLY remains
+ // the union of memberships per day/schedule for backwards-compatible assignments.
+ function groupsForDay(day){
+  const groups=state.teamGroups.map(g=>({...g,members:[...(g.members||[])]})).filter(g=>g.day===day);
+  for(const [key,roster] of Object.entries(state.shiftTeams)){
+   const sep=key.lastIndexOf('|');if(sep<0||key.slice(0,sep)!==day)continue;
+   const shift=key.slice(sep+1),covered=new Set(groups.filter(g=>g.shift===shift).flatMap(g=>g.members));
+   const unclaimed=(roster||[]).filter(login=>!covered.has(login));
+   if(unclaimed.length)groups.push({id:'legacy:'+key,day,shift,name:'',members:unclaimed});
+  }
+  for(const r of state.records){if(r.day!==day)continue;
+   if(!groups.some(g=>g.shift===r.shift&&g.members.includes(r.login))){
+    const id='legacy:'+shiftKey(day,r.shift);
+    let g=groups.find(g=>g.id===id);
+    if(!g){g={id,day,shift:r.shift,name:'',members:[]};groups.push(g);}
+    if(!g.members.includes(r.login))g.members.push(r.login);
+   }
+  }
+  for(const g of groups){
+   if(g.name||!g.id.startsWith('legacy:'))continue;
+   const templ=Object.entries(state.teamTemplates).find(([name,people])=>
+    Array.isArray(people)&&people.length===g.members.length&&people.every(login=>g.members.includes(login)));
+   if(templ)g.name=templ[0];
+  }
+  return groups;
+ }
+ function materializeGroups(day){
+  const known=new Set(state.teamGroups.map(g=>g.id));
+  for(const group of groupsForDay(day))if(!known.has(group.id)){
+   state.teamGroups.push({...group,members:[...group.members]});known.add(group.id);
+  }
+ }
+ function getActiveGroup(){return groupsForDay(state.day).find(g=>g.id===state.activeTeamId)||groupsForDay(state.day).find(g=>g.shift===state.shift)||null;}
+ function selectGroup(id){const g=groupsForDay(state.day).find(t=>t.id===id);if(!g)return false;state.activeTeamId=g.id;state.shift=g.shift;return true;}
+ function updateGroupMembers(id,members){
+  materializeGroups(state.day);
+  const normalized=[...new Set(members.map(norm).filter(Boolean))];
+  state.teamGroups=state.teamGroups.map(g=>g.id===id?{...g,members:normalized}:g);
+  const group=state.teamGroups.find(g=>g.id===id);if(!group)return;
+  const key=shiftKey(group.day,group.shift);
+  state.shiftTeams={...state.shiftTeams,[key]:[...new Set(state.teamGroups.filter(g=>g.day===group.day&&g.shift===group.shift).flatMap(g=>g.members))]};
+ }
+ function newGroupId(){return 'team-'+(root.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12));}
+ function makeGroup(day,shift,name,members){
+  materializeGroups(day);
+  const group={id:newGroupId(),day,shift,name:norm(name).slice(0,80),members:[...new Set(members.map(norm).filter(Boolean))]};
+  state.teamGroups=[...state.teamGroups,group];
+  const key=shiftKey(day,shift);
+  state.shiftTeams={...state.shiftTeams,[key]:[...new Set([...(state.shiftTeams[key]||[]),...group.members])]};
+  state.activeTeamId=group.id;
+  return group;
+ }
  let folderHandle=null,writing=false,queued=false,lastExportHash=null,undoSnapshot=null,revision=0,exportRevision=0,lastSavedRecords=[];
- const fingerprint=(records,history=[],statuses=[],teams={},stan=null,hiddenProcesses=[],confirmations={},excludedHistory=[],teamTemplates={},tombstones=[])=>JSON.stringify({tombstones:tombstones.map(t=>[t.key,t.at]).sort((a,b)=>a[0].localeCompare(b[0])),excludedHistory:[...excludedHistory].sort(),...(Object.keys(confirmations).length?{confirmations:Object.entries(confirmations).sort((a,b)=>a[0].localeCompare(b[0]))}:{}),stan:stan?{updatedAt:stan.updatedAt,...(stan.day?{day:stan.day,shift:stan.shift}:{}),intervals:stan.intervals.map(iv=>[iv.label,(iv.people||[]).map(p=>[p.login,p.process])])}:null,teams:Object.entries(teams).map(([k,v])=>[k,[...v].sort()]).sort((a,b)=>a[0].localeCompare(b[0])),records:records.map(r=>[r.day,r.shift,r.slot,r.login,r.process]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),history:history.map(r=>[r.date,r.login,r.process,r.hours,r.source,r.sourceType]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),statuses:statuses.map(r=>[r.date,r.login,r.status,r.source]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),...(hiddenProcesses.length?{hiddenProcesses:[...hiddenProcesses].sort()}: {}),...(Object.keys(teamTemplates).length?{teamTemplates:Object.entries(teamTemplates).map(([k,v])=>[k,[...v].sort()]).sort((a,b)=>a[0].localeCompare(b[0]))}: {})});
+ const fingerprint=(records,history=[],statuses=[],teams={},stan=null,hiddenProcesses=[],confirmations={},excludedHistory=[],teamTemplates={},tombstones=[],teamGroups=[])=>JSON.stringify({tombstones:tombstones.map(t=>[t.key,t.at]).sort((a,b)=>a[0].localeCompare(b[0])),excludedHistory:[...excludedHistory].sort(),...(Object.keys(confirmations).length?{confirmations:Object.entries(confirmations).sort((a,b)=>a[0].localeCompare(b[0]))}:{}),stan:stan?{updatedAt:stan.updatedAt,...(stan.day?{day:stan.day,shift:stan.shift}:{}),intervals:stan.intervals.map(iv=>[iv.label,(iv.people||[]).map(p=>[p.login,p.process])])}:null,teams:Object.entries(teams).map(([k,v])=>[k,[...v].sort()]).sort((a,b)=>a[0].localeCompare(b[0])),records:records.map(r=>[r.day,r.shift,r.slot,r.login,r.process]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),history:history.map(r=>[r.date,r.login,r.process,r.hours,r.source,r.sourceType]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),statuses:statuses.map(r=>[r.date,r.login,r.status,r.source]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),...(hiddenProcesses.length?{hiddenProcesses:[...hiddenProcesses].sort()}: {}),...(Object.keys(teamTemplates).length?{teamTemplates:Object.entries(teamTemplates).map(([k,v])=>[k,[...v].sort()]).sort((a,b)=>a[0].localeCompare(b[0]))}: {}),...(teamGroups.length?{teamGroups:teamGroups.map(g=>[g.id,g.day,g.shift,g.name,[...g.members].sort()]).sort((a,b)=>a[0].localeCompare(b[0]))}: {})});
  // Compare what actually survives XLSX serialization, not the live STAN model.
  // STAN_SNAPSHOT stores rows only for intervals with people, so empty hourly
  // intervals cannot be expected to reappear after reading the workbook.
- const persistedFingerprint=(XLSX,records,history=[],statuses=[],teams={},stan=null,hiddenProcesses=[],confirmations={},excludedHistory=[],teamTemplates={},tombstones=[])=>{
-  const model=readDatabase(XLSX,buildWorkbook(XLSX,records,history,statuses,teams,stan,hiddenProcesses,confirmations,excludedHistory,teamTemplates,tombstones));
-  return fingerprint(model.records,model.history,model.statuses,model.shiftTeams,model.stan,model.hiddenProcesses,model.confirmations,model.excludedHistory,model.teamTemplates,model.tombstones);
+ const persistedFingerprint=(XLSX,records,history=[],statuses=[],teams={},stan=null,hiddenProcesses=[],confirmations={},excludedHistory=[],teamTemplates={},tombstones=[],teamGroups=[])=>{
+  const model=readDatabase(XLSX,buildWorkbook(XLSX,records,history,statuses,teams,stan,hiddenProcesses,confirmations,excludedHistory,teamTemplates,tombstones,teamGroups));
+  return fingerprint(model.records,model.history,model.statuses,model.shiftTeams,model.stan,model.hiddenProcesses,model.confirmations,model.excludedHistory,model.teamTemplates,model.tombstones,model.teamGroups);
  };
  const legacyFingerprint=records=>JSON.stringify(records.map(r=>[r.day,r.shift,r.slot,r.login,r.process]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))));
  const shifts=SHIFT_OPTIONS.map(([value,start,end])=>({value,label:start+'–'+end}));
@@ -287,20 +352,15 @@ function create({reactive,computed,roster,source,sourceName,language}){
  const tomorrowPlan=computed(()=>{
   const day=state.printDay;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return {day,teams:[],absentPeople:[],total:0,assigned:0,missing:0};
-  const candidates=new Set();
-  for(const key of Object.keys(state.shiftTeams)){
-   const separator=key.lastIndexOf('|');
-   if(separator>0&&key.slice(0,separator)===day)candidates.add(key.slice(separator+1));
-  }
-  for(const r of state.records)if(r.day===day)candidates.add(r.shift);
   const selected=state.printShift;
   const teams=[];
-  for(const sh of shifts){
-   if(!candidates.has(sh.value)||(selected!=='all'&&selected!==sh.value))continue;
-   const shift=sh.value, slots=makeSlots(day,shift);
-   const members=[...new Set([...(state.shiftTeams[shiftKey(day,shift)]||[]),...state.records.filter(r=>r.day===day&&r.shift===shift).map(r=>r.login)])].sort((a,b)=>a.localeCompare(b));
+  for(const group of groupsForDay(day)){
+   if(selected!=='all'&&selected!==group.shift)continue;
+   const shift=group.shift,sh=shifts.find(x=>x.value===shift);
+   if(!sh)continue;
+   const slots=makeSlots(day,shift);
+   const members=[...group.members].sort((a,b)=>a.localeCompare(b));
    if(!members.length)continue;
-   const template=Object.entries(state.teamTemplates).find(([name,users])=>Array.isArray(users)&&users.length===members.length&&users.every(login=>members.includes(login)));
    const people=[];
    for(const login of members){
     const statuses=state.importedStatuses.filter(r=>r.source===ABSENCE_SOURCE&&r.date===day&&r.login===login).map(r=>r.status);
@@ -322,7 +382,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
     // Full-day leave is displayed in a separate block, never as a working shift.
     if(!ABSENCE_TYPES.has(status))people.push(row);
    }
-   teams.push({shift,label:sh.label,name:template?.[0]||sh.label,people,total:members.length,assigned:people.filter(p=>p.parts.length).length});
+   teams.push({id:group.id,shift,label:sh.label,name:group.name||sh.label,people,total:members.length,assigned:people.filter(p=>p.parts.length).length});
   }
   const known=new Set(teams.flatMap(t=>t.people.map(p=>p.login)));
   const absentMap=new Map();
@@ -372,7 +432,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   for(const team of report.teams)for(const person of team.people){
    let worker=people.get(person.login);
    if(!worker){worker={login:person.login,teams:[],processes:[],absent:false,status:''};people.set(person.login,worker);}
-   if(!worker.teams.some(x=>x.shift===team.shift))worker.teams.push({shift:team.shift,label:team.name});
+   if(!worker.teams.some(x=>x.id===team.id))worker.teams.push({id:team.id,shift:team.shift,label:team.name});
    for(const p of person.parts){const name=p.key==='EARLY_EXIT'?'Wcześniejsze wyjście':p.key;if(name&&!worker.processes.includes(name))worker.processes.push(name);}
    if(state.printShowAbsent)for(const a of person.absences){const name=a.key==='EARLY_EXIT'?'Wcześniejsze wyjście':a.key;if(name&&!worker.processes.includes(name))worker.processes.push(name);}
   }
@@ -382,7 +442,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
  });
  const exportVisiblePeople=computed(()=>{
   const q=state.exportSearch.trim().toLocaleLowerCase(),team=state.exportTeam;
-  return exportCandidates.value.workers.filter(p=>(team==='all'||p.teams.some(t=>t.shift===team))&&(!q||p.login.toLocaleLowerCase().includes(q)||p.processes.some(x=>x.toLocaleLowerCase().includes(q))||p.teams.some(t=>t.label.toLocaleLowerCase().includes(q))));
+  return exportCandidates.value.workers.filter(p=>(team==='all'||p.teams.some(t=>t.id===team))&&(!q||p.login.toLocaleLowerCase().includes(q)||p.processes.some(x=>x.toLocaleLowerCase().includes(q))||p.teams.some(t=>t.label.toLocaleLowerCase().includes(q))));
  });
  const exportVisibleAbsent=computed(()=>{
   const q=state.exportSearch.trim().toLocaleLowerCase();
@@ -565,13 +625,10 @@ function create({reactive,computed,roster,source,sourceName,language}){
   return true;
  }
 
- const dayTeams=computed(()=>shifts.filter(s=>{
-  const key=shiftKey(state.day,s.value);
-  return (state.shiftTeams[key]||[]).length>0||state.records.some(r=>r.day===state.day&&r.shift===s.value);
- }).map(s=>{const members=[...new Set([...(state.shiftTeams[shiftKey(state.day,s.value)]||[]),...state.records.filter(r=>r.day===state.day&&r.shift===s.value).map(r=>r.login)])];
-  const template=Object.entries(state.teamTemplates).find(([name,users])=>Array.isArray(users)&&users.length===members.length&&users.every(login=>members.includes(login)));
-  return {...s,count:members.length,name:template?.[0]||''};
- }));
+ const dayTeams=computed(()=>groupsForDay(state.day).map(group=>{
+  const shift=shifts.find(s=>s.value===group.shift);
+  return {...shift,...group,value:group.shift,count:group.members.length,label:shift?.label||group.shift};
+ }).sort((a,b)=>shifts.findIndex(s=>s.value===a.shift)-shifts.findIndex(s=>s.value===b.shift)||a.name.localeCompare(b.name)));
  function chooseTemplateForManagement(){
   const name=state.selectedTemplate;
   state.templateDraftName=name||'';
@@ -607,29 +664,33 @@ function create({reactive,computed,roster,source,sourceName,language}){
   await save();return state.status!=='BROWSER_SAVE_FAILED';
  }
 
- function selectDayShift(code){
+ function selectDayShift(code,groupId=null){
   if(!SHIFT_OPTIONS.some(s=>s[0]===code))return false;
+  state.activeTeamId=groupId||groupsForDay(state.day).find(g=>g.shift===code)?.id||'';
   state.shift=code;state.from=0;state.to=1;state.selectedLogin='';state.staffFilter='all';state.visibleWorkers=45;
   return true;
  }
- function openDayTeamRoster(code){
-  if(!dayTeams.value.some(item=>item.value===code))return false;
-  selectDayShift(code);state.dayTeamMenu='';state.dayTeamScheduleOpen=false;state.teamRosterOpen=true;state.teamPicker=false;state.teamSearch='';state.error='';return true;
+ function openDayTeamRoster(id){
+  const group=dayTeams.value.find(item=>item.id===id);if(!group)return false;
+  selectDayShift(group.shift,group.id);state.dayTeamMenu='';state.dayTeamScheduleOpen=false;state.teamRosterOpen=true;state.teamPicker=false;state.teamSearch='';state.error='';return true;
  }
- function openDayTeamSchedule(code){
-  if(!dayTeams.value.some(item=>item.value===code))return false;
+ function openDayTeamSchedule(id){
+  const group=dayTeams.value.find(item=>item.id===id);if(!group)return false;
+  selectDayShift(group.shift,group.id);const code=group.shift;
   state.dayTeamTargetShift=code;state.dayTeamNewShift=code;state.dayTeamDropConfirm=false;state.dayTeamMenu='';state.teamRosterOpen=false;state.dayTeamScheduleOpen=true;state.error='';return true;
  }
  function closeDayTeamEditor(){state.teamRosterOpen=false;state.dayTeamScheduleOpen=false;state.dayTeamDropConfirm=false;state.teamPicker=false;state.teamSearch='';state.error='';}
  const dayTeamSchedulePreview=computed(()=>{
   const old=state.dayTeamTargetShift,next=state.dayTeamNewShift;
   if(!old||!next||old===next)return null;
+  if(groupsForDay(state.day).filter(g=>g.shift===old).length>1)return {error:'TEAM_SHARED_SHIFT_SCHEDULE'};
   return scheduleChangePlan(state.day,old,next,state.records,clock.now);
  });
  async function changeDayTeamSchedule(){
   const old=state.dayTeamTargetShift,next=state.dayTeamNewShift;
   if(!SHIFT_OPTIONS.some(s=>s[0]===old)||!SHIFT_OPTIONS.some(s=>s[0]===next))return false;
   if(old===next){closeDayTeamEditor();return true;}
+  if(groupsForDay(state.day).filter(g=>g.shift===old).length>1){state.error='TEAM_SHARED_SHIFT_SCHEDULE';return false;}
   const source=shiftKey(state.day,old),destination=shiftKey(state.day,next);
   const members=state.shiftTeams[source]||[];
   if(!members.length)return false;
@@ -657,7 +718,8 @@ function create({reactive,computed,roster,source,sourceName,language}){
    if(!nextSlotStarts.has(hour)){state.error='TEAM_SCHEDULE_STATUS_CONFLICT';return false;}
    changedStatus.push(status);
   }
-  snapshot('change-day-team-schedule');
+  materializeGroups(state.day);snapshot('change-day-team-schedule');
+  state.teamGroups=state.teamGroups.map(g=>g.id===state.activeTeamId?{...g,shift:next}:g);
   const updated={...state.shiftTeams};delete updated[source];updated[destination]=[...members];state.shiftTeams=updated;
   state.records=[...state.records.filter(r=>!(r.day===state.day&&r.shift===old)),...preview.retained];
   if(changedStatus.length){
@@ -686,14 +748,20 @@ function create({reactive,computed,roster,source,sourceName,language}){
   state.from=index;state.to=index+1;return true;
  }
  const selectedSlot=computed(()=>slots.value[state.from]||slots.value[0]||null);
- const current=computed(()=>state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&r.slot===state.from));
+ const current=computed(()=>state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&r.slot===state.from&&(
+  groupsForDay(state.day).filter(g=>g.shift===state.shift).length<2||getActiveGroup()?.members.includes(r.login))));
  const teamKey=computed(()=>shiftKey(state.day,state.shift));
  const combinedAtHour=computed(()=>{
   const raw=simultaneousAssignments(state.records,state.day,state.shift,state.from);
   const stamp=selectedSlot.value?.start;
   return {...raw,people:raw.people.filter(r=>!isWorkerAbsentAt(r.login,r.day,r.shift,stamp))};
  });
- const displayedAssignments=computed(()=>state.combinedView?combinedAtHour.value.people:current.value);
+ const displayedAssignments=computed(()=>{
+  const rows=state.combinedView?combinedAtHour.value.people:current.value;
+  if(groupsForDay(state.day).filter(g=>g.shift===state.shift).length<2)return rows;
+  const active=new Set(team.value);
+  return rows.filter(r=>r.day!==state.day||r.shift!==state.shift||active.has(r.login));
+ });
  const combinedConflicts=computed(()=>state.combinedView?combinedAtHour.value.conflicts:[]);
  const foreignCount=computed(()=>displayedAssignments.value.filter(r=>r.day!==state.day||r.shift!==state.shift).length);
  const combinedScheduled=computed(()=>{
@@ -743,7 +811,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
  // Automatic time-based classification is descriptive, not evidence of actual work.
  // A past assignment stays editable; changes are immediately reflected in the totals.
  function canEditShift(){return true;}
- const team=computed(()=>[...new Set([...(state.shiftTeams[teamKey.value]||[]),...state.records.filter(r=>r.day===state.day&&r.shift===state.shift).map(r=>r.login)])].sort((a,b)=>a.localeCompare(b)));
+ const team=computed(()=>{const group=getActiveGroup();return group?[...group.members].sort((a,b)=>a.localeCompare(b)):[];});
  const localAbsence=(login,day=state.day)=>state.importedStatuses.find(r=>r.source===ABSENCE_SOURCE&&r.date===day&&r.login===login&&ABSENCE_TYPES.has(r.status))?.status||'';
  const earlyExit=(login,day=state.day)=>state.importedStatuses.find(r=>r.source===ABSENCE_SOURCE&&r.date===day&&r.login===login&&r.status.startsWith(EARLY_EXIT_PREFIX))?.status.slice(EARLY_EXIT_PREFIX.length).split('~')[0]||'';
  const lateArrival=(login,day=state.day,shift=state.shift)=>{
@@ -768,7 +836,12 @@ function create({reactive,computed,roster,source,sourceName,language}){
  const workerNames=computed(()=>new Map((roster()||[]).map(p=>[p.id,String(p.name||'').toLowerCase()])));
  // The sidebar follows the real shared hour, not only the selected schedule.
  // Each person retains their own day/shift so edits never land on another team's hours.
- const staffEntries=computed(()=>state.combinedView?combinedScheduled.value:team.value.map(login=>({login,day:state.day,shift:state.shift})));
+ const staffEntries=computed(()=>{
+  if(!state.combinedView)return team.value.map(login=>({login,day:state.day,shift:state.shift}));
+  if(groupsForDay(state.day).filter(g=>g.shift===state.shift).length<2)return combinedScheduled.value;
+  const included=new Set(team.value);
+  return combinedScheduled.value.filter(p=>p.day!==state.day||p.shift!==state.shift||included.has(p.login));
+ });
  const staffAssigned=computed(()=>new Set(displayedAssignments.value.map(r=>r.login)));
  const listedStaffEntries=computed(()=>{
   const query=state.search.toLowerCase().trim(),assigned=state.combinedView?staffAssigned.value:teamAssigned.value;
@@ -924,8 +997,8 @@ function create({reactive,computed,roster,source,sourceName,language}){
  const days=computed(()=>[...new Set(state.records.map(r=>r.day))].sort().reverse());
  const historyRows=computed(()=>{const days=state.historyWindow==='week'?7:state.historyWindow==='month'?31:366;const limit=Date.parse(state.day+'T00:00:00')-(days-1)*86400000;const rows=state.records.filter(r=>new Date(r.day+'T00:00:00').getTime()>=limit);const groups=new Map();for(const r of rows){const key=[r.day,r.login,r.process].join('|');if(!groups.has(key))groups.set(key,{day:r.day,login:r.login,process:r.process,hours:0});groups.get(key).hours++;}return [...groups.values()].sort((a,b)=>b.day.localeCompare(a.day)||a.login.localeCompare(b.login));});
  function selectLogin(login){state.selectedLogin=norm(login);}
- function snapshot(label){undoSnapshot={selectedTemplate:state.selectedTemplate,templateName:state.templateName,teamTemplates:JSON.parse(JSON.stringify(state.teamTemplates)),records:JSON.parse(JSON.stringify(state.records)),shiftTeams:JSON.parse(JSON.stringify(state.shiftTeams)),additionalProcesses:[...state.additionalProcesses],hiddenProcesses:[...state.hiddenProcesses],importedStatuses:JSON.parse(JSON.stringify(state.importedStatuses)),confirmations:JSON.parse(JSON.stringify(state.confirmations))};state.undoAvailable=true;state.undoLabel=label;}
- function restoreUndo(){if(!canEditShift()||!undoSnapshot)return false;const prior=undoSnapshot;undoSnapshot=null;state.undoAvailable=false;state.records=prior.records;state.teamTemplates=prior.teamTemplates;state.selectedTemplate=prior.selectedTemplate;state.templateName=prior.templateName;state.shiftTeams=prior.shiftTeams;state.additionalProcesses=prior.additionalProcesses;state.hiddenProcesses=prior.hiddenProcesses;state.importedStatuses=prior.importedStatuses;state.confirmations=prior.confirmations;save();return true;}
+ function snapshot(label){undoSnapshot={selectedTemplate:state.selectedTemplate,templateName:state.templateName,teamTemplates:JSON.parse(JSON.stringify(state.teamTemplates)),teamGroups:JSON.parse(JSON.stringify(state.teamGroups)),activeTeamId:state.activeTeamId,records:JSON.parse(JSON.stringify(state.records)),shiftTeams:JSON.parse(JSON.stringify(state.shiftTeams)),additionalProcesses:[...state.additionalProcesses],hiddenProcesses:[...state.hiddenProcesses],importedStatuses:JSON.parse(JSON.stringify(state.importedStatuses)),confirmations:JSON.parse(JSON.stringify(state.confirmations))};state.undoAvailable=true;state.undoLabel=label;}
+ function restoreUndo(){if(!canEditShift()||!undoSnapshot)return false;const prior=undoSnapshot;undoSnapshot=null;state.undoAvailable=false;state.records=prior.records;state.teamTemplates=prior.teamTemplates;state.selectedTemplate=prior.selectedTemplate;state.templateName=prior.templateName;state.shiftTeams=prior.shiftTeams;state.teamGroups=prior.teamGroups||[];state.activeTeamId=prior.activeTeamId||'';state.additionalProcesses=prior.additionalProcesses;state.hiddenProcesses=prior.hiddenProcesses;state.importedStatuses=prior.importedStatuses;state.confirmations=prior.confirmations;save();return true;}
  async function save(){
   const before=new Map(lastSavedRecords.map(r=>[[r.day,r.shift,r.slot,r.login].join('|'),r]));
   const after=new Map(state.records.map(r=>[[r.day,r.shift,r.slot,r.login].join('|'),r]));
@@ -934,7 +1007,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   for(const k of before.keys())if(!after.has(k))removed.set(k,{key:k,at:now});
   for(const [k,r] of after)if(removed.has(k)&&Date.parse(r.updated||0)>=Date.parse(removed.get(k).at))removed.delete(k);
   state.tombstones=[...removed.values()];
-  revision++;state.dirty=true;state.pendingChanges++;state.status='LOCAL_SAVING';try{await put('records',JSON.parse(JSON.stringify({records:state.records,additionalProcesses:state.additionalProcesses,hiddenProcesses:state.hiddenProcesses,confirmations:state.confirmations,excludedHistory:state.excludedHistory,importedHistory:state.importedHistory,importedStatuses:state.importedStatuses,importedSource:state.importedSource,importedAt:state.importedAt,unrecognized:state.unrecognized,shiftTeams:state.shiftTeams,teamTemplates:state.teamTemplates,tombstones:state.tombstones,stanSnapshot:state.stanSnapshot})));state.lastBrowserSave=new Date().toISOString();await put('lastBrowserSave',state.lastBrowserSave);lastSavedRecords=JSON.parse(JSON.stringify(state.records));state.status='LOCAL_SAVED_NOT_EXPORTED';await syncIfAllowed();}catch(err){state.error=err.message||String(err);state.status='BROWSER_SAVE_FAILED';}}
+  revision++;state.dirty=true;state.pendingChanges++;state.status='LOCAL_SAVING';try{await put('records',JSON.parse(JSON.stringify({records:state.records,additionalProcesses:state.additionalProcesses,hiddenProcesses:state.hiddenProcesses,confirmations:state.confirmations,excludedHistory:state.excludedHistory,importedHistory:state.importedHistory,importedStatuses:state.importedStatuses,importedSource:state.importedSource,importedAt:state.importedAt,unrecognized:state.unrecognized,shiftTeams:state.shiftTeams,teamGroups:state.teamGroups,teamTemplates:state.teamTemplates,tombstones:state.tombstones,stanSnapshot:state.stanSnapshot})));state.lastBrowserSave=new Date().toISOString();await put('lastBrowserSave',state.lastBrowserSave);lastSavedRecords=JSON.parse(JSON.stringify(state.records));state.status='LOCAL_SAVED_NOT_EXPORTED';await syncIfAllowed();}catch(err){state.error=err.message||String(err);state.status='BROWSER_SAVE_FAILED';}}
  const templateNames=computed(()=>Object.keys(state.teamTemplates).sort((a,b)=>a.localeCompare(b,'pl')));
  function selectedWorkerProcess(login){return current.value.find(r=>r.login===login)?.process||'';}
  async function saveTeamTemplate(){const name=norm(state.templateName).replace(/\s+/g,' ');if(!name||name.length>80||!team.value.length)return false;
@@ -949,13 +1022,15 @@ function create({reactive,computed,roster,source,sourceName,language}){
   if(!Array.isArray(members)||!members.length)return false;
   const next=[...new Set(members.map(norm).filter(Boolean))];
   const keep=new Set(next);
-  const removed=state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&!keep.has(r.login));
+  const oldRoster=new Set(team.value);const removed=state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&oldRoster.has(r.login)&&!keep.has(r.login));
   if(removed.length&&typeof root.confirm==='function'&&!root.confirm({pl:'Zmiana zespołu usunie przydziały pracowników, których nie ma w nowym szablonie, tylko dla tej zmiany. Kontynuować?',ru:'Смена команды удалит назначения сотрудников, которых нет в новом шаблоне, только для этой смены. Продолжить?',en:'Switching teams will remove this shift’s assignments for workers missing from the new template. Continue?',uk:'Зміна команди видалить призначення працівників поза новим шаблоном лише для цієї зміни. Продовжити?'}[language?.()]||'Replace shift team?')){
    state.selectedTemplate='';state.templateName='';return false;
   }
   snapshot('switch-template');
-  state.shiftTeams={...state.shiftTeams,[teamKey.value]:next};
-  if(removed.length)state.records=state.records.filter(r=>r.day!==state.day||r.shift!==state.shift||keep.has(r.login));
+  if(!getActiveGroup())return false;
+  updateGroupMembers(getActiveGroup().id,next);
+  const otherMembers=new Set(groupsForDay(state.day).filter(g=>g.id!==state.activeTeamId&&g.shift===state.shift).flatMap(g=>g.members));
+  if(removed.length)state.records=state.records.filter(r=>r.day!==state.day||r.shift!==state.shift||keep.has(r.login)||otherMembers.has(r.login));
   if(state.selectedLogin&&!keep.has(state.selectedLogin))state.selectedLogin='';
   state.templateName=state.selectedTemplate;state.staffFilter='all';state.visibleWorkers=45;
   await save();return state.status!=='BROWSER_SAVE_FAILED';
@@ -980,7 +1055,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
    const sourceSlots=makeSlots(sourceDay,sourceShift);
    const shared=sourceSlots.filter(slot=>times.has(slot.start));
    if(!shared.length)return;
-   noteOverlap(sourceDay,sourceShift);
+   if(sourceDay!==day||sourceShift!==shift)noteOverlap(sourceDay,sourceShift);
    const hasAssignments=state.records.some(r=>r.day===sourceDay&&r.shift===sourceShift&&r.login===login);
    const canMove=kind==='roster'&&sourceSlots[0]?.start>now&&!hasAssignments;
    const date=shared[0].from+(sourceDay!==day?' · '+sourceDay:'');
@@ -989,12 +1064,13 @@ function create({reactive,computed,roster,source,sourceName,language}){
    if(!issues.get(login).some(x=>x.day===sourceDay&&x.shift===sourceShift))issues.get(login).push({day:sourceDay,shift:sourceShift,period,kind,canMove,why:hasAssignments?'assigned':sourceSlots[0]?.start<=now?'started':kind==='record'?'assigned':''});
   };
   for(const [key,people] of Object.entries(state.shiftTeams)){
-   if(key===targetKey||!Array.isArray(people))continue;
+   if(!Array.isArray(people))continue;
    const i=key.lastIndexOf('|');if(i<0)continue;
    const oldDay=key.slice(0,i),oldShift=key.slice(i+1);
    // A schedule overlap needs review even when stored team memberships
    // currently contain no matching logins. Never add the second team silently.
-   if(!people.length||!noteOverlap(oldDay,oldShift))continue;
+   if(!people.length||!makeSlots(oldDay,oldShift).some(slot=>times.has(slot.start)))continue;
+   if(key!==targetKey)noteOverlap(oldDay,oldShift);
    const existing=new Set(people.map(norm));
    for(const login of names)if(existing.has(login))add(login,oldDay,oldShift,'roster');
   }
@@ -1020,17 +1096,22 @@ function create({reactive,computed,roster,source,sourceName,language}){
     if(!updated[oldKey].length)delete updated[oldKey];
    }
   }
-  const next=[...new Set([...(updated[key]||[]),...members])];
-  if(next.length===(state.shiftTeams[key]||[]).length){cancelTeamConflicts();state.error='TEAM_CONFLICT_NO_MEMBERS';return false;}
-  snapshot('parallel-team');updated[key]=next;state.shiftTeams=updated;
+  if(!members.length){cancelTeamConflicts();state.error='TEAM_CONFLICT_NO_MEMBERS';return false;}
+  materializeGroups(preview.day);snapshot('parallel-team');
+  for(const conflict of preview.conflicts){
+   if(choices[conflict.login]!=='move'||!conflict.canMove)continue;
+   for(const source of conflict.sources)state.teamGroups=state.teamGroups.map(g=>
+    g.day===source.day&&g.shift===source.shift?{...g,members:g.members.filter(x=>x!==conflict.login)}:g);
+  }
+  state.shiftTeams=updated;
+  const group=makeGroup(preview.day,preview.shift,preview.template,members);
+  state.activeTeamId=group.id;
   state.error='';state.combinedView=true;cancelTeamConflicts();await save();return state.status!=='BROWSER_SAVE_FAILED';
  }
  // If a team has conflicting members, let the user decide per person before editing anything.
  async function addParallelTeam(){
   const preview=inspectParallelTeam(state.extraTemplate,state.day,state.extraShift);
   if(!preview)return false;
-  const key=shiftKey(preview.day,preview.shift);
-  if(state.records.some(r=>r.day===preview.day&&r.shift===preview.shift)|| (state.shiftTeams[key]||[]).length){state.error='TEAM_SHIFT_EXISTS';return false;}
    if(preview.conflicts.length||preview.overlapShifts.length){
     state.teamConflictPreview=preview;
    state.teamConflictChoices=Object.fromEntries(preview.conflicts.map(x=>[x.login,'keep']));
@@ -1046,47 +1127,43 @@ function create({reactive,computed,roster,source,sourceName,language}){
   if(!latest||latest.all.join('|')!==prev.all.join('|')||sourceSignature(latest)!==sourceSignature(prev)){
    cancelTeamConflicts();state.error='TEAM_CONFLICT_CHANGED';return false;
   }
-  if((state.shiftTeams[shiftKey(prev.day,prev.shift)]||[]).length||state.records.some(r=>r.day===prev.day&&r.shift===prev.shift)){cancelTeamConflicts();state.error='TEAM_SHIFT_EXISTS';return false;}
   const result=await commitParallelTeam(latest,state.teamConflictChoices);
-  if(result){selectDayShift(latest.shift);state.teamSetupOpen=false;}
+  if(result){selectDayShift(latest.shift,state.activeTeamId);state.teamSetupOpen=false;}
   return result;
  }
- async function removeDayTeam(code){
-  if(!SHIFT_OPTIONS.some(s=>s[0]===code))return false;
-  const key=shiftKey(state.day,code);
-  const records=state.records.filter(r=>r.day===state.day&&r.shift===code);
-  const members=state.shiftTeams[key]||[];
-  if(!members.length&&!records.length)return false;
-  const finished=records.filter(r=>{const slot=makeSlots(r.day,r.shift)[r.slot];return slot&&slot.end<=Date.now();});
-  if(finished.length){state.error='TEAM_HAS_COMPLETED_HOURS';return false;}
-  const message=({pl:`Usunąć zespół z tego dnia? ${members.length} osób i ${records.length} przyszłych godzin przydziałów zostanie usuniętych. Zapisany szablon pozostanie.`,ru:`Убрать команду с этого дня? ${members.length} сотрудников и ${records.length} будущих часовых назначений будут удалены. Сохранённый шаблон останется.`,en:`Remove this team from this day? ${members.length} people and ${records.length} upcoming hourly assignments will be removed. The saved template stays.`,uk:`Прибрати команду з цього дня? ${members.length} працівників і ${records.length} майбутніх годин призначень буде видалено. Збережений шаблон залишиться.`}[language?.()]||'Remove this shift team?');
-  if(typeof root.confirm==='function'&&!root.confirm(message))return false;
-  snapshot('remove-day-team');
-  const next={...state.shiftTeams};delete next[key];state.shiftTeams=next;
-  state.records=state.records.filter(r=>r.day!==state.day||r.shift!==code);
-  state.error='';
-  const other=dayTeams.value.find(s=>s.value!==code);
-  if(state.shift===code)selectDayShift(other?.value||'06-18');
-  await save();return state.status!=='BROWSER_SAVE_FAILED';
+ async function removeDayTeam(id){
+  const group=groupsForDay(state.day).find(g=>g.id===id);if(!group)return false;
+  const otherPeople=new Set(groupsForDay(state.day).filter(g=>g.id!==id&&g.shift===group.shift).flatMap(g=>g.members));
+  const uniquePeople=group.members.filter(login=>!otherPeople.has(login));
+  const affected=state.records.filter(r=>r.day===state.day&&r.shift===group.shift&&uniquePeople.includes(r.login));
+  if(affected.some(r=>makeSlots(r.day,r.shift)[r.slot]?.start<=Date.now())){state.error='TEAM_HAS_COMPLETED_HOURS';return false;}
+  const msg={pl:'Usunąć ten zespół i jego przyszłe przydziały? Inne zespoły z tym samym grafikiem pozostaną.',ru:'Удалить эту команду и её будущие назначения? Другие команды с тем же графиком останутся.',en:'Remove this team and its future assignments? Other teams on the same schedule will stay.',uk:'Видалити цю команду й майбутні призначення? Інші команди з цим графіком залишаться.'};
+  if(typeof root.confirm==='function'&&!root.confirm(msg[language?.()]||msg.pl))return false;
+  materializeGroups(state.day);snapshot('remove-day-team');
+  state.teamGroups=state.teamGroups.filter(g=>g.id!==id);
+  state.records=state.records.filter(r=>!affected.includes(r));
+  const key=shiftKey(state.day,group.shift);
+  const remaining=state.teamGroups.filter(g=>g.day===state.day&&g.shift===group.shift).flatMap(g=>g.members);
+  state.shiftTeams={...state.shiftTeams,[key]:[...new Set(remaining)]};
+  if(!remaining.length)delete state.shiftTeams[key];
+  if(state.activeTeamId===id){const fallback=groupsForDay(state.day)[0];selectDayShift(fallback?.shift||'06-18',fallback?.id||'');}
+  state.error='';await save();return state.status!=='BROWSER_SAVE_FAILED';
  }
  async function setupDayTeam(){
   const code=state.teamSetupShift;
   if(!SHIFT_OPTIONS.some(s=>s[0]===code))return false;
   if(state.teamSetupMode==='saved'){
    if(!state.teamTemplates[state.teamSetupTemplate]?.length)return false;
-   const key=shiftKey(state.day,code);
-   if((state.shiftTeams[key]||[]).length||state.records.some(r=>r.day===state.day&&r.shift===code)){state.error='TEAM_SHIFT_EXISTS';return false;}
    state.extraTemplate=state.teamSetupTemplate;state.extraShift=code;
-   const ok=await addParallelTeam();if(ok){selectDayShift(code);state.teamSetupOpen=false;}return ok;
+   const ok=await addParallelTeam();if(ok){selectDayShift(code,state.activeTeamId);state.teamSetupOpen=false;}return ok;
   }
-  // A new roster is assembled through the existing employee picker and saved
-  // as a reusable template once it has at least one member.
-  const key=shiftKey(state.day,code);
-  if((state.shiftTeams[key]||[]).length || state.records.some(r=>r.day===state.day&&r.shift===code)){
-   state.error='TEAM_SHIFT_EXISTS';return false;
-  }
-  selectDayShift(code);state.templateName=norm(state.teamSetupName).slice(0,80);
-  state.selectedTemplate='';state.teamPicker=true;state.teamRosterOpen=true;state.teamSetupOpen=false;state.error='';return true;
+  // Start an independent, initially empty team and fill it in the roster editor.
+  materializeGroups(state.day);snapshot('new-day-team');
+  const name=norm(state.teamSetupName).slice(0,80)||'Zespół '+(groupsForDay(state.day).filter(g=>g.shift===code).length+1);
+  const group=makeGroup(state.day,code,name,[]);
+  selectDayShift(code,group.id);state.templateName=name;
+  state.selectedTemplate='';state.teamPicker=true;state.teamRosterOpen=true;state.teamSetupOpen=false;state.error='';
+  await save();return state.status!=='BROWSER_SAVE_FAILED';
  }
  async function deleteTeamTemplate(){const name=state.selectedTemplate;if(!state.teamTemplates[name])return false;
   if(typeof root.confirm==='function'&&!root.confirm(({pl:'Usunąć zapisany zespół? Przydziały zmian pozostaną.',ru:'Удалить сохранённую команду? Назначения смен останутся.',en:'Delete this saved team? Shift assignments will remain.',uk:'Видалити збережену команду? Призначення змін залишаться.'}[language?.()]||'Usunąć zapisany zespół?')))return false;
@@ -1096,9 +1173,23 @@ function create({reactive,computed,roster,source,sourceName,language}){
   if(Object.keys(state.teamTemplates).some(k=>k!==old&&k.toLocaleLowerCase('pl-PL')===name.toLocaleLowerCase('pl-PL')))return false;
   snapshot('rename-template');const updated={...state.teamTemplates,[name]:state.teamTemplates[old]};delete updated[old];state.teamTemplates=updated;state.selectedTemplate=name;await save();return true;
  }
- async function addTeamMember(login){if(!canEditShift())return false;login=norm(login);if(!login||!initialWorkers.value.includes(login))return false;if(team.value.includes(login))return true;snapshot('add');state.shiftTeams={...state.shiftTeams,[teamKey.value]:[...(state.shiftTeams[teamKey.value]||[]),login]};state.teamSearch='';state.teamPicker=false;await save();return true;}
- async function removeTeamMember(login){if(!canEditShift())return false;login=norm(login);if(!team.value.includes(login))return false;const existing=state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&r.login===login);state.error='';if(existing.length&&typeof root.confirm==='function'&&!root.confirm(({ru:'Удалить сотрудника из смены и все его назначения на эту смену?',en:'Remove the worker from this shift and all assignments on this shift?',uk:'Прибрати працівника зі зміни та всі його призначення?',pl:'Usunąć pracownika ze zmiany i wszystkie jego przydziały?'}[language?.()]||'Usunąć pracownika ze zmiany i wszystkie jego przydziały?')))return false;snapshot('remove-team');state.shiftTeams={...state.shiftTeams,[teamKey.value]:(state.shiftTeams[teamKey.value]||[]).filter(x=>x!==login)};state.records=state.records.filter(r=>!(r.day===state.day&&r.shift===state.shift&&r.login===login));state.selectedLogin=state.selectedLogin===login?'':state.selectedLogin;await save();return true;}
+ async function addTeamMember(login){
+  if(!canEditShift())return false;login=norm(login);
+  if(!login||!initialWorkers.value.includes(login))return false;
+  const group=getActiveGroup();if(!group)return false;
+  if(group.members.includes(login))return true;
+  const requested=new Set(makeSlots(state.day,state.shift).map(slot=>slot.start));
+  const rosterConflict=[...state.teamGroups,...groupsForDay(state.day)].some(g=>g.id!==group.id&&g.members?.includes(login)&&makeSlots(g.day,g.shift).some(slot=>requested.has(slot.start)));
+  const recordConflict=state.records.some(r=>r.login===login&&(r.day!==state.day||r.shift!==state.shift)&&requested.has(makeSlots(r.day,r.shift)[r.slot]?.start));
+  if(rosterConflict||recordConflict){state.error='TEAM_ROSTER_CONFLICT';return false;}
+  snapshot('add');updateGroupMembers(group.id,[...group.members,login]);
+  state.teamSearch='';state.teamPicker=false;state.error='';await save();return true;
+ }
+ async function removeTeamMember(login){if(!canEditShift())return false;login=norm(login);if(!team.value.includes(login))return false;const existing=state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&r.login===login);state.error='';if(existing.length&&typeof root.confirm==='function'&&!root.confirm(({ru:'Удалить сотрудника из смены и все его назначения на эту смену?',en:'Remove the worker from this shift and all assignments on this shift?',uk:'Прибрати працівника зі зміни та всі його призначення?',pl:'Usunąć pracownika ze zmiany i wszystkie jego przydziały?'}[language?.()]||'Usunąć pracownika ze zmiany i wszystkie jego przydziały?')))return false;snapshot('remove-team');const group=getActiveGroup();if(group)updateGroupMembers(group.id,group.members.filter(x=>x!==login));
+ const inOther=groupsForDay(state.day).some(g=>g.id!==group?.id&&g.shift===state.shift&&g.members.includes(login));
+ if(!inOther)state.records=state.records.filter(r=>!(r.day===state.day&&r.shift===state.shift&&r.login===login));state.selectedLogin=state.selectedLogin===login?'':state.selectedLogin;await save();return true;}
  async function assign(login,process){if(!canEditShift())return false;login=norm(login);process=norm(process);if(!login||!process||state.from<0||state.from>=slots.value.length)return false;
+  if(groupsForDay(state.day).filter(g=>g.shift===state.shift).length>1&&!team.value.includes(login)){state.error='TEAM_ROSTER_CONFLICT';return false;}
   const allSlots=makeSlots(state.day,state.shift);
   if(isWorkerAbsentAt(login,state.day,state.shift,allSlots[state.from].start)){state.error='ABSENCE_CLEAR_FIRST';return false;}
   // An assignment must stop before an upcoming departure (or other absence).
@@ -1368,7 +1459,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
    if(await storage.queryPermission({mode:'readwrite'})==='granted'){
     const backupDir=await storage.getDirectoryHandle('Backup',{create:true});
     const name='Obsada_before_STAN_'+new Date().toISOString().replace(/[-:.]/g,'')+'_'+Math.random().toString(36).slice(2,7)+'.xlsx';
-    const workbook=buildWorkbook(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones);
+    const workbook=buildWorkbook(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups);
     const content=root.XLSX.write(workbook,{type:'array',bookType:'xlsx'});
     const file=await backupDir.getFileHandle(name,{create:true});
     const writer=await file.createWritable();try{await writer.write(content);await writer.close();}catch(err){await writer.abort().catch(()=>{});throw err;}
@@ -1490,12 +1581,12 @@ function create({reactive,computed,roster,source,sourceName,language}){
    return true;
   }catch(err){if(err?.name!=='AbortError')state.error=err.message||String(err);return false;}
  }
- async function syncIfAllowed(force=false){if(writing){queued=true;return;}if(!folderHandle){state.status='LOCAL_SAVED_NOT_EXPORTED';return;}let permission;try{permission=await folderHandle.queryPermission({mode:'readwrite'});}catch(err){state.error=String(err);state.status='FOLDER_PERMISSION_REQUIRED';return;}if(permission!=='granted'){state.status='FOLDER_PERMISSION_REQUIRED';return;}writing=true;state.busy=true;const startedRevision=revision;try{const workbook=buildWorkbook(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones);const buffer=root.XLSX.write(workbook,{type:'array',bookType:'xlsx'});let existing=null;
+ async function syncIfAllowed(force=false){if(writing){queued=true;return;}if(!folderHandle){state.status='LOCAL_SAVED_NOT_EXPORTED';return;}let permission;try{permission=await folderHandle.queryPermission({mode:'readwrite'});}catch(err){state.error=String(err);state.status='FOLDER_PERMISSION_REQUIRED';return;}if(permission!=='granted'){state.status='FOLDER_PERMISSION_REQUIRED';return;}writing=true;state.busy=true;const startedRevision=revision;try{const workbook=buildWorkbook(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups);const buffer=root.XLSX.write(workbook,{type:'array',bookType:'xlsx'});let existing=null;
  try{existing=await folderHandle.getFileHandle(FILE);}catch(e){if(e.name!=='NotFoundError')throw e;}
  if(existing){
   const file=await existing.getFile();const workbook=root.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const disk=readDatabase(root.XLSX,workbook);const currentRecords=disk.records;
-  const diskHash=fingerprint(disk.records,disk.history,disk.statuses,disk.shiftTeams,disk.stan,disk.hiddenProcesses,disk.confirmations,disk.excludedHistory,disk.teamTemplates,disk.tombstones);
-  const localHash=persistedFingerprint(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones);
+  const diskHash=fingerprint(disk.records,disk.history,disk.statuses,disk.shiftTeams,disk.stan,disk.hiddenProcesses,disk.confirmations,disk.excludedHistory,disk.teamTemplates,disk.tombstones,disk.teamGroups);
+  const localHash=persistedFingerprint(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups);
   const diskLegacyHash=legacyFingerprint(disk.records);
   // Previous versions stored a fingerprint of the in-memory STAN, including
   // intervals with no workers. They are not present in the saved XLSX.
@@ -1509,10 +1600,10 @@ function create({reactive,computed,roster,source,sourceName,language}){
    state.status=state.dirty?'LOCAL_SAVED_NOT_EXPORTED':'XLSX_SYNCED';state.error='';
    return;
   }
-  if(lastExportHash===null && (currentRecords.length||disk.history.length||disk.statuses.length) && !state.records.length && !state.importedHistory.length && !state.importedStatuses.length && !Object.keys(state.shiftTeams).length){state.records=currentRecords;state.importedHistory=disk.history;state.importedStatuses=disk.statuses;state.shiftTeams=disk.shiftTeams;state.stanSnapshot=disk.stan;state.hiddenProcesses=disk.hiddenProcesses;state.confirmations=disk.confirmations;state.excludedHistory=disk.excludedHistory;state.teamTemplates=disk.teamTemplates;state.tombstones=disk.tombstones;await put('records',{records:JSON.parse(JSON.stringify(state.records)),additionalProcesses:[...state.additionalProcesses],importedHistory:disk.history,importedStatuses:disk.statuses,shiftTeams:disk.shiftTeams,stanSnapshot:disk.stan,hiddenProcesses:disk.hiddenProcesses,confirmations:disk.confirmations,excludedHistory:disk.excludedHistory,teamTemplates:disk.teamTemplates,tombstones:disk.tombstones});lastExportHash=diskHash;await put('lastExportHash',diskHash);state.dirty=false;state.status='XLSX_IMPORTED_FROM_FOLDER';return;}
+  if(lastExportHash===null && (currentRecords.length||disk.history.length||disk.statuses.length) && !state.records.length && !state.importedHistory.length && !state.importedStatuses.length && !Object.keys(state.shiftTeams).length){state.records=currentRecords;state.importedHistory=disk.history;state.importedStatuses=disk.statuses;state.shiftTeams=disk.shiftTeams;state.teamGroups=disk.teamGroups||[];state.stanSnapshot=disk.stan;state.hiddenProcesses=disk.hiddenProcesses;state.confirmations=disk.confirmations;state.excludedHistory=disk.excludedHistory;state.teamTemplates=disk.teamTemplates;state.tombstones=disk.tombstones;await put('records',{records:JSON.parse(JSON.stringify(state.records)),additionalProcesses:[...state.additionalProcesses],importedHistory:disk.history,importedStatuses:disk.statuses,shiftTeams:disk.shiftTeams,teamGroups:disk.teamGroups||[],stanSnapshot:disk.stan,hiddenProcesses:disk.hiddenProcesses,confirmations:disk.confirmations,excludedHistory:disk.excludedHistory,teamTemplates:disk.teamTemplates,tombstones:disk.tombstones});lastExportHash=diskHash;await put('lastExportHash',diskHash);state.dirty=false;state.status='XLSX_IMPORTED_FROM_FOLDER';return;}
   if(diskHash!==localHash && diskHash!==lastExportHash && diskLegacyHash!==lastExportHash){state.status='EXTERNAL_CHANGES_DETECTED';return;}
  }
- const fileHandle=existing||await folderHandle.getFileHandle(FILE,{create:true});const writable=await fileHandle.createWritable();try{await writable.write(buffer);await writable.close();}catch(e){await writable.abort().catch(()=>{});throw e;}lastExportHash=persistedFingerprint(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones);await put('lastExportHash',lastExportHash);state.dirty=revision!==startedRevision;state.pendingChanges=state.dirty?Math.max(1,revision-startedRevision):0;state.lastExcelSync=new Date().toISOString();await put('lastExcelSync',state.lastExcelSync);state.status=state.dirty?'LOCAL_SAVED_NOT_EXPORTED':'XLSX_SYNCED';state.error='';}catch(err){state.status='XLSX_FAILED';state.error=err.message||String(err);}finally{writing=false;state.busy=false;if(queued){queued=false;syncIfAllowed();}}}
+ const fileHandle=existing||await folderHandle.getFileHandle(FILE,{create:true});const writable=await fileHandle.createWritable();try{await writable.write(buffer);await writable.close();}catch(e){await writable.abort().catch(()=>{});throw e;}lastExportHash=persistedFingerprint(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups);await put('lastExportHash',lastExportHash);state.dirty=revision!==startedRevision;state.pendingChanges=state.dirty?Math.max(1,revision-startedRevision):0;state.lastExcelSync=new Date().toISOString();await put('lastExcelSync',state.lastExcelSync);state.status=state.dirty?'LOCAL_SAVED_NOT_EXPORTED':'XLSX_SYNCED';state.error='';}catch(err){state.status='XLSX_FAILED';state.error=err.message||String(err);}finally{writing=false;state.busy=false;if(queued){queued=false;syncIfAllowed();}}}
  async function resolveConflictWithBackup(){
   if(state.status!=='EXTERNAL_CHANGES_DETECTED'||!folderHandle||state.busy)return false;
   const locale=language?.()||'pl';
@@ -1552,13 +1643,13 @@ function create({reactive,computed,roster,source,sourceName,language}){
   await syncIfAllowed(true);
   return state.status==='XLSX_SYNCED';
  }
- function download(){const workbook=buildWorkbook(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones);root.XLSX.writeFile(workbook,FILE);state.status='XLSX_DOWNLOADED';}
+ function download(){const workbook=buildWorkbook(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups);root.XLSX.writeFile(workbook,FILE);state.status='XLSX_DOWNLOADED';}
  function mergeKindLabel(kind){
   const labels={assignment:['Przydział','Назначение','Assignment','Призначення'],history:['Historia','История','History','Історія'],statuses:['Status','Статус','Status','Статус'],shiftTeams:['Zmiana','Смена','Shift','Зміна'],teamTemplates:['Zespół','Команда','Team','Команда'],stan:['STAN','STAN','STAN','STAN']};
   const index=({pl:0,ru:1,en:2,uk:3})[language?.()]??0;
   return (labels[kind]||[kind])[index]||kind;
  }
- function currentDatabase(){return {records:state.records,history:state.importedHistory,statuses:state.importedStatuses,shiftTeams:state.shiftTeams,teamTemplates:state.teamTemplates,stan:state.stanSnapshot,hiddenProcesses:state.hiddenProcesses,confirmations:state.confirmations,excludedHistory:state.excludedHistory,tombstones:state.tombstones};}
+ function currentDatabase(){return {records:state.records,history:state.importedHistory,statuses:state.importedStatuses,shiftTeams:state.shiftTeams,teamGroups:state.teamGroups,teamTemplates:state.teamTemplates,stan:state.stanSnapshot,hiddenProcesses:state.hiddenProcesses,confirmations:state.confirmations,excludedHistory:state.excludedHistory,tombstones:state.tombstones};}
  let receivedFile=null;
  async function checkMergeFolderAccess(){
   if(!folderHandle){state.mergeFolderAccess='missing';return false;}
@@ -1610,7 +1701,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
    if(await folderHandle.requestPermission({mode:'readwrite'})!=='granted')throw Error('FOLDER_PERMISSION_REQUIRED');
    // Backup contains the complete current browser state, including pending unsynced edits.
    const local=currentDatabase();
-   const backup=root.XLSX.write(buildWorkbook(root.XLSX,local.records,local.history,local.statuses,local.shiftTeams,local.stan,local.hiddenProcesses,local.confirmations,local.excludedHistory,local.teamTemplates,local.tombstones),{type:'array',bookType:'xlsx'});
+   const backup=root.XLSX.write(buildWorkbook(root.XLSX,local.records,local.history,local.statuses,local.shiftTeams,local.stan,local.hiddenProcesses,local.confirmations,local.excludedHistory,local.teamTemplates,local.tombstones,local.teamGroups),{type:'array',bookType:'xlsx'});
    const baseRoot=await get('storageRoot')||folderHandle;
    if(await baseRoot.queryPermission({mode:'readwrite'})!=='granted')throw Error('STORAGE_PERMISSION_REQUIRED');
    const backupDir=await baseRoot.getDirectoryHandle('Backup',{create:true});
@@ -1622,7 +1713,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
    await writeSafely(await importDir.getFileHandle('received_'+id+'_'+safeName,{create:true}),receivedFile.bytes);
    const result=receivedFile.preview.apply({...state.mergeChoices});
    state.records=result.records;state.importedHistory=result.history;state.importedStatuses=result.statuses;
-   state.shiftTeams=result.shiftTeams;state.teamTemplates=result.teamTemplates;state.stanSnapshot=result.stan;
+   state.shiftTeams=result.shiftTeams;state.teamGroups=result.teamGroups||[];state.teamTemplates=result.teamTemplates;state.stanSnapshot=result.stan;
    state.hiddenProcesses=result.hiddenProcesses;state.confirmations=result.confirmations;state.excludedHistory=result.excludedHistory;state.tombstones=result.tombstones;
    await save();
    if(state.status==='BROWSER_SAVE_FAILED'||state.status==='XLSX_FAILED'||state.status==='EXTERNAL_CHANGES_DETECTED')throw Error(state.status);
@@ -1631,8 +1722,8 @@ function create({reactive,computed,roster,source,sourceName,language}){
   }catch(err){state.error=err.message||String(err);await checkMergeFolderAccess();return false;}
   finally{state.mergeBusy=false;}
  }
- async function importFile(event){const file=event.target.files?.[0];if(event.target)event.target.value='';if(!file)return;try{const wb=root.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const imported=readDatabase(root.XLSX,wb);const next=imported.records;if((state.records.length||state.importedHistory.length||state.importedStatuses.length||Object.keys(state.teamTemplates).length)&&!root.confirm(({pl:'Zastąpić bieżącą bazę plikiem Excel? Lokalne plany, historia i zapisane zespoły zostaną zastąpione.',ru:'Заменить текущую базу этим Excel? Локальные назначения, история и сохранённые команды будут заменены.',en:'Replace the current database with this Excel? Local plans, history and saved teams will be replaced.',uk:'Замінити поточну базу цим Excel? Локальні призначення, історію та збережені команди буде замінено.'}[language?.()]||'Replace the current database?')))return;state.records=next;state.importedHistory=imported.history;state.importedStatuses=imported.statuses;state.shiftTeams=imported.shiftTeams;state.stanSnapshot=imported.stan;state.hiddenProcesses=imported.hiddenProcesses;state.confirmations=imported.confirmations;state.excludedHistory=imported.excludedHistory;state.teamTemplates=imported.teamTemplates;state.tombstones=imported.tombstones;lastExportHash=fingerprint(next,imported.history,imported.statuses,imported.shiftTeams,imported.stan,imported.hiddenProcesses,imported.confirmations,imported.excludedHistory,imported.teamTemplates,imported.tombstones);await put('lastExportHash',lastExportHash);await save();state.status='LOCAL_IMPORTED';state.error='';}catch(err){state.error=err.message||String(err);}}
- async function init(){try{const saved=await get('records');if(saved){state.records=Array.isArray(saved.records)?saved.records.filter(validRecord):[];state.additionalProcesses=Array.isArray(saved.additionalProcesses)?saved.additionalProcesses:[];state.hiddenProcesses=Array.isArray(saved.hiddenProcesses)?saved.hiddenProcesses.map(processKey):[];state.confirmations=(saved.confirmations&&typeof saved.confirmations==='object')?saved.confirmations:{};state.excludedHistory=Array.isArray(saved.excludedHistory)?saved.excludedHistory.filter(x=>typeof x==='string'):[];state.teamTemplates=(saved.teamTemplates&&typeof saved.teamTemplates==='object'&&!Array.isArray(saved.teamTemplates))?saved.teamTemplates:{};state.tombstones=Array.isArray(saved.tombstones)?saved.tombstones:[];state.importedHistory=Array.isArray(saved.importedHistory)?saved.importedHistory:[];state.importedStatuses=Array.isArray(saved.importedStatuses)?saved.importedStatuses:[];state.shiftTeams=(saved.shiftTeams&&typeof saved.shiftTeams==='object')?saved.shiftTeams:{};state.stanSnapshot=saved.stanSnapshot||null;state.importedSource=saved.importedSource||'';state.importedAt=saved.importedAt||'';state.unrecognized=Number(saved.unrecognized)||0;}lastExportHash=await get('lastExportHash')||null;state.lastExcelSync=await get('lastExcelSync')||'';state.lastBrowserSave=await get('lastBrowserSave')||'';folderHandle=await get('folder')||null;state.folderName=folderHandle?.name||'';state.dirty=state.lastBrowserSave&&(!state.lastExcelSync||state.lastBrowserSave>state.lastExcelSync);state.status='LOCAL_SAVED_NOT_EXPORTED';state.active=true;lastSavedRecords=JSON.parse(JSON.stringify(state.records));lastFinishedTick=finishedHourCount(state.records,Date.now());
+ async function importFile(event){const file=event.target.files?.[0];if(event.target)event.target.value='';if(!file)return;try{const wb=root.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const imported=readDatabase(root.XLSX,wb);const next=imported.records;if((state.records.length||state.importedHistory.length||state.importedStatuses.length||Object.keys(state.teamTemplates).length)&&!root.confirm(({pl:'Zastąpić bieżącą bazę plikiem Excel? Lokalne plany, historia i zapisane zespoły zostaną zastąpione.',ru:'Заменить текущую базу этим Excel? Локальные назначения, история и сохранённые команды будут заменены.',en:'Replace the current database with this Excel? Local plans, history and saved teams will be replaced.',uk:'Замінити поточну базу цим Excel? Локальні призначення, історію та збережені команди буде замінено.'}[language?.()]||'Replace the current database?')))return;state.records=next;state.importedHistory=imported.history;state.importedStatuses=imported.statuses;state.shiftTeams=imported.shiftTeams;state.teamGroups=imported.teamGroups||[];state.stanSnapshot=imported.stan;state.hiddenProcesses=imported.hiddenProcesses;state.confirmations=imported.confirmations;state.excludedHistory=imported.excludedHistory;state.teamTemplates=imported.teamTemplates;state.tombstones=imported.tombstones;lastExportHash=fingerprint(next,imported.history,imported.statuses,imported.shiftTeams,imported.stan,imported.hiddenProcesses,imported.confirmations,imported.excludedHistory,imported.teamTemplates,imported.tombstones,imported.teamGroups);await put('lastExportHash',lastExportHash);await save();state.status='LOCAL_IMPORTED';state.error='';}catch(err){state.error=err.message||String(err);}}
+ async function init(){try{const saved=await get('records');if(saved){state.records=Array.isArray(saved.records)?saved.records.filter(validRecord):[];state.additionalProcesses=Array.isArray(saved.additionalProcesses)?saved.additionalProcesses:[];state.hiddenProcesses=Array.isArray(saved.hiddenProcesses)?saved.hiddenProcesses.map(processKey):[];state.confirmations=(saved.confirmations&&typeof saved.confirmations==='object')?saved.confirmations:{};state.excludedHistory=Array.isArray(saved.excludedHistory)?saved.excludedHistory.filter(x=>typeof x==='string'):[];state.teamTemplates=(saved.teamTemplates&&typeof saved.teamTemplates==='object'&&!Array.isArray(saved.teamTemplates))?saved.teamTemplates:{};state.tombstones=Array.isArray(saved.tombstones)?saved.tombstones:[];state.importedHistory=Array.isArray(saved.importedHistory)?saved.importedHistory:[];state.importedStatuses=Array.isArray(saved.importedStatuses)?saved.importedStatuses:[];state.shiftTeams=(saved.shiftTeams&&typeof saved.shiftTeams==='object')?saved.shiftTeams:{};state.teamGroups=Array.isArray(saved.teamGroups)?saved.teamGroups:[];state.stanSnapshot=saved.stanSnapshot||null;state.importedSource=saved.importedSource||'';state.importedAt=saved.importedAt||'';state.unrecognized=Number(saved.unrecognized)||0;}lastExportHash=await get('lastExportHash')||null;state.lastExcelSync=await get('lastExcelSync')||'';state.lastBrowserSave=await get('lastBrowserSave')||'';folderHandle=await get('folder')||null;state.folderName=folderHandle?.name||'';state.dirty=state.lastBrowserSave&&(!state.lastExcelSync||state.lastBrowserSave>state.lastExcelSync);state.status='LOCAL_SAVED_NOT_EXPORTED';state.active=true;lastSavedRecords=JSON.parse(JSON.stringify(state.records));lastFinishedTick=finishedHourCount(state.records,Date.now());
    // Recheck the actual file before claiming a synchronized Excel after startup.
    if(folderHandle && typeof folderHandle.queryPermission==='function'){try{if(await folderHandle.queryPermission({mode:'readwrite'})==='granted')await syncIfAllowed(true);}catch(err){state.status='FOLDER_PERMISSION_REQUIRED';}}}catch(err){state.error=err.message||String(err);state.active=true;}}
  init();
