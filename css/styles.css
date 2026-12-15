@@ -2639,3 +2639,81 @@ html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-
 #app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-feature .obsada-wide-feature-popover li{
   line-height:1.44;
 }
+
+/* v3.28.0 · Six complete, balanced feature tiles in KPI and MP, like RS. */
+#app .mr-hub-three-column .mr-hub-kpi .mr-hub-tile-features > .mr-hub-feature:nth-child(4),
+#app .mr-hub-three-column .mr-hub-audyt .mr-hub-tile-features > .mr-hub-feature:nth-child(4){
+  grid-column:span 2;
+}
+#app .mr-hub-three-column .mr-hub-kpi .mr-hub-tile-features > .mr-hub-feature:nth-child(5),
+#app .mr-hub-three-column .mr-hub-audyt .mr-hub-tile-features > .mr-hub-feature:nth-child(5){
+  grid-column:span 2;
+}
+/* Even visual center: emoji, name and short caption are one centered group. */
+#app .mr-hub-three-column .mr-hub-tile-card .mr-hub-tile-features > .mr-hub-feature{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+#app .mr-hub-three-column .mr-hub-tile-card .mr-hub-tile-features > .mr-hub-feature > .obsada-wide-feature-summary{
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:6px;
+  height:100%;
+}
+#app .mr-hub-three-column .mr-hub-tile-card .mr-hub-tile-features .obsada-wide-feature-icon{
+  align-self:center;
+}
+#app .mr-hub-three-column .mr-hub-tile-card .mr-hub-tile-features .obsada-wide-feature-text{
+  align-items:center;
+  text-align:center;
+}
+#app .mr-hub-three-column .mr-hub-tile-card .mr-hub-tile-features .obsada-wide-feature-text b,
+#app .mr-hub-three-column .mr-hub-tile-card .mr-hub-tile-features .obsada-wide-feature-text small{
+  text-align:center;
+}
+/* The larger Obsada tiles need vertical and horizontal centering most. */
+#app .mr-hub-three-column .mr-hub-featured .obsada-wide-feature{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+#app .mr-hub-three-column .mr-hub-featured .obsada-wide-feature > .obsada-wide-feature-summary{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  height:100%;
+  text-align:center;
+  width:100%;
+  gap:8px;
+}
+#app .mr-hub-three-column .mr-hub-featured .obsada-wide-feature-icon{
+  align-self:center;
+}
+#app .mr-hub-three-column .mr-hub-featured .obsada-wide-feature-text{
+  text-align:center;
+  width:100%;
+}
+#app .mr-hub-three-column .mr-hub-featured .obsada-wide-feature-text b,
+#app .mr-hub-three-column .mr-hub-featured .obsada-wide-feature-text small{
+  text-align:center;
+}
+@media (hover:none){
+ #app .mr-hub-three-column .obsada-wide-feature[open] > .obsada-wide-feature-summary{
+   height:auto;
+   min-height:68px;
+ }
+}
+/* Tablet/mobile use two columns, not an implicit six-column grid. */
+@media (max-width:930px){
+ #app .mr-hub-three-column > .mr-hub-kpi .mr-hub-tile-features > .mr-hub-feature:nth-child(4),
+ #app .mr-hub-three-column > .mr-hub-kpi .mr-hub-tile-features > .mr-hub-feature:nth-child(5),
+ #app .mr-hub-three-column > .mr-hub-audyt .mr-hub-tile-features > .mr-hub-feature:nth-child(4),
+ #app .mr-hub-three-column > .mr-hub-audyt .mr-hub-tile-features > .mr-hub-feature:nth-child(5){
+   grid-column:span 1;
+ }
+}

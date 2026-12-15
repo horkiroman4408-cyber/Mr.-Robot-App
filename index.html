@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.28.0-home-concise-feature-popovers-20261215-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
+<link rel="stylesheet" href="css/styles.css?v=3.28.0-home-tiles-centered-full-20261215-2"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
 <link rel="stylesheet" href="css/mrbot.css">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: hover controls open state on desktop;
@@ -276,7 +276,7 @@
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Grafik pracowników','График сотрудников','Employee roster','Графік працівників') }}</strong>
 <p>{{ eMsg("Łącz wyniki z Grafik.xlsx.","Сопоставляй результаты с Grafik.xlsx.","Connect results with Grafik.xlsx.","Поєднуйте результати з Grafik.xlsx.") }}</p>
 <ul>
-<li>{{ eMsg("Dane i profile pracowników","Данные и профили сотрудников","Employee data and profiles","Дані та профілі працівників") }}</li>
+<li>{{ eMsg("Dane pracowników z Grafiku","Данные сотрудников из графика","Employee roster data","Дані працівників із графіка") }}</li>
 <li>{{ eMsg("Porównania według agencji, procesu i zmiany","Сравнение по агентству, процессу и смене","Compare agencies, processes and shifts","Порівняння агенцій, процесів і змін") }}</li>
 </ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
@@ -309,6 +309,12 @@
 <li>{{ eMsg("Eksport wybranych zestawień","Экспорт выбранных сводок","Export selected summaries","Експорт вибраних зведень") }}</li>
 <li>{{ eMsg("Pobranie wszystkich dostępnych raportów","Скачивание всех доступных отчётов","Download all available reports","Завантаження всіх доступних звітів") }}</li>
 </ul></div></details>
+<details @click.stop class="obsada-wide-feature mr-hub-feature" name="mr-home-features">
+<summary :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')" class="obsada-wide-feature-summary">
+<span class="obsada-wide-feature-icon" aria-hidden="true">🪪</span>
+<span class="obsada-wide-feature-text"><b>{{ eMsg("Pracownicy","Сотрудники","Employees","Працівники") }}</b><small>{{ eMsg("Karty i szkolenia","Карточки и обучение","Profiles and training","Картки й навчання") }}</small></span></summary>
+<div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg("Pracownicy","Сотрудники","Employees","Працівники") }}</strong>
+<p>{{ eMsg("Przeglądaj indywidualne karty pracowników w KPI.","Просматривай индивидуальные карточки сотрудников в KPI.","Review individual employee profiles in KPI.","Переглядайте індивідуальні картки працівників у KPI.") }}</p><ul><li>{{ eMsg("Wyszukiwanie po PD lub nazwisku","Поиск по PD или фамилии","Search by PD or name","Пошук за PD або прізвищем") }}</li><li>{{ eMsg("Aktualne szkolenia i trenerzy","Текущее обучение и тренеры","Current training and trainers","Поточне навчання й тренери") }}</li><li>{{ eMsg("Historia i wyniki pracownika","История и результаты сотрудника","Employee history and results","Історія та результати працівника") }}</li></ul></div></details>
 </div>
 <div class="mr-hub-tile-action">
 <button class="launch-btn" style="background:linear-gradient(180deg,#4aa3ff 0%,#0a84ff 100%);box-shadow:0 1px 0 var(--mr-c10,rgba(255,255,255,.4)) inset,0 8px 20px rgba(10,132,255,.35);">{{ tr(58) }} <span class="arrow">→</span></button>
@@ -443,6 +449,12 @@
 <li>{{ eMsg("Eksport do CSV lub Excela","Экспорт в CSV или Excel","Export to CSV or Excel","Експорт до CSV або Excel") }}</li>
 <li>{{ eMsg("Kopiowanie wybranych lokalizacji","Копирование выбранных локаций","Copy selected locations","Копіювання вибраних локацій") }}</li>
 </ul></div></details>
+<details @click.stop class="obsada-wide-feature mr-hub-feature" name="mr-home-features">
+<summary :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')" class="obsada-wide-feature-summary">
+<span class="obsada-wide-feature-icon" aria-hidden="true">🔀</span>
+<span class="obsada-wide-feature-text"><b>{{ eMsg("Scalanie","Слияние","Scalanie","Scalanie") }}</b><small>{{ eMsg("Selekcja lokalizacji","Отбор локаций","Location selection","Відбір локацій") }}</small></span></summary>
+<div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg("Scalanie","Слияние","Scalanie","Scalanie") }}</strong>
+<p>{{ eMsg("Przygotuj lokalizacje MP do procesu Scalanie.","Подготавливай локации MP для процесса Scalanie.","Prepare MP locations for the Scalanie process.","Підготуйте локації MP до процесу Scalanie.") }}</p><ul><li>{{ eMsg("Filtry shelf type, ABC i EAN","Фильтры shelf type, ABC и EAN","Shelf type, ABC and EAN filters","Фільтри shelf type, ABC та EAN") }}</li><li>{{ eMsg("Wykluczanie według TECHNICAL DESCRIPTION","Исключения по TECHNICAL DESCRIPTION","Exclude by TECHNICAL DESCRIPTION","Виключення за TECHNICAL DESCRIPTION") }}</li><li>{{ eMsg("Podgląd i wybór wynikowych lokalizacji","Просмотр и выбор локаций в результатах","Review and select result locations","Перегляд і вибір локацій у результатах") }}</li></ul></div></details>
 </div>
 <div class="mr-hub-tile-action">
 <button class="launch-btn" style="background:linear-gradient(180deg,#c084fc 0%,#9333ea 100%);box-shadow:0 1px 0 var(--mr-c10,rgba(255,255,255,.4)) inset,0 8px 20px rgba(147,51,234,.35);">{{ tr(96) }} <span class="arrow">→</span></button>
