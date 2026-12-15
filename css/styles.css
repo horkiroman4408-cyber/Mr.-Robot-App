@@ -2337,3 +2337,139 @@ html:not([data-theme="dark"]):not([data-theme="graphite"]):not([data-theme="ivor
     grid-template-columns:minmax(0,1fr);
   }
 }
+
+
+/* v3.28.0 · Home: semantic full-color emoji, high contrast, balanced Obsada.
+   All rules below are limited to the home view; internal modules are unchanged. */
+#app .mr-hub-three-column .obsada-wide-feature-icon{
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  font-variant-emoji:emoji;
+  font-style:normal;
+  font-weight:400;
+  font-size:19px;
+  text-shadow:none;
+  line-height:1;
+  flex-shrink:0;
+  user-select:none;
+}
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-icon{
+  width:29px;height:29px;font-size:19px;border-radius:8px;
+}
+#app .mr-hub-three-column .mr-hub-featured .obsada-wide-feature-icon{
+  width:34px;height:34px;font-size:22px;border-radius:10px;
+}
+/* Make labels readable in dark / graphite while preserving module accent backgrounds. */
+#app .mr-hub-three-column .obsada-wide-feature-text b,
+#app .mr-hub-three-column .obsada-wide-feature-popover strong{
+  color:var(--mr-hub-ink,#253247)!important;
+  opacity:1!important;
+}
+#app .mr-hub-three-column .obsada-wide-feature-text small,
+#app .mr-hub-three-column .mr-hub-tile-intro .app-sub,
+#app .mr-hub-three-column .mr-hub-tile-intro .app-desc,
+#app .mr-hub-three-column .obsada-wide-intro .app-sub,
+#app .mr-hub-three-column .obsada-wide-intro .app-desc{
+  color:var(--mr-hub-muted,#506075)!important;
+  opacity:1!important;
+}
+html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-hub-three-column .obsada-wide-feature-text b,
+html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-hub-three-column .obsada-wide-feature-popover strong{
+  color:var(--mr-hub-ink,#f0f5fc)!important;
+}
+html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-hub-three-column .obsada-wide-feature-text small,
+html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-hub-three-column .obsada-wide-intro .app-sub,
+html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-hub-three-column .obsada-wide-intro .app-desc{
+  color:var(--mr-hub-muted,#c6d3e6)!important;
+  opacity:1!important;
+}
+#app .mr-hub-three-column .obsada-wide-feature-popover,
+#app .mr-hub-three-column .obsada-wide-feature-popover p,
+#app .mr-hub-three-column .obsada-wide-feature-popover li{
+  color:var(--mr-hub-ink,#253247)!important;
+}
+/* Former three-zone Obsada card devoted an entire column to one button.
+   Move the button below the heading and give the features the full right side. */
+#app .mr-hub-three-column > .app-card.obsada-wide.mr-hub-featured{
+  grid-template-columns:minmax(190px,.79fr) minmax(0,1.81fr);
+  grid-template-rows:minmax(0,1fr) auto;
+  align-items:stretch;
+  column-gap:18px;
+  row-gap:12px;
+}
+#app .mr-hub-featured .obsada-wide-intro{
+  grid-column:1;grid-row:1;align-self:start;
+}
+#app .mr-hub-featured .obsada-wide-features{
+  grid-column:2;grid-row:1 / span 2;
+  width:100%;align-self:stretch;
+  align-content:stretch;
+  grid-auto-rows:minmax(0,1fr);
+}
+#app .mr-hub-featured .obsada-wide-feature{
+  min-height:78px;
+}
+#app .mr-hub-featured .obsada-wide-action{
+  grid-column:1;grid-row:2;
+  align-self:end;width:100%;
+}
+/* Lift the header without shrinking its content; push the Settings control
+   to the window's right edge. The shorter empty gaps help reveal the footer. */
+@media (min-width:720px){
+ #app:has(.mr-hub-main) > .theme-toolbar{
+   max-width:none;
+   padding:8px clamp(18px,2.4vw,48px) 0;
+ }
+ #app:has(.mr-hub-main) .mr-home-desktop-hero{
+   padding-top:10px;
+   padding-bottom:15px;
+ }
+ #app:has(.mr-hub-main) .mr-hub-main{padding-bottom:13px;}
+ #app:has(.mr-hub-main) .mr-data-hub-card{margin-top:12px;}
+ #app:has(.mr-hub-main) .app-footer{padding-top:10px;padding-bottom:17px;}
+}
+/* On a tablet the featured card keeps the two-zone layout. */
+@media (min-width:720px) and (max-width:1099px){
+ #app .mr-hub-three-column > .app-card.obsada-wide.mr-hub-featured{
+   grid-template-columns:minmax(175px,.78fr) minmax(0,1.6fr);
+   grid-template-rows:minmax(0,1fr) auto;
+ }
+}
+/* On phones, use conventional flow: intro -> features -> button. */
+@media (max-width:719px){
+ #app .mr-hub-three-column > .app-card.obsada-wide.mr-hub-featured{
+   grid-template-columns:minmax(0,1fr);
+   grid-template-rows:auto;
+ }
+ #app .mr-hub-featured .obsada-wide-intro{
+   grid-column:1;grid-row:1;
+ }
+ #app .mr-hub-featured .obsada-wide-features{
+   grid-column:1;grid-row:2;
+   grid-auto-rows:auto;
+ }
+ #app .mr-hub-featured .obsada-wide-action{
+   grid-column:1;grid-row:3;
+ }
+}
+@media (prefers-reduced-motion:reduce){
+ #app .mr-hub-three-column .obsada-wide-feature-icon{transition:none!important;}
+}
+
+/* Obsada uses the tile area instead of leaving empty corners. */
+#app .mr-hub-featured .obsada-wide-feature{
+  justify-content:center;
+}
+/* The browser data summary uses legacy surface tokens as foregrounds in
+   dark/graphite. Scope readable foregrounds to this visible home summary. */
+html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-data-hub-copy strong,
+html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-data-hub-metrics b{
+  color:#f0f5fc!important;
+}
+html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-data-hub-copy small,
+html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-data-hub-metrics,
+html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-data-hub-icon{
+  color:#c6d3e6!important;
+}
+html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-data-hub-open{
+  color:#f0f5fc!important;
+}
