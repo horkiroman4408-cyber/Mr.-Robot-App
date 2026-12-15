@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.28.0-home-hover-only-20261215-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
+<link rel="stylesheet" href="css/styles.css?v=3.28.0-home-concise-feature-popovers-20261215-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
 <link rel="stylesheet" href="css/mrbot.css">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: hover controls open state on desktop;
@@ -262,38 +262,53 @@
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">📥</span>
-<span class="obsada-wide-feature-text"><b>{{ eMsg('Import .xlsx','Импорт .xlsx','.xlsx import','Імпорт .xlsx') }}</b><small>{{ tr(761) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Import .xlsx','Импорт .xlsx','.xlsx import','Імпорт .xlsx') }}</b><small>{{ eMsg("Raporty XLSX","Отчёты XLSX","XLSX reports","Звіти XLSX") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Import .xlsx','Импорт .xlsx','.xlsx import','Імпорт .xlsx') }}</strong>
-<p>{{ tr(761) }}</p>
-</div></details>
+<p>{{ eMsg("Szybkie wczytywanie danych KPI.","Быстрая загрузка данных KPI.","Quickly load KPI data.","Швидко завантажуйте дані KPI.") }}</p>
+<ul>
+<li>{{ eMsg("Przeciąganie raportów .xlsx","Перетаскивание отчётов .xlsx","Drag and drop .xlsx reports","Перетягування звітів .xlsx") }}</li>
+<li>{{ eMsg("Pliki zapamiętane w przeglądarce","Файлы сохраняются в браузере","Files remembered in the browser","Файли зберігаються у браузері") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">👥</span>
-<span class="obsada-wide-feature-text"><b>{{ eMsg('Grafik pracowników','График сотрудников','Employee roster','Графік працівників') }}</b><small>{{ tr(762) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Grafik pracowników','График сотрудников','Employee roster','Графік працівників') }}</b><small>{{ eMsg("Grafik i agencje","График и агентства","Roster and agencies","Графік та агенції") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Grafik pracowników','График сотрудников','Employee roster','Графік працівників') }}</strong>
-<p>{{ tr(762) }}</p>
-</div></details>
+<p>{{ eMsg("Łącz wyniki z Grafik.xlsx.","Сопоставляй результаты с Grafik.xlsx.","Connect results with Grafik.xlsx.","Поєднуйте результати з Grafik.xlsx.") }}</p>
+<ul>
+<li>{{ eMsg("Dane i profile pracowników","Данные и профили сотрудников","Employee data and profiles","Дані та профілі працівників") }}</li>
+<li>{{ eMsg("Porównania według agencji, procesu i zmiany","Сравнение по агентству, процессу и смене","Compare agencies, processes and shifts","Порівняння агенцій, процесів і змін") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🔎</span>
-<span class="obsada-wide-feature-text"><b>{{ eMsg('Filtry','Фильтры','Filters','Фільтри') }}</b><small>{{ tr(763) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Filtry','Фильтры','Filters','Фільтри') }}</b><small>{{ eMsg("Wybór wyników","Отбор результатов","Result selection","Вибір результатів") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Filtry','Фильтры','Filters','Фільтри') }}</strong>
-<p>{{ tr(763) }}</p>
-</div></details>
+<p>{{ eMsg("Zawężaj listy i tabele wyników KPI.","Сужай списки и таблицы результатов KPI.","Narrow down KPI results and tables.","Звужуйте списки й таблиці KPI.") }}</p>
+<ul>
+<li>{{ eMsg("Proces i zmiana","Процесс и смена","Process and shift","Процес і зміна") }}</li>
+<li>{{ eMsg("Status i inne dostępne kryteria","Статус и другие доступные параметры","Status and other available criteria","Статус та інші доступні параметри") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🏆</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(48) }}</b><small>{{ tr(764) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ tr(48) }}</b><small>{{ eMsg("Rankingi wyników","Рейтинги результатов","Performance rankings","Рейтинги результатів") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(48) }}</strong>
-<p>{{ tr(764) }}</p>
-</div></details>
+<p>{{ eMsg("Porównuj wyniki pracowników.","Сравнивай результаты сотрудников.","Compare employees’ performance.","Порівнюйте результати працівників.") }}</p>
+<ul>
+<li>{{ eMsg("Zestawienia TOP 3 / 5 / 10","Рейтинги TOP 3 / 5 / 10","TOP 3 / 5 / 10 rankings","Рейтинги TOP 3 / 5 / 10") }}</li>
+<li>{{ eMsg("Statystyki wybranych procesów","Статистика выбранных процессов","Statistics for selected processes","Статистика вибраних процесів") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">📤</span>
-<span class="obsada-wide-feature-text"><b>{{ eMsg('Eksport','Экспорт','Export','Експорт') }}</b><small>{{ tr(765) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Eksport','Экспорт','Export','Експорт') }}</b><small>{{ eMsg("Excel i zestawienia","Excel и сводки","Excel and summaries","Excel і зведення") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Eksport','Экспорт','Export','Експорт') }}</strong>
-<p>{{ tr(765) }}</p>
-</div></details>
+<p>{{ eMsg("Zachowaj wyniki po analizie.","Сохраняй результаты после анализа.","Save results after analysis.","Зберігайте результати після аналізу.") }}</p>
+<ul>
+<li>{{ eMsg("Eksport wybranych zestawień","Экспорт выбранных сводок","Export selected summaries","Експорт вибраних зведень") }}</li>
+<li>{{ eMsg("Pobranie wszystkich dostępnych raportów","Скачивание всех доступных отчётов","Download all available reports","Завантаження всіх доступних звітів") }}</li>
+</ul></div></details>
 </div>
 <div class="mr-hub-tile-action">
 <button class="launch-btn" style="background:linear-gradient(180deg,#4aa3ff 0%,#0a84ff 100%);box-shadow:0 1px 0 var(--mr-c10,rgba(255,255,255,.4)) inset,0 8px 20px rgba(10,132,255,.35);">{{ tr(58) }} <span class="arrow">→</span></button>
@@ -309,45 +324,63 @@
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🗄️</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(71) }}</b><small>{{ tr(768) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ tr(71) }}</b><small>{{ eMsg("Wspólne pliki","Общие файлы","Shared files","Спільні файли") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(71) }}</strong>
-<p>{{ tr(768) }}</p>
-</div></details>
+<p>{{ eMsg("Jedno źródło baz dla narzędzi RS.","Единый источник баз для инструментов RS.","One database source for RS tools.","Єдине джерело баз для інструментів RS.") }}</p>
+<ul>
+<li>{{ eMsg("Bazy MP i RS w jednej zakładce","Базы MP и RS в одной вкладке","MP and RS databases in one tab","Бази MP і RS в одній вкладці") }}</li>
+<li>{{ eMsg("Zapamiętywanie plików w przeglądarce","Сохранение файлов в браузере","Remember files in the browser","Збереження файлів у браузері") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🧭</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(70) }}</b><small>{{ tr(769) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ tr(70) }}</b><small>{{ eMsg("Dopasowanie EAN–TOT","Сопоставление EAN–TOT","EAN–TOT matching","Зіставлення EAN–TOT") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(70) }}</strong>
-<p>{{ tr(769) }}</p>
-</div></details>
+<p>{{ eMsg("Znajdź powiązania między bazami.","Находи связи между базами.","Find links between databases.","Знаходьте зв’язки між базами.") }}</p>
+<ul>
+<li>{{ eMsg("Odczyt EAN z bazy MP","Поиск EAN в базе MP","Read EAN from the MP database","Пошук EAN у базі MP") }}</li>
+<li>{{ eMsg("Wskazanie odpowiednich TOT-ów z RS","Поиск соответствующих TOT из RS","Match corresponding TOTs in RS","Пошук відповідних TOT з RS") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">✍️</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(66) }}</b><small>{{ tr(770) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ tr(66) }}</b><small>{{ eMsg("Lista kodów EAN","Список кодов EAN","EAN code lists","Список кодів EAN") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(66) }}</strong>
-<p>{{ tr(770) }}</p>
-</div></details>
+<p>{{ eMsg("Wyszukuj TOT-y dla wielu kodów naraz.","Ищи TOT по нескольким кодам сразу.","Find TOTs for multiple codes at once.","Шукайте TOT для кількох кодів одразу.") }}</p>
+<ul>
+<li>{{ eMsg("Wklejanie całej listy EAN","Вставка целого списка EAN","Paste a complete EAN list","Вставлення цілого списку EAN") }}</li>
+<li>{{ eMsg("Filtry typu i multi-totów","Фильтры типа и multi-tot","Type and multi-TOT filters","Фільтри типу та multi-TOT") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🎛️</span>
-<span class="obsada-wide-feature-text"><b>{{ eMsg('Filtry','Фильтры','Filters','Фільтри') }}</b><small>{{ tr(771) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Filtry','Фильтры','Filters','Фільтри') }}</b><small>{{ eMsg("Warunki wyszukiwania","Условия поиска","Search criteria","Умови пошуку") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Filtry','Фильтры','Filters','Фільтри') }}</strong>
-<p>{{ tr(771) }}</p>
-</div></details>
+<p>{{ eMsg("Wybierz potrzebne rekordy RS.","Отбирай нужные записи RS.","Select the relevant RS records.","Вибирайте потрібні записи RS.") }}</p>
+<ul>
+<li>{{ eMsg("Ilość i typ lokalizacji","Количество и тип локации","Quantity and location type","Кількість і тип локації") }}</li>
+<li>{{ eMsg("Parametry ABC i LOCK_DESC","Параметры ABC и LOCK_DESC","ABC and LOCK_DESC parameters","Параметри ABC та LOCK_DESC") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">📋</span>
-<span class="obsada-wide-feature-text"><b>{{ eMsg('Eksport i kopiowanie','Экспорт и копирование','Export and copy','Експорт і копіювання') }}</b><small>{{ tr(772) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Eksport i kopiowanie','Экспорт и копирование','Export and copy','Експорт і копіювання') }}</b><small>{{ eMsg("Excel i schowek","Excel и буфер","Excel and clipboard","Excel і буфер") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Eksport i kopiowanie','Экспорт и копирование','Export and copy','Експорт і копіювання') }}</strong>
-<p>{{ tr(772) }}</p>
-</div></details>
+<p>{{ eMsg("Przenieś wyniki poza aplikację.","Переноси результаты из приложения.","Use results outside the app.","Використовуйте результати поза застосунком.") }}</p>
+<ul>
+<li>{{ eMsg("Eksport znalezionych danych do Excela","Экспорт найденных данных в Excel","Export search results to Excel","Експорт знайдених даних до Excel") }}</li>
+<li>{{ eMsg("Kopiowanie wybranych wyników","Копирование выбранных результатов","Copy selected results","Копіювання вибраних результатів") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🧪</span>
-<span class="obsada-wide-feature-text"><b>AUDYT GEEK</b><small>{{ tr(773) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>AUDYT GEEK</b><small>{{ eMsg("Stocktake order","Stocktake order","Stocktake order","Stocktake order") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>AUDYT GEEK</strong>
-<p>{{ tr(773) }}</p>
-</div></details>
+<p>{{ eMsg("Przygotuj czytelne podsumowanie audytu.","Получай наглядные сводки аудита.","Turn audit data into clear summaries.","Отримуйте зрозумілі підсумки аудиту.") }}</p>
+<ul>
+<li>{{ eMsg("Wyniki w Tabeli 1 i Tabeli 2","Результаты в таблицах 1 и 2","Results in Table 1 and Table 2","Результати в таблицях 1 і 2") }}</li>
+<li>{{ eMsg("Obsługa trybu AUDYT RET","Поддержка режима AUDYT RET","AUDYT RET mode support","Підтримка режиму AUDYT RET") }}</li>
+</ul></div></details>
 </div>
 <div class="mr-hub-tile-action">
 <button class="launch-btn" style="background:linear-gradient(180deg,#4ade80 0%,#30d158 100%);box-shadow:0 1px 0 var(--mr-c10,rgba(255,255,255,.4)) inset,0 8px 20px rgba(48,209,88,.35);">{{ tr(81) }} <span class="arrow">→</span></button>
@@ -363,38 +396,53 @@
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🎯</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(38) }}</b><small>{{ tr(776) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ tr(38) }}</b><small>{{ eMsg("Raport ECM_AI_Audit","Отчёт ECM_AI_Audit","ECM_AI_Audit report","Звіт ECM_AI_Audit") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(38) }}</strong>
-<p>{{ tr(776) }}</p>
-</div></details>
+<p>{{ eMsg("Sprawdzaj rozbieżności w audycie MP.","Проверяй расхождения в аудите MP.","Review discrepancies in MP audits.","Перевіряйте розбіжності в аудиті MP.") }}</p>
+<ul>
+<li>{{ eMsg("Wartości shortage i surplus","Показатели shortage и surplus","Shortage and surplus values","Показники shortage та surplus") }}</li>
+<li>{{ eMsg("Dane z tabeli INFO","Данные из таблицы INFO","Data from the INFO table","Дані з таблиці INFO") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">📑</span>
-<span class="obsada-wide-feature-text"><b>{{ eMsg('Widoki i raporty','Отчёты и представления','Reports and views','Звіти й подання') }}</b><small>{{ tr(777) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Widoki i raporty','Отчёты и представления','Reports and views','Звіти й подання') }}</b><small>{{ eMsg("Widoki specjalne","Специальные отчёты","Special report views","Спеціальні звіти") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Widoki i raporty','Отчёты и представления','Reports and views','Звіти й подання') }}</strong>
-<p>{{ tr(777) }}</p>
-</div></details>
+<p>{{ eMsg("Osobne narzędzia dla raportów MP.","Отдельные инструменты для отчётов MP.","Separate tools for MP reports.","Окремі інструменти для звітів MP.") }}</p>
+<ul>
+<li>{{ eMsg("AL_AUDYT i FORMATKA_59","AL_AUDYT и FORMATKA_59","AL_AUDYT and FORMATKA_59","AL_AUDYT та FORMATKA_59") }}</li>
+<li>{{ eMsg("GODZINY_MDT i STOCK","GODZINY_MDT и STOCK","GODZINY_MDT and STOCK","GODZINY_MDT та STOCK") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🏬</span>
-<span class="obsada-wide-feature-text"><b>STOCK</b><small>{{ tr(778) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>STOCK</b><small>{{ eMsg("Lokalizacje i stany","Локации и остатки","Locations and stock","Локації та залишки") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>STOCK</strong>
-<p>{{ tr(778) }}</p>
-</div></details>
+<p>{{ eMsg("Analizuj stan magazynu na lokalizacjach.","Анализируй складские остатки по локациям.","Analyse inventory by location.","Аналізуйте складські залишки за локаціями.") }}</p>
+<ul>
+<li>{{ eMsg("Filtry shelf type i ABC","Фильтры shelf type и ABC","Shelf type and ABC filters","Фільтри shelf type та ABC") }}</li>
+<li>{{ eMsg("Wyszukiwanie według SKU i EAN","Поиск по SKU и EAN","Search by SKU and EAN","Пошук за SKU та EAN") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🧩</span>
-<span class="obsada-wide-feature-text"><b>{{ eMsg('Konsolidacja','Консолидация','Consolidation','Консолідація') }}</b><small>{{ tr(779) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Konsolidacja','Консолидация','Consolidation','Консолідація') }}</b><small>{{ eMsg("Łączenie lokalizacji","Объединение локаций","Location consolidation","Об’єднання локацій") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Konsolidacja','Консолидация','Consolidation','Консолідація') }}</strong>
-<p>{{ tr(779) }}</p>
-</div></details>
+<p>{{ eMsg("Wyszukuj lokalizacje do konsolidacji.","Находи локации для консолидации.","Find locations suitable for consolidation.","Шукайте локації для консолідації.") }}</p>
+<ul>
+<li>{{ eMsg("Ranking TOP 10 EAN","Рейтинг TOP 10 EAN","TOP 10 EAN ranking","Рейтинг TOP 10 EAN") }}</li>
+<li>{{ eMsg("Próg niskiego wypełnienia w %","Порог низкой заполненности в %","Low-fill percentage threshold","Поріг низького заповнення у %") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">💾</span>
-<span class="obsada-wide-feature-text"><b>{{ eMsg('Eksport','Экспорт','Export','Експорт') }}</b><small>{{ tr(780) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Eksport','Экспорт','Export','Експорт') }}</b><small>{{ eMsg("CSV, Excel i schowek","CSV, Excel и буфер","CSV, Excel and copy","CSV, Excel та буфер") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Eksport','Экспорт','Export','Експорт') }}</strong>
-<p>{{ tr(780) }}</p>
-</div></details>
+<p>{{ eMsg("Przygotuj wyniki do dalszej pracy.","Подготавливай результаты для дальнейшей работы.","Prepare results for the next step.","Готуйте результати для подальшої роботи.") }}</p>
+<ul>
+<li>{{ eMsg("Eksport do CSV lub Excela","Экспорт в CSV или Excel","Export to CSV or Excel","Експорт до CSV або Excel") }}</li>
+<li>{{ eMsg("Kopiowanie wybranych lokalizacji","Копирование выбранных локаций","Copy selected locations","Копіювання вибраних локацій") }}</li>
+</ul></div></details>
 </div>
 <div class="mr-hub-tile-action">
 <button class="launch-btn" style="background:linear-gradient(180deg,#c084fc 0%,#9333ea 100%);box-shadow:0 1px 0 var(--mr-c10,rgba(255,255,255,.4)) inset,0 8px 20px rgba(147,51,234,.35);">{{ tr(96) }} <span class="arrow">→</span></button>
@@ -492,31 +540,43 @@
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">⏸️</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(99) }}</b><small>{{ tr(783) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ tr(99) }}</b><small>{{ eMsg("Czasy postoju","Время простоя","Downtime durations","Час простою") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(99) }}</strong>
-<p>{{ tr(783) }}</p>
-</div></details>
+<p>{{ eMsg("Sprawdzaj przestoje pracowników.","Проверяй простои сотрудников.","Review employees’ downtime.","Перевіряйте простої працівників.") }}</p>
+<ul>
+<li>{{ eMsg("Wyniki według USER ID","Результаты по USER ID","Results by USER ID","Результати за USER ID") }}</li>
+<li>{{ eMsg("Zakres od 8 do 300 minut","Диапазон от 8 до 300 минут","Range from 8 to 300 minutes","Діапазон від 8 до 300 хвилин") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🏷️</span>
-<span class="obsada-wide-feature-text"><b>ARTLTT</b><small>{{ tr(784) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>ARTLTT</b><small>{{ eMsg("Generator plików CSV","Генератор файлов CSV","CSV file generator","Генератор файлів CSV") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>ARTLTT</strong>
-<p>{{ tr(784) }}</p>
-</div></details>
+<p>{{ eMsg("Przygotuj plik ARTLTT dla produktów.","Подготавливай ARTLTT для товаров.","Prepare ARTLTT files for products.","Готуйте файли ARTLTT для товарів.") }}</p>
+<ul>
+<li>{{ eMsg("Wklej nazwy i ustaw wartości LTT","Вставь названия и задай значения LTT","Paste names and assign LTT values","Вставте назви та задайте значення LTT") }}</li>
+<li>{{ eMsg("Do 1000 nazw w jednym pliku","До 1000 названий в одном файле","Up to 1000 names per file","До 1000 назв в одному файлі") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🎟️</span>
-<span class="obsada-wide-feature-text"><b>Kreseczki</b><small>{{ tr("Generuj kody kreskowe Code 128 i drukuj je bezpośrednio z aplikacji.") }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>Kreseczki</b><small>{{ eMsg("Kody Code 128","Коды Code 128","Code 128 barcodes","Коди Code 128") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>Kreseczki</strong>
-<p>{{ tr("Generuj kody kreskowe Code 128 i drukuj je bezpośrednio z aplikacji.") }}</p>
-</div></details>
+<p>{{ eMsg("Twórz kody kreskowe w aplikacji.","Создавай штрихкоды в приложении.","Create barcodes in the app.","Створюйте штрихкоди у застосунку.") }}</p>
+<ul>
+<li>{{ eMsg("Standard Code 128","Стандарт Code 128","Code 128 standard","Стандарт Code 128") }}</li>
+<li>{{ eMsg("Druk bezpośrednio z Mr.Robot","Печать прямо из Mr.Robot","Print directly from Mr.Robot","Друк безпосередньо з Mr.Robot") }}</li>
+</ul></div></details>
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🛠️</span>
-<span class="obsada-wide-feature-text"><b>TH Reports</b><small>{{ tr(785) }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>TH Reports</b><small>{{ eMsg("W trakcie rozwoju","В разработке","Under development","У розробці") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>TH Reports</strong>
-<p>{{ tr(785) }}</p><ul><li>{{ tr(786) }}</li></ul>
-</div></details>
+<p>{{ eMsg("Miejsce na kolejne narzędzia raportowe.","Раздел для новых отчётных инструментов.","Space for future reporting tools.","Місце для нових звітних інструментів.") }}</p>
+<ul>
+<li>{{ eMsg("TH Reports jest rozwijany","TH Reports ещё разрабатывается","TH Reports is in development","TH Reports ще розробляється") }}</li>
+<li>{{ eMsg("Kolejne funkcje będą dodawane osobno","Новые функции будут добавляться отдельно","More features will be added separately","Нові функції додаватимуться окремо") }}</li>
+</ul></div></details>
 </div>
 <div class="mr-hub-tile-action">
 <button class="launch-btn" style="background:linear-gradient(180deg,#fbbf24 0%,#d97706 100%);box-shadow:0 1px 0 var(--mr-c10,rgba(255,255,255,.4)) inset,0 8px 20px rgba(245,158,11,.35);">{{ tr(108) }} <span class="arrow">→</span></button>

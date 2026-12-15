@@ -2613,3 +2613,29 @@ html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-
     grid-column:1 / -1;
   }
 }
+
+/* Home modules: compact visible descriptions; rich details only in hover popovers. */
+#app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-tile-features .mr-hub-feature .obsada-wide-feature-text small{
+  display:block;
+  -webkit-line-clamp:unset;
+  -webkit-box-orient:initial;
+  overflow:visible;
+  text-overflow:clip;
+  white-space:normal;
+  overflow-wrap:break-word;
+  font-size:10px;
+  line-height:1.35;
+  margin-top:4px;
+}
+#app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-feature{
+  align-items:stretch;
+}
+#app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-feature .obsada-wide-feature-text{
+  min-width:0;
+}
+#app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-feature .obsada-wide-feature-popover p{
+  margin:0 0 9px;
+}
+#app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-feature .obsada-wide-feature-popover li{
+  line-height:1.44;
+}
