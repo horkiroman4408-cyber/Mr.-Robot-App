@@ -2169,7 +2169,7 @@ html.mr-mobile-lite #app .kpi-header-actions>button{width:100%;padding:.52rem .4
 #app .mr-hub-tile-intro .app-icon svg{width:29px;height:29px;}
 #app .mr-hub-tile-intro .app-title{font-size:21px;line-height:1.15;letter-spacing:-.03em;}
 #app .mr-hub-tile-intro .app-sub{font-size:11px;line-height:1.35;}
-#app .mr-hub-tile-intro .app-desc{font-size:12px;line-height:1.52;margin:0;color:var(--mr-c12,#64748b);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+#app .mr-hub-tile-intro .app-desc{font-size:12px;line-height:1.52;margin:0;color:var(--mr-hub-muted,#526274);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
 #app .mr-hub-tile-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-width:0;flex:1;align-content:start;isolation:isolate;}
 #app .mr-hub-tile-features .obsada-wide-feature{grid-column:auto;min-width:0;margin:0;padding:9px 8px;min-height:73px;gap:5px;border-radius:12px;}
 #app .mr-hub-tile-features .obsada-wide-feature:nth-child(n+4){grid-column:auto;}
@@ -2248,4 +2248,92 @@ html:is([data-theme="dark"],[data-theme="graphite"],[data-theme="ivory"]) #app .
 }
 @media(prefers-reduced-motion:reduce){
  #app .mr-hub-three-column .obsada-wide-feature{transition:none!important;transform:none!important;}
+}
+
+/* v3.28.0 · Main hub contrast audit (all four themes).
+   This is intentionally scoped to the new home grid. Some legacy --mr-cNN tokens
+   denote a hairline background (e.g. --mr-c12 in dark/graphite), NOT text. */
+#app .mr-hub-three-column{
+  --mr-hub-ink:#1e293b;
+  --mr-hub-muted:#4b5c72;
+  --mr-hub-popup:#fff;
+}
+html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-hub-three-column{
+  --mr-hub-ink:#f0f5fc;
+  --mr-hub-muted:#c6d3e6;
+  --mr-hub-popup:var(--mr-c106,#222d3c);
+}
+html[data-theme="graphite"] #app .mr-hub-three-column{
+  --mr-hub-ink:#f0f8f4;
+  --mr-hub-muted:#c6d8d0;
+}
+html[data-theme="ivory"] #app .mr-hub-three-column{
+  --mr-hub-ink:#26362d;
+  --mr-hub-muted:#506052;
+  --mr-hub-popup:#fffaf3;
+}
+/* Description and subtitle, which were invisible in dark because --mr-c12
+   represents a 5.5%-opacity divider instead of a foreground color. */
+#app .mr-hub-three-column .mr-hub-tile-card .mr-hub-tile-intro .app-desc,
+#app .mr-hub-three-column .mr-hub-tile-card .mr-hub-tile-intro .app-sub{
+  color:var(--mr-hub-muted)!important;
+  opacity:1;
+}
+/* Correct foreground colors and readable sizes in every feature tile. */
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature b,
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-icon{
+  color:var(--module-accent);
+  opacity:1;
+}
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature small{
+  color:var(--mr-hub-muted)!important;
+  opacity:1!important;
+  visibility:visible;
+  font-size:10px;
+  line-height:1.37;
+}
+/* All detailed descriptions, including hover/focus/open states, use
+   background and foreground from the active theme, not light-mode defaults. */
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-popover{
+  color:var(--mr-hub-ink);
+  background:var(--mr-hub-popup);
+  border-color:var(--module-border);
+}
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-popover p,
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-popover li{
+  color:var(--mr-hub-ink);
+  opacity:1;
+}
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-popover strong{
+  color:var(--module-accent);
+}
+/* Dark/graphite overlay, borders and focus rings use the module's native
+   color from the original palette; no forced light-only blues/purples. */
+html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature{
+  background:var(--module-soft);
+  border-color:var(--module-border);
+}
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-summary:focus-visible{
+  outline-color:var(--module-accent);
+}
+/* Keep small blue/green/amber headings readable in the light theme too.
+   The existing dark, graphite and ivory palettes remain untouched. */
+html:not([data-theme="dark"]):not([data-theme="graphite"]):not([data-theme="ivory"]) #app .mr-hub-kpi{--mr-hub-feature-ink:#135895;}
+html:not([data-theme="dark"]):not([data-theme="graphite"]):not([data-theme="ivory"]) #app .mr-hub-tote{--mr-hub-feature-ink:#10694f;}
+html:not([data-theme="dark"]):not([data-theme="graphite"]):not([data-theme="ivory"]) #app .mr-hub-audyt{--mr-hub-feature-ink:#7934a5;}
+html:not([data-theme="dark"]):not([data-theme="graphite"]):not([data-theme="ivory"]) #app .mr-hub-inne{--mr-hub-feature-ink:#8e5309;}
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature b,
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-icon,
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-popover strong{
+  color:var(--mr-hub-feature-ink,var(--module-accent));
+}
+/* The wide Obsada card used to keep its desktop span on narrow screens:
+   it generated a zero-width implicit grid column and squeezed KPI text.
+   This selector is more specific than the old desktop span rule. */
+@media (max-width:719px){
+  #app .mr-hub-three-column > .app-card.obsada-wide.mr-hub-featured{grid-column:1 / -1;}
+  #app .mr-hub-three-column > .mr-hub-tile-card{grid-column:1 / -1;}
+  html.mr-mobile-lite #app .mr-mobile-home-grid.mr-hub-three-column{
+    grid-template-columns:minmax(0,1fr);
+  }
 }
