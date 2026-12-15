@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.27.0-about-license-ui-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-obsada-tomorrow-display-20261209-1">
+<link rel="stylesheet" href="css/styles.css?v=3.27.0-obsada-notices-20261215-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-obsada-tomorrow-display-20261209-1">
 <link rel="stylesheet" href="css/mrbot.css">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <script src="js/i18n.js"></script>
@@ -476,8 +476,13 @@
  </div>
   <div v-if="obsadaBridge.error" class="obs-warning" role="alert">{{ obsadaBridge.error }}</div>
   <div v-if="obsadaBridge.message" class="obs-bridge-ok" role="status">{{ obsadaBridge.message }}</div>
- <div v-if="obsadaPlan.state.error && (obsada.state.tab==='planning'||obsada.state.tab==='history')" class="obs-warning" role="alert">{{ obsadaPlan.state.error }}</div>
- <div v-if="obsada.state.error" class="obs-warning" role="alert">{{ obsada.state.error }}</div>
+ <transition name="obs-notice-fade">
+  <div v-if="obsadaTransientNotice && (obsada.state.tab==='planning'||obsada.state.tab==='history'||obsada.state.tab==='today')" class="obs-flash-notice" role="status" aria-live="polite">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.5h.01"/></svg>
+   <span>{{ obsadaTransientNotice }}</span>
+   <button type="button" @click="dismissObsadaNotice" :aria-label="eMsg('Zamknij','Закрыть','Close','Закрити')" title="×">×</button>
+  </div>
+ </transition>
  <div v-if="obsada.state.model && obsada.state.model.issues.length && obsada.state.tab==='planning'" class="obs-warning"><strong>{{ eMsg('Uwagi do danych','Замечания к данным','Data warnings','Зауваження до даних') }}</strong><ul><li v-for="(issue,i) in obsada.state.model.issues" :key="i">{{ issue }}</li></ul></div>
  <template v-if="obsada.state.tab==='today'">
  <section class="obs-surface obs-local-view">
@@ -3359,8 +3364,8 @@
 <script src="js/obsada-unified-history.js?v=3.26.0-worker-actions-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>
 <script src="js/employee-processes.js?v=3.27.0-shift-groups-theme-20261125-9"></script>
-<script src="js/app.js?v=3.27.0-kpi-multipage-rozk-reportdate-20261204-2"></script>
-<script src="js/pwa-register.js"></script>
+<script src="js/app.js?v=3.27.0-obsada-notices-20261215-1"></script>
+<script src="js/pwa-register.js?v=3.27.0-update-card-20261215-1"></script>
 <script src="js/mrbot-knowledge.js"></script>
 <script src="js/mrbot-dialogue-data.js"></script>
 <script src="js/bridge-setup.js?v=3.26.0-bridge-storage-2"></script>

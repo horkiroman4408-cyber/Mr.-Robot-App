@@ -14,35 +14,64 @@
     try { return window.MRI18N ? window.MRI18N.t(key) : key; } catch (e) { return key; }
   }
 
-  // ---- pill UI ----
+  // ---- compact update card ----
   var pill = document.createElement('div');
   pill.id = 'mr-update-pill';
   pill.setAttribute('role', 'status');
+  pill.setAttribute('aria-live', 'polite');
   pill.style.display = 'none';
+  var icon = document.createElement('span');
+  icon.className = 'mr-update-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>';
+  var copy = document.createElement('span');
+  copy.className = 'mr-update-copy';
   var label = document.createElement('span');
   label.className = 'mr-update-label';
+  var caption = document.createElement('span');
+  caption.className = 'mr-update-caption';
   var btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'mr-update-btn';
-  pill.appendChild(label);
+  var close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'mr-update-close';
+  close.textContent = '×';
+  copy.appendChild(label);
+  copy.appendChild(caption);
+  pill.appendChild(icon);
+  pill.appendChild(copy);
   pill.appendChild(btn);
-  document.body.insertBefore(pill, document.body.firstChild); // banner at top, dedicated space in flow
+  pill.appendChild(close);
+  document.body.appendChild(pill);
 
   function refreshTexts() {
     label.textContent = tr(PILL_TEXT_KEY);
     btn.textContent = tr(PILL_BTN_KEY);
     btn.title = tr(PILL_BTN_KEY);
+    var lang = (window.MRI18N && window.MRI18N.language) || 'pl';
+    var captions = {pl:'Możesz odświeżyć, gdy zakończysz pracę.',ru:'Обнови, когда закончишь работу.',en:'Update when you finish your work.',uk:'Онови після завершення роботи.'};
+    var dismissLabels = {pl:'Zamknij',ru:'Закрыть',en:'Close',uk:'Закрити'};
+    caption.textContent = captions[lang] || captions.pl;
+    close.setAttribute('aria-label', dismissLabels[lang] || dismissLabels.pl);
   }
   refreshTexts();
   if (window.MRI18N && window.MRI18N.subscribe) {
     window.MRI18N.subscribe(refreshTexts);
   }
 
+  var dismissed = false;
+  close.addEventListener('click', function () {
+    dismissed = true;
+    pill.style.display = 'none';
+  });
+
   var reg = null;
   var reloading = false;
   var userRequestedUpdate = false; // only reload the page if THIS page asked for it
 
   function showPill() {
+    if (dismissed) return;
     refreshTexts();
     pill.style.display = 'flex';
   }

@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.27.0-obsada-process-visibility-20261215-1';
+const CACHE_REVISION = 'v3.27.0-notices-update-card-20261215-1';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -31,7 +31,7 @@ const PRECACHE_URLS = [
   'js/obsada-unified-history.js?v=3.26.0-worker-actions-1',
   './',
   'index.html',
-  'css/styles.css',
+  'css/styles.css?v=3.27.0-obsada-notices-20261215-1',
   'css/mrbot.css',
   'js/i18n.js',
   'js/theme.js',
@@ -55,7 +55,7 @@ const PRECACHE_URLS = [
   'js/stock-intelligence.js',
   'js/employee-processes.js?v=3.27.0-shift-groups-theme-20261125-9',
   'js/obsada-controls.js?v=3.26.1-source-help-1',
-  'js/app.js?v=3.27.0-kpi-multipage-rozk-reportdate-20261204-2',
+  'js/app.js?v=3.27.0-obsada-notices-20261215-1',
   'js/bridge-setup.js?v=3.26.0-bridge-storage-2',
   'js/mrbot-dialogue-data.js',
   'js/mrbot.js',
@@ -80,7 +80,7 @@ const PRECACHE_URLS = [
   'assets/mrbot-pet/head-idle.webp',
   'assets/mrbot-pet/head-hello.webp',
   'assets/mrbot-pet/confused.webp',
-  'js/pwa-register.js',
+  'js/pwa-register.js?v=3.27.0-update-card-20261215-1',
   'manifest.webmanifest',
   'icons/favicon.svg',
   'icons/favicon-32.png',
