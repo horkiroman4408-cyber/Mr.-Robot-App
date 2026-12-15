@@ -423,12 +423,27 @@ html[lang="ru"] .segment-btn,html[lang="uk"] .segment-btn{padding-inline:.8rem}
 @media(max-width:640px){.changelog-change .text{overflow-wrap:anywhere}}
 
 /* ===== PWA update pill (js/pwa-register.js) ===== */
-#mr-update-pill{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:rgba(28,28,30,.92);color:#fff;font-size:13px}
-:is([data-theme="dark"],[data-theme="graphite"]) #mr-update-pill{background:rgba(242,242,247,.95);color:#1c1c1e}
-#mr-update-pill .mr-update-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mr-update-pill .mr-update-btn{flex-shrink:0;border:none;cursor:pointer;font-weight:700;font-size:13px;padding:6px 12px;border-radius:12px;background:#0a84ff;color:#fff;margin-left:auto}
+#mr-update-pill{
+  display:none;position:fixed;right:20px;bottom:calc(88px + env(safe-area-inset-bottom, 0px));
+  z-index:85;box-sizing:border-box;width:min(360px, calc(100vw - 32px));max-width:calc(100vw - 32px);
+  align-items:center;gap:10px;flex-wrap:nowrap;padding:14px 26px 14px 12px;
+  border:1px solid rgba(255,255,255,.14);border-radius:18px;
+  background:rgba(28,28,30,.96);color:#fff;font-size:13px;
+  box-shadow:0 12px 40px rgba(0,0,0,.24),0 2px 8px rgba(0,0,0,.12);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+#mr-update-pill .mr-update-icon{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:11px;background:rgba(10,132,255,.16);color:#79b9ff}
+#mr-update-pill .mr-update-icon svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#mr-update-pill .mr-update-copy{display:flex;flex:1 1 auto;min-width:0;flex-direction:column;gap:3px}
+#mr-update-pill .mr-update-label{display:block;white-space:normal;overflow-wrap:anywhere;font-weight:700;line-height:1.25}
+#mr-update-pill .mr-update-caption{display:block;font-size:11px;line-height:1.35;opacity:.72}
+#mr-update-pill .mr-update-btn{flex:0 0 auto;max-width:112px;white-space:normal;border:none;cursor:pointer;font-weight:700;font-size:12px;line-height:1.2;padding:9px 10px;border-radius:11px;background:#0a84ff;color:#fff;margin-left:0}
 #mr-update-pill .mr-update-btn:hover{background:#0071e3}
+#mr-update-pill .mr-update-close{position:absolute;top:3px;right:5px;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;opacity:.65;font-size:18px;line-height:1;cursor:pointer}
+#mr-update-pill .mr-update-close:hover{opacity:1;background:rgba(150,150,155,.16)}
+:is([data-theme="dark"],[data-theme="graphite"]) #mr-update-pill{border-color:rgba(255,255,255,.22);background:rgba(239,241,247,.97);color:#1c1c1e;box-shadow:0 15px 44px rgba(0,0,0,.35)}
 :is([data-theme="dark"],[data-theme="graphite"]) #mr-update-pill .mr-update-btn{color:#fff}
+@media(max-width:480px){#mr-update-pill{right:12px;bottom:calc(82px + env(safe-area-inset-bottom, 0px));width:calc(100vw - 24px);max-width:calc(100vw - 24px);gap:8px;padding:12px 25px 12px 10px}#mr-update-pill .mr-update-icon{flex-basis:28px;height:28px}#mr-update-pill .mr-update-btn{max-width:90px;padding:8px 7px;font-size:11px}}
 
 /* Inne / Kreseczki */
 .kreseczki-preview{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px 16px;overflow-x:auto;text-align:center;color:#0f172a;}
