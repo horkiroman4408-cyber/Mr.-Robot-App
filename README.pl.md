@@ -11,14 +11,16 @@
 
   [English](./README.md) · **Polski** · [Русский](./README.ru.md)
 
-  ![Version](https://img.shields.io/badge/Version-3.27.0-486d99?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-Installable-64748b?style=flat-square) ![Offline](https://img.shields.io/badge/Offline-Ready-398463?style=flat-square) ![Bridge](https://img.shields.io/badge/Bridge-0.3.29-716199?style=flat-square)  
+  ![Version](https://img.shields.io/badge/Version-3.28.0-486d99?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-Installable-64748b?style=flat-square) ![Offline](https://img.shields.io/badge/Offline-Ready-398463?style=flat-square) ![Bridge](https://img.shields.io/badge/Bridge-0.3.29-716199?style=flat-square)  
   ![Privacy](https://img.shields.io/badge/Privacy-Local%20Processing-397f84?style=flat-square) ![Updates](https://img.shields.io/badge/Updates-Automatic-537b62?style=flat-square) ![Excel](https://img.shields.io/badge/Excel-XLSX%20%2F%20CSV-44765d?style=flat-square) ![Languages](https://img.shields.io/badge/Languages-PL%20RU%20EN%20UK-64748b?style=flat-square)
 </div>
 
 ---
 
 > [!NOTE]
-> **Stworzony do rzeczywistych procesów magazynowych.** Mr. Robot nie wymaga centralnego konta aplikacji. Pliki Excel są analizowane w przeglądarce. Integracje OpenReports i SharePoint są opcjonalne i działają wyłącznie w ramach posiadanych uprawnień.
+> **v3.28.0 · 15 grudnia 2026:** niezależne zespoły na tym samym grafiku, lokalna Obsada, czytelne statusy godzin, odświeżone ustawienia Bridge i powiadomienia.
+
+> **Stworzony do rzeczywistych procesów magazynowych.** Mr. Robot nie wymaga centralnego konta aplikacji. Pliki Excel są analizowane w przeglądarce. Integracja OpenReports jest opcjonalna i działa wyłącznie w ramach posiadanych uprawnień.
 
 ## Jedno środowisko zamiast kolejnego arkusza
 
@@ -57,7 +59,7 @@ W zależności od widoku można filtrować grupy, zmiany i daty, zapamiętywać 
 
 ### 02 / Obsada · Planowanie ludzi i procesów
 
-**Obsada to cały proces operacyjny, a nie tylko tabela pracowników.** Rozdziela aktualną pobraną kopię źródła **STAN** od lokalnej bazy planowania. Zmiana lokalnego przydziału nie modyfikuje pliku na SharePoint.
+**Obsada to cały proces operacyjny, a nie tylko tabela pracowników.** Korzysta z lokalnej bazy planowania i kontrolowanej wymiany plików XLSX między współpracownikami. Nieużywane połączenie SharePoint / STAN nie jest już częścią bieżącego procesu.
 
 | Widok | Do czego służy |
 |:---|:---|
@@ -71,6 +73,7 @@ W zależności od widoku można filtrować grupy, zmiany i daty, zapamiętywać 
 
 - Zmiany mogą zachodzić na siebie i przechodzić przez północ. Pracownik może zmieniać proces w trakcie zmiany.
 - Zapisane zespoły i osoby funkcyjne są zarządzane niezależnie od poszczególnych przydziałów godzinowych.
+- Kilka niezależnych zespołów może mieć **identyczne godziny zmiany**. Każdy zachowuje osobną nazwę i skład, a przydziały godzinowe nadal należą do konkretnych pracowników i przedziałów czasu.
 - W lokalnym planie można korygować godziny, które już minęły; historia uwzględnia zakończone okresy pracy.
 - Plan na jutro respektuje wybranych pracowników i procesy. Zawiera osobne sekcje dla wybranych zespołów oraz `WOLNY` / `URLOP`, jeśli je uwzględniono.
 
@@ -83,7 +86,7 @@ Wybierz **tydzień, miesiąc lub własny zakres dat**, a potem pracowników lub 
 Funkcje **Przekaż koledze / Odbierz od kolegi** służą do wymiany plików XLSX. Podgląd wskazuje nowe wpisy i konflikty. Możesz zachować własny wpis, wybrać wpis kolegi osobno lub użyć **Dane kolegi dla wszystkich** i poprawić pojedyncze decyzje. Przed scaleniem aplikacja próbuje zapisać kopię bieżącej bazy i odebranego pliku w folderach `Backup` oraz `Import`. Wymagany jest dostęp do skonfigurowanego katalogu. W razie utraty uprawnień połącz katalog ponownie. Sprawdzaj rozbieżności między historią importowaną a planem lokalnym.
 
 > [!IMPORTANT]
-> Baza lokalna, eksportowane pliki XLSX i źródło SharePoint **nie są tym samym źródłem danych**. Zachowuj kopie zapasowe przed ważnymi scaleniami. Pobierany plik online jest kopią, a nie edycją oryginału na żywo.
+> Baza lokalna i wyeksportowane pliki XLSX to osobne kopie danych. Twórz kopie bezpieczeństwa przed scaleniem i aktualizuj aplikację u obu współpracowników przed wymianą bazy zawierającej kilka zespołów z tym samym grafikiem.
 
 ### 03 / RS · Tote, SKU i audyty
 
@@ -133,21 +136,20 @@ Mr. Bot to **wbudowany, animowany asystent** Mr. Robot, a nie oddzielna usługa 
 
 ## Integracje · Mr. Robot Bridge
 
-Bridge to **opcjonalne rozszerzenie Edge / Chrome**, aktualnie w wersji **0.3.29** w tym repozytorium. Obsługuje dwa niezależne połączenia:
+Bridge to **opcjonalne rozszerzenie Edge / Chrome**, aktualnie w wersji **0.3.29** w tym repozytorium. OpenReports pobiera uprawnione raporty WMS do lokalnej analizy Excel, a folder lokalnej bazy Obsada konfiguruje się osobno w ustawieniach Mr. Robot.
 
 | Połączenie | Co robi | Czego **nie** robi |
 |:---|:---|:---|
 | **OpenReports** | Uruchamia obsługiwane raporty WMS i pobiera XLSX do lokalnej analizy | Nie omija uprawnień WMS, nie przechowuje hasła i nie zastępuje obliczeń modułów |
-| **SharePoint** | Ręcznie odświeża uprawnioną kopię Excela dla Obsada | Nie edytuje oryginalnego skoroszytu ani nie synchronizuje go stale w tle |
+| **Folder MrRobot** | Lokalny folder do kopii bezpieczeństwa i wymiany bazy Obsada | Nie jest połączeniem SharePoint ani dostępem do OpenReports |
 
 ```mermaid
 flowchart LR
     A[OpenReports WMS] -->|Uprawnione raporty| B[Mr. Robot Bridge]
-    S[SharePoint STAN] -->|Pobrana kopia| B
+    O[Obsada · lokalna baza XLSX] --> E
     M[Ręcznie XLSX / CSV] --> C[Mr. Robot · przetwarzanie lokalne]
     B -->|Lokalny import| C
     C --> D[KPI i Intelligence]
-    C --> E[Obsada · plan i historia]
     C --> F[RS i MP · analizy]
     D --> X[Dostępny eksport i druk]
     E --> X
@@ -162,7 +164,7 @@ flowchart LR
 1. Pobierz [archiwum Bridge v0.3.29](./downloads/OpenReports-Bridge-v0.3.29.zip) i rozpakuj je.
 2. Otwórz `edge://extensions` lub `chrome://extensions`, włącz **Tryb dewelopera**, wybierz **Załaduj rozpakowane** i wskaż folder zawierający `manifest.json`.
 3. W Mr. Robot przejdź do **Ustawienia → Bridge** i skonfiguruj dostęp oraz foldery pobierania.
-4. Źródło SharePoint ustawisz przyciskiem konfiguracji obok **Obsada → Grafik procesowy**. Formularz otwiera się na żądanie, a nie automatycznie przy braku połączenia.
+4. W razie potrzeby w Ustawienia → Bridge wybierz osobno **Folder MrRobot** do zapisu i wymiany lokalnej bazy Obsada.
 
 **Kod rozszerzenia:** [extension/openreports-bridge/](./extension/openreports-bridge/) · **Wersja:** `0.3.29` · **Uwaga:** rozpakowane rozszerzenie aktualizuje się ręcznie, a polityka firmowa może ograniczać jego instalację.
 
@@ -176,7 +178,7 @@ flowchart LR
 | **Android** | Menu Chrome → **Zainstaluj aplikację** (jeśli dostępne) |
 | **iPhone** | Safari → **Udostępnij** → **Do ekranu początkowego** |
 
-Pierwsze otwarcie wymaga internetu do zapisania zasobów PWA. Następnie wcześniej zapisane narzędzia i dane lokalne mogą działać offline. **Nowe raporty WMS/SharePoint oraz aktualizacje nadal wymagają sieci.** Dane w przeglądarce nie zastępują bezpiecznej kopii pliku XLSX.
+Pierwsze otwarcie wymaga internetu do zapisania zasobów PWA. Następnie wcześniej zapisane narzędzia i dane lokalne mogą działać offline. **Nowe raporty WMS i aktualizacje aplikacji nadal wymagają sieci.** Dane w przeglądarce nie zastępują bezpiecznej kopii pliku XLSX.
 
 ## Architektura · Local-first
 

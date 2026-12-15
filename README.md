@@ -11,14 +11,16 @@
 
   **English** · [Polski](./README.pl.md) · [Русский](./README.ru.md)
 
-  ![Version](https://img.shields.io/badge/Version-3.27.0-486d99?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-Installable-64748b?style=flat-square) ![Offline](https://img.shields.io/badge/Offline-Ready-398463?style=flat-square) ![Bridge](https://img.shields.io/badge/Bridge-0.3.29-716199?style=flat-square)  
+  ![Version](https://img.shields.io/badge/Version-3.28.0-486d99?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-Installable-64748b?style=flat-square) ![Offline](https://img.shields.io/badge/Offline-Ready-398463?style=flat-square) ![Bridge](https://img.shields.io/badge/Bridge-0.3.29-716199?style=flat-square)  
   ![Privacy](https://img.shields.io/badge/Privacy-Local%20Processing-397f84?style=flat-square) ![Updates](https://img.shields.io/badge/Updates-Automatic-537b62?style=flat-square) ![Excel](https://img.shields.io/badge/Excel-XLSX%20%2F%20CSV-44765d?style=flat-square) ![Languages](https://img.shields.io/badge/Languages-PL%20RU%20EN%20UK-64748b?style=flat-square)
 </div>
 
 ---
 
 > [!NOTE]
-> **Built for real warehouse workflows.** Mr. Robot does not require a central application account. Excel processing runs in the browser. OpenReports and SharePoint integrations are optional and work only with the access and permissions you already have.
+> **v3.28.0 · 15 December 2026:** independent teams on the same shift, local-only Obsada, clearer hour statuses, improved Bridge settings and notifications.
+
+> **Built for real warehouse workflows.** Mr. Robot does not require a central application account. Excel processing runs in the browser. The OpenReports integration is optional and works only with the access and permissions you already have.
 
 ## A workspace, not another spreadsheet
 
@@ -57,7 +59,7 @@ Depending on the view, you can filter groups, shifts and dates, adjust saved nor
 
 ### 02 / Obsada · Workforce planning
 
-**Obsada is a complete operational workflow, not just a staffing table.** It separates the latest downloaded **STAN** source from the locally maintained planning database. This distinction matters: editing a local assignment does not modify the SharePoint workbook.
+**Obsada is a complete operational workflow, not just a staffing table.** It uses a locally maintained planning database, with controlled XLSX exchange between colleagues. The unused SharePoint / STAN connection is no longer part of the active workflow.
 
 | Workspace | Purpose |
 |:---|:---|
@@ -71,6 +73,7 @@ Depending on the view, you can filter groups, shifts and dates, adjust saved nor
 
 - Shifts can overlap and cross midnight; employees may move between processes during the same shift.
 - Saved teams and functional roles are managed separately from individual hourly assignments.
+- Several independent teams may use **the same shift hours**. Each team retains a separate name and member list; existing hourly assignments continue to be associated with employees and their time slots.
 - Past hours can be corrected in the local plan. Completed hours are taken into account by the history logic.
 - Tomorrow's plan respects selected employees and processes, with separate sections for each chosen team and for `WOLNY` / `URLOP` when included.
 
@@ -83,7 +86,7 @@ Choose a **week, month or custom date range**, then select employees or saved te
 The **Przekaż koledze / Odbierz od kolegi** workflow exchanges XLSX files between colleagues. A preview identifies new entries and conflicts. Keep your local record, choose your colleague's record per conflict, or apply **Dane kolegi dla wszystkich** and then adjust individual choices. Before a merge, the app attempts to preserve a local backup and the received file in `Backup` and `Import`. This requires access to the configured folder; if access is lost, reconnect it before merging. Review any discrepancies between imported history and local assignments.
 
 > [!IMPORTANT]
-> The local database, exported XLSX files and the SharePoint source are **not interchangeable**. Keep backups before significant merges. Imported online files are copies, not live updates to the original workbook.
+> The local database and exported XLSX files are separate copies. Back up your work before major merges, and update the app on both colleagues’ devices before exchanging files containing multiple teams per shift.
 
 ### 03 / RS · Totes, SKU and audits
 
@@ -133,21 +136,20 @@ Mr. Bot is Mr. Robot's **built-in, animated assistant**, not a separate web serv
 
 ## Integrations · Mr. Robot Bridge
 
-Bridge is an **optional Edge / Chrome browser extension**, currently **v0.3.29** in this repository. It connects two distinct workflows:
+Bridge is an **optional Edge / Chrome extension**, currently **v0.3.29** in this repository. OpenReports obtains authorized WMS reports for local Excel analysis; the local Obsada folder is configured separately in Mr. Robot settings.
 
 | Connection | What happens | What it does **not** do |
 |:---|:---|:---|
 | **OpenReports** | Requests supported WMS reports and downloads XLSX files for local processing | Bypass WMS access, store a login password or replace module calculations |
-| **SharePoint** | Refreshes an authorized Excel copy used by Obsada | Edit the online workbook or continuously synchronize it in the background |
+| **Folder MrRobot** | Local folder for Obsada database backups and exchange | It is not a SharePoint connection or an OpenReports access grant |
 
 ```mermaid
 flowchart LR
     A[OpenReports WMS] -->|Authorized reports| B[Mr. Robot Bridge]
-    S[SharePoint STAN] -->|Downloaded copy| B
+    O[Obsada local XLSX database] --> E
     M[Manual XLSX / CSV] --> C[Mr. Robot · in-browser processing]
     B -->|Local import| C
     C --> D[KPI and Intelligence]
-    C --> E[Obsada planning and history]
     C --> F[RS and MP analysis]
     D --> X[Supported exports and printing]
     E --> X
@@ -162,7 +164,7 @@ flowchart LR
 1. Download the [Bridge v0.3.29 archive](./downloads/OpenReports-Bridge-v0.3.29.zip) and extract it.
 2. Open `edge://extensions` or `chrome://extensions`, enable **Developer mode** and choose **Load unpacked**. Select the extracted extension folder containing `manifest.json`.
 3. In Mr. Robot, open **Ustawienia → Bridge** and configure access and download folders.
-4. For the SharePoint source, use the settings control by **Obsada → Grafik procesowy**. The source configuration opens on demand, not automatically when the connection is absent.
+4. Select **Folder MrRobot** separately in the Bridge settings if you want to save or exchange the local Obsada database.
 
 **Source:** [extension/openreports-bridge/](./extension/openreports-bridge/) · **Version:** `0.3.29` · **Note:** unpacked extensions are updated manually; organizational browser policies may restrict installation.
 
@@ -176,7 +178,7 @@ flowchart LR
 | **Android** | Chrome menu → **Install app** (where available) |
 | **iPhone** | Safari → **Share** → **Add to Home Screen** |
 
-The first visit requires an internet connection to cache the app. Previously cached local features may then run offline. **Fresh WMS/SharePoint data and app updates still require network access.** Browser storage is not a substitute for a backed-up XLSX file.
+The first visit requires an internet connection to cache the app. Previously cached local features may then run offline. **Fresh WMS reports and application updates still need network access.** Browser storage is not a substitute for a backed-up XLSX file.
 
 ## Architecture · Local-first by design
 
