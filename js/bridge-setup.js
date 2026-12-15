@@ -67,7 +67,7 @@
     const trigger=get('mr-bridge-indicator');if(trigger)trigger.title='Mr. Robot Bridge · '+status;
     const panel=get('settings-openreports');if(!panel)return;
     const put=(id,text)=>{const el=get(id);if(el)el.textContent=text;};
-    put('mr-bridge-status',status);const mainDot=get('mr-bridge-dot');if(mainDot)mainDot.dataset.connected=String(present);
+    put('mr-bridge-status',newerState()?tr('update'):status);const mainDot=get('mr-bridge-dot');if(mainDot)mainDot.dataset.connected=String(present);
     const installedRow=get('mr-bridge-installed-version');
     if(installedRow)installedRow.hidden=!present;
     put('mr-bridge-installed-label',tr('installedLabel'));
@@ -156,30 +156,59 @@
   let pendingStatusRefresh=false;
   new MutationObserver(changes=>{
     const panel=get('settings-openreports'),dot=get('mr-bridge-indicator-dot');
-    if(panel!==lastPanel||dot!==lastIndicator){lastPanel=panel;lastIndicator=dot;draw();if(panel){checkUpdates();document.dispatchEvent(new Event('mr-bridge-openreports-folder-status-query'));}return;}
+    if(panel!==lastPanel||dot!==lastIndicator){lastPanel=panel;lastIndicator=dot;draw();if(panel){checkUpdates();requestFolderStatus();}return;}
     // Vue may create a new uploader after a view transition. Only refresh
     // when an actual Bridge status target was added, never on our own text update.
     if(!pendingStatusRefresh&&changes.some(c=>Array.from(c.addedNodes).some(n=>n.nodeType===1&&
       (n.matches?.('[data-mr-bridge-status]')||n.querySelector?.('[data-mr-bridge-status]'))))){
       pendingStatusRefresh=true;
-      requestAnimationFrame(()=>{pendingStatusRefresh=false;draw();});
+      requestAnimationFrame(()=>{pendingStatusRefresh=false;draw();renderFolderStatus();});
     }
   }).observe(get('app')||document.body,{childList:true,subtree:true});
-  document.addEventListener('mrbot-view-change',()=>queueMicrotask(draw));
+  document.addEventListener('mrbot-view-change',()=>{queueMicrotask(()=>{draw();if(get('settings-openreports'))requestFolderStatus();});});
   if(navigator.brave?.isBrave && state.browser==='chrome'){Promise.resolve().then(()=>navigator.brave.isBrave()).then(yes=>{if(yes && state.browser==='chrome'){state.browser='brave';draw();}}).catch(()=>{});}
   detect();checkUpdates();document.dispatchEvent(new Event('mr-openreports-bridge-query'));setTimeout(detect,600);setTimeout(detect,2500);
 
-  // OpenReports folder belongs to the extension's existing IndexedDB handle.
-  // Only the extension can select/change it. Display its status in Settings.
-  document.addEventListener('mr-bridge-openreports-folder-status',ev=>{
+  // OpenReports folder status comes from the extension. Never leave a spinner forever
+  // when its content script is not ready or a browser permission blocks the response.
+  const FOLDER_STATUS_TIMEOUT_MS=4000;
+  let folderTimer=null;
+  let folderStatus={phase:'idle',detail:null};
+  const folderLabels={
+    pl:{checking:'Sprawdzanie…',unavailable:'Nie można odczytać statusu',ok:'Wybrany',missing:'Nie wybrano folderu',expired:'Wymaga ponownej zgody'},
+    ru:{checking:'Проверка…',unavailable:'Статус недоступен',ok:'Выбрана',missing:'Папка не выбрана',expired:'Нужно подтвердить доступ'},
+    en:{checking:'Checking…',unavailable:'Status unavailable',ok:'Selected',missing:'No folder selected',expired:'Permission needs renewal'},
+    uk:{checking:'Перевірка…',unavailable:'Статус недоступний',ok:'Обрана',missing:'Папку не вибрано',expired:'Потрібно поновити дозвіл'}
+  };
+  function renderFolderStatus(){
     const slot=get('mr-bp-or-folder');if(!slot)return;
-    const d=ev.detail||{};
-    const names={pl:{ok:'Wybrany',missing:'Nie wybrano folderu',expired:'Wymaga ponownej zgody'},ru:{ok:'Выбрана',missing:'Папка не выбрана',expired:'Нужно подтвердить доступ'},en:{ok:'Selected',missing:'Folder not selected',expired:'Permission needs renewal'},uk:{ok:'Обрана',missing:'Папку не вибрано',expired:'Потрібно поновити дозвіл'}};
-    const t=names[lang()]||names.pl;
-    slot.textContent=d.name?(d.permission==='granted'?t.ok:t.expired)+': '+d.name:t.missing+' · Downloads/MrRobot/OpenReports';
+    const t=folderLabels[lang()]||folderLabels.pl;
+    const d=folderStatus.detail||{};
+    slot.textContent=folderStatus.phase==='checking'?t.checking:
+      folderStatus.phase==='unavailable'||folderStatus.phase==='idle'?t.unavailable:
+      d.name?(d.permission==='granted'?t.ok:t.expired)+': '+d.name:
+      t.missing+' · Downloads/MrRobot/OpenReports';
+    slot.title=folderStatus.phase==='unavailable'?t.unavailable:slot.textContent;
+  }
+  function requestFolderStatus(){
+    if(!get('settings-openreports'))return;
+    if(folderTimer)clearTimeout(folderTimer);
+    folderStatus={phase:'checking',detail:null};renderFolderStatus();
+    document.dispatchEvent(new Event('mr-bridge-openreports-folder-status-query'));
+    // Do not mistake absence of the optional extension reply for 'folder not selected'.
+    if(folderStatus.phase==='checking')folderTimer=setTimeout(()=>{
+      folderTimer=null;
+      if(folderStatus.phase==='checking'){folderStatus={phase:'unavailable',detail:null};renderFolderStatus();}
+    },FOLDER_STATUS_TIMEOUT_MS);
+  }
+  document.addEventListener('mr-bridge-openreports-folder-status',ev=>{
+    if(folderTimer){clearTimeout(folderTimer);folderTimer=null;}
+    folderStatus={phase:'ready',detail:ev.detail||{}};
+    renderFolderStatus();
   });
-  document.addEventListener('mr-openreports-bridge-ready',()=>document.dispatchEvent(new Event('mr-bridge-openreports-folder-status-query')));
+  window.MRI18N?.subscribe?.(renderFolderStatus);
+  document.addEventListener('mr-openreports-bridge-ready',requestFolderStatus);
   const permissionSettings=get('mr-bridge-permissions');if(permissionSettings)permissionSettings.addEventListener('toggle',()=>{
-    if(permissionSettings.open)document.dispatchEvent(new Event('mr-bridge-openreports-folder-status-query'));
+    if(permissionSettings.open)requestFolderStatus();
   });
 })();

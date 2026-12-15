@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.27.0-obsada-notices-20261215-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-settings-ui-20261215-1">
+<link rel="stylesheet" href="css/styles.css?v=3.27.0-obsada-notices-20261215-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
 <link rel="stylesheet" href="css/mrbot.css">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <script src="js/i18n.js"></script>
@@ -2550,7 +2550,7 @@
         <div class="mr-bp-tile-main"><span class="mr-bp-tile-symbol" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span><div class="mr-bp-tile-copy"><strong>Folder MrRobot</strong><small>{{ eMsg('Pliki lokalne i import','Локальные файлы и импорт','Local files and import','Локальні файли та імпорт') }}</small></div><span class="mr-bp-folder-status" :class="{'is-ready':!!obsadaBridge.folderName}">{{ obsadaBridge.folderName?eMsg('Wybrany','Выбрана','Selected','Обрана'):eMsg('Nie wybrano','Не выбрана','Not selected','Не обрано') }}</span></div>
         <div class="mr-bp-tile-foot"><div class="mr-bp-folder-path"><span class="mr-bp-foot-label">{{ eMsg('Lokalizacja','Расположение','Location','Розташування') }}</span><strong>{{ obsadaBridge.folderName||'Pobrane / MrRobot' }}</strong></div><button type="button" class="mr-bp-action" :disabled="obsadaBridge.setupBusy" @click="obsadaBridgeChooseFolder">{{ obsadaBridge.folderName?eMsg('Zmień folder','Изменить папку','Change folder','Змінити папку'):eMsg('Wybierz folder','Выбрать папку','Choose folder','Обрати папку') }}</button></div>
         <p class="mr-bp-tile-hint">{{ eMsg('Folder lokalnej bazy Obsada. Nie zmienia dostępu do OpenReports.','Папка локальной базы Obsada. Не влияет на подключение OpenReports.','Local Obsada database folder. Does not affect OpenReports access.','Папка локальної бази Obsada. Не впливає на доступ OpenReports.') }}</p>
-        <div v-if="obsadaBridge.error" class="mr-bp-folder-feedback" role="alert">{{ obsadaBridge.error }}</div><div v-else-if="obsadaBridge.message" class="mr-bp-folder-feedback" role="status">{{ obsadaBridge.message }}</div>
+        <div v-if="obsadaBridge.error" class="mr-bp-folder-feedback" role="alert">{{ obsadaBridge.error }}</div>
       </section>
     </div>
     <div class="mr-bridge-info" id="mr-bridge-info">
@@ -3295,7 +3295,7 @@
 <script src="js/pwa-register.js?v=3.27.0-update-card-20261215-1"></script>
 <script src="js/mrbot-knowledge.js"></script>
 <script src="js/mrbot-dialogue-data.js"></script>
-<script src="js/bridge-setup.js?v=3.27.0-bridge-settings-ui-20261215-1"></script>
+<script src="js/bridge-setup.js?v=3.27.0-bridge-status-fix-20261215-2"></script>
 <script src="js/mrbot.js"></script>
 </body>
 </html>
