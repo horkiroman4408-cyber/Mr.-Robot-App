@@ -273,7 +273,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
  function saveTomorrowDisplayPrefs(){
   try{root.localStorage?.setItem(TOMORROW_DISPLAY_KEY,JSON.stringify(Object.fromEntries(Object.keys(tomorrowDisplayDefaults).map(key=>[key,!!state[key]]))));}catch(_){/* Private mode or storage disabled: toggles still work for this session. */}
  }
- const state=reactive({day:localDate(),printDay:nextDate(),printShift:'all',printShowAbsent:false,...tomorrowDisplay,shift:'06-18',mode:false,records:[],selectedLogin:'',search:'',newProcess:'',from:0,to:1,folderName:'',busy:false,dirty:false,status:'',error:'',active:false,additionalProcesses:[],hiddenProcesses:[],historyWindow:'week',importedHistory:[],importedStatuses:[],importedSource:'',importedAt:'',unrecognized:0,stanSnapshot:null,stanDate:'',stanShift:'',showDatabase:false,staffFilter:'all',processFilter:'',processDropdownOpen:false,showAllProcesses:false,visibleWorkers:45,removingLogin:'',shiftTeams:{},teamGroups:[],activeTeamId:'',teamTemplates:{},templateName:'',selectedTemplate:'',confirmations:{},excludedHistory:[],teamSearch:'',teamPicker:false,undoAvailable:false,undoLabel:'',lastExcelSync:'',lastBrowserSave:'',syncError:'',pendingChanges:0,tombstones:[],mergePreview:null,mergeChoices:{},mergeFileName:'',mergeBusy:false,mergeMessage:'',mergeFolderAccess:'unknown',stanChanges:[],stanReviewDay:'',stanReviewShift:'',stanNotice:'',actionLogin:'',actionPanel:'menu',processHighlight:'',actionSelected:[],actionType:'WOLNY',actionFrom:localDate(),actionTo:localDate(),actionHour:0,readonlyHourStamp:null,combinedView:true,extraTemplate:'',extraShift:'14-22',teamConflictPreview:null,teamConflictChoices:{},teamSetupOpen:false,teamSetupMode:'saved',teamSetupTemplate:'',teamSetupShift:'14-22',teamSetupName:'',teamRosterOpen:false,dayTeamMenu:'',processMenuLogin:'',dayTeamScheduleOpen:false,dayTeamTargetShift:'',dayTeamNewShift:'',dayTeamDropConfirm:false,templateManagerOpen:false,templateDraftName:'',templateDraftMembers:[],templateDraftSearch:'',templateDraftError:'',otherDepartmentProcesses:readOtherDepartmentSelection(),functionalProcesses:readFunctionalProcessSelection(),otherDepartmentSettingsOpen:false,departmentDragProcess:"",departmentDragOver:""});
+ const state=reactive({day:localDate(),printDay:nextDate(),printShift:'all',printShowAbsent:false,...tomorrowDisplay,shift:'06-18',mode:false,records:[],selectedLogin:'',search:'',newProcess:'',from:0,to:1,folderName:'',busy:false,dirty:false,status:'',error:'',active:false,additionalProcesses:[],hiddenProcesses:[],historyWindow:'week',importedHistory:[],importedStatuses:[],importedSource:'',importedAt:'',unrecognized:0,stanSnapshot:null,stanDate:'',stanShift:'',showDatabase:false,staffFilter:'all',processFilter:'',processDropdownOpen:false,showAllProcesses:false,visibleWorkers:45,removingLogin:'',shiftTeams:{},teamGroups:[],activeTeamId:'',teamTemplates:{},templateName:'',selectedTemplate:'',confirmations:{},excludedHistory:[],teamSearch:'',teamPicker:false,undoAvailable:false,undoLabel:'',lastExcelSync:'',lastBrowserSave:'',syncError:'',pendingChanges:0,tombstones:[],mergePreview:null,mergeChoices:{},mergeFileName:'',mergeBusy:false,mergeMessage:'',mergeFolderAccess:'unknown',dataCenterOpen:false,dataCenterTab:'files',backups:[],backupsBusy:false,backupsError:'',backupsAccess:'unknown',backupPreview:null,stanChanges:[],stanReviewDay:'',stanReviewShift:'',stanNotice:'',actionLogin:'',actionPanel:'menu',processHighlight:'',actionSelected:[],actionType:'WOLNY',actionFrom:localDate(),actionTo:localDate(),actionHour:0,readonlyHourStamp:null,combinedView:true,extraTemplate:'',extraShift:'14-22',teamConflictPreview:null,teamConflictChoices:{},teamSetupOpen:false,teamSetupMode:'saved',teamSetupTemplate:'',teamSetupShift:'14-22',teamSetupName:'',teamRosterOpen:false,dayTeamMenu:'',processMenuLogin:'',dayTeamScheduleOpen:false,dayTeamTargetShift:'',dayTeamNewShift:'',dayTeamDropConfirm:false,templateManagerOpen:false,templateDraftName:'',templateDraftMembers:[],templateDraftSearch:'',templateDraftError:'',otherDepartmentProcesses:readOtherDepartmentSelection(),functionalProcesses:readFunctionalProcessSelection(),otherDepartmentSettingsOpen:false,departmentDragProcess:"",departmentDragOver:""});
 
  // Team instance identity is independent from working hours. Legacy ZESPOLY remains
  // the union of memberships per day/schedule for backwards-compatible assignments.
@@ -1722,12 +1722,142 @@ function create({reactive,computed,roster,source,sourceName,language}){
   }catch(err){state.error=err.message||String(err);await checkMergeFolderAccess();return false;}
   finally{state.mergeBusy=false;}
  }
+
+ // The Data Center reads Backup/ directly from the user-granted MrRobot folder.
+ // Backups are never stored in the separate IndexedDB file manager.
+ let previewBackupToken=null;
+ const backupReason=name=>name.startsWith('Obsada_before_merge_')?'merge':
+  name.startsWith('MrRobot_Obsada_Baza_backup_')?'conflict':
+  name.startsWith('Obsada_before_restore_')?'restore':
+  name.startsWith('Obsada_before_STAN_')?'stan':'other';
+ async function backupsRoot(mode='read'){
+  const dir=await get('storageRoot')||folderHandle;
+  if(!dir){state.backupsAccess='missing';throw Error('BACKUP_FOLDER_NOT_CONNECTED');}
+  if(typeof dir.queryPermission!=='function'){state.backupsAccess='unsupported';throw Error('BACKUP_FOLDER_UNSUPPORTED');}
+  let permission=await dir.queryPermission({mode});
+  if(permission!=='granted'&&typeof dir.requestPermission==='function')permission=await dir.requestPermission({mode});
+  if(permission!=='granted'){state.backupsAccess='permission';throw Error('BACKUP_FOLDER_PERMISSION');}
+  state.backupsAccess='granted';
+  return dir;
+ }
+ async function backupsRefresh(){
+  if(state.backupsBusy)return false;
+  state.backupsBusy=true;state.backupsError='';
+  try{
+   const parent=await backupsRoot('read');const directory=await parent.getDirectoryHandle('Backup',{create:false});
+   const rows=[];
+   for await (const [name,handle] of directory.entries()){
+    if(handle.kind!=='file'||!/^[-\w.() ]+\.xlsx$/i.test(name))continue;
+    try{const file=await handle.getFile();rows.push({name,size:file.size,modified:file.lastModified,reason:backupReason(name)});}catch(_){/* A file may disappear during refresh. */}
+   }
+   state.backups=rows.sort((a,b)=>b.modified-a.modified||a.name.localeCompare(b.name));
+   return true;
+  }catch(err){
+   if(err.name==='NotFoundError'){state.backups=[];return true;}
+   state.backupsError=err.message||String(err);return false;
+  }finally{state.backupsBusy=false;}
+ }
+ async function backupsFile(name,mode='read'){
+  if(!state.backups.some(row=>row.name===name))throw Error('BACKUP_NOT_LISTED');
+  const parent=await backupsRoot(mode);
+  const dir=await parent.getDirectoryHandle('Backup',{create:false});
+  return {dir,handle:await dir.getFileHandle(name,{create:false})};
+ }
+ async function backupsPreview(name){
+  state.backupsError='';state.backupPreview=null;previewBackupToken=null;
+  try{
+   const {handle}=await backupsFile(name);const file=await handle.getFile();
+   if(file.size>35*1024*1024)throw Error('BACKUP_TOO_LARGE');
+   const workbook=root.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});
+   const data=readDatabase(root.XLSX,workbook);
+   const people=records=>new Set(records.map(r=>r.login));
+   const next={name,size:file.size,modified:file.lastModified,records:data.records.length,people:people(data.records).size,teams:(data.teamGroups||[]).length,history:(data.history||[]).length,
+    currentRecords:state.records.length,currentPeople:people(state.records).size,currentTeams:state.teamGroups.length,currentHistory:state.importedHistory.length};
+   state.backupPreview=next;previewBackupToken={name,size:file.size,modified:file.lastModified};
+   return true;
+  }catch(err){state.backupsError=err.message||String(err);return false;}
+ }
+ async function backupsDownload(name){
+  state.backupsError='';
+  try{
+   const {handle}=await backupsFile(name);const file=await handle.getFile();
+   const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+   return true;
+  }catch(err){state.backupsError=err.message||String(err);return false;}
+ }
+ async function backupsRemove(name){
+  state.backupsError='';
+  const title={pl:'Usunąć wybraną kopię zapasową? Tej czynności nie można cofnąć.',ru:'Удалить выбранную резервную копию? Это действие нельзя отменить.',en:'Delete this backup? This cannot be undone.',uk:'Видалити цю резервну копію? Дію неможливо скасувати.'};
+  if(!root.confirm?.(title[language?.()]||title.pl))return false;
+  try{
+   const {dir}=await backupsFile(name,'readwrite');await dir.removeEntry(name);
+   if(state.backupPreview?.name===name){state.backupPreview=null;previewBackupToken=null;}
+   await backupsRefresh();return true;
+  }catch(err){state.backupsError=err.message||String(err);return false;}
+ }
+ async function backupsRestore(){
+  const token=previewBackupToken;
+  if(!token||!state.backupPreview||state.backupPreview.name!==token.name||state.backupsBusy)return false;
+  state.backupsError='';
+  const warning={
+   pl:'Przywrócić tę kopię bazy Obsada? Obecna baza zostanie wcześniej zapisana w folderze Backup. Wszystkie bieżące przydziały i zespoły zostaną zastąpione.',
+   ru:'Восстановить эту копию Obsada? Сначала текущая база будет сохранена в Backup. Все текущие назначения и команды будут заменены.',
+   en:'Restore this Obsada backup? The current database will first be saved to Backup. All current assignments and teams will be replaced.',
+   uk:'Відновити цю копію Obsada? Поточну базу спочатку буде збережено в Backup. Усі поточні призначення й команди будуть замінені.'};
+  if(!root.confirm?.(warning[language?.()]||warning.pl))return false;
+  state.backupsBusy=true;
+  try{
+   if(state.busy||state.dirty||state.status==='EXTERNAL_CHANGES_DETECTED'||state.status==='XLSX_FAILED'||state.status==='BROWSER_SAVE_FAILED')throw Error('BACKUP_UNSYNCED_CHANGES');
+   const {handle}=await backupsFile(token.name,'readwrite');const file=await handle.getFile();
+   if(file.size!==token.size||file.lastModified!==token.modified)throw Error('BACKUP_CHANGED_REPREVIEW');
+   const parsed=readDatabase(root.XLSX,root.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false}));
+   const mainFolder=folderHandle;
+   if(!mainFolder||await mainFolder.queryPermission({mode:'readwrite'})!=='granted')throw Error('BACKUP_FOLDER_PERMISSION');
+   const mainHandle=await mainFolder.getFileHandle(FILE,{create:false});
+   const disk=await mainHandle.getFile();const diskRaw=await disk.arrayBuffer();
+   const diskData=readDatabase(root.XLSX,root.XLSX.read(diskRaw,{type:'array',cellDates:false}));
+   const currentHash=persistedFingerprint(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups);
+   const diskHash=fingerprint(diskData.records,diskData.history,diskData.statuses,diskData.shiftTeams,diskData.stan,diskData.hiddenProcesses,diskData.confirmations,diskData.excludedHistory,diskData.teamTemplates,diskData.tombstones,diskData.teamGroups);
+   if(diskHash!==currentHash)throw Error('BACKUP_DISK_CONFLICT');
+   const parent=await backupsRoot('readwrite');const dir=await parent.getDirectoryHandle('Backup',{create:true});
+   const stamp=new Date().toISOString().replace(/[-:.]/g,'').slice(0,15);
+   const protectName='Obsada_before_restore_'+stamp+'_'+Math.random().toString(36).slice(2,7)+'.xlsx';
+   await writeSafely(await dir.getFileHandle(protectName,{create:true}),diskRaw);
+   // Write an already validated workbook, then persist its matching browser state.
+   const backupWorkbook=buildWorkbook(root.XLSX,parsed.records,parsed.history,parsed.statuses,parsed.shiftTeams,parsed.stan,parsed.hiddenProcesses,parsed.confirmations,parsed.excludedHistory,parsed.teamTemplates,parsed.tombstones,parsed.teamGroups);
+   const restoredRaw=root.XLSX.write(backupWorkbook,{type:'array',bookType:'xlsx'});
+   const restoredHash=persistedFingerprint(root.XLSX,parsed.records,parsed.history,parsed.statuses,parsed.shiftTeams,parsed.stan,parsed.hiddenProcesses,parsed.confirmations,parsed.excludedHistory,parsed.teamTemplates,parsed.tombstones,parsed.teamGroups);
+   const saved={records:parsed.records,additionalProcesses:state.additionalProcesses,hiddenProcesses:parsed.hiddenProcesses,confirmations:parsed.confirmations,excludedHistory:parsed.excludedHistory,importedHistory:parsed.history,importedStatuses:parsed.statuses,importedSource:state.importedSource,importedAt:state.importedAt,unrecognized:state.unrecognized,shiftTeams:parsed.shiftTeams,teamGroups:parsed.teamGroups,teamTemplates:parsed.teamTemplates,tombstones:parsed.tombstones,stanSnapshot:parsed.stan};
+   const currentSaved=await get('records');const previousHash=await get('lastExportHash');
+   const previousExcelTime=await get('lastExcelSync'),previousBrowserTime=await get('lastBrowserSave');
+   try{
+    await writeSafely(mainHandle,restoredRaw);
+    await put('records',JSON.parse(JSON.stringify(saved)));
+    await put('lastExportHash',restoredHash);
+    const time=new Date().toISOString();await put('lastExcelSync',time);await put('lastBrowserSave',time);
+   }catch(err){
+    // Roll back both copies if persistence failed. The protection backup remains.
+    try{await writeSafely(mainHandle,diskRaw);}catch(_){}
+    try{await put('records',currentSaved);await put('lastExportHash',previousHash);await put('lastExcelSync',previousExcelTime);await put('lastBrowserSave',previousBrowserTime);}catch(_){}
+    throw err;
+   }
+   state.records=parsed.records;state.importedHistory=parsed.history;state.importedStatuses=parsed.statuses;state.shiftTeams=parsed.shiftTeams;state.teamGroups=parsed.teamGroups;
+   state.teamTemplates=parsed.teamTemplates;state.stanSnapshot=parsed.stan;state.hiddenProcesses=parsed.hiddenProcesses;state.confirmations=parsed.confirmations;
+   state.excludedHistory=parsed.excludedHistory;state.tombstones=parsed.tombstones;
+   state.lastExcelSync=new Date().toISOString();state.lastBrowserSave=state.lastExcelSync;
+   state.dirty=false;state.pendingChanges=0;state.status='XLSX_SYNCED';state.error='';lastExportHash=restoredHash;
+   lastSavedRecords=JSON.parse(JSON.stringify(state.records));revision++;
+   state.backupPreview=null;previewBackupToken=null;
+   state.backupsBusy=false;await backupsRefresh();return true;
+  }catch(err){state.backupsError=err.message||String(err);return false;}
+  finally{state.backupsBusy=false;}
+ }
  async function importFile(event){const file=event.target.files?.[0];if(event.target)event.target.value='';if(!file)return;try{const wb=root.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const imported=readDatabase(root.XLSX,wb);const next=imported.records;if((state.records.length||state.importedHistory.length||state.importedStatuses.length||Object.keys(state.teamTemplates).length)&&!root.confirm(({pl:'Zastąpić bieżącą bazę plikiem Excel? Lokalne plany, historia i zapisane zespoły zostaną zastąpione.',ru:'Заменить текущую базу этим Excel? Локальные назначения, история и сохранённые команды будут заменены.',en:'Replace the current database with this Excel? Local plans, history and saved teams will be replaced.',uk:'Замінити поточну базу цим Excel? Локальні призначення, історію та збережені команди буде замінено.'}[language?.()]||'Replace the current database?')))return;state.records=next;state.importedHistory=imported.history;state.importedStatuses=imported.statuses;state.shiftTeams=imported.shiftTeams;state.teamGroups=imported.teamGroups||[];state.stanSnapshot=imported.stan;state.hiddenProcesses=imported.hiddenProcesses;state.confirmations=imported.confirmations;state.excludedHistory=imported.excludedHistory;state.teamTemplates=imported.teamTemplates;state.tombstones=imported.tombstones;lastExportHash=fingerprint(next,imported.history,imported.statuses,imported.shiftTeams,imported.stan,imported.hiddenProcesses,imported.confirmations,imported.excludedHistory,imported.teamTemplates,imported.tombstones,imported.teamGroups);await put('lastExportHash',lastExportHash);await save();state.status='LOCAL_IMPORTED';state.error='';}catch(err){state.error=err.message||String(err);}}
  async function init(){try{const saved=await get('records');if(saved){state.records=Array.isArray(saved.records)?saved.records.filter(validRecord):[];state.additionalProcesses=Array.isArray(saved.additionalProcesses)?saved.additionalProcesses:[];state.hiddenProcesses=Array.isArray(saved.hiddenProcesses)?saved.hiddenProcesses.map(processKey):[];state.confirmations=(saved.confirmations&&typeof saved.confirmations==='object')?saved.confirmations:{};state.excludedHistory=Array.isArray(saved.excludedHistory)?saved.excludedHistory.filter(x=>typeof x==='string'):[];state.teamTemplates=(saved.teamTemplates&&typeof saved.teamTemplates==='object'&&!Array.isArray(saved.teamTemplates))?saved.teamTemplates:{};state.tombstones=Array.isArray(saved.tombstones)?saved.tombstones:[];state.importedHistory=Array.isArray(saved.importedHistory)?saved.importedHistory:[];state.importedStatuses=Array.isArray(saved.importedStatuses)?saved.importedStatuses:[];state.shiftTeams=(saved.shiftTeams&&typeof saved.shiftTeams==='object')?saved.shiftTeams:{};state.teamGroups=Array.isArray(saved.teamGroups)?saved.teamGroups:[];state.stanSnapshot=saved.stanSnapshot||null;state.importedSource=saved.importedSource||'';state.importedAt=saved.importedAt||'';state.unrecognized=Number(saved.unrecognized)||0;}lastExportHash=await get('lastExportHash')||null;state.lastExcelSync=await get('lastExcelSync')||'';state.lastBrowserSave=await get('lastBrowserSave')||'';folderHandle=await get('folder')||null;state.folderName=folderHandle?.name||'';state.dirty=state.lastBrowserSave&&(!state.lastExcelSync||state.lastBrowserSave>state.lastExcelSync);state.status='LOCAL_SAVED_NOT_EXPORTED';state.active=true;lastSavedRecords=JSON.parse(JSON.stringify(state.records));lastFinishedTick=finishedHourCount(state.records,Date.now());
    // Recheck the actual file before claiming a synchronized Excel after startup.
    if(folderHandle && typeof folderHandle.queryPermission==='function'){try{if(await folderHandle.queryPermission({mode:'readwrite'})==='granted')await syncIfAllowed(true);}catch(err){state.status='FOLDER_PERMISSION_REQUIRED';}}}catch(err){state.error=err.message||String(err);state.active=true;}}
  init();
- return {tomorrowPlan,tomorrowPlanAvailableShifts,saveTomorrowDisplayPrefs,printTomorrowPlan,openTomorrowPrint,exportTomorrowExcel,exportCandidates,exportVisiblePeople,exportVisibleAbsent,exportSelectedCount,exportWorkerChecked,exportPartChecked,setExportWorker,setExportPart,toggleVisibleExport,openTomorrowExport,closeTomorrowExport,confirmTomorrowExport,openProcessMenu,openProcessActions,removeProcessPerson,staffStatus,staffWorkingCount,isWorkerAbsentAt,canAssignPerson,state,templateNames,templateDraftCandidates,newTeamTemplate,addTemplateDraftMember,removeTemplateDraftMember,saveTemplateDraft,sharedTimeline,activeTeamShifts,dayTeams,chooseTemplateForManagement,selectDayShift,openDayTeamRoster,openDayTeamSchedule,closeDayTeamEditor,dayTeamSchedulePreview,changeDayTeamSchedule,setupDayTeam,removeDayTeam,chooseSharedHour,combinedAtHour,displayedAssignments,combinedScheduled,staffEntries,listedStaffEntries,visibleStaffEntries,staffTotal,staffAssignedCount,staffFreeCount,focusStaffEntry,dragStaffEntry,staffProcess,openStaffActions,removeStaffMember,combinedConflicts,foreignCount,focusAssignment,addParallelTeam,confirmParallelTeamConflicts,cancelTeamConflicts,selectedWorkerProcess,saveTeamTemplate,loadTeamTemplate,deleteTeamTemplate,renameTeamTemplate,historyExclusionKey,isExcluded,toggleHistoryExclusion,removeHistoryPlan,manageHistoryRows,shifts,slots,teamKey,isConfirmed,finishedHours,futureHours,clockNow:computed(()=>clock.now),shiftHasEnded,shiftStatus,selectedSlot,current,readonlyRoster,readonlyDepartments,readonlyProcessChoices,isOtherDepartmentProcess,isFunctionalProcess,setOtherDepartmentProcess,setProcessDisplayGroup,restoreOtherDepartmentDefaults,startDepartmentDrag,endDepartmentDrag,leaveDepartmentDrop,dropDepartmentCard,readonlyTimeline,readonlyDisplayShifts,readonlySelectedHour,readonlyActiveShifts,chooseReadonlyHour,syncFromSharePoint,team,teamFree,teamCandidates,initialWorkers,listedWorkers,visibleWorkerList,unassigned,processes,processCatalog,existingProcess,processFilterExisting,processSuggestions,selectProcessSuggestion,processCards,currentPeopleCount,days,historyRows,importPreview,importFromCurrent,importHistoryFile,selectLogin,assign,remove,removeRange,chooseRemoval,confirmRemoval,openWorkerActions,toggleActionWorker,closeWorkerActions,applyDayStatus,markEarlyExit,markLateArrival,clearLateArrival,lateArrival,clearWorkerStatus,resumeWorker,removeFromSelectedHour,localAbsence,earlyExit,addTeamMember,removeTeamMember,restoreUndo,syncKind,canClose,syncTimeText,startDrag,drop,addProcess,hideProcess,seedFromSource,compareStanPlan,stanSelectedCount,selectStanReview,applyStanReview,dismissStanReview,chooseFolder,syncIfAllowed,resolveConflictWithBackup,download,importFile,getSharePointFolder,mergeKindLabel,previewColleagueFile,checkMergeFolderAccess,reconnectMergeFolder,applyColleagueMerge,cancelColleagueMerge};
+ return {tomorrowPlan,tomorrowPlanAvailableShifts,saveTomorrowDisplayPrefs,printTomorrowPlan,openTomorrowPrint,exportTomorrowExcel,exportCandidates,exportVisiblePeople,exportVisibleAbsent,exportSelectedCount,exportWorkerChecked,exportPartChecked,setExportWorker,setExportPart,toggleVisibleExport,openTomorrowExport,closeTomorrowExport,confirmTomorrowExport,openProcessMenu,openProcessActions,removeProcessPerson,staffStatus,staffWorkingCount,isWorkerAbsentAt,canAssignPerson,state,templateNames,templateDraftCandidates,newTeamTemplate,addTemplateDraftMember,removeTemplateDraftMember,saveTemplateDraft,sharedTimeline,activeTeamShifts,dayTeams,chooseTemplateForManagement,selectDayShift,openDayTeamRoster,openDayTeamSchedule,closeDayTeamEditor,dayTeamSchedulePreview,changeDayTeamSchedule,setupDayTeam,removeDayTeam,chooseSharedHour,combinedAtHour,displayedAssignments,combinedScheduled,staffEntries,listedStaffEntries,visibleStaffEntries,staffTotal,staffAssignedCount,staffFreeCount,focusStaffEntry,dragStaffEntry,staffProcess,openStaffActions,removeStaffMember,combinedConflicts,foreignCount,focusAssignment,addParallelTeam,confirmParallelTeamConflicts,cancelTeamConflicts,selectedWorkerProcess,saveTeamTemplate,loadTeamTemplate,deleteTeamTemplate,renameTeamTemplate,historyExclusionKey,isExcluded,toggleHistoryExclusion,removeHistoryPlan,manageHistoryRows,shifts,slots,teamKey,isConfirmed,finishedHours,futureHours,clockNow:computed(()=>clock.now),shiftHasEnded,shiftStatus,selectedSlot,current,readonlyRoster,readonlyDepartments,readonlyProcessChoices,isOtherDepartmentProcess,isFunctionalProcess,setOtherDepartmentProcess,setProcessDisplayGroup,restoreOtherDepartmentDefaults,startDepartmentDrag,endDepartmentDrag,leaveDepartmentDrop,dropDepartmentCard,readonlyTimeline,readonlyDisplayShifts,readonlySelectedHour,readonlyActiveShifts,chooseReadonlyHour,syncFromSharePoint,team,teamFree,teamCandidates,initialWorkers,listedWorkers,visibleWorkerList,unassigned,processes,processCatalog,existingProcess,processFilterExisting,processSuggestions,selectProcessSuggestion,processCards,currentPeopleCount,days,historyRows,importPreview,importFromCurrent,importHistoryFile,selectLogin,assign,remove,removeRange,chooseRemoval,confirmRemoval,openWorkerActions,toggleActionWorker,closeWorkerActions,applyDayStatus,markEarlyExit,markLateArrival,clearLateArrival,lateArrival,clearWorkerStatus,resumeWorker,removeFromSelectedHour,localAbsence,earlyExit,addTeamMember,removeTeamMember,restoreUndo,syncKind,canClose,syncTimeText,startDrag,drop,addProcess,hideProcess,seedFromSource,compareStanPlan,stanSelectedCount,selectStanReview,applyStanReview,dismissStanReview,chooseFolder,syncIfAllowed,resolveConflictWithBackup,download,importFile,getSharePointFolder,mergeKindLabel,previewColleagueFile,checkMergeFolderAccess,reconnectMergeFolder,applyColleagueMerge,cancelColleagueMerge,backupsRefresh,backupsPreview,backupsDownload,backupsRemove,backupsRestore};
 }
 root.MRObsadaPlanner={create,scheduleChangePlan,assignFromHour,autoHourConfirmed,finishedHourCount,historyExclusionKey,processKey,findProcessMatch,makeSlots,sheetRows,readWorkbook,readDatabase,buildWorkbook,validRecord,applyAssignment,dropAssignments,localDate,replaceImported,absenceDates,updateLocalAbsences,cutAfterHour,simultaneousAssignments,shiftHourForTimestamp,combinedTimeline,rosterAtTimestamp,splitRosterDepartments};
 if(typeof module==='object'&&module.exports)module.exports=root.MRObsadaPlanner;

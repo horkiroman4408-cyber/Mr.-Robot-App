@@ -422,26 +422,13 @@ html:is([data-theme="dark"],[data-theme="graphite"]) .choice-check{color:#101827
 html[lang="ru"] .segment-btn,html[lang="uk"] .segment-btn{padding-inline:.8rem}
 @media(max-width:640px){.changelog-change .text{overflow-wrap:anywhere}}
 
-/* Compact, non-blocking PWA update card. Never shifts page content. */
-#mr-update-pill{position:fixed;right:22px;bottom:22px;top:auto;left:auto;z-index:11000;display:none;align-items:center;gap:12px;width:min(390px,calc(100vw - 28px));padding:13px 14px;border:1px solid var(--mr-control-border,rgba(110,129,155,.22));border-radius:18px;background:var(--mr-c106,#fff);color:var(--mr-c11,#213047);box-shadow:0 12px 42px rgba(20,35,60,.18);font-size:12px;line-height:1.4;box-sizing:border-box;backdrop-filter:blur(20px)}
-#mr-update-pill .mr-update-icon{width:37px;height:37px;display:grid;place-items:center;flex:none;border-radius:12px;background:color-mix(in srgb,var(--mr-focus,#287be9) 12%,transparent);color:var(--mr-focus,#287be9)}
-#mr-update-pill .mr-update-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#mr-update-pill .mr-update-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-#mr-update-pill .mr-update-label{font-size:12px;font-weight:750;white-space:normal}
-#mr-update-pill .mr-update-caption{font-size:11px;color:var(--mr-control-text,#64748b)}
-#mr-update-pill .mr-update-btn{flex:none;border:0;cursor:pointer;font-weight:750;font-size:11px;padding:9px 11px;border-radius:11px;background:var(--mr-focus,#287be9);color:#fff;white-space:nowrap;transition:opacity .15s,transform .15s}
-#mr-update-pill .mr-update-btn:hover{opacity:.9;transform:translateY(-1px)}
-#mr-update-pill .mr-update-close{position:absolute;top:-8px;right:-8px;width:23px;height:23px;display:grid;place-items:center;border:1px solid var(--mr-control-border,rgba(110,129,155,.24));border-radius:50%;background:var(--mr-c106,#fff);color:var(--mr-control-text,#64748b);font-size:16px;cursor:pointer}
-@media(max-width:520px){#mr-update-pill{bottom:12px;right:12px;width:calc(100vw - 24px);gap:10px;padding:11px}#mr-update-pill .mr-update-btn{padding:9px}}
-
-/* Temporary global Obsada warnings. Dialog validation messages are persistent. */
-#app .obs-flash-notice{display:flex;align-items:center;gap:10px;width:fit-content;max-width:min(100%,720px);margin:8px 0 14px;padding:11px 12px;border:1px solid color-mix(in srgb,var(--mr-control-border,#c8d0da) 72%,#cc9f57);border-radius:13px;background:var(--mr-c106,#fff);color:var(--mr-c11,#24354c);font-size:12px;line-height:1.5;box-shadow:0 4px 15px rgba(24,41,66,.055);box-sizing:border-box}
-#app .obs-flash-notice>svg{width:17px;height:17px;flex:none;stroke:#bb8535;fill:none;stroke-width:1.7;stroke-linecap:round}
-#app .obs-flash-notice>span{min-width:0;overflow-wrap:anywhere}
-#app .obs-flash-notice>button{margin-left:8px;flex:none;display:grid;place-items:center;width:25px;height:25px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:19px;cursor:pointer;opacity:.65}
-#app .obs-flash-notice>button:hover{background:var(--mr-c104,rgba(80,100,130,.09));opacity:1}
-.obs-notice-fade-enter-active,.obs-notice-fade-leave-active{transition:opacity .2s,transform .2s}
-.obs-notice-fade-enter-from,.obs-notice-fade-leave-to{opacity:0;transform:translateY(-5px)}
+/* ===== PWA update pill (js/pwa-register.js) ===== */
+#mr-update-pill{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:rgba(28,28,30,.92);color:#fff;font-size:13px}
+:is([data-theme="dark"],[data-theme="graphite"]) #mr-update-pill{background:rgba(242,242,247,.95);color:#1c1c1e}
+#mr-update-pill .mr-update-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mr-update-pill .mr-update-btn{flex-shrink:0;border:none;cursor:pointer;font-weight:700;font-size:13px;padding:6px 12px;border-radius:12px;background:#0a84ff;color:#fff;margin-left:auto}
+#mr-update-pill .mr-update-btn:hover{background:#0071e3}
+:is([data-theme="dark"],[data-theme="graphite"]) #mr-update-pill .mr-update-btn{color:#fff}
 
 /* Inne / Kreseczki */
 .kreseczki-preview{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px 16px;overflow-x:auto;text-align:center;color:#0f172a;}
@@ -2029,3 +2016,24 @@ html.mr-mobile-lite #app .kpi-header-actions>button{width:100%;padding:.52rem .4
 .mr-about-dialog-actions{display:flex;justify-content:flex-end;padding:13px 25px 20px}
 .mr-about-dialog-actions button{border:1px solid var(--mr-control-border,rgba(140,155,170,.25));border-radius:10px;background:var(--mr-c104,rgba(120,140,166,.09));color:inherit;padding:8px 13px;font-weight:700;cursor:pointer}
 @media(max-width:680px){#app .mr-about-v2 .mr-about-card{min-height:0}#app .mr-about-v2 .mr-about-license-head{align-items:flex-start}#app .mr-about-v2 .mr-about-rights{margin-left:57px}.mr-about-dialog-head,.mr-about-dialog-content{padding-left:18px;padding-right:18px}}
+
+/* Data Center · local browser files and Obsada backups */
+.mr-data-center{grid-column:1/-1;border:1px solid var(--ios-separator,rgba(130,145,165,.22));border-radius:20px;padding:22px;margin-top:16px;box-shadow:0 12px 32px rgba(30,45,65,.045)}
+.mr-data-center-head,.mr-data-backup-head,.mr-data-preview-actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.mr-data-center-head h3{font-size:18px;font-weight:720;margin:0 0 5px}.mr-data-center-head p,.mr-data-inner p{font-size:13px;line-height:1.55;color:var(--text-secondary,#64748b);margin:0}
+.mr-data-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px;background:rgba(125,145,175,.075);border-radius:13px;margin:18px 0}
+.mr-data-tabs button{border:0;background:transparent;color:inherit;opacity:.7;padding:9px 14px;border-radius:10px;font-size:13px;font-weight:640;cursor:pointer}
+.mr-data-tabs button.is-active{background:var(--card-bg,#fff);opacity:1;box-shadow:0 2px 9px rgba(0,0,0,.07)}
+.mr-data-inner{display:flex;flex-direction:column;gap:14px}
+.mr-data-stats{display:flex;gap:15px;flex-wrap:wrap;font-size:13px;color:inherit}
+.mr-data-stats span{padding:10px 12px;background:rgba(125,145,175,.08);border-radius:10px}
+.mr-data-primary,.mr-data-quiet-btn,.mr-data-backup-actions button{border:1px solid rgba(115,130,155,.25);border-radius:10px;padding:9px 13px;background:rgba(125,145,175,.07);font-size:12px;font-weight:650;color:inherit;cursor:pointer;align-self:flex-start}
+.mr-data-primary{background:var(--ios-blue,#287de6);color:#fff;border-color:transparent}.mr-data-quiet-btn:hover,.mr-data-backup-actions button:hover{background:rgba(125,145,175,.16)}
+.mr-data-backup-row{display:flex;gap:12px;align-items:center;border:1px solid rgba(125,145,175,.18);border-radius:12px;padding:12px 14px;min-width:0}
+.mr-data-backup-icon{font-size:22px;color:#22a36a}.mr-data-backup-info{flex:1;min-width:0;display:grid;gap:5px}.mr-data-backup-info strong{font-size:12px;overflow-wrap:anywhere}.mr-data-backup-info small,.mr-data-muted{font-size:11px;color:var(--text-secondary,#64748b)}
+.mr-data-backup-actions{display:flex;gap:6px;flex-wrap:wrap}.mr-data-backup-actions .mr-data-danger{color:#d34b60}.mr-data-error{border:1px solid rgba(220,95,85,.3);background:rgba(220,95,85,.07);border-radius:10px;padding:10px}
+.mr-data-preview{border:1px solid rgba(75,130,190,.28);background:rgba(75,130,190,.035);padding:16px;border-radius:14px;display:grid;gap:13px}.mr-data-preview h4{margin:0;font-size:14px}.mr-data-preview p{overflow-wrap:anywhere}
+.mr-data-compare{display:grid;grid-template-columns:1fr 85px 85px;gap:0;align-items:center;font-size:12px}.mr-data-compare>*{border-bottom:1px solid rgba(125,145,175,.15);padding:8px 4px}.mr-data-compare b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:680px){.mr-data-center{padding:15px}.mr-data-backup-row{align-items:flex-start;flex-wrap:wrap}.mr-data-backup-actions{width:100%;margin-left:32px}.mr-data-compare{grid-template-columns:1fr 65px 65px}.mr-data-tabs button{flex:1;padding:9px 7px;font-size:12px}}
+
+.mr-data-obsada-link{display:inline-flex;align-items:center;gap:8px;margin-top:12px;border:0;background:transparent;color:var(--ios-blue,#287de6);font-size:12px;font-weight:650;cursor:pointer;padding:7px 4px}

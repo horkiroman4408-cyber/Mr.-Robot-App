@@ -417,6 +417,7 @@
        <label class="obs-db-exchange-action obs-db-exchange-file">{{ eMsg('Wybierz XLSX','Выбрать XLSX','Choose XLSX','Обрати XLSX') }}<input type="file" accept=".xlsx" @change="obsadaPlan.previewColleagueFile($event)"></label>
       </div>
      </div>
+     <button type="button" class="mr-data-obsada-link" @click="openSettingsDataCenter('database')">{{ eMsg('Dane i kopie zapasowe','Данные и резервные копии','Data and backups','Дані й резервні копії') }} <span aria-hidden="true">→</span></button>
      <div v-if="obsadaPlan.state.mergePreview || obsadaPlan.state.mergeMessage" class="obs-merge-review obs-db-exchange-merge">
       <template v-if="obsadaPlan.state.mergePreview">
        <strong>{{ obsadaPlan.state.mergeFileName }}</strong>
@@ -2681,9 +2682,9 @@
    <div class="settings-tool-grid">
     <article class="settings-tool-card glass-strong">
      <div class="settings-tool-top"><span class="settings-tool-icon memory" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7 3v6h10V3M8 16h8"/></svg></span><span class="settings-tool-meta">{{ mrMemoryItems.length }} {{ tr('plików') }}<template v-if="mrMemoryBytes"> · {{ mrMemorySize(mrMemoryBytes) }}</template></span></div>
-     <h3>{{ tr('Zapisane pliki Excel') }}</h3>
-     <p>{{ tr('Lista plików, daty dodania, kolejka wczytywania i usuwanie pojedynczych plików.') }}</p>
-     <button type="button" class="settings-tool-action" :disabled="!mrMemoryItems.length" @click="openSettingsMemory">{{ mrMemoryItems.length ? tr('Otwórz menedżer plików') : tr('Brak zapisanych plików') }} <span v-if="mrMemoryItems.length" aria-hidden="true">→</span></button>
+     <h3>{{ eMsg('Dane i kopie zapasowe','Данные и резервные копии','Data and backups','Дані й резервні копії') }}</h3>
+     <p>{{ eMsg('Pliki Excel, lokalna baza Obsada i kopie bezpieczeństwa w jednym miejscu.','Файлы Excel, локальная база Obsada и резервные копии в одном месте.','Excel files, the local Obsada database and backups in one place.','Файли Excel, локальна база Obsada й резервні копії в одному місці.') }}</p>
+     <button type="button" class="settings-tool-action" :aria-expanded="obsadaPlan.state.dataCenterOpen" aria-controls="mr-data-center" @click="obsadaPlan.state.dataCenterOpen=!obsadaPlan.state.dataCenterOpen; obsadaPlan.state.dataCenterOpen && obsadaPlan.state.dataCenterTab==='backups' && obsadaPlan.backupsRefresh()">{{ obsadaPlan.state.dataCenterOpen?eMsg('Zamknij centrum danych','Закрыть центр данных','Close data center','Закрити центр даних'):eMsg('Otwórz centrum danych','Открыть центр данных','Open data center','Відкрити центр даних') }} <span aria-hidden="true">→</span></button>
     </article>
     <article class="settings-tool-card glass-strong">
      <div class="settings-tool-top"><span class="settings-tool-icon updates" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="settings-tool-meta">v3.28.0</span></div>
@@ -2692,6 +2693,46 @@
      <button type="button" class="settings-tool-action" @click="goFromSettings('changelog')">{{ tr('Zobacz historię zmian') }} <span aria-hidden="true">→</span></button>
     </article>
    </div>
+   <section id="mr-data-center" v-if="obsadaPlan.state.dataCenterOpen" class="mr-data-center glass-strong" :aria-label="eMsg('Dane i kopie zapasowe','Данные и резервные копии','Data and backups','Дані й резервні копії')">
+    <div class="mr-data-center-head"><div><h3>{{ eMsg('Dane i kopie zapasowe','Данные и резервные копии','Data and backups','Дані й резервні копії') }}</h3><p>{{ eMsg('Pliki w przeglądarce i kopie XLSX na dysku są przechowywane oddzielnie.','Файлы браузера и резервные XLSX на диске хранятся отдельно.','Browser files and disk backups are stored separately.','Файли браузера та резервні XLSX на диску зберігаються окремо.') }}</p></div><button type="button" class="mr-data-quiet-btn" @click="obsadaPlan.state.dataCenterOpen=false" :aria-label="eMsg('Zamknij','Закрыть','Close','Закрити')">×</button></div>
+    <div class="mr-data-tabs" role="tablist" :aria-label="eMsg('Obszar danych','Тип данных','Data type','Тип даних')">
+     <button type="button" role="tab" :aria-selected="obsadaPlan.state.dataCenterTab==='files'" :class="{'is-active':obsadaPlan.state.dataCenterTab==='files'}" @click="obsadaPlan.state.dataCenterTab='files'">{{ eMsg('Pliki Excel','Файлы Excel','Excel files','Файли Excel') }}</button>
+     <button type="button" role="tab" :aria-selected="obsadaPlan.state.dataCenterTab==='database'" :class="{'is-active':obsadaPlan.state.dataCenterTab==='database'}" @click="obsadaPlan.state.dataCenterTab='database'">{{ eMsg('Baza Obsada','База Obsada','Obsada database','База Obsada') }}</button>
+     <button type="button" role="tab" :aria-selected="obsadaPlan.state.dataCenterTab==='backups'" :class="{'is-active':obsadaPlan.state.dataCenterTab==='backups'}" @click="obsadaPlan.state.dataCenterTab='backups';obsadaPlan.backupsRefresh()">Backup <span v-if="obsadaPlan.state.backups.length">{{ obsadaPlan.state.backups.length }}</span></button>
+    </div>
+    <div v-if="obsadaPlan.state.dataCenterTab==='files'" class="mr-data-inner">
+     <div class="mr-data-stats"><span><b>{{ mrMemoryItems.length }}</b> {{ eMsg('plików zapisanych w przeglądarce','файлов в браузере','files in browser','файлів у браузері') }}</span><span v-if="mrMemoryBytes">{{ mrMemorySize(mrMemoryBytes) }}</span></div>
+     <p>{{ eMsg('Te pliki są oddzielne od kopii Obsada w folderze Backup. Ich usunięcie nie usuwa kopii na dysku.','Эти файлы не связаны с резервными копиями Obsada в Backup. Очистка браузерных файлов не удаляет копии на диске.','These files are separate from Obsada backups on disk. Clearing browser files does not remove disk backups.','Ці файли відокремлені від копій Obsada на диску. Видалення файлів браузера не видаляє резервних копій.') }}</p>
+     <button class="mr-data-primary" type="button" :disabled="!mrMemoryItems.length" @click="openSettingsMemory">{{ eMsg('Zarządzaj plikami Excel','Управление файлами Excel','Manage Excel files','Керувати файлами Excel') }}</button>
+    </div>
+    <div v-else-if="obsadaPlan.state.dataCenterTab==='database'" class="mr-data-inner">
+     <div class="mr-data-stats"><span><b>{{ obsadaPlan.state.records.length }}</b> {{ eMsg('przydziałów godzinowych','почасовых назначений','hourly assignments','погодинних призначень') }}</span><span><b>{{ obsadaPlan.state.teamGroups.length }}</b> {{ eMsg('zespołów','команд','teams','команд') }}</span></div>
+     <p>{{ eMsg('Aktualna baza Obsada jest zapisywana lokalnie. Backup na dysku wymaga dostępu do folderu MrRobot.','Текущая база Obsada сохраняется локально. Для резервных копий на диске нужен доступ к папке MrRobot.','Your current Obsada database is local. Disk backups require access to your MrRobot folder.','Поточна база Obsada зберігається локально. Для резервних копій потрібен доступ до теки MrRobot.') }}</p>
+     <div class="mr-data-stats"><span>{{ eMsg('Folder','Папка','Folder','Тека') }}: <b>{{ obsadaPlan.state.folderName||eMsg('Nie wybrano','Не выбрана','Not selected','Не обрано') }}</b></span><span>{{ obsadaPlan.syncTimeText||'' }}</span></div>
+     <button type="button" class="mr-data-primary" @click="obsadaPlan.download()">{{ eMsg('Pobierz bieżącą bazę XLSX','Скачать текущую базу XLSX','Download current XLSX database','Завантажити поточну базу XLSX') }}</button>
+    </div>
+    <div v-else class="mr-data-inner">
+     <div class="mr-data-backup-head"><p>{{ eMsg('Kopie z folderu MrRobot/Backup. Brak automatycznego usuwania.','Резервные копии из MrRobot/Backup. Автоматического удаления нет.','Backups from MrRobot/Backup. No automatic deletion.','Копії з MrRobot/Backup. Автоматичного видалення немає.') }}</p><button class="mr-data-quiet-btn" type="button" :disabled="obsadaPlan.state.backupsBusy" @click="obsadaPlan.backupsRefresh()">{{ eMsg('Odśwież','Обновить','Refresh','Оновити') }}</button></div>
+     <p v-if="obsadaPlan.state.backupsError" class="mr-data-error" role="alert">{{ obsadaPlan.state.backupsError==='BACKUP_FOLDER_NOT_CONNECTED'?eMsg('Najpierw wybierz folder MrRobot w ustawieniach Bridge.','Сначала выбери папку MrRobot в настройках Bridge.','Choose the MrRobot folder in Bridge settings first.','Спочатку оберіть теку MrRobot у налаштуваннях Bridge.'):obsadaPlan.state.backupsError==='BACKUP_FOLDER_PERMISSION'?eMsg('Potrzebna jest zgoda przeglądarki na dostęp do folderu.','Нужно разрешение браузера на доступ к папке.','Browser folder permission is required.','Потрібен дозвіл браузера на доступ до теки.'):obsadaPlan.state.backupsError==='BACKUP_UNSYNCED_CHANGES'||obsadaPlan.state.backupsError==='BACKUP_DISK_CONFLICT'?eMsg('Baza nie jest zsynchronizowana. Rozwiąż konflikt lub zapisz bieżące zmiany przed przywróceniem.','База не синхронизирована. Сначала сохрани изменения или разреши конфликт.','Database not synchronized. Save changes or resolve the conflict first.','База не синхронізована. Спочатку збережіть зміни або вирішіть конфлікт.'):obsadaPlan.state.backupsError }}</p>
+     <p v-if="obsadaPlan.state.backupsBusy" class="mr-data-muted" role="status">{{ eMsg('Trwa odczyt…','Чтение…','Loading…','Зчитування…') }}</p>
+     <p v-else-if="!obsadaPlan.state.backups.length && !obsadaPlan.state.backupsError" class="mr-data-muted">{{ eMsg('Brak kopii zapasowych w wybranym folderze.','В выбранной папке нет резервных копий.','No backups in the selected folder.','У вибраній теці немає резервних копій.') }}</p>
+     <div v-for="item in obsadaPlan.state.backups" :key="item.name" class="mr-data-backup-row">
+      <span class="mr-data-backup-icon" aria-hidden="true">▤</span><div class="mr-data-backup-info"><strong :title="item.name">{{ item.name }}</strong><small>{{ new Date(item.modified).toLocaleString(uiLanguage==='pl'?'pl-PL':uiLanguage==='ru'?'ru-RU':uiLanguage==='uk'?'uk-UA':'en-GB') }} · {{ mrMemorySize(item.size) }} · {{ item.reason==='merge'?eMsg('Przed scaleniem','До объединения','Before merge','Перед об’єднанням'):item.reason==='conflict'?eMsg('Przed zastąpieniem','До замены','Before replacement','Перед заміною'):item.reason==='restore'?eMsg('Przed przywróceniem','До восстановления','Before restore','Перед відновленням'):eMsg('Kopia bazy','Копия базы','Database copy','Копія бази') }}</small></div>
+      <div class="mr-data-backup-actions"><button type="button" :disabled="obsadaPlan.state.backupsBusy" @click="obsadaPlan.backupsPreview(item.name)">{{ eMsg('Podgląd','Просмотр','Preview','Перегляд') }}</button><button type="button" :disabled="obsadaPlan.state.backupsBusy" @click="obsadaPlan.backupsDownload(item.name)">{{ eMsg('Pobierz','Скачать','Download','Завантажити') }}</button><button type="button" class="mr-data-danger" :disabled="obsadaPlan.state.backupsBusy" @click="obsadaPlan.backupsRemove(item.name)">{{ eMsg('Usuń','Удалить','Delete','Видалити') }}</button></div>
+     </div>
+     <div v-if="obsadaPlan.state.backupPreview" class="mr-data-preview">
+      <h4>{{ eMsg('Porównanie przed przywróceniem','Сравнение перед восстановлением','Compare before restore','Порівняння перед відновленням') }}</h4><p>{{ obsadaPlan.state.backupPreview.name }}</p>
+      <div class="mr-data-compare"><span>{{ eMsg('Zawartość','Содержимое','Contents','Вміст') }}</span><b>{{ eMsg('Obecnie','Сейчас','Current','Зараз') }}</b><b>{{ eMsg('Kopia','Копия','Backup','Копія') }}</b>
+       <span>{{ eMsg('Przydziały','Назначения','Assignments','Призначення') }}</span><b>{{ obsadaPlan.state.backupPreview.currentRecords }}</b><b>{{ obsadaPlan.state.backupPreview.records }}</b>
+       <span>{{ eMsg('Pracownicy','Сотрудники','Employees','Працівники') }}</span><b>{{ obsadaPlan.state.backupPreview.currentPeople }}</b><b>{{ obsadaPlan.state.backupPreview.people }}</b>
+       <span>{{ eMsg('Zespoły','Команды','Teams','Команди') }}</span><b>{{ obsadaPlan.state.backupPreview.currentTeams }}</b><b>{{ obsadaPlan.state.backupPreview.teams }}</b>
+       <span>{{ eMsg('Historia','История','History','Історія') }}</span><b>{{ obsadaPlan.state.backupPreview.currentHistory }}</b><b>{{ obsadaPlan.state.backupPreview.history }}</b>
+      </div>
+      <p class="mr-data-muted">{{ eMsg('Przywrócenie zastępuje bazę. Przed zmianą zostanie utworzona dodatkowa kopia aktualnego stanu.','Восстановление заменит базу. Перед заменой будет создана дополнительная копия текущего состояния.','Restore replaces the database. Another backup of the current state will be created first.','Відновлення замінить базу. Перед зміною буде створена додаткова копія поточного стану.') }}</p>
+      <div class="mr-data-preview-actions"><button class="mr-data-quiet-btn" type="button" @click="obsadaPlan.state.backupPreview=null">{{ eMsg('Anuluj','Отмена','Cancel','Скасувати') }}</button><button class="mr-data-primary" type="button" :disabled="obsadaPlan.state.backupsBusy" @click="obsadaPlan.backupsRestore()">{{ eMsg('Przywróć bazę','Восстановить базу','Restore database','Відновити базу') }}</button></div>
+     </div>
+    </div>
+   </section>
   </section>
   <!-- MR-ABOUT-LICENSE-UI-20261126 -->
 <div id="settings-project" class="settings-about mr-about-v2">
@@ -3290,12 +3331,12 @@
 <script src="js/obsada.js?v=3.24.0-obsada-roster-20261113"></script>
 <script src="js/obsada-module.js?v=3.24.0-obsada-contract-repair-20261113"></script>
 <script src="js/obsada-merge.js?v=3.26.0-obsada-file-exchange-1"></script>
-<script src="js/obsada-planner.js?v=3.27.0-obsada-process-visibility-20261215-1"></script>
+<script src="js/obsada-planner.js?v=3.28.0-data-center-20261215-1"></script>
 <script src="js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1"></script>
 <script src="js/obsada-unified-history.js?v=3.26.0-worker-actions-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>
 <script src="js/employee-processes.js?v=3.27.0-shift-groups-theme-20261125-9"></script>
-<script src="js/app.js?v=3.27.0-obsada-notices-20261215-1"></script>
+<script src="js/app.js?v=3.28.0-data-center-20261215-1"></script>
 <script src="js/pwa-register.js?v=3.27.0-update-card-20261215-1"></script>
 <script src="js/mrbot-knowledge.js"></script>
 <script src="js/mrbot-dialogue-data.js"></script>
