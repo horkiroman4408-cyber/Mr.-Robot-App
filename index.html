@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.28.0-home-emoji-contrast-layout-20261215-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
+<link rel="stylesheet" href="css/styles.css?v=3.28.0-home-original-features-20261215-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
 <link rel="stylesheet" href="css/mrbot.css">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <script src="js/i18n.js"></script>
@@ -226,46 +226,38 @@
 <div class="mr-hub-tile-features" :aria-label="eMsg('Funkcje modułu','Функции модуля','Module features','Функції модуля')">
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">📝</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(38) }}</b><small>{{ eMsg('Wyniki audytu','Результаты аудита','Audit results','Результати аудиту') }}</small></span></summary>
-<div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(38) }}</strong>
-<p>{{ tr(760) }}</p>
-<ul><li>{{ tr(763) }}</li><li>{{ tr(764) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+<span class="obsada-wide-feature-icon" aria-hidden="true">📥</span>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Import .xlsx','Импорт .xlsx','.xlsx import','Імпорт .xlsx') }}</b><small>{{ tr(761) }}</small></span></summary>
+<div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Import .xlsx','Импорт .xlsx','.xlsx import','Імпорт .xlsx') }}</strong>
+<p>{{ tr(761) }}</p>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">🧩</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(39) }}</b><small>{{ eMsg('Normy procesu','Нормы процесса','Process standards','Норми процесу') }}</small></span></summary>
-<div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(39) }}</strong>
-<p>{{ tr(760) }}</p>
-<ul><li>{{ tr(762) }}</li><li>{{ tr(765) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
-<summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">📦</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(40) }}</b><small>{{ eMsg('Analiza procesu','Анализ процесса','Process analysis','Аналіз процесу') }}</small></span></summary>
-<div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(40) }}</strong>
-<p>{{ tr(760) }}</p>
-<ul><li>{{ tr(763) }}</li><li>{{ tr(765) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
-<summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">🏷️</span>
-<span class="obsada-wide-feature-text"><b>NADWE/VAS</b><small>{{ eMsg('Normy i wyniki','Нормы и результаты','Standards and results','Норми й результати') }}</small></span></summary>
-<div class="obsada-wide-feature-popover" role="note"><strong>NADWE/VAS</strong>
-<p>{{ tr(760) }}</p>
-<ul><li>{{ tr(762) }}</li><li>{{ tr(764) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
-<summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">🗓️</span>
-<span class="obsada-wide-feature-text"><b>{{ eMsg('Grafik','График','Roster','Графік') }}</b><small>{{ eMsg('Grafik.xlsx','Grafik.xlsx','Grafik.xlsx','Grafik.xlsx') }}</small></span></summary>
-<div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Grafik','График','Roster','Графік') }}</strong>
+<span class="obsada-wide-feature-icon" aria-hidden="true">👥</span>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Grafik pracowników','График сотрудников','Employee roster','Графік працівників') }}</b><small>{{ tr(762) }}</small></span></summary>
+<div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Grafik pracowników','График сотрудников','Employee roster','Графік працівників') }}</strong>
 <p>{{ tr(762) }}</p>
-<ul><li>{{ tr(761) }}</li><li>{{ tr(763) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">📈</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(48) }}</b><small>{{ eMsg('Rankingi TOP','Рейтинги ТОП','TOP rankings','Рейтинги ТОП') }}</small></span></summary>
+<span class="obsada-wide-feature-icon" aria-hidden="true">🔎</span>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Filtry','Фильтры','Filters','Фільтри') }}</b><small>{{ tr(763) }}</small></span></summary>
+<div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Filtry','Фильтры','Filters','Фільтри') }}</strong>
+<p>{{ tr(763) }}</p>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+<summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
+<span class="obsada-wide-feature-icon" aria-hidden="true">🏆</span>
+<span class="obsada-wide-feature-text"><b>{{ tr(48) }}</b><small>{{ tr(764) }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(48) }}</strong>
 <p>{{ tr(764) }}</p>
-<ul><li>{{ tr(763) }}</li><li>{{ tr(765) }}</li></ul>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+<summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
+<span class="obsada-wide-feature-icon" aria-hidden="true">📤</span>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Eksport','Экспорт','Export','Експорт') }}</b><small>{{ tr(765) }}</small></span></summary>
+<div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Eksport','Экспорт','Export','Експорт') }}</strong>
+<p>{{ tr(765) }}</p>
 </div></details>
 </div>
 <div class="mr-hub-tile-action">
@@ -281,32 +273,45 @@
 <div class="mr-hub-tile-features" :aria-label="eMsg('Funkcje modułu','Функции модуля','Module features','Функції модуля')">
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">🧭</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(70) }}</b><small>{{ eMsg('Wyszukiwanie TOT','Поиск TOT','TOT lookup','Пошук TOT') }}</small></span></summary>
-<div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(70) }}</strong>
-<p>{{ tr(769) }}</p>
-<ul><li>{{ tr(768) }}</li><li>{{ tr(770) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
-<summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">🔍</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(66) }}</b><small>{{ eMsg('Lista EAN','Список EAN','EAN list','Список EAN') }}</small></span></summary>
-<div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(66) }}</strong>
-<p>{{ tr(770) }}</p>
-<ul><li>{{ tr(769) }}</li><li>{{ tr(771) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
-<summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🗄️</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(71) }}</b><small>{{ eMsg('Wspólne dane','Общие данные','Shared data','Спільні дані') }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ tr(71) }}</b><small>{{ tr(768) }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(71) }}</strong>
 <p>{{ tr(768) }}</p>
-<ul><li>{{ tr(769) }}</li><li>{{ tr(772) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+<summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
+<span class="obsada-wide-feature-icon" aria-hidden="true">🧭</span>
+<span class="obsada-wide-feature-text"><b>{{ tr(70) }}</b><small>{{ tr(769) }}</small></span></summary>
+<div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(70) }}</strong>
+<p>{{ tr(769) }}</p>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+<summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
+<span class="obsada-wide-feature-icon" aria-hidden="true">✍️</span>
+<span class="obsada-wide-feature-text"><b>{{ tr(66) }}</b><small>{{ tr(770) }}</small></span></summary>
+<div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(66) }}</strong>
+<p>{{ tr(770) }}</p>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+<summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
+<span class="obsada-wide-feature-icon" aria-hidden="true">🎛️</span>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Filtry','Фильтры','Filters','Фільтри') }}</b><small>{{ tr(771) }}</small></span></summary>
+<div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Filtry','Фильтры','Filters','Фільтри') }}</strong>
+<p>{{ tr(771) }}</p>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+<summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
+<span class="obsada-wide-feature-icon" aria-hidden="true">📋</span>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Eksport i kopiowanie','Экспорт и копирование','Export and copy','Експорт і копіювання') }}</b><small>{{ tr(772) }}</small></span></summary>
+<div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Eksport i kopiowanie','Экспорт и копирование','Export and copy','Експорт і копіювання') }}</strong>
+<p>{{ tr(772) }}</p>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🧪</span>
-<span class="obsada-wide-feature-text"><b>AUDYT GEEK</b><small>{{ eMsg('Stocktake order','Stocktake order','Stocktake order','Stocktake order') }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>AUDYT GEEK</b><small>{{ tr(773) }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>AUDYT GEEK</strong>
 <p>{{ tr(773) }}</p>
-<ul><li>{{ tr(767) }}</li></ul>
 </div></details>
 </div>
 <div class="mr-hub-tile-action">
@@ -322,46 +327,38 @@
 <div class="mr-hub-tile-features" :aria-label="eMsg('Funkcje modułu','Функции модуля','Module features','Функції модуля')">
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">🕵️</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(38) }}</b><small>{{ eMsg('ECM_AI_Audit','ECM_AI_Audit','ECM_AI_Audit','ECM_AI_Audit') }}</small></span></summary>
+<span class="obsada-wide-feature-icon" aria-hidden="true">🎯</span>
+<span class="obsada-wide-feature-text"><b>{{ tr(38) }}</b><small>{{ tr(776) }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(38) }}</strong>
 <p>{{ tr(776) }}</p>
-<ul><li>{{ tr(777) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">🔗</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(39) }}</b><small>{{ eMsg('Łączenie danych','Объединение данных','Data merging','Об’єднання даних') }}</small></span></summary>
-<div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(39) }}</strong>
-<p>{{ tr(775) }}</p>
-<ul><li>{{ tr(780) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
-<summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">🧱</span>
-<span class="obsada-wide-feature-text"><b>{{ eMsg('Konsolidacja','Консолидация','Consolidation','Консолідація') }}</b><small>{{ eMsg('Małe lokalizacje','Малые локации','Low-fill locations','Малі локації') }}</small></span></summary>
-<div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Konsolidacja','Консолидация','Consolidation','Консолідація') }}</strong>
-<p>{{ tr(779) }}</p>
-<ul><li>{{ tr(780) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+<span class="obsada-wide-feature-icon" aria-hidden="true">📑</span>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Widoki i raporty','Отчёты и представления','Reports and views','Звіти й подання') }}</b><small>{{ tr(777) }}</small></span></summary>
+<div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Widoki i raporty','Отчёты и представления','Reports and views','Звіти й подання') }}</strong>
+<p>{{ tr(777) }}</p>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🏬</span>
-<span class="obsada-wide-feature-text"><b>STOCK</b><small>{{ eMsg('Analiza lokalizacji','Анализ локаций','Location analysis','Аналіз локацій') }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>STOCK</b><small>{{ tr(778) }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>STOCK</strong>
 <p>{{ tr(778) }}</p>
-<ul><li>{{ tr(775) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">🗂️</span>
-<span class="obsada-wide-feature-text"><b>FORMATKA_59</b><small>{{ eMsg('Raport kontrolny','Контрольный отчёт','Control report','Контрольний звіт') }}</small></span></summary>
-<div class="obsada-wide-feature-popover" role="note"><strong>FORMATKA_59</strong>
-<p>{{ tr(777) }}</p>
-<ul><li>{{ tr(780) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+<span class="obsada-wide-feature-icon" aria-hidden="true">🧩</span>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Konsolidacja','Консолидация','Consolidation','Консолідація') }}</b><small>{{ tr(779) }}</small></span></summary>
+<div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Konsolidacja','Консолидация','Consolidation','Консолідація') }}</strong>
+<p>{{ tr(779) }}</p>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">⏱️</span>
-<span class="obsada-wide-feature-text"><b>GODZINY_MDT</b><small>{{ eMsg('Analiza godzin','Анализ часов','Hours analysis','Аналіз годин') }}</small></span></summary>
-<div class="obsada-wide-feature-popover" role="note"><strong>GODZINY_MDT</strong>
-<p>{{ tr(777) }}</p>
-<ul><li>{{ tr(775) }}</li></ul>
+<span class="obsada-wide-feature-icon" aria-hidden="true">💾</span>
+<span class="obsada-wide-feature-text"><b>{{ eMsg('Eksport','Экспорт','Export','Експорт') }}</b><small>{{ tr(780) }}</small></span></summary>
+<div class="obsada-wide-feature-popover" role="note"><strong>{{ eMsg('Eksport','Экспорт','Export','Експорт') }}</strong>
+<p>{{ tr(780) }}</p>
 </div></details>
 </div>
 <div class="mr-hub-tile-action">
@@ -460,30 +457,30 @@
 <details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">⏸️</span>
-<span class="obsada-wide-feature-text"><b>{{ tr(99) }}</b><small>{{ eMsg('Analiza przestojów','Анализ простоев','Downtime analysis','Аналіз простоїв') }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>{{ tr(99) }}</b><small>{{ tr(783) }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>{{ tr(99) }}</strong>
 <p>{{ tr(783) }}</p>
-<ul><li>{{ tr(782) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">🧾</span>
-<span class="obsada-wide-feature-text"><b>ARTLTT</b><small>{{ eMsg('Eksport CSV','Экспорт CSV','CSV export','Експорт CSV') }}</small></span></summary>
+<span class="obsada-wide-feature-icon" aria-hidden="true">🏷️</span>
+<span class="obsada-wide-feature-text"><b>ARTLTT</b><small>{{ tr(784) }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>ARTLTT</strong>
 <p>{{ tr(784) }}</p>
-<ul><li>{{ tr(782) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
-<span class="obsada-wide-feature-icon" aria-hidden="true">🎫</span>
-<span class="obsada-wide-feature-text"><b>Kreseczki</b><small>{{ eMsg('Kody Code 128','Коды Code 128','Code 128 codes','Коди Code 128') }}</small></span></summary>
+<span class="obsada-wide-feature-icon" aria-hidden="true">🎟️</span>
+<span class="obsada-wide-feature-text"><b>Kreseczki</b><small>{{ tr("Generuj kody kreskowe Code 128 i drukuj je bezpośrednio z aplikacji.") }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>Kreseczki</strong>
 <p>{{ tr("Generuj kody kreskowe Code 128 i drukuj je bezpośrednio z aplikacji.") }}</p>
-<ul><li>{{ tr(782) }}</li></ul>
-</div></details><details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
+</div></details>
+<details class="obsada-wide-feature mr-hub-feature" name="mr-home-features" @click.stop>
 <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Więcej informacji','Подробнее','More information','Докладніше')">
 <span class="obsada-wide-feature-icon" aria-hidden="true">🛠️</span>
-<span class="obsada-wide-feature-text"><b>TH Reports</b><small>{{ eMsg('W trakcie rozwoju','В разработке','In development','У розробці') }}</small></span></summary>
+<span class="obsada-wide-feature-text"><b>TH Reports</b><small>{{ tr(785) }}</small></span></summary>
 <div class="obsada-wide-feature-popover" role="note"><strong>TH Reports</strong>
-<p>{{ tr(785) }}</p>
+<p>{{ tr(785) }}</p><ul><li>{{ tr(786) }}</li></ul>
 </div></details>
 </div>
 <div class="mr-hub-tile-action">

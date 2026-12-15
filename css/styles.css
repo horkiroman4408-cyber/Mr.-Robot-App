@@ -2473,3 +2473,20 @@ html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-
 html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-data-hub-open{
   color:#f0f5fc!important;
 }
+
+/* Home text fidelity fix: every tile previews a different ORIGINAL feature-list
+   sentence, and its own popover shows the full source sentence. */
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-text small{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  line-height:1.35;
+  max-width:100%;
+}
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature{
+  min-height:82px;
+}
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-popover p{
+  overflow-wrap:anywhere;
+}
