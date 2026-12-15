@@ -2490,3 +2490,126 @@ html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-
 #app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-popover p{
   overflow-wrap:anywhere;
 }
+
+
+/* v3.28.0 · Main hub: orderly feature tiles without altering their source text.
+   Five-item modules use a 3 + 2 balanced layout. Six-item RS is 3 + 3,
+   and four-item Inne remains 2 + 2. Scope ONLY to the homepage tiles. */
+#app .mr-hub-three-column .mr-hub-tile-card .mr-hub-tile-features{
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-auto-rows:minmax(0,1fr);
+  gap:8px;
+  align-content:stretch;
+}
+#app .mr-hub-three-column .mr-hub-tile-card .mr-hub-tile-features > .mr-hub-feature{
+  grid-column:span 2;
+  display:block;
+  box-sizing:border-box;
+  min-width:0;
+  min-height:94px;
+  height:100%;
+  padding:10px 10px 9px;
+}
+/* Exactly five items: widen and center the two tiles on the second row. */
+#app .mr-hub-three-column .mr-hub-tile-card .mr-hub-tile-features > .mr-hub-feature:nth-child(4):nth-last-child(2),
+#app .mr-hub-three-column .mr-hub-tile-card .mr-hub-tile-features > .mr-hub-feature:nth-child(5):last-child{
+  grid-column:span 3;
+}
+/* Inne's four items stay symmetric, and never inherit the six-column spans. */
+#app .mr-hub-three-column .mr-hub-inne .mr-hub-tile-features{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#app .mr-hub-three-column .mr-hub-inne .mr-hub-tile-features > .mr-hub-feature{
+  grid-column:span 1;
+}
+/* A stable internal rhythm: emoji, title, then a short excerpt.
+   Complete, unchanged feature descriptions remain in the hover/focus popover. */
+#app .mr-hub-three-column .mr-hub-tile-features > .mr-hub-feature > .obsada-wide-feature-summary{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:6px;
+  width:100%;
+  height:100%;
+  min-width:0;
+}
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-icon{
+  align-self:flex-start;
+  flex:none;
+  width:24px;
+  height:24px;
+  font-size:17px;
+  line-height:1;
+}
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-text{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:3px;
+  min-width:0;
+  width:100%;
+}
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-text b{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  margin:0;
+  line-height:1.28;
+  font-size:10.8px;
+  overflow-wrap:anywhere;
+}
+#app .mr-hub-three-column .mr-hub-tile-features .obsada-wide-feature-text small{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  margin:0;
+  font-size:9.6px;
+  line-height:1.32;
+  min-height:0;
+  overflow-wrap:anywhere;
+}
+/* Narrow mobile: two even columns; a lone fifth feature fills the last row. */
+@media (max-width:719px){
+  #app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-tile-features{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-auto-rows:auto;
+  }
+  #app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-tile-features > .mr-hub-feature{
+    grid-column:span 1;
+    min-height:92px;
+  }
+  #app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-tile-features > .mr-hub-feature:nth-child(5):last-child{
+    grid-column:1/-1;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #app .mr-hub-three-column .mr-hub-tile-features > .mr-hub-feature{transition:none!important;}
+}
+/* Narrow screens: override the five-item desktop spans explicitly. Without
+   this, a 3-column span generates implicit columns in the 2-column grid. */
+@media (max-width:719px){
+  #app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-tile-features > .mr-hub-feature:nth-child(4):nth-last-child(2){
+    grid-column:span 1;
+  }
+  #app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-tile-features > .mr-hub-feature:nth-child(5):last-child{
+    grid-column:1 / -1;
+  }
+}
+/* At two-column tablet widths, three feature tiles become too narrow.
+   Use two readable columns inside each module without changing the module grid. */
+@media (min-width:720px) and (max-width:930px){
+  #app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-tile-features{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-auto-rows:auto;
+  }
+  #app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-tile-features > .mr-hub-feature,
+  #app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-tile-features > .mr-hub-feature:nth-child(4):nth-last-child(2){
+    grid-column:span 1;
+  }
+  #app .mr-hub-three-column > .mr-hub-tile-card .mr-hub-tile-features > .mr-hub-feature:nth-child(5):last-child{
+    grid-column:1 / -1;
+  }
+}
