@@ -734,7 +734,7 @@
  </section>
  </template>
  <template v-else-if="obsada.state.tab==='planning'">
-  <section class="obs-surface obs-plan-panel obs-plan-workspace">
+  <section class="obs-surface obs-plan-panel obs-plan-workspace" @click.capture="obsadaPlan.state.dayTeamMenu && !$event.target.closest('.obs-day-team-actions') && (obsadaPlan.state.dayTeamMenu='')">
    <div class="obs-plan-topline">
     <div><h2 class="obs-section-title">{{ eMsg('Planowanie obsady','Планирование сотрудников','Staff planning','Планування персоналу') }}</h2><p class="obs-quiet">{{ eMsg('Przeciągnij login na proces albo wybierz go kliknięciem.','Перетащи сотрудника на процесс или выбери нажатием.','Drag a worker to a process or select by clicking.','Перетягніть працівника на процес або виберіть натисканням.') }}</p></div>
    </div>
@@ -745,13 +745,13 @@
     </div>
     <div class="obs-day-teams" aria-live="polite">
      <div class="obs-day-teams-title"><strong>{{ eMsg('Zespoły na ten dzień','Команды на этот день','Teams for this day','Команди на цей день') }}</strong><div class="obs-day-teams-header-actions"><button type="button" class="obs-day-teams-manage" :aria-expanded="obsadaPlan.state.templateManagerOpen" @click="obsadaPlan.state.templateManagerOpen=!obsadaPlan.state.templateManagerOpen;obsadaPlan.chooseTemplateForManagement()">{{ eMsg('Zarządzaj','Управление','Manage','Керування') }}</button><button type="button" class="obs-day-teams-add" @click="obsadaPlan.state.teamSetupOpen=!obsadaPlan.state.teamSetupOpen">+ {{ eMsg('Dodaj zespół','Добавить команду','Add team','Додати команду') }}</button></div></div>
-     <div class="obs-day-teams-list"><div v-for="item in obsadaPlan.dayTeams" :key="item.value" class="obs-day-team" :class="{active:obsadaPlan.sharedTimeline.some(hour=>hour.start===obsadaPlan.selectedSlot?.start && hour.shifts.includes(item.value))}">
-      <button type="button" class="obs-day-team-select" @click="obsadaPlan.selectDayShift(item.value);obsadaPlan.state.dayTeamMenu=''" ><strong>{{ item.name||item.label }}</strong><small v-if="item.name">{{ item.label }} · {{ item.count }}</small><small v-else>{{ item.count }} {{ eMsg('osób','сотрудников','people','працівників') }}</small></button>
-      <div class="obs-day-team-actions"><button type="button" class="obs-day-team-more" :aria-expanded="obsadaPlan.state.dayTeamMenu===item.value" :aria-label="eMsg('Opcje zespołu','Действия с командой','Team options','Дії з командою')+' '+(item.name||item.label)" @click.stop="obsadaPlan.state.dayTeamMenu=obsadaPlan.state.dayTeamMenu===item.value?'':item.value">···</button>
-       <div v-if="obsadaPlan.state.dayTeamMenu===item.value" class="obs-day-team-menu" role="group" :aria-label="eMsg('Opcje zespołu','Действия с командой','Team options','Дії з командою')">
-        <button type="button" @click="obsadaPlan.openDayTeamRoster(item.value)">{{ eMsg('Zmień skład zmiany','Изменить состав смены','Edit shift roster','Змінити склад зміни') }}</button>
-        <button type="button" @click="obsadaPlan.openDayTeamSchedule(item.value)">{{ eMsg('Zmień grafik','Изменить график','Change schedule','Змінити графік') }}</button>
-        <button type="button" class="obs-day-menu-danger" @click="obsadaPlan.state.dayTeamMenu='';obsadaPlan.removeDayTeam(item.value)">{{ eMsg('Usuń z tego dnia','Убрать с этого дня','Remove from this day','Прибрати з цього дня') }}</button>
+     <div class="obs-day-teams-list"><div v-for="item in obsadaPlan.dayTeams" :key="item.id" class="obs-day-team" :class="{active:obsadaPlan.state.activeTeamId===item.id}">
+      <button type="button" class="obs-day-team-select" @click="obsadaPlan.selectDayShift(item.shift,item.id);obsadaPlan.state.dayTeamMenu=''" ><strong>{{ item.name||item.label }}</strong><small v-if="item.name">{{ item.label }} · {{ item.count }}</small><small v-else>{{ item.count }} {{ eMsg('osób','сотрудников','people','працівників') }}</small></button>
+      <div class="obs-day-team-actions"><button type="button" class="obs-day-team-more" :aria-expanded="obsadaPlan.state.dayTeamMenu===item.id" :aria-label="eMsg('Opcje zespołu','Действия с командой','Team options','Дії з командою')+' '+(item.name||item.label)" @click.stop="obsadaPlan.state.dayTeamMenu=obsadaPlan.state.dayTeamMenu===item.id?'':item.id">···</button>
+       <div v-if="obsadaPlan.state.dayTeamMenu===item.id" class="obs-day-team-menu" role="group" :aria-label="eMsg('Opcje zespołu','Действия с командой','Team options','Дії з командою')">
+        <button type="button" @click="obsadaPlan.openDayTeamRoster(item.id)">{{ eMsg('Zmień skład zmiany','Изменить состав смены','Edit shift roster','Змінити склад зміни') }}</button>
+        <button type="button" @click="obsadaPlan.openDayTeamSchedule(item.id)">{{ eMsg('Zmień grafik','Изменить график','Change schedule','Змінити графік') }}</button>
+        <button type="button" class="obs-day-menu-danger" @click="obsadaPlan.state.dayTeamMenu='';obsadaPlan.removeDayTeam(item.id)">{{ eMsg('Usuń z tego dnia','Убрать с этого дня','Remove from this day','Прибрати з цього дня') }}</button>
        </div>
       </div>
      </div><p v-if="!obsadaPlan.dayTeams.length" class="obs-quiet">{{ eMsg('Dodaj pierwszy zespół na ten dzień.','Добавь первую команду на этот день.','Add the first team for this day.','Додайте першу команду на цей день.') }}</p></div>
