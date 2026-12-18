@@ -340,3 +340,9 @@ html[data-theme="ivory"] #mrbot-suggestions button:hover{background:#e0ede2;colo
 #mrbot-root .mrbot-mascot .chupapi-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s ease;pointer-events:none}
 #mrbot-root .mrbot-mascot .chupapi-video.active{opacity:1}
 @media(prefers-reduced-motion:reduce){#mrbot-root .mrbot-mascot .chupapi-avatar{transform:none;transition:none}#mrbot-root .mrbot-mascot .chupapi-video{transition:none}}
+
+/* MR. BOT launcher: no hover lift, slightly larger so the video avatar fits. */
+#mrbot-root #mrbot-toggle{transition:box-shadow .24s ease!important}
+#mrbot-root #mrbot-toggle:hover{transform:none!important}
+#mrbot-root:not(.mrbot-open) #mrbot-toggle{min-height:72px!important;height:72px!important;padding:6px 20px 6px 8px!important;gap:12px!important}
+#mrbot-root:not(.mrbot-open) #mrbot-toggle .mrbot-mascot{width:60px!important;height:60px!important}
