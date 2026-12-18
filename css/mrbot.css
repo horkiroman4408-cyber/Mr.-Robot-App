@@ -356,3 +356,7 @@ html[data-theme="ivory"] #mrbot-suggestions button:hover{background:#e0ede2;colo
 #mrbot-root .mrbot-mascot .chupapi-avatar{background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
 #mrbot-root:not(.mrbot-open) #mrbot-toggle{min-height:84px!important;height:84px!important;padding:8px 26px 8px 12px!important;gap:14px!important}
 #mrbot-root:not(.mrbot-open) #mrbot-toggle .mrbot-mascot{width:64px!important;height:64px!important}
+
+/* MR. BOT avatar: poster hidden once video plays; no look-shift on video. */
+#mrbot-root .mrbot-mascot .chupapi-poster{display:none!important}
+#mrbot-root .mrbot-mascot .chupapi-video{transform:none!important;transition:opacity .25s ease!important}
