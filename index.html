@@ -298,6 +298,18 @@
 @media(max-width:900px){#app .obsada-module .mr-obs-db-actions{flex:1 1 100%;justify-content:flex-start}#app .obsada-module .mr-obs-db-repair{margin-left:auto}}
 @media(max-width:500px){#app .obsada-module .obs-top-connection-row.mr-obs-db-shell{padding:12px}#app .obsada-module .mr-obs-db-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:7px}#app .obsada-module .mr-obs-db-button{white-space:normal;text-align:center;padding:8px 7px;font-size:11px}#app .obsada-module .mr-obs-db-manage{grid-column:1/-1}#app .obsada-module .mr-obs-db-repair{width:100%;justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){#app .obsada-module .mr-obs-db-button{transition:none}}
+</style><style>
+#app .obs-plan-person-menu-wrap .obs-plan-process-popup{--mr-menu-bg:rgba(255,255,255,.92);background:var(--mr-menu-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);top:100%;margin-top:0;min-width:190px;animation:mrProcessMenuIn .16s ease-out both;transform-origin:top right;box-shadow:0 12px 30px rgba(0,0,0,.17)}
+html[data-theme="ivory"] #app .obs-plan-person-menu-wrap .obs-plan-process-popup{--mr-menu-bg:rgba(255,250,242,.92)}
+html[data-theme="dark"] #app .obs-plan-person-menu-wrap .obs-plan-process-popup{--mr-menu-bg:rgba(25,34,50,.92)}
+html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-popup{--mr-menu-bg:rgba(37,40,47,.92)}
+#app .obs-plan-person-menu-wrap .obs-plan-process-popup button{display:flex;align-items:center;gap:9px;min-height:34px}
+#app .obs-plan-process-popup .mr-process-action-icon{width:18px;flex:none;text-align:center;font-size:16px;color:var(--obs-accent)}
+#app .obs-plan-process-popup button:nth-child(5),#app .obs-plan-process-popup button:nth-child(6){border-top:1px solid var(--obs-border);border-radius:0 0 7px 7px;padding-top:10px}
+#app .obs-plan-person-menu-wrap .obs-plan-process-popup.mr-menu-closing{animation:mrProcessMenuOut .13s ease-in both;pointer-events:none}
+@keyframes mrProcessMenuIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes mrProcessMenuOut{to{opacity:0;transform:translateY(-3px) scale(.98)}}
+@media(prefers-reduced-motion:reduce){#app .obs-plan-person-menu-wrap .obs-plan-process-popup{animation:none!important}}
 </style></head><body><div id="app" v-cloak class="relative min-h-full flex flex-col" style="z-index:10;">
 <div v-if="view!=='settings'" class="theme-toolbar"><button type="button" class="settings-entry" @click="openSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.7 2.2-2 .9L4 5.5 1.7 9.7 3.4 11v2l-1.7 1.3L4 18.5l2.3-.6 2 .9L9 21h6l.7-2.2 2-.9 2.3.6 2.3-4.2-1.7-1.3v-2l1.7-1.3L20 5.5l-2.3.6-2-.9L15 3z"/><circle cx="12" cy="12" r="3.1"/></svg><span>{{ tr('Ustawienia') }}</span></button></div>
 <button v-if="view === 'hub'" class="changelog-pill" @click="view = 'changelog'" :title="tr(hasUnreadChangelog ? 'Dostępne są nowe wpisy!' : 'Co nowego')"><span class="ico-wrap">✨</span><span>{{ tr(3) }}</span><span v-if="hasUnreadChangelog" class="badge" style="padding: 0 8px; font-size: 0.65rem; letter-spacing: 0.5px;">{{ tr(4) }}</span></button>
@@ -1042,15 +1054,14 @@
      <p class="obs-quiet obs-plan-sidehint">{{ eMsg('Upuść pracownika na proces lub wybierz login i kliknij Przypisz. Przydział trwa do końca zmiany.','Перетащи сотрудника или выбери логин и нажми Назначить. Назначение действует до конца смены.','Drop a worker or select a login and click Assign. Assignment continues through shift end.','Перетягніть працівника або виберіть логін та натисніть Призначити. Призначення діє до кінця зміни.') }}</p>
      <div class="obs-plan-processgrid"><article v-for="(item,i) in obsadaPlan.processCards" :key="item.name" class="obs-roster-card obs-plan-dropzone" :data-obs-process="item.name.trim().normalize('NFKC').replace(/\s+/g,' ').toLocaleUpperCase('pl-PL')" :class="{'obs-process-just-found':obsadaPlan.state.processHighlight===item.name.trim().normalize('NFKC').replace(/\s+/g,' ').toLocaleUpperCase('pl-PL')}" :style="{'--obs-order':Math.min(i,10)}" @dragover.prevent @drop="obsadaPlan.drop($event,item.name)"><div class="obs-roster-heading"><h3>{{ item.name }}</h3><span class="obs-roster-count">{{ item.people.length }}</span><button v-if="!obsadaPlan.displayedAssignments.some(r=>r.process.trim().toLocaleUpperCase('pl-PL')===item.name.trim().toLocaleUpperCase('pl-PL'))" type="button" class="obs-plan-card-hide" :title="eMsg('Usuń kartę procesu','Убрать карточку процесса','Hide process card','Прибрати картку процесу')" @click="obsadaPlan.hideProcess(item.name)" :aria-label="eMsg('Usuń kartę procesu','Убрать карточку процесса','Hide process card','Прибрати картку процесу')+' '+item.name">×</button></div><div v-if="item.people.length" class="obs-roster-people"><div v-for="person in item.people" :key="person.login" class="obs-plan-person-row obs-plan-person-menu-wrap">
       <button type="button" class="obs-person-button" :draggable="true" @dragstart="obsadaPlan.focusAssignment(person) && obsadaPlan.startDrag($event,person.login)" @click="obsadaPlan.focusAssignment(person)"><span class="obs-person-avatar" aria-hidden="true">{{ obsada.personInitials(pracownicyKpiLookup(person.login)?.name)||'•' }}</span><span class="obs-person-id">{{ person.login }}<small v-if="obsadaPlan.assignmentContext(person)" class="obs-plan-foreign-shift"> · {{ obsadaPlan.assignmentContext(person) }}</small></span></button>
-      <button type="button" class="obs-plan-person-remove" :aria-expanded="obsadaPlan.state.processMenuLogin===person.login" :title="eMsg('Opcje przydziału','Действия с назначением','Assignment actions','Дії з призначенням')" @click.stop="obsadaPlan.openProcessMenu(person)">···</button>
+      <button type="button" class="obs-plan-person-remove" aria-haspopup="menu" :aria-expanded="obsadaPlan.state.processMenuLogin===person.login" :title="eMsg('Opcje przydziału','Действия с назначением','Assignment actions','Дії з призначенням')" @click.stop="obsadaPlan.openProcessMenu(person)">···</button>
       <div v-if="obsadaPlan.state.processMenuLogin===person.login" class="obs-plan-process-popup" role="menu">
-       <button type="button" role="menuitem" @click="obsadaPlan.state.processMenuLogin='';obsadaPlan.focusAssignment(person)">{{ eMsg('Przenieś do innego procesu','Перенести на другой процесс','Move to another process','Перенести на інший процес') }}</button>
-       <button type="button" role="menuitem" @click="obsadaPlan.openProcessActions(person,'late')">{{ eMsg('Spóźnienie','Опоздание','Late arrival','Запізнення') }}</button>
-       <button type="button" role="menuitem" @click="obsadaPlan.openProcessActions(person,'early')">{{ eMsg('Wcześniejsze wyjście','Ранний уход','Early departure','Ранній вихід') }}</button>
-       <button type="button" role="menuitem" @click="obsadaPlan.state.processMenuLogin='';obsadaPlan.openStaffActions(person);obsadaPlan.openExtension()">{{ eMsg('Przedłuż zmianę','Продлить смену','Extend shift','Продовжити зміну') }}</button>
-       <button type="button" role="menuitem" @click="employeeOpen(person.login);obsadaPlan.state.processMenuLogin=''">{{ eMsg('Otwórz kartę KPI','Открыть карточку KPI','Open KPI profile','Відкрити картку KPI') }}</button>
-       <button type="button" role="menuitem" class="obs-day-menu-danger" @click="obsadaPlan.removeProcessPerson(person)">{{ eMsg('Usuń z procesu','Убрать с процесса','Remove from process','Прибрати з процесу') }}</button>
-       <button type="button" role="menuitem" @click="obsadaPlan.state.processMenuLogin=''">{{ eMsg('Zamknij','Закрыть','Close','Закрити') }}</button>
+       <button type="button" role="menuitem" @click="obsadaPlan.state.processMenuLogin='';obsadaPlan.focusAssignment(person)"><span class="mr-process-action-icon" aria-hidden="true">↔</span><span>{{ eMsg('Przenieś do innego procesu','Перенести на другой процесс','Move to another process','Перенести на інший процес') }}</span></button>
+       <button type="button" role="menuitem" @click="obsadaPlan.openProcessActions(person,'late')"><span class="mr-process-action-icon" aria-hidden="true">◷</span><span>{{ eMsg('Spóźnienie','Опоздание','Late arrival','Запізнення') }}</span></button>
+       <button type="button" role="menuitem" @click="obsadaPlan.openProcessActions(person,'early')"><span class="mr-process-action-icon" aria-hidden="true">↪</span><span>{{ eMsg('Wcześniejsze wyjście','Ранний уход','Early departure','Ранній вихід') }}</span></button>
+       <button type="button" role="menuitem" @click="obsadaPlan.state.processMenuLogin='';obsadaPlan.openStaffActions(person);obsadaPlan.openExtension()"><span class="mr-process-action-icon" aria-hidden="true">＋</span><span>{{ eMsg('Przedłuż zmianę','Продлить смену','Extend shift','Продовжити зміну') }}</span></button>
+       <button type="button" role="menuitem" @click="employeeOpen(person.login);obsadaPlan.state.processMenuLogin=''"><span class="mr-process-action-icon" aria-hidden="true">▣</span><span>{{ eMsg('Otwórz kartę KPI','Открыть карточку KPI','Open KPI profile','Відкрити картку KPI') }}</span></button>
+       <button type="button" role="menuitem" class="obs-day-menu-danger" @click="obsadaPlan.removeProcessPerson(person)"><span class="mr-process-action-icon" aria-hidden="true">−</span><span>{{ eMsg('Usuń z procesu','Убрать с процесса','Remove from process','Прибрати з процесу') }}</span></button>
       </div>
      </div></div><p v-else class="obs-quiet">{{ eMsg('Pusty proces','Пустой процесс','Empty process','Порожній процес') }}</p><button type="button" class="obs-plan-place" :disabled="!obsadaPlan.state.selectedLogin" @click="obsadaPlan.assign(obsadaPlan.state.selectedLogin,item.name)" :title="eMsg('Przypisz do końca zmiany','Назначить до конца смены','Assign to shift end','Призначити до кінця зміни')">+ {{ eMsg('Przypisz','Назначить','Assign','Призначити') }}</button></article></div>
      <p v-if="!obsadaPlan.processCards.length" class="obs-quiet obs-plan-no-process">{{ eMsg('Brak procesów. Wyświetl wszystkie procesy lub dodaj własny.','Нет процессов. Покажи все процессы или добавь свой.','No processes. Show all processes or add one.','Немає процесів. Покажи всі процеси або додай свій.') }}</p>
@@ -3722,5 +3733,35 @@
 <script src="js/mrbot-dialogue-data.js"></script>
 <script src="js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3"></script>
 <script src="js/mrbot.js"></script>
+<script>
+/* Hover enhancement: existing Vue click actions remain the single source of truth. */
+(()=>{
+ const trigger='.obs-plan-person-menu-wrap > .obs-plan-person-remove', wrap='.obs-plan-person-menu-wrap', popup='.obs-plan-process-popup';
+ let pending=0, closing=0, finishing=0, candidate=null;
+ const expanded=b=>b?.isConnected && b.getAttribute('aria-expanded')==='true';
+ const cancelOpen=()=>{clearTimeout(pending);candidate=null};
+ const cancelClose=()=>{clearTimeout(closing);clearTimeout(finishing);document.querySelectorAll(popup+'.mr-menu-closing').forEach(p=>p.classList.remove('mr-menu-closing'))};
+ const close=b=>{if(expanded(b))b.click()};
+ const scheduleClose=b=>{cancelClose();closing=setTimeout(()=>{if(!expanded(b))return;const p=b.closest(wrap)?.querySelector(popup);p?.classList.add('mr-menu-closing');finishing=setTimeout(()=>close(b),130)},180)};
+ document.addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse')return;
+  const b=e.target.closest(trigger), w=e.target.closest(wrap);
+  if(!w)return;
+  if(e.target.closest(popup)){cancelClose();return;}
+  if(!b)return;
+  cancelClose();if(candidate===b||expanded(b))return;cancelOpen();candidate=b;
+  pending=setTimeout(()=>{candidate=null;if(!b.isConnected||!b.matches(':hover'))return;document.querySelectorAll(trigger+'[aria-expanded="true"]').forEach(other=>{if(other!==b)close(other)});if(!expanded(b))b.click()},400);
+ });
+ document.addEventListener('pointerout',e=>{
+  if(e.pointerType!=='mouse')return;
+  const b=e.target.closest(trigger), w=e.target.closest(wrap);if(!w)return;
+  if(b&&!b.contains(e.relatedTarget))cancelOpen();
+  if(!w.contains(e.relatedTarget))scheduleClose(w.querySelector(trigger));
+ });
+ document.addEventListener('click',e=>{if(e.isTrusted){cancelOpen();cancelClose();if(!e.target.closest(wrap))document.querySelectorAll(trigger+'[aria-expanded="true"]').forEach(close)}},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){cancelOpen();cancelClose();document.querySelectorAll(trigger+'[aria-expanded="true"]').forEach(b=>{close(b);b.focus()})}});
+ document.addEventListener('dragstart',()=>{cancelOpen();cancelClose();document.querySelectorAll(trigger+'[aria-expanded="true"]').forEach(close)});
+})();
+</script>
 </body>
 </html>
