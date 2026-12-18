@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.28.0-theme-contrast-20261218-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
+<link rel="stylesheet" href="css/styles.css?v=3.28.0-glass-surfaces-20261218-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
 <link rel="stylesheet" href="css/mrbot.css">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
@@ -3678,7 +3678,7 @@
  </template><p v-else class="employee-calendar-unavailable">{{ eMsg('Wczytaj ponownie aktualny Grafik pracowników, aby zobaczyć dni miesiąca.','Загрузите актуальный график сотрудников заново, чтобы увидеть дни месяца.','Reload the current employee roster to display the monthly schedule.','Завантажте актуальний графік працівників повторно, щоб побачити дні місяця.') }}</p>
 </section></div></div>
 
-<transition name="toast"><div v-if="toast" class="fixed bottom-8 right-8 bg-slate-900/85 backdrop-blur-xl text-white px-6 py-3.5 rounded-3xl shadow-2xl text-sm z-50 flex items-center gap-2 font-medium"><span>✓</span><span>{{ tr(toast) }}</span></div></transition>
+<transition name="toast"><div v-if="toast" class="mr-app-toast fixed bottom-8 right-8 bg-slate-900/85 backdrop-blur-xl text-white px-6 py-3.5 rounded-3xl shadow-2xl text-sm z-50 flex items-center gap-2 font-medium"><span>✓</span><span>{{ tr(toast) }}</span></div></transition>
 </div>
 
 <script src="js/data/shifts.js"></script>

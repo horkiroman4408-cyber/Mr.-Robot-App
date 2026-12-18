@@ -2828,3 +2828,75 @@ html:is([data-theme="dark"],[data-theme="graphite"]) .mr-obs-calendar-popup .mr-
   background:#eca4af;
   color:#301a20;
 }
+
+/* MR FLOATING SURFACES · v3.28.0 · 2026-12-18
+   Floating UI shares the original Dark glass effect across all four themes.
+   Keep the existing module palette, normal cards and modal scrims. */
+:root{--mr-floating-surface:rgba(255,255,255,.82);--mr-floating-blur:blur(12px);}
+html[data-theme="dark"]{--mr-floating-surface:rgba(25,34,50,.82);}
+html[data-theme="graphite"]{--mr-floating-surface:rgba(32,43,39,.82);}
+html[data-theme="ivory"]{--mr-floating-surface:rgba(255,250,243,.82);}
+#app .mr-hub-three-column,
+html:is([data-theme="dark"],[data-theme="graphite"],[data-theme="ivory"]) #app .mr-hub-three-column{
+  --mr-hub-popup:var(--mr-floating-surface);
+}
+/* Same popover and pointer fill on all five module cards, including Obsada. */
+@media (hover:hover) and (pointer:fine){
+  html #app .mr-hub-three-column > .app-card[data-app] .obsada-wide-feature > .obsada-wide-feature-popover{
+    background:var(--mr-floating-surface);
+    backdrop-filter:var(--mr-floating-blur);
+    -webkit-backdrop-filter:var(--mr-floating-blur);
+  }
+}
+/* Touch uses the existing in-card expansion instead of a floating tooltip. */
+@media (hover:none){
+  html #app .mr-hub-three-column > .app-card[data-app] .obsada-wide-feature > .obsada-wide-feature-popover{
+    background:transparent;
+  }
+}
+/* Both narrow and wide module cards receive exactly the same accent outline.
+   The high-specificity base state avoids the older Obsada-only hover rule. */
+html #app .mr-hub-three-column > .app-card[data-app] .obsada-wide-feature{
+  border-color:var(--module-border);
+  transform:none;
+  transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease;
+}
+html #app .mr-hub-three-column > .app-card[data-app] .obsada-wide-feature:is([open],:has(> .obsada-wide-feature-summary:focus-visible)){
+  border-color:var(--module-accent);
+}
+@media (hover:hover) and (pointer:fine){
+  html #app .mr-hub-three-column > .app-card[data-app] .obsada-wide-feature:hover{
+    border-color:var(--module-accent);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html #app .mr-hub-three-column > .app-card[data-app] .obsada-wide-feature{transition:none!important;}
+}
+
+/* Use explicit floating surfaces rather than changing shared --mr-c106,
+   --mr-control-bg or --obs-surface throughout the ordinary page. */
+html #app :is(.mr-startup-panel,.mr-about-license-dialog,.employee-dialog,.employee-dialog-head,
+  .obs-plan-delete-dialog,.obs-export-dialog,.obs-day-team-menu,.obs-plan-process-popup,
+  .obs-plan-process-suggestions,.obs-intel-minimal-filter-body,.obs-intel-minimal-picker-body,.mr-intel-dialog),
+html .mr-obs-control-layer.obsada-module{
+  background:var(--mr-floating-surface)!important;
+  --obs-surface:var(--mr-floating-surface);
+  backdrop-filter:var(--mr-floating-blur);
+  -webkit-backdrop-filter:var(--mr-floating-blur);
+}
+html #app .obs-intel-minimal-picker-footer,
+html #app .obs-intel-minimal-filter-body .obs-intel-modal-actions{
+  background:var(--mr-floating-surface);
+}
+/* Keep the original inverted notification palette, with the same glass effect. */
+#app .mr-app-toast{background:rgba(30,41,59,.82);backdrop-filter:var(--mr-floating-blur);-webkit-backdrop-filter:var(--mr-floating-blur);}
+#mr-update-pill{background:rgba(28,28,30,.82);backdrop-filter:var(--mr-floating-blur);-webkit-backdrop-filter:var(--mr-floating-blur);}
+html:is([data-theme="dark"],[data-theme="graphite"]) #mr-update-pill{background:rgba(239,241,247,.82);}
+
+/* The assistant has its own theme palette; match the glass density without
+   changing that palette or any of its internal controls. */
+html #mrbot-root #mrbot-panel{
+  background:color-mix(in srgb,var(--mb-panel,#fff) 82%,transparent);
+  backdrop-filter:var(--mr-floating-blur);
+  -webkit-backdrop-filter:var(--mr-floating-blur);
+}
