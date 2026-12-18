@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.28.1-obsada-menu-top-layer-20261218-5';
+const CACHE_REVISION = 'v3.28.2-chupapi-avatar-20261218-1';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -40,7 +40,7 @@ const PRECACHE_URLS = [
   'js/xlsx.js',
   'js/vue.global.js',
   'js/data/shifts.js',
-  'js/changelog.js?v=3.28.1-release-20261218-1',
+  'js/changelog.js?v=3.28.2-release-20261218-1',
   'js/workers/kpi.js',
   'js/workers/tote.js',
   'js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108',
@@ -80,6 +80,12 @@ const PRECACHE_URLS = [
   'assets/mrbot-pet/head-idle.webp',
   'assets/mrbot-pet/head-hello.webp',
   'assets/mrbot-pet/confused.webp',
+  'assets/chupapi/idle.mp4',
+  'assets/chupapi/working.mp4',
+  'assets/chupapi/making.mp4',
+  'assets/chupapi/success.mp4',
+  'assets/chupapi/waking.mp4',
+  'assets/chupapi/poster.webp',
   'js/pwa-register.js?v=3.27.0-update-card-20261215-1',
   'manifest.webmanifest',
   'icons/favicon.svg',

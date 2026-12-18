@@ -508,7 +508,75 @@ function resolve(q){const s=q.toLocaleLowerCase().normalize('NFKD');const match=
 function answer(q,selectedKey){const l=locale();msg('user',q);root.classList.remove('mrbot-happy','mrbot-curious');root.classList.add('mrbot-thinking');petMood('think');setTimeout(()=>{root.classList.remove('mrbot-thinking');const key=selectedKey||resolve(q);const lang=window.MRI18N?.language||'pl';const detail=(DETAIL[lang]||FALLBACK_DETAIL[lang]||DETAIL.pl)[key];root.classList.add(key?'mrbot-happy':'mrbot-curious');petMood(key?'success':'confused',1600);msg('bot',detail||(key?l[key]:l.unknown));setTimeout(()=>root.classList.remove('mrbot-happy','mrbot-curious'),1800);},240);}
 const mascot=toggle.querySelector('.mrbot-mascot');const headerHome=$('mrbot-header-home');const toggleLabel=toggle.querySelector('.mrbot-toggle-label');
 const petImage=$('mrbot-pet-image');
-const avatar=new window.MRBotAvatar.Avatar(mascot);petImage.hidden=true;
+/* Chupapi video avatar (feature/chupapi-avatar).
+ * Rollback in one step: set USE_CHUPAPI_VIDEO_AVATAR=false — the original
+ * canvas Avatar above stays fully intact and is used again. */
+const USE_CHUPAPI_VIDEO_AVATAR=true;
+const CHUPAPI_VIDEO_MAP={
+ idle:'idle',rest:'idle',sway:'idle',sleep:'idle',empty:'idle',confused:'idle',
+ think:'working',work:'working',wait:'working',read:'working',filter:'working',copy:'working',download:'working',point:'working',
+ scan:'making',lookaround:'making',headscratch:'making',antenna:'making',stretch:'making',sit:'making',nod:'making',
+ success:'success',
+ hello:'waking',surprise:'waking',waking:'waking',error:'waking'
+};
+class ChupapiVideoAvatar{
+ constructor(host){
+  this.host=host;this.jobs=new Map();this.state='idle';this.videoState='idle';
+  this.compact=true;this.look=[0,0];this.until=0;this.revertTimer=null;
+  this.motion=matchMedia('(prefers-reduced-motion: reduce)');
+  this.box=document.createElement('span');this.box.className='chupapi-avatar';this.box.setAttribute('aria-hidden','true');
+  const poster=document.createElement('img');poster.className='chupapi-poster';poster.src='assets/chupapi/poster.webp';poster.alt='';poster.draggable=false;this.box.appendChild(poster);
+  this.videos={};
+  for(const name of ['idle','working','making','success','waking']){
+   const v=document.createElement('video');
+   v.className='chupapi-video';v.dataset.state=name;v.src='assets/chupapi/'+name+'.mp4';v.poster='assets/chupapi/poster.webp';
+   v.muted=true;v.loop=true;v.playsInline=true;v.preload=name==='idle'?'auto':'metadata';v.setAttribute('aria-hidden','true');v.tabIndex=-1;
+   if(name==='idle')v.classList.add('active');
+   v.addEventListener('error',()=>{v.classList.remove('active');},true);
+   this.videos[name]=v;this.box.appendChild(v);
+  }
+  host.appendChild(this.box);
+  this.onVisibility=()=>{if(document.hidden)this.pauseAll();else this.resume();};
+  document.addEventListener('visibilitychange',this.onVisibility);
+  this.onMotion=()=>{if(this.motion.matches)this.pauseAll();else this.resume();};
+  this.motion.addEventListener?.('change',this.onMotion);
+  this.resume();
+ }
+ pauseAll(){for(const v of Object.values(this.videos))v.pause();}
+ resume(){
+  if(document.hidden||this.motion.matches)return;
+  const v=this.videos[this.videoState];
+  if(v)v.play().catch(()=>{});
+ }
+ play(state,ms=0){
+  if(this.jobs.size&&!['error','work','scan'].includes(state))return;
+  this.state=state;this.host.dataset.action=state;
+  const next=CHUPAPI_VIDEO_MAP[state]||'idle';
+  if(next!==this.videoState||this.videos[next]?.paused){
+   this.videoState=next;
+   for(const [name,v] of Object.entries(this.videos)){
+    const on=name===next;v.classList.toggle('active',on);
+    if(on){try{v.currentTime=0;}catch(e){} if(!document.hidden&&!this.motion.matches)v.play().catch(()=>{});}
+    else v.pause();
+   }
+  }
+  if(this.revertTimer){clearTimeout(this.revertTimer);this.revertTimer=null;}
+  this.until=ms?performance.now()+ms:0;
+  if(ms)this.revertTimer=setTimeout(()=>{this.until=0;this.play(this.jobs.size?'work':'idle');},ms);
+ }
+ task(d){
+  if(!d||!d.taskId)return;
+  if(d.phase==='start'||d.phase==='progress'){this.jobs.set(d.taskId,d);this.play(d.percent<55?'scan':'work');}
+  else{this.jobs.delete(d.taskId);this.play(d.phase==='error'?'error':this.jobs.size?'work':d.phase==='empty'?'empty':'success',this.jobs.size?0:2200);}
+ }
+ destroy(){
+  if(this.revertTimer)clearTimeout(this.revertTimer);
+  document.removeEventListener('visibilitychange',this.onVisibility);
+  this.motion.removeEventListener?.('change',this.onMotion);
+  this.pauseAll();this.box.remove();
+ }
+}
+const avatar=USE_CHUPAPI_VIDEO_AVATAR?new ChupapiVideoAvatar(mascot):new window.MRBotAvatar.Avatar(mascot);petImage.hidden=true;
 window.MRBotVisual={play:(state,ms=2200)=>avatar.play(state,ms),get state(){return avatar.state;},get activeTasks(){return avatar.jobs.size;}};
 window.addEventListener('mrbot:task',e=>{avatar.task(e.detail);if(['start','done','error','empty'].includes(e.detail?.phase))refreshLiveContext();});
 for(const d of Object.values(window.__MRBOT_TASKS__||{}))if(d.phase==='start'||d.phase==='progress')avatar.task(d);
@@ -538,7 +606,7 @@ function schedulePetIdle(){
  },open?16500:22000);
 }
 function placeMascot(inHeader){avatar.compact=!inHeader;avatar.onMotion();if(inHeader){headerHome.appendChild(mascot);}else{toggle.insertBefore(mascot,toggleLabel);}}
-function setOpen(v){placeMascot(v);open=v;petMood(v?'hello':'idle',v?1600:0);panel.hidden=!v;toggle.setAttribute('aria-expanded',String(v));root.classList.toggle('mrbot-open',v);schedulePetIdle();if(v){refresh();root.classList.add('mrbot-curious');setTimeout(()=>root.classList.remove('mrbot-curious'),1400);}else toggle.focus();}
+function setOpen(v){placeMascot(v);open=v;petMood(v?'hello':'idle',v?3000:0);panel.hidden=!v;toggle.setAttribute('aria-expanded',String(v));root.classList.toggle('mrbot-open',v);schedulePetIdle();if(v){refresh();root.classList.add('mrbot-curious');setTimeout(()=>root.classList.remove('mrbot-curious'),1400);}else toggle.focus();}
 // Older builds could store a disabled-animation preference. Remove it now that the toggle is gone.
 // Respect operating-system motion preference; no stored preferences are cleared.
 root.classList.remove('mrbot-reduced-motion');
