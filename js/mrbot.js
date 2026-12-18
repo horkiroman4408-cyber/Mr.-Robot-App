@@ -552,13 +552,15 @@ class ChupapiVideoAvatar{
   if(this.jobs.size&&!['error','work','scan'].includes(state))return;
   this.state=state;this.host.dataset.action=state;
   const next=CHUPAPI_VIDEO_MAP[state]||'idle';
-  if(next!==this.videoState||this.videos[next]?.paused){
+  if(next!==this.videoState){
    this.videoState=next;
    for(const [name,v] of Object.entries(this.videos)){
     const on=name===next;v.classList.toggle('active',on);
-    if(on){try{v.currentTime=0;}catch(e){} if(!document.hidden&&!this.motion.matches)v.play().catch(()=>{});}
+    if(on){if(!document.hidden&&!this.motion.matches)v.play().catch(()=>{});}
     else v.pause();
    }
+  }else if(this.videos[next]?.paused&&!document.hidden&&!this.motion.matches){
+   this.videos[next].play().catch(()=>{});
   }
   if(this.revertTimer){clearTimeout(this.revertTimer);this.revertTimer=null;}
   this.until=ms?performance.now()+ms:0;

@@ -11,14 +11,14 @@
 
   [English](./README.md) · **Polski** · [Русский](./README.ru.md)
 
-  ![Version](https://img.shields.io/badge/Version-3.28.0-486d99?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-Installable-64748b?style=flat-square) ![Offline](https://img.shields.io/badge/Offline-Ready-398463?style=flat-square) ![Bridge](https://img.shields.io/badge/Bridge-0.3.29-716199?style=flat-square)  
+  ![Version](https://img.shields.io/badge/Version-3.28.2-486d99?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-Installable-64748b?style=flat-square) ![Offline](https://img.shields.io/badge/Offline-Ready-398463?style=flat-square) ![Bridge](https://img.shields.io/badge/Bridge-0.3.29-716199?style=flat-square)  
   ![Privacy](https://img.shields.io/badge/Privacy-Local%20Processing-397f84?style=flat-square) ![Updates](https://img.shields.io/badge/Updates-Automatic-537b62?style=flat-square) ![Excel](https://img.shields.io/badge/Excel-XLSX%20%2F%20CSV-44765d?style=flat-square) ![Languages](https://img.shields.io/badge/Languages-PL%20RU%20EN%20UK-64748b?style=flat-square)
 </div>
 
 ---
 
 > [!NOTE]
-> **v3.28.0 · 15 grudnia 2026:** niezależne zespoły na tym samym grafiku, lokalna Obsada, czytelne statusy godzin, odświeżone ustawienia Bridge i powiadomienia.
+> **v3.28.2 · 19 grudnia 2026:** Mr. Bot dostał nowy awatar wideo z animowanymi stanami pomocy, pracy i sukcesu.
 
 > **Stworzony do rzeczywistych procesów magazynowych.** Mr. Robot nie wymaga centralnego konta aplikacji. Pliki Excel są analizowane w przeglądarce. Integracja OpenReports jest opcjonalna i działa wyłącznie w ramach posiadanych uprawnień.
 

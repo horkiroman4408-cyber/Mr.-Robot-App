@@ -335,8 +335,8 @@ html[data-theme="ivory"] #mrbot-suggestions button:hover{background:#e0ede2;colo
 #mrbot-root .mrbot-smart-links .mrbot-nav-item .mrbot-doc-listname{font-size:11.5px}
 
 /* Chupapi video avatar (feature/chupapi-avatar). Rollback: USE_CHUPAPI_VIDEO_AVATAR=false in js/mrbot.js. */
-#mrbot-root .mrbot-mascot .chupapi-avatar{position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:24%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.14);transform:translate(calc(var(--mrbot-look-x,0px)*.35),calc(var(--mrbot-look-y,0px)*.35));transition:transform .6s ease;pointer-events:none}
-#mrbot-root .mrbot-mascot .chupapi-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none}
-#mrbot-root .mrbot-mascot .chupapi-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .25s ease;pointer-events:none}
+#mrbot-root .mrbot-mascot .chupapi-avatar{position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:24%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.14);pointer-events:none}
+#mrbot-root .mrbot-mascot .chupapi-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}
+#mrbot-root .mrbot-mascot .chupapi-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s ease;pointer-events:none}
 #mrbot-root .mrbot-mascot .chupapi-video.active{opacity:1}
 @media(prefers-reduced-motion:reduce){#mrbot-root .mrbot-mascot .chupapi-avatar{transform:none;transition:none}#mrbot-root .mrbot-mascot .chupapi-video{transition:none}}
