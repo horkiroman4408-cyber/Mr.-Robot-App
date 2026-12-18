@@ -346,3 +346,8 @@ html[data-theme="ivory"] #mrbot-suggestions button:hover{background:#e0ede2;colo
 #mrbot-root #mrbot-toggle:hover{transform:none!important}
 #mrbot-root:not(.mrbot-open) #mrbot-toggle{min-height:72px!important;height:72px!important;padding:6px 20px 6px 8px!important;gap:12px!important}
 #mrbot-root:not(.mrbot-open) #mrbot-toggle .mrbot-mascot{width:60px!important;height:60px!important}
+
+/* MR. BOT launcher: avatar fully inside the pill, nothing clipped. */
+#mrbot-root:not(.mrbot-open) #mrbot-toggle{min-height:76px!important;height:76px!important;padding:8px 22px 8px 10px!important;gap:12px!important;overflow:visible!important}
+#mrbot-root:not(.mrbot-open) #mrbot-toggle .mrbot-mascot{width:56px!important;height:56px!important;flex-shrink:0!important}
+#mrbot-root .mrbot-mascot .chupapi-avatar{border-radius:18px}
