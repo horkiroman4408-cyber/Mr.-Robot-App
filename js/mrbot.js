@@ -529,7 +529,7 @@ class ChupapiVideoAvatar{
   this.videos={};
   for(const name of ['idle','working','making','success','waking']){
    const v=document.createElement('video');
-   v.className='chupapi-video';v.dataset.state=name;v.src='assets/chupapi/'+name+'.mp4';v.poster='assets/chupapi/poster.webp';
+   v.className='chupapi-video';v.dataset.state=name;v.src='assets/chupapi/'+name+'.webm';v.poster='assets/chupapi/poster.webp';
    v.muted=true;v.loop=true;v.playsInline=true;v.preload=name==='idle'?'auto':'metadata';v.setAttribute('aria-hidden','true');v.tabIndex=-1;
    if(name==='idle')v.classList.add('active');
    v.addEventListener('error',()=>{v.classList.remove('active');},true);

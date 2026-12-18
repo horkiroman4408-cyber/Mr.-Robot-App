@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.28.2-chupapi-avatar-20261218-1';
+const CACHE_REVISION = 'v3.28.2-chupapi-avatar-20261219-2';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -80,11 +80,11 @@ const PRECACHE_URLS = [
   'assets/mrbot-pet/head-idle.webp',
   'assets/mrbot-pet/head-hello.webp',
   'assets/mrbot-pet/confused.webp',
-  'assets/chupapi/idle.mp4',
-  'assets/chupapi/working.mp4',
-  'assets/chupapi/making.mp4',
-  'assets/chupapi/success.mp4',
-  'assets/chupapi/waking.mp4',
+  'assets/chupapi/idle.webm',
+  'assets/chupapi/working.webm',
+  'assets/chupapi/making.webm',
+  'assets/chupapi/success.webm',
+  'assets/chupapi/waking.webm',
   'assets/chupapi/poster.webp',
   'js/pwa-register.js?v=3.27.0-update-card-20261215-1',
   'manifest.webmanifest',
