@@ -307,7 +307,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
    state.teamGroups.push({...group,members:[...group.members]});known.add(group.id);
   }
  }
- function getActiveGroup(){return groupsForDay(state.day).find(g=>g.id===state.activeTeamId)||groupsForDay(state.day).find(g=>g.shift===state.shift)||null;}
+ function getActiveGroup(){return groupsForDay(state.day).find(g=>g.id===state.activeTeamId&&g.shift===state.shift)||groupsForDay(state.day).find(g=>g.shift===state.shift)||null;}
  function selectGroup(id){const g=groupsForDay(state.day).find(t=>t.id===id);if(!g)return false;state.activeTeamId=g.id;state.shift=g.shift;return true;}
  function updateGroupMembers(id,members){
   materializeGroups(state.day);
@@ -339,7 +339,12 @@ function create({reactive,computed,roster,source,sourceName,language}){
  const legacyFingerprint=records=>JSON.stringify(records.map(r=>[r.day,r.shift,r.slot,r.login,r.process]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))));
  const shifts=SHIFT_OPTIONS.map(([value,start,end])=>({value,label:start+'–'+end}));
  const slots=computed(()=>makeSlots(state.day,state.shift));
- const sharedTimeline=computed(()=>combinedTimeline(state.day,state.shift,state.shiftTeams,state.records));
+ const sharedTimeline=computed(()=>{
+  const groups=groupsForDay(state.day),codes=[...new Set(groups.map(g=>g.shift))];
+  if(!codes.length)return [];
+  const teams=Object.fromEntries(groups.map(g=>[shiftKey(state.day,g.shift),g.members]));
+  return combinedTimeline(state.day,codes[0],teams,state.records);
+ });
  const activeTeamShifts=computed(()=>{
   const codes=new Set([state.shift]);
   for(const key of Object.keys(state.shiftTeams)){
@@ -750,6 +755,29 @@ function create({reactive,computed,roster,source,sourceName,language}){
   selectDayShift(next,group.id);
   closeDayTeamEditor();await save();return state.status!=='BROWSER_SAVE_FAILED';
  }
+ // This selection is local to the planning view. The read-only staffing view
+ // may restore a different shift/hour, so validate again when planning opens.
+ let planningEntryPending=false;
+ function enterPlanning(now=Date.now()){
+  if(!state.active){planningEntryPending=true;return false;}
+  planningEntryPending=false;
+  const hours=sharedTimeline.value;
+  if(!hours.length){state.activeTeamId='';state.from=0;state.to=1;state.selectedLogin='';return false;}
+  const current=hours.find(h=>h.start<=now&&now<h.end);
+  const today=localDate(new Date(now))===state.day;
+  const hour=current||(today?(hours.find(h=>h.start>now)||hours[hours.length-1]):hours[0]);
+  return chooseSharedHour(hour.start);
+ }
+ function leavePlanning(){planningEntryPending=false;}
+ function selectPlanningTeam(code,id){
+  const previous=selectedSlot.value?.start;
+  if(!selectDayShift(code,id))return false;
+  const time=Date.now(),items=slots.value;
+  const idx=items.findIndex(h=>h.start===previous);
+  const current=items.findIndex(h=>h.start<=time&&time<h.end);
+  state.from=idx>=0?idx:current>=0?current:0;state.to=state.from+1;
+  return true;
+ }
  function chooseSharedHour(timestamp){
   if(!Number.isFinite(Number(timestamp)))return false;
   const stamp=Number(timestamp);
@@ -761,7 +789,9 @@ function create({reactive,computed,roster,source,sourceName,language}){
   if(!active.length)return false;
   active.sort((a,b)=>b.start-a.start || (a.code===state.shift?-1:b.code===state.shift?1:0));
   const {code,index}=active[0];
-  if(code!==state.shift){state.shift=code;state.selectedLogin='';state.staffFilter='all';state.visibleWorkers=45;}
+  const groups=groupsForDay(state.day).filter(g=>g.shift===code);
+  const id=groups.find(g=>g.id===state.activeTeamId)?.id||groups[0]?.id||'';
+  if(code!==state.shift||id!==state.activeTeamId){state.shift=code;state.activeTeamId=id;state.selectedLogin='';state.staffFilter='all';state.visibleWorkers=45;}
   state.from=index;state.to=index+1;return true;
  }
  const selectedSlot=computed(()=>slots.value[state.from]||slots.value[0]||null);
@@ -814,6 +844,9 @@ function create({reactive,computed,roster,source,sourceName,language}){
    if(index<0)return false;
    state.day=person.day;state.shift=person.shift;state.from=index;state.to=index+1;
   }
+  const groups=groupsForDay(state.day).filter(g=>g.shift===state.shift);
+  const group=groups.find(g=>g.id===state.activeTeamId&&g.members.includes(person.login))||groups.find(g=>g.members.includes(person.login))||groups[0];
+  state.activeTeamId=group?.id||'';
   state.selectedLogin=person.login;return true;
  }
 
@@ -879,6 +912,9 @@ function create({reactive,computed,roster,source,sourceName,language}){
   if(person.day!==state.day||person.shift!==state.shift){
    state.day=person.day;state.shift=person.shift;state.from=index;state.to=index+1;
   }
+  const groups=groupsForDay(state.day).filter(g=>g.shift===state.shift);
+  const group=groups.find(g=>g.id===state.activeTeamId&&g.members.includes(person.login))||groups.find(g=>g.members.includes(person.login))||groups[0];
+  state.activeTeamId=group?.id||'';
   state.selectedLogin=person.login;return true;
  }
  function dragStaffEntry(event,person){if(!canAssignPerson(person)||!focusStaffEntry(person)){event?.preventDefault?.();return false;}startDrag(event,person.login);return true;}
@@ -1873,8 +1909,8 @@ function create({reactive,computed,roster,source,sourceName,language}){
  async function init(){try{const saved=await get('records');if(saved){state.records=Array.isArray(saved.records)?saved.records.filter(validRecord):[];state.additionalProcesses=Array.isArray(saved.additionalProcesses)?saved.additionalProcesses:[];state.hiddenProcesses=Array.isArray(saved.hiddenProcesses)?saved.hiddenProcesses.map(processKey):[];state.confirmations=(saved.confirmations&&typeof saved.confirmations==='object')?saved.confirmations:{};state.excludedHistory=Array.isArray(saved.excludedHistory)?saved.excludedHistory.filter(x=>typeof x==='string'):[];state.teamTemplates=(saved.teamTemplates&&typeof saved.teamTemplates==='object'&&!Array.isArray(saved.teamTemplates))?saved.teamTemplates:{};state.tombstones=Array.isArray(saved.tombstones)?saved.tombstones:[];state.importedHistory=Array.isArray(saved.importedHistory)?saved.importedHistory:[];state.importedStatuses=Array.isArray(saved.importedStatuses)?saved.importedStatuses:[];state.shiftTeams=(saved.shiftTeams&&typeof saved.shiftTeams==='object')?saved.shiftTeams:{};state.teamGroups=Array.isArray(saved.teamGroups)?saved.teamGroups:[];state.stanSnapshot=saved.stanSnapshot||null;state.importedSource=saved.importedSource||'';state.importedAt=saved.importedAt||'';state.unrecognized=Number(saved.unrecognized)||0;}lastExportHash=await get('lastExportHash')||null;state.lastExcelSync=await get('lastExcelSync')||'';state.lastBrowserSave=await get('lastBrowserSave')||'';folderHandle=await get('folder')||null;state.folderName=folderHandle?.name||'';state.dirty=state.lastBrowserSave&&(!state.lastExcelSync||state.lastBrowserSave>state.lastExcelSync);state.status='LOCAL_SAVED_NOT_EXPORTED';state.active=true;lastSavedRecords=JSON.parse(JSON.stringify(state.records));lastFinishedTick=finishedHourCount(state.records,Date.now());
    // Recheck the actual file before claiming a synchronized Excel after startup.
    if(folderHandle && typeof folderHandle.queryPermission==='function'){try{if(await folderHandle.queryPermission({mode:'readwrite'})==='granted')await syncIfAllowed(true);}catch(err){state.status='FOLDER_PERMISSION_REQUIRED';}}}catch(err){state.error=err.message||String(err);state.active=true;}}
- init();
- return {tomorrowPlan,tomorrowPlanAvailableShifts,saveTomorrowDisplayPrefs,printTomorrowPlan,openTomorrowPrint,exportTomorrowExcel,exportCandidates,exportVisiblePeople,exportVisibleAbsent,exportSelectedCount,exportWorkerChecked,exportPartChecked,setExportWorker,setExportPart,toggleVisibleExport,openTomorrowExport,closeTomorrowExport,confirmTomorrowExport,openProcessMenu,openProcessActions,removeProcessPerson,staffStatus,staffWorkingCount,isWorkerAbsentAt,canAssignPerson,state,templateNames,templateDraftCandidates,newTeamTemplate,addTemplateDraftMember,removeTemplateDraftMember,saveTemplateDraft,sharedTimeline,activeTeamShifts,dayTeams,chooseTemplateForManagement,selectDayShift,openDayTeamRoster,openDayTeamSchedule,closeDayTeamEditor,dayTeamSchedulePreview,changeDayTeamSchedule,setupDayTeam,removeDayTeam,chooseSharedHour,combinedAtHour,displayedAssignments,combinedScheduled,staffEntries,listedStaffEntries,visibleStaffEntries,staffTotal,staffAssignedCount,staffFreeCount,focusStaffEntry,dragStaffEntry,staffProcess,openStaffActions,removeStaffMember,combinedConflicts,foreignCount,focusAssignment,addParallelTeam,confirmParallelTeamConflicts,cancelTeamConflicts,selectedWorkerProcess,saveTeamTemplate,loadTeamTemplate,deleteTeamTemplate,renameTeamTemplate,historyExclusionKey,isExcluded,toggleHistoryExclusion,removeHistoryPlan,manageHistoryRows,shifts,slots,teamKey,isConfirmed,finishedHours,futureHours,clockNow:computed(()=>clock.now),shiftHasEnded,shiftStatus,selectedSlot,current,readonlyRoster,readonlyDepartments,readonlyProcessChoices,isOtherDepartmentProcess,isFunctionalProcess,setOtherDepartmentProcess,setProcessDisplayGroup,restoreOtherDepartmentDefaults,startDepartmentDrag,endDepartmentDrag,leaveDepartmentDrop,dropDepartmentCard,readonlyTimeline,readonlyDisplayShifts,readonlySelectedHour,readonlyActiveShifts,chooseReadonlyHour,syncFromSharePoint,team,teamFree,teamCandidates,initialWorkers,listedWorkers,visibleWorkerList,unassigned,processes,processCatalog,existingProcess,processFilterExisting,processSuggestions,selectProcessSuggestion,processCards,currentPeopleCount,days,historyRows,importPreview,importFromCurrent,importHistoryFile,selectLogin,assign,remove,removeRange,chooseRemoval,confirmRemoval,openWorkerActions,toggleActionWorker,closeWorkerActions,applyDayStatus,markEarlyExit,markLateArrival,clearLateArrival,lateArrival,clearWorkerStatus,resumeWorker,removeFromSelectedHour,localAbsence,earlyExit,addTeamMember,removeTeamMember,restoreUndo,syncKind,canClose,syncTimeText,startDrag,drop,addProcess,hideProcess,seedFromSource,compareStanPlan,stanSelectedCount,selectStanReview,applyStanReview,dismissStanReview,chooseFolder,syncIfAllowed,resolveConflictWithBackup,download,importFile,getSharePointFolder,mergeKindLabel,previewColleagueFile,checkMergeFolderAccess,reconnectMergeFolder,applyColleagueMerge,cancelColleagueMerge,backupsRefresh,backupsPreview,backupsDownload,backupsRemove,backupsRestore};
+ init().then(()=>{if(planningEntryPending)enterPlanning();});
+ return {tomorrowPlan,tomorrowPlanAvailableShifts,saveTomorrowDisplayPrefs,printTomorrowPlan,openTomorrowPrint,exportTomorrowExcel,exportCandidates,exportVisiblePeople,exportVisibleAbsent,exportSelectedCount,exportWorkerChecked,exportPartChecked,setExportWorker,setExportPart,toggleVisibleExport,openTomorrowExport,closeTomorrowExport,confirmTomorrowExport,openProcessMenu,openProcessActions,removeProcessPerson,staffStatus,staffWorkingCount,isWorkerAbsentAt,canAssignPerson,state,templateNames,templateDraftCandidates,newTeamTemplate,addTemplateDraftMember,removeTemplateDraftMember,saveTemplateDraft,sharedTimeline,activeTeamShifts,dayTeams,chooseTemplateForManagement,selectDayShift,enterPlanning,leavePlanning,selectPlanningTeam,openDayTeamRoster,openDayTeamSchedule,closeDayTeamEditor,dayTeamSchedulePreview,changeDayTeamSchedule,setupDayTeam,removeDayTeam,chooseSharedHour,combinedAtHour,displayedAssignments,combinedScheduled,staffEntries,listedStaffEntries,visibleStaffEntries,staffTotal,staffAssignedCount,staffFreeCount,focusStaffEntry,dragStaffEntry,staffProcess,openStaffActions,removeStaffMember,combinedConflicts,foreignCount,focusAssignment,addParallelTeam,confirmParallelTeamConflicts,cancelTeamConflicts,selectedWorkerProcess,saveTeamTemplate,loadTeamTemplate,deleteTeamTemplate,renameTeamTemplate,historyExclusionKey,isExcluded,toggleHistoryExclusion,removeHistoryPlan,manageHistoryRows,shifts,slots,teamKey,isConfirmed,finishedHours,futureHours,clockNow:computed(()=>clock.now),shiftHasEnded,shiftStatus,selectedSlot,current,readonlyRoster,readonlyDepartments,readonlyProcessChoices,isOtherDepartmentProcess,isFunctionalProcess,setOtherDepartmentProcess,setProcessDisplayGroup,restoreOtherDepartmentDefaults,startDepartmentDrag,endDepartmentDrag,leaveDepartmentDrop,dropDepartmentCard,readonlyTimeline,readonlyDisplayShifts,readonlySelectedHour,readonlyActiveShifts,chooseReadonlyHour,syncFromSharePoint,team,teamFree,teamCandidates,initialWorkers,listedWorkers,visibleWorkerList,unassigned,processes,processCatalog,existingProcess,processFilterExisting,processSuggestions,selectProcessSuggestion,processCards,currentPeopleCount,days,historyRows,importPreview,importFromCurrent,importHistoryFile,selectLogin,assign,remove,removeRange,chooseRemoval,confirmRemoval,openWorkerActions,toggleActionWorker,closeWorkerActions,applyDayStatus,markEarlyExit,markLateArrival,clearLateArrival,lateArrival,clearWorkerStatus,resumeWorker,removeFromSelectedHour,localAbsence,earlyExit,addTeamMember,removeTeamMember,restoreUndo,syncKind,canClose,syncTimeText,startDrag,drop,addProcess,hideProcess,seedFromSource,compareStanPlan,stanSelectedCount,selectStanReview,applyStanReview,dismissStanReview,chooseFolder,syncIfAllowed,resolveConflictWithBackup,download,importFile,getSharePointFolder,mergeKindLabel,previewColleagueFile,checkMergeFolderAccess,reconnectMergeFolder,applyColleagueMerge,cancelColleagueMerge,backupsRefresh,backupsPreview,backupsDownload,backupsRemove,backupsRestore};
 }
 root.MRObsadaPlanner={create,scheduleChangePlan,assignFromHour,autoHourConfirmed,finishedHourCount,historyExclusionKey,processKey,findProcessMatch,makeSlots,sheetRows,readWorkbook,readDatabase,buildWorkbook,validRecord,applyAssignment,dropAssignments,localDate,replaceImported,absenceDates,updateLocalAbsences,cutAfterHour,simultaneousAssignments,shiftHourForTimestamp,combinedTimeline,rosterAtTimestamp,splitRosterDepartments};
 if(typeof module==='object'&&module.exports)module.exports=root.MRObsadaPlanner;

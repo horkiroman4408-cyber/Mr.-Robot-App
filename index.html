@@ -765,19 +765,19 @@
  </section>
  </template>
  <template v-else-if="obsada.state.tab==='planning'">
-  <section class="obs-surface obs-plan-panel obs-plan-workspace" @click.capture="obsadaPlan.state.dayTeamMenu && !$event.target.closest('.obs-day-team-actions') && (obsadaPlan.state.dayTeamMenu='')">
+  <section class="obs-surface obs-plan-panel obs-plan-workspace" @vue:mounted="obsadaPlan.enterPlanning()" @vue:before-unmount="obsadaPlan.leavePlanning()" @click.capture="obsadaPlan.state.dayTeamMenu && !$event.target.closest('.obs-day-team-actions') && (obsadaPlan.state.dayTeamMenu='')">
    <div class="obs-plan-topline">
     <div><h2 class="obs-section-title">{{ eMsg('Planowanie obsady','Планирование сотрудников','Staff planning','Планування персоналу') }}</h2><p class="obs-quiet">{{ eMsg('Przeciągnij login na proces albo wybierz go kliknięciem.','Перетащи сотрудника на процесс или выбери нажатием.','Drag a worker to a process or select by clicking.','Перетягніть працівника на процес або виберіть натисканням.') }}</p></div>
    </div>
    <div class="obs-plan-controlbar">
     <div class="obs-plan-controls-row">
-     <div class="obs-plan-fields"><label>{{ eMsg('Data zmiany','Дата смены','Shift date','Дата зміни') }}<mr-obsada-date :lang="uiLanguage" v-model="obsadaPlan.state.day"></mr-obsada-date></label></div>
+     <div class="obs-plan-fields"><label>{{ eMsg('Data zmiany','Дата смены','Shift date','Дата зміни') }}<mr-obsada-date :lang="uiLanguage" v-model="obsadaPlan.state.day" @update:modelValue="obsadaPlan.enterPlanning()"></mr-obsada-date></label></div>
      <div class="obs-plan-statsline" aria-live="polite"><span>{{ eMsg('W zespole','В команде','On shift team','У команді') }} <strong>{{ obsadaPlan.staffTotal }}</strong></span><span>{{ eMsg('Przydzieleni','Назначены','Assigned','Призначено') }} <strong>{{ obsadaPlan.staffAssignedCount }}</strong></span><span>{{ eMsg('Wolni','Свободные','Available','Вільні') }} <strong>{{ obsadaPlan.staffFreeCount }}</strong></span></div>
     </div>
     <div class="obs-day-teams" aria-live="polite">
      <div class="obs-day-teams-title"><strong>{{ eMsg('Zespoły na ten dzień','Команды на этот день','Teams for this day','Команди на цей день') }}</strong><div class="obs-day-teams-header-actions"><button type="button" class="obs-day-teams-manage" :aria-expanded="obsadaPlan.state.templateManagerOpen" @click="obsadaPlan.state.templateManagerOpen=!obsadaPlan.state.templateManagerOpen;obsadaPlan.chooseTemplateForManagement()">{{ eMsg('Zarządzaj','Управление','Manage','Керування') }}</button><button type="button" class="obs-day-teams-add" @click="obsadaPlan.state.teamSetupOpen=!obsadaPlan.state.teamSetupOpen">+ {{ eMsg('Dodaj zespół','Добавить команду','Add team','Додати команду') }}</button></div></div>
      <div class="obs-day-teams-list"><div v-for="item in obsadaPlan.dayTeams" :key="item.id" class="obs-day-team" :class="{active:obsadaPlan.state.activeTeamId===item.id}">
-      <button type="button" class="obs-day-team-select" @click="obsadaPlan.selectDayShift(item.shift,item.id);obsadaPlan.state.dayTeamMenu=''" ><strong>{{ item.name||item.label }}</strong><small v-if="item.name">{{ item.label }} · {{ item.count }}</small><small v-else>{{ item.count }} {{ eMsg('osób','сотрудников','people','працівників') }}</small></button>
+      <button type="button" class="obs-day-team-select" @click="obsadaPlan.selectPlanningTeam(item.shift,item.id);obsadaPlan.state.dayTeamMenu=''" ><strong>{{ item.name||item.label }}</strong><small v-if="item.name">{{ item.label }} · {{ item.count }}</small><small v-else>{{ item.count }} {{ eMsg('osób','сотрудников','people','працівників') }}</small></button>
       <div class="obs-day-team-actions"><button type="button" class="obs-day-team-more" :aria-expanded="obsadaPlan.state.dayTeamMenu===item.id" :aria-label="eMsg('Opcje zespołu','Действия с командой','Team options','Дії з командою')+' '+(item.name||item.label)" @click.stop="obsadaPlan.state.dayTeamMenu=obsadaPlan.state.dayTeamMenu===item.id?'':item.id">···</button>
        <div v-if="obsadaPlan.state.dayTeamMenu===item.id" class="obs-day-team-menu" role="group" :aria-label="eMsg('Opcje zespołu','Действия с командой','Team options','Дії з командою')">
         <button type="button" @click="obsadaPlan.openDayTeamRoster(item.id)">{{ eMsg('Zmień skład zmiany','Изменить состав смены','Edit shift roster','Змінити склад зміни') }}</button>
@@ -3634,7 +3634,7 @@
 <script src="js/obsada.js?v=3.24.0-obsada-roster-20261113"></script>
 <script src="js/obsada-module.js?v=3.24.0-obsada-contract-repair-20261113"></script>
 <script src="js/obsada-merge.js?v=3.26.0-obsada-file-exchange-1"></script>
-<script src="js/obsada-planner.js?v=3.28.0-team-schedule-20261218-2"></script>
+<script src="js/obsada-planner.js?v=3.28.0-planning-time-20261218-1"></script>
 <script src="js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1"></script>
 <script src="js/obsada-unified-history.js?v=3.26.0-worker-actions-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>
