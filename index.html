@@ -319,8 +319,14 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 #app .mr-obs-overtime-icon .mr-obs-action-svg{width:13px;height:13px}
 #app .obs-plan-person-menu-wrap .obs-person-button{min-width:0}
 </style><style>
-#app .obs-plan-person-menu-wrap .obs-plan-process-popup{visibility:hidden;opacity:0;pointer-events:none;animation:none;transition:opacity .13s ease,visibility 0s linear .13s;transform:none}
-#app .obs-plan-person-menu-wrap.mr-menu-open .obs-plan-process-popup{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .16s ease;animation:none}
+/* Keep the action menu out of the process cards' stacking contexts. */
+#app .obs-plan-person-menu-wrap .obs-plan-process-popup{display:none;visibility:visible;opacity:0;pointer-events:none;animation:none;transition:opacity .13s ease;transform:none;box-sizing:border-box}
+#app .obs-plan-person-menu-wrap .obs-plan-process-popup.mr-menu-mounted{display:flex;position:absolute;top:calc(100% + 4px);right:0;bottom:auto;left:auto;margin:0;max-width:calc(100vw - 16px)}
+#app .obs-plan-person-menu-wrap .obs-plan-process-popup.mr-menu-native{position:fixed;inset:auto;z-index:auto;min-width:min(190px,calc(100vw - 16px));max-width:min(280px,calc(100vw - 16px));overflow:auto;overscroll-behavior:contain}
+#app .obs-plan-person-menu-wrap.mr-menu-open .obs-plan-process-popup.mr-menu-mounted{opacity:1;pointer-events:auto;transition:opacity .16s ease}
+#app .obs-plan-process-popup::backdrop{background:transparent;pointer-events:none}
+#app .obs-plan-processgrid .obs-roster-card.mr-menu-fallback-card{z-index:1000;overflow:visible}
+#app .obs-plan-person-menu-wrap.mr-menu-fallback-wrap{z-index:1001}
 #app .obs-plan-staffside .obs-plan-staff-chip{display:flex;align-items:center;gap:6px;min-height:44px;padding:5px 7px;width:100%;text-align:left}
 #app .obs-plan-staffside .mr-staff-compact{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
 #app .mr-staff-login{display:flex;align-items:center;gap:4px;white-space:nowrap}
@@ -1077,7 +1083,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
      <div class="obs-plan-processgrid"><article v-for="(item,i) in obsadaPlan.processCards" :key="item.name" class="obs-roster-card obs-plan-dropzone" :data-obs-process="item.name.trim().normalize('NFKC').replace(/\s+/g,' ').toLocaleUpperCase('pl-PL')" :class="{'obs-process-just-found':obsadaPlan.state.processHighlight===item.name.trim().normalize('NFKC').replace(/\s+/g,' ').toLocaleUpperCase('pl-PL')}" :style="{'--obs-order':Math.min(i,10)}" @dragover.prevent @drop="obsadaPlan.drop($event,item.name)"><div class="obs-roster-heading"><h3>{{ item.name }}</h3><span class="obs-roster-count">{{ item.people.length }}</span><button v-if="!obsadaPlan.displayedAssignments.some(r=>r.process.trim().toLocaleUpperCase('pl-PL')===item.name.trim().toLocaleUpperCase('pl-PL'))" type="button" class="obs-plan-card-hide" :title="eMsg('Usuń kartę procesu','Убрать карточку процесса','Hide process card','Прибрати картку процесу')" @click="obsadaPlan.hideProcess(item.name)" :aria-label="eMsg('Usuń kartę procesu','Убрать карточку процесса','Hide process card','Прибрати картку процесу')+' '+item.name">×</button></div><div v-if="item.people.length" class="obs-roster-people"><div v-for="person in item.people" :key="person.login" class="obs-plan-person-row obs-plan-person-menu-wrap">
       <button type="button" class="obs-person-button" :draggable="true" @dragstart="obsadaPlan.focusAssignment(person) && obsadaPlan.startDrag($event,person.login)" @click="obsadaPlan.focusAssignment(person)"><span class="obs-person-avatar" aria-hidden="true">{{ obsada.personInitials(pracownicyKpiLookup(person.login)?.name)||'•' }}</span><span class="obs-person-id">{{ person.login }}<span v-if="obsadaPlan.extensionEnd(person.login,person.day,person.shift)" class="mr-obs-overtime-icon" :aria-label="eMsg('Nadgodziny','Продлённая смена','Overtime','Продовжена зміна')"><svg class="mr-obs-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 7v4l3 2m4-10 2 2"/></svg></span></span></button>
       <button type="button" class="obs-plan-person-remove" aria-haspopup="menu" aria-expanded="false" :aria-label="eMsg('Opcje przydziału','Действия с назначением','Assignment actions','Дії з призначенням')" @click.stop>···</button>
-      <div class="obs-plan-process-popup" role="menu">
+      <div class="obs-plan-process-popup" role="menu" popover="manual">
        <button type="button" role="menuitem" @click="obsadaPlan.state.processMenuLogin='';obsadaPlan.focusAssignment(person)"><span class="mr-process-action-icon" aria-hidden="true"><svg class="mr-obs-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7-4 4 4 4M3 11h18m-4-4 4 4-4 4"/></svg></span><span>{{ eMsg('Przenieś do innego procesu','Перенести на другой процесс','Move to another process','Перенести на інший процес') }}</span></button>
        <button type="button" role="menuitem" @click="obsadaPlan.state.processMenuLogin='';if(obsadaPlan.focusAssignment(person)){obsadaPlan.openStaffActions(person);obsadaPlan.openExtension()}"><span class="mr-process-action-icon" aria-hidden="true"><svg class="mr-obs-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 7v4l3 2m4-10 2 2"/></svg></span><span>{{ eMsg('Przedłuż zmianę','Продлить смену','Extend shift','Продовжити зміну') }}</span></button>
        <button type="button" role="menuitem" @click="obsadaPlan.openProcessActions(person,'late')"><span class="mr-process-action-icon" aria-hidden="true"><svg class="mr-obs-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>{{ eMsg('Spóźnienie','Опоздание','Late arrival','Запізнення') }}</span></button>
@@ -3756,18 +3762,129 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 <script src="js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3"></script>
 <script src="js/mrbot.js"></script>
 <script>
-/* Local menu visibility: no planning state changes on hover. */
+/* Keep menu visibility local to DOM. The native popover is rendered in the
+   browser top layer without moving Vue-owned nodes or updating planning state. */
 (()=>{
- const trigger='.obs-plan-person-menu-wrap > .obs-plan-person-remove', wrap='.obs-plan-person-menu-wrap', popup='.obs-plan-process-popup';
- let active=null,candidate=null,opening=0,closing=0;
- const cancel=()=>{clearTimeout(opening);clearTimeout(closing);candidate=null};
- const close=()=>{cancel();if(active){active.classList.remove('mr-menu-open');active.querySelector(trigger)?.setAttribute('aria-expanded','false');active=null}};
- const open=w=>{close();if(!w?.isConnected)return;active=w;w.classList.add('mr-menu-open');w.querySelector(trigger)?.setAttribute('aria-expanded','true')};
- document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const w=e.target.closest(wrap);if(!w)return;if(w===active){clearTimeout(closing);return}if(!e.target.closest(trigger)||candidate===w)return;cancel();candidate=w;opening=setTimeout(()=>{if(w.isConnected&&w.querySelector(trigger)?.matches(':hover'))open(w)},400)});
- document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;const w=e.target.closest(wrap);if(!w||w.contains(e.relatedTarget))return;if(candidate===w)cancel();if(active===w)closing=setTimeout(close,180)});
- document.addEventListener('click',e=>{const b=e.target.closest(trigger);if(b){const w=b.closest(wrap);if(active===w)close();else open(w);return}if(e.target.closest(popup)||!e.target.closest(wrap))close()},true);
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=active?.querySelector(trigger);close();b?.focus()}});
- document.addEventListener('dragstart',close);
+ const trigger='.obs-plan-person-menu-wrap > .obs-plan-person-remove', popup='.obs-plan-process-popup';
+ const wrap='.obs-plan-person-menu-wrap', reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const closest=(node,selector)=>node instanceof Element?node.closest(selector):null;
+ let active=null,fading=null,candidate=null,opening=0,closing=0,fadeTimer=0,frame=0;
+ const cancelOpen=()=>{clearTimeout(opening);opening=0;candidate=null};
+ const cancelClose=()=>{clearTimeout(closing);closing=0};
+ const inside=(entry,node)=>!!entry&&node instanceof Node&&(entry.anchor.contains(node)||entry.menu.contains(node));
+ const hide=entry=>{
+   if(!entry)return;
+   if(entry.native){try{entry.menu.hidePopover()}catch{}}
+   entry.card?.classList.remove('mr-menu-fallback-card');
+   entry.wrap.classList.remove('mr-menu-fallback-wrap','mr-menu-open');
+   entry.anchor.setAttribute('aria-expanded','false');
+   entry.menu.classList.remove('mr-menu-mounted','mr-menu-native');
+   for(const prop of ['left','top','max-height','max-width','min-width'])entry.menu.style.removeProperty(prop);
+ };
+ const finishFade=()=>{clearTimeout(fadeTimer);fadeTimer=0;if(fading){hide(fading);fading=null}};
+ const close=(immediate=false,preserveOpening=false)=>{
+   if(!preserveOpening)cancelOpen();cancelClose();
+   if(immediate)finishFade();
+   if(!active)return;
+   const entry=active;active=null;
+   entry.wrap.classList.remove('mr-menu-open');
+   entry.anchor.setAttribute('aria-expanded','false');
+   finishFade();
+   if(immediate||reduced.matches){hide(entry);return}
+   fading=entry;fadeTimer=setTimeout(finishFade,140);
+ };
+ const position=entry=>{
+   if(!entry.native)return true;
+   const {anchor,menu}=entry;
+   if(!anchor.isConnected||!menu.isConnected||!anchor.getClientRects().length)return false;
+   const r=anchor.getBoundingClientRect(), vv=window.visualViewport;
+   const x=vv?.offsetLeft||0,y=vv?.offsetTop||0;
+   const width=vv?.width||document.documentElement.clientWidth,height=vv?.height||document.documentElement.clientHeight;
+   const edge=8,gap=4,right=x+width-edge,bottom=y+height-edge;
+   if(r.bottom<y||r.top>y+height||r.right<x||r.left>x+width)return false;
+   menu.style.maxWidth=Math.max(1,Math.min(280,width-edge*2))+'px';
+   menu.style.minWidth=Math.max(1,Math.min(190,width-edge*2))+'px';
+   menu.style.maxHeight='none';
+   const natural=menu.getBoundingClientRect();
+   const below=Math.max(0,bottom-r.bottom-gap),above=Math.max(0,r.top-gap-y-edge);
+   const up=natural.height>below&&above>below;
+   const available=up?above:below;
+   if(available<24)return false;
+   menu.style.maxHeight=available+'px';
+   const rect=menu.getBoundingClientRect();
+   const left=Math.max(x+edge,Math.min(r.right-rect.width,right-rect.width));
+   const top=Math.max(y+edge,Math.min(up?r.top-gap-rect.height:r.bottom+gap,bottom-rect.height));
+   menu.style.left=left+'px';
+   menu.style.top=top+'px';
+   return true;
+ };
+ const open=(anchor,keyboard=false)=>{
+   if(!anchor?.isConnected)return;
+   if(active?.anchor===anchor){cancelClose();return}
+   close(true);
+   const w=anchor.closest(wrap),menu=w?.querySelector(popup);
+   if(!menu)return;
+   const entry={anchor,wrap:w,menu,card:w.closest('.obs-roster-card'),native:typeof menu.showPopover==='function'};
+   menu.classList.add('mr-menu-mounted');
+   if(entry.native){
+     menu.classList.add('mr-menu-native');
+     try{menu.showPopover()}catch{entry.native=false;menu.classList.remove('mr-menu-native')}
+   }
+   if(!entry.native){
+     entry.card?.classList.add('mr-menu-fallback-card');
+     w.classList.add('mr-menu-fallback-wrap');
+   }
+   if(!position(entry)){hide(entry);return}
+   active=entry;
+   // Establish the invisible initial frame before starting the fade.
+   menu.getBoundingClientRect();
+   w.classList.add('mr-menu-open');anchor.setAttribute('aria-expanded','true');
+   if(keyboard)menu.querySelector('button')?.focus({preventScroll:true});
+ };
+ document.addEventListener('pointerover',e=>{
+   if(e.pointerType!=='mouse')return;
+   if(inside(active,e.target)){cancelClose();return}
+   const anchor=closest(e.target,trigger);
+   if(!anchor||candidate===anchor)return;
+   cancelOpen();candidate=anchor;
+   opening=setTimeout(()=>{if(candidate===anchor&&anchor.isConnected&&anchor.matches(':hover'))open(anchor);else cancelOpen()},400);
+ });
+ document.addEventListener('pointerout',e=>{
+   if(e.pointerType!=='mouse')return;
+   if(candidate&&candidate.contains(e.target)&&!(e.relatedTarget instanceof Node&&candidate.contains(e.relatedTarget)))cancelOpen();
+   if(inside(active,e.target)&&!inside(active,e.relatedTarget)){
+     cancelClose();closing=setTimeout(()=>close(false,true),180);
+   }
+ });
+ document.addEventListener('click',e=>{
+   const anchor=closest(e.target,trigger);
+   if(anchor){if(active?.anchor===anchor)close(true);else open(anchor,e.detail===0);return}
+   if(active&&active.menu.contains(e.target)){if(closest(e.target,'button'))close(true);return}
+   close(true);
+ },true);
+ document.addEventListener('keydown',e=>{
+   if(!active)return;
+   if(e.key==='Escape'){const anchor=active.anchor;close(true);anchor.focus({preventScroll:true});e.preventDefault();e.stopPropagation()}
+   else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)&&active.menu.contains(e.target)){
+     const buttons=[...active.menu.querySelectorAll('button:not(:disabled)')],i=buttons.indexOf(document.activeElement);
+     if(!buttons.length)return;
+     const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:e.key==='ArrowDown'?(i+1)%buttons.length:(i+buttons.length-1)%buttons.length;
+     buttons[next].focus();e.preventDefault();
+   }else if(e.key==='Tab'&&inside(active,e.target)){const anchor=active.anchor;close(true);anchor.focus({preventScroll:true})}
+ },true);
+ const reposition=e=>{
+   if(!active||e?.target instanceof Node&&active.menu.contains(e.target))return;
+   if(!active.native){close(true);return}
+   if(frame)return;
+   frame=requestAnimationFrame(()=>{frame=0;if(active&&!position(active))close(true)});
+ };
+ window.addEventListener('scroll',reposition,true);
+ window.addEventListener('resize',reposition);
+ window.visualViewport?.addEventListener('resize',reposition);
+ window.visualViewport?.addEventListener('scroll',reposition);
+ window.addEventListener('blur',()=>close(true));
+ document.addEventListener('dragstart',()=>close(true));
+ document.addEventListener('pointercancel',()=>close(true));
 })();
 </script>
 </body>
