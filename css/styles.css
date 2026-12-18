@@ -2744,3 +2744,29 @@ html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-
     }
   }
 }
+
+/* Homepage hint visibility follows the controlled/native details state, never raw hover. */
+#app .mr-hub-three-column .obsada-wide-feature:not([open]) > .obsada-wide-feature-popover{
+  display:none!important;
+}
+@media (hover:hover) and (pointer:fine){
+  #app .mr-hub-three-column .obsada-wide-feature[open] > .obsada-wide-feature-popover{
+    animation:mrHomeHintIn 180ms cubic-bezier(.2,.7,.25,1) both;
+  }
+  #app .mr-hub-three-column .obsada-wide-feature[open].mr-home-hint-closing > .obsada-wide-feature-popover{
+    animation:mrHomeHintOut 110ms ease-in both;
+  }
+  @keyframes mrHomeHintIn{
+    from{opacity:0;transform:translate(-50%,6px)}
+    to{opacity:1;transform:translate(-50%,0)}
+  }
+  @keyframes mrHomeHintOut{
+    from{opacity:1;transform:translate(-50%,0)}
+    to{opacity:0;transform:translate(-50%,4px)}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  #app .mr-hub-three-column .obsada-wide-feature[open] > .obsada-wide-feature-popover{
+    animation:none!important;
+  }
+}

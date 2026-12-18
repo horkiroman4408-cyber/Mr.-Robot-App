@@ -9,42 +9,106 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.28.0-home-full-descriptions-20261218-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
+<link rel="stylesheet" href="css/styles.css?v=3.28.0-home-hover-intent-20261218-1"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
 <link rel="stylesheet" href="css/mrbot.css">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
-<!-- Homepage feature hints: hover controls open state on desktop;
-     touch taps and keyboard keep native <details> behavior. -->
+<!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
 <script>
 (function () {
   var selector = '#app .mr-hub-three-column .obsada-wide-feature';
   var fineHover = function () { return window.matchMedia('(hover: hover) and (pointer: fine)').matches; };
+  var reducedMotion = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
   var fromMouse = function (event) { return event.pointerType === 'mouse' || event.pointerType === 'pen'; };
-
-  // Native closed <details> hides its contents even if CSS requests display:block.
-  // Set the open state for as long as a physical mouse is over a feature.
+  var pending = null, openTimer = null, closing = null, closeTimer = null, hovered = null;
+  var isTile = function (tile) { return !!(tile && tile.matches && tile.matches(selector)); };
+  function cancelPending() {
+    clearTimeout(openTimer); openTimer = null; pending = null;
+  }
+  function finishClose(tile) {
+    tile.open = false;
+    tile.classList.remove('mr-home-hint-closing');
+  }
+  function cancelClosing(keep) {
+    clearTimeout(closeTimer); closeTimer = null;
+    if (closing) {
+      if (closing === keep) closing.classList.remove('mr-home-hint-closing');
+      else finishClose(closing);
+    }
+    closing = null;
+  }
+  function closeOthers(keep) {
+    document.querySelectorAll(selector + '[open]').forEach(function (tile) {
+      if (tile !== keep) finishClose(tile);
+    });
+  }
+  function show(tile) {
+    cancelPending();
+    cancelClosing(tile);
+    closeOthers(tile);
+    if (tile.isConnected) tile.open = true;
+  }
+  function dismiss(tile) {
+    if (!tile || !tile.open) return;
+    cancelClosing();
+    if (reducedMotion()) { finishClose(tile); return; }
+    closing = tile;
+    tile.classList.add('mr-home-hint-closing');
+    closeTimer = setTimeout(function () {
+      finishClose(tile);
+      closing = null; closeTimer = null;
+    }, 110);
+  }
+  function reset() {
+    hovered = null;
+    cancelPending(); cancelClosing(); closeOthers(null);
+  }
   document.addEventListener('pointerenter', function (event) {
     var tile = event.target;
-    if (!tile.matches || !tile.matches(selector) || !fineHover() || !fromMouse(event)) return;
-    tile.open = true;
+    if (!isTile(tile) || !fineHover() || !fromMouse(event)) return;
+    hovered = tile;
+    cancelPending(); cancelClosing(tile);
+    if (tile.open) return;
+    pending = tile;
+    openTimer = setTimeout(function () {
+      if (pending === tile && hovered === tile && tile.isConnected && fineHover()) show(tile);
+      else cancelPending();
+    }, 400);
   }, true);
-
   document.addEventListener('pointerleave', function (event) {
     var tile = event.target;
-    if (!tile.matches || !tile.matches(selector) || !fineHover() || !fromMouse(event)) return;
-    tile.open = false;
-    var summary = tile.querySelector('.obsada-wide-feature-summary');
-    if (summary) summary.blur();
+    if (!isTile(tile) || !fromMouse(event)) return;
+    if (hovered === tile) hovered = null;
+    if (pending === tile) cancelPending();
+    if (fineHover()) dismiss(tile);
   }, true);
-
   document.addEventListener('click', function (event) {
-    // Do not let a mouse click close the hovered hint or latch it open.
-    // Keyboard-generated clicks and touch taps still work normally.
-    if (event.detail === 0 || event.pointerType === 'touch' || !fineHover()) return;
-    var summary = event.target && event.target.closest && event.target.closest(selector + ' > .obsada-wide-feature-summary');
-    if (!summary) return;
-    event.preventDefault();
-    summary.blur();
+    var target = event.target;
+    var summary = target && target.closest && target.closest(selector + ' > .obsada-wide-feature-summary');
+    if (!summary) {
+      if (!target || !target.closest || !target.closest(selector)) reset();
+      return;
+    }
+    var tile = summary.parentElement;
+    // Explicit mouse clicks open immediately. Touch and keyboard retain native details toggling.
+    if (event.detail !== 0 && event.pointerType !== 'touch' && fineHover()) {
+      event.preventDefault();
+      show(tile);
+    } else {
+      cancelPending(); cancelClosing(tile);
+      closeOthers(tile);
+    }
   }, true);
+  document.addEventListener('toggle', function (event) {
+    var tile = event.target;
+    if (isTile(tile) && tile.open && closing !== tile) {
+      cancelClosing(tile); closeOthers(tile); cancelPending();
+    }
+  }, true);
+  document.addEventListener('pointercancel', reset, true);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') reset();
+  }, true);
+  window.addEventListener('blur', reset);
 })();
 </script>
 <script src="js/i18n.js"></script>
