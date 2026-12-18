@@ -2770,3 +2770,61 @@ html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-
     animation:none!important;
   }
 }
+
+
+/* MR THEME CONTRAST AUDIT · v3.28.0 · 2026-12-18
+   Foregrounds must use ink tokens, not legacy surface tokens.
+   Keep the existing layout, module hues, and animation behavior. */
+#app .mr-data-hub-card :is(.mr-data-hub-copy strong,.mr-data-hub-metrics b,.mr-data-hub-icon,.mr-data-hub-open),
+#app .mr-data-center :is(.mr-data-overview-card strong,.mr-data-overview-icon,.mr-data-files-intro strong,.mr-data-empty strong){
+  color:var(--ios-text,#29362d);
+}
+html[data-theme="ivory"] #app .settings-header .ios-btn-blue{
+  color:#246951!important;
+}
+html[data-theme="ivory"] #app .settings-tool-action:not(:disabled){
+  background:#fffaf3;
+  color:#29362d;
+  border-color:#d9d0c0;
+}
+html[data-theme="ivory"] #app .settings-tool-action:hover:not(:disabled){
+  background:#f0e9dd;
+}
+html[data-theme="ivory"] #settings-openreports .mr-bp-tile-hint{
+  color:#506052;
+  opacity:1;
+}
+html[data-theme="ivory"] #app[data-active-module="kpi"] .segment-btn.active{
+  color:#174e76!important;
+}
+html[data-theme="ivory"] #app .obsada-module .obs-today-stat small{
+  color:#506052!important;
+}
+.changelog-pill .badge{
+  background:#b91c1c;
+  box-shadow:0 2px 6px rgba(185,28,28,.32);
+}
+
+/* Dark-theme primary actions use the light rose accent as a surface,
+   with dark ink on top; gradient print/module buttons remain unchanged. */
+html:is([data-theme="dark"],[data-theme="graphite"]) #app :is(
+  .obsada-module .obs-bridge-small-btn.primary,
+  .obs-confirm-action:not(.is-muted),
+  .obs-share-sync-config-primary .obs-bridge-small-btn.primary,
+  .obs-day-team-form-actions .obs-day-team-confirm,
+  .obs-day-save-new-team button,
+  .obs-template-editor-actions .obs-template-save,
+  .obs-day-teams-header-actions .obs-day-teams-add,
+  .obs-day-dialog-done,
+  .obs-intel-minimal-picker-footer button,
+  .obs-intel-modal-done
+){
+  background:var(--mr-obs-action-bg);
+  color:#301a20!important;
+}
+html[data-theme="dark"]{--mr-obs-action-bg:#f2a2aa;}
+html[data-theme="graphite"]{--mr-obs-action-bg:#ec9da9;}
+html:is([data-theme="dark"],[data-theme="graphite"]) .mr-obs-calendar-popup .mr-obs-calendar-day.is-selected{
+  background:#eca4af;
+  color:#301a20;
+}

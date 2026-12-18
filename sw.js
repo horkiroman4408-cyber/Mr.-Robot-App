@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.28.0-home-hover-intent-20261218-1';
+const CACHE_REVISION = 'v3.28.0-theme-contrast-20261218-1';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -31,7 +31,7 @@ const PRECACHE_URLS = [
   'js/obsada-unified-history.js?v=3.26.0-worker-actions-1',
   './',
   'index.html',
-  'css/styles.css?v=3.28.0-home-hover-intent-20261218-1',
+  'css/styles.css?v=3.28.0-theme-contrast-20261218-1',
   'css/mrbot.css',
   'js/i18n.js',
   'js/theme.js',
