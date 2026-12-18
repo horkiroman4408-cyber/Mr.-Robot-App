@@ -273,7 +273,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
  function saveTomorrowDisplayPrefs(){
   try{root.localStorage?.setItem(TOMORROW_DISPLAY_KEY,JSON.stringify(Object.fromEntries(Object.keys(tomorrowDisplayDefaults).map(key=>[key,!!state[key]]))));}catch(_){/* Private mode or storage disabled: toggles still work for this session. */}
  }
- const state=reactive({day:localDate(),printDay:nextDate(),printShift:'all',printShowAbsent:false,...tomorrowDisplay,shift:'06-18',mode:false,records:[],selectedLogin:'',search:'',newProcess:'',from:0,to:1,folderName:'',busy:false,dirty:false,status:'',error:'',active:false,additionalProcesses:[],hiddenProcesses:[],historyWindow:'week',importedHistory:[],importedStatuses:[],importedSource:'',importedAt:'',unrecognized:0,stanSnapshot:null,stanDate:'',stanShift:'',showDatabase:false,staffFilter:'all',processFilter:'',processDropdownOpen:false,showAllProcesses:false,visibleWorkers:45,removingLogin:'',shiftTeams:{},teamGroups:[],activeTeamId:'',teamTemplates:{},templateName:'',selectedTemplate:'',confirmations:{},excludedHistory:[],teamSearch:'',teamPicker:false,undoAvailable:false,undoLabel:'',lastExcelSync:'',lastBrowserSave:'',syncError:'',pendingChanges:0,tombstones:[],mergePreview:null,mergeChoices:{},mergeFileName:'',mergeBusy:false,mergeMessage:'',mergeFolderAccess:'unknown',dataCenterOpen:false,dataCenterTab:'files',backups:[],backupsBusy:false,backupsError:'',backupsAccess:'unknown',backupPreview:null,stanChanges:[],stanReviewDay:'',stanReviewShift:'',stanNotice:'',actionLogin:'',actionPanel:'menu',processHighlight:'',actionSelected:[],actionType:'WOLNY',actionFrom:localDate(),actionTo:localDate(),actionHour:0,readonlyHourStamp:null,combinedView:true,extraTemplate:'',extraShift:'14-22',teamConflictPreview:null,teamConflictChoices:{},teamSetupOpen:false,teamSetupMode:'saved',teamSetupTemplate:'',teamSetupShift:'14-22',teamSetupName:'',teamRosterOpen:false,dayTeamMenu:'',processMenuLogin:'',dayTeamScheduleOpen:false,dayTeamTargetShift:'',dayTeamTargetId:'',dayTeamTargetDay:'',dayTeamNewShift:'',dayTeamDropConfirm:false,templateManagerOpen:false,templateDraftName:'',templateDraftMembers:[],templateDraftSearch:'',templateDraftError:'',otherDepartmentProcesses:readOtherDepartmentSelection(),functionalProcesses:readFunctionalProcessSelection(),otherDepartmentSettingsOpen:false,departmentDragProcess:"",departmentDragOver:""});
+ const state=reactive({day:localDate(),printDay:nextDate(),printShift:'all',printShowAbsent:false,...tomorrowDisplay,shift:'06-18',mode:false,records:[],selectedLogin:'',search:'',newProcess:'',from:0,to:1,folderName:'',busy:false,dirty:false,status:'',error:'',active:false,additionalProcesses:[],hiddenProcesses:[],historyWindow:'week',importedHistory:[],importedStatuses:[],importedSource:'',importedAt:'',unrecognized:0,stanSnapshot:null,stanDate:'',stanShift:'',showDatabase:false,staffFilter:'all',processFilter:'',processDropdownOpen:false,showAllProcesses:false,visibleWorkers:45,removingLogin:'',shiftTeams:{},teamGroups:[],activeTeamId:'',teamTemplates:{},templateName:'',selectedTemplate:'',confirmations:{},excludedHistory:[],teamSearch:'',teamPicker:false,undoAvailable:false,undoLabel:'',lastExcelSync:'',lastBrowserSave:'',syncError:'',pendingChanges:0,tombstones:[],mergePreview:null,mergeChoices:{},mergeFileName:'',mergeBusy:false,mergeMessage:'',mergeFolderAccess:'unknown',dataCenterOpen:false,dataCenterTab:'files',backups:[],backupsBusy:false,backupsError:'',backupsAccess:'unknown',backupPreview:null,stanChanges:[],stanReviewDay:'',stanReviewShift:'',stanNotice:'',actionLogin:'',actionPanel:'menu',processHighlight:'',actionSelected:[],actionType:'WOLNY',actionFrom:localDate(),actionTo:localDate(),actionHour:0,readonlyHourStamp:null,combinedView:true,extraTemplate:'',extraShift:'14-22',teamConflictPreview:null,teamConflictChoices:{},teamSetupOpen:false,teamSetupMode:'saved',teamSetupTemplate:'',teamSetupShift:'14-22',teamSetupName:'',teamRosterOpen:false,dayTeamMenu:'',processMenuLogin:'',dayTeamScheduleOpen:false,dayTeamTargetShift:'',dayTeamTargetId:'',dayTeamTargetDay:'',dayTeamNewShift:'',dayTeamDropConfirm:false,dayTeamPastDropConfirm:false,templateManagerOpen:false,templateDraftName:'',templateDraftMembers:[],templateDraftSearch:'',templateDraftError:'',otherDepartmentProcesses:readOtherDepartmentSelection(),functionalProcesses:readFunctionalProcessSelection(),otherDepartmentSettingsOpen:false,departmentDragProcess:"",departmentDragOver:""});
 
  // Team instance identity is independent from working hours. Legacy ZESPOLY remains
  // the union of memberships per day/schedule for backwards-compatible assignments.
@@ -677,9 +677,9 @@ function create({reactive,computed,roster,source,sourceName,language}){
  function openDayTeamSchedule(id){
   const group=dayTeams.value.find(item=>item.id===id);if(!group)return false;
   selectDayShift(group.shift,group.id);const code=group.shift;
-  state.dayTeamTargetId=id;state.dayTeamTargetDay=state.day;state.dayTeamTargetShift=code;state.dayTeamNewShift=code;state.dayTeamDropConfirm=false;state.dayTeamMenu='';state.teamRosterOpen=false;state.dayTeamScheduleOpen=true;state.error='';return true;
+  state.dayTeamTargetId=id;state.dayTeamTargetDay=state.day;state.dayTeamTargetShift=code;state.dayTeamNewShift=code;state.dayTeamDropConfirm=false;state.dayTeamPastDropConfirm=false;state.dayTeamMenu='';state.teamRosterOpen=false;state.dayTeamScheduleOpen=true;state.error='';return true;
  }
- function closeDayTeamEditor(){state.teamRosterOpen=false;state.dayTeamScheduleOpen=false;state.dayTeamDropConfirm=false;state.teamPicker=false;state.teamSearch='';state.error='';}
+ function closeDayTeamEditor(){state.teamRosterOpen=false;state.dayTeamScheduleOpen=false;state.dayTeamDropConfirm=false;state.dayTeamPastDropConfirm=false;state.teamPicker=false;state.teamSearch='';state.error='';}
  function planTeamMove(now){
   const day=state.day,old=state.dayTeamTargetShift,next=state.dayTeamNewShift;
   const groups=groupsForDay(day),matches=groups.filter(g=>g.id===state.dayTeamTargetId);
@@ -700,6 +700,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
     return i>0&&key!==shiftKey(day,old)&&Array.isArray(people)&&people.some(login=>members.has(login))&&overlaps(key.slice(0,i),key.slice(i+1));
    })||state.records.some(r=>!belongs(r)&&members.has(r.login)&&starts.has(makeSlots(r.day,r.shift)[r.slot]?.start));
   return {...plan,group,members,belongs,error:conflict?'TEAM_ROSTER_CONFLICT':'',
+   outsideCount:plan.removedCount+plan.protectedHours.length,
    protectedTimes:[...new Set(plan.protectedHours.map(r=>r.from+'–'+r.to))]};
  }
  const dayTeamSchedulePreview=computed(()=>state.dayTeamTargetShift===state.dayTeamNewShift?null:planTeamMove(clock.now));
@@ -712,7 +713,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   const preview=planTeamMove(clock.now);
   const {group,members,belongs}=preview;
   if(preview.error){state.error=preview.error;return false;}
-  if(preview.protectedHours.length){state.error='TEAM_SCHEDULE_COMPLETED_OUTSIDE';return false;}
+  if(preview.protectedHours.length&&!state.dayTeamPastDropConfirm){state.error='TEAM_SCHEDULE_COMPLETED_OUTSIDE';return false;}
   if(preview.removed.length&&!state.dayTeamDropConfirm){state.error='TEAM_SCHEDULE_CONFIRM_DROP';return false;}
   // A local late-arrival marker contains its shift code. Retarget it only when
   // the recorded arrival hour exists in the new schedule.
