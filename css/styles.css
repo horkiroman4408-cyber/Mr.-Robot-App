@@ -2169,7 +2169,7 @@ html.mr-mobile-lite #app .kpi-header-actions>button{width:100%;padding:.52rem .4
 #app .mr-hub-tile-intro .app-icon svg{width:29px;height:29px;}
 #app .mr-hub-tile-intro .app-title{font-size:21px;line-height:1.15;letter-spacing:-.03em;}
 #app .mr-hub-tile-intro .app-sub{font-size:11px;line-height:1.35;}
-#app .mr-hub-tile-intro .app-desc{font-size:12px;line-height:1.52;margin:0;color:var(--mr-hub-muted,#526274);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+#app .mr-hub-tile-intro .app-desc{font-size:12px;line-height:1.52;margin:0;color:var(--mr-hub-muted,#526274);display:block;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;}
 #app .mr-hub-tile-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-width:0;flex:1;align-content:start;isolation:isolate;}
 #app .mr-hub-tile-features .obsada-wide-feature{grid-column:auto;min-width:0;margin:0;padding:9px 8px;min-height:73px;gap:5px;border-radius:12px;}
 #app .mr-hub-tile-features .obsada-wide-feature:nth-child(n+4){grid-column:auto;}
@@ -2716,4 +2716,31 @@ html:is([data-theme="dark"],[data-theme="graphite"]) #app .mr-data-hub-card .mr-
  #app .mr-hub-three-column > .mr-hub-audyt .mr-hub-tile-features > .mr-hub-feature:nth-child(5){
    grid-column:span 1;
  }
+}
+
+/* Home: full module descriptions and aligned intro, feature grid and launch button. */
+#app .mr-hub-featured .obsada-wide-intro .app-desc{
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+@supports (grid-template-rows:subgrid){
+  @media (min-width:1100px){
+    #app .mr-hub-three-column > :is(.mr-hub-kpi,.mr-hub-tote,.mr-hub-audyt){
+      display:grid;
+      grid-row:span 3;
+      grid-template-rows:subgrid;
+      align-items:stretch;
+    }
+    #app .mr-hub-three-column > :is(.mr-hub-kpi,.mr-hub-tote,.mr-hub-audyt) > .mr-hub-tile-intro{
+      grid-row:1;
+      align-content:start;
+    }
+    #app .mr-hub-three-column > :is(.mr-hub-kpi,.mr-hub-tote,.mr-hub-audyt) > .mr-hub-tile-features{
+      grid-row:2;
+    }
+    #app .mr-hub-three-column > :is(.mr-hub-kpi,.mr-hub-tote,.mr-hub-audyt) > .mr-hub-tile-action{
+      grid-row:3;
+      align-self:end;
+    }
+  }
 }
