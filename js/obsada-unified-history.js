@@ -20,9 +20,14 @@ function resolve({history=[],statuses=[],records=[],now=Date.now(),isConfirmed,i
    const pm=localProcesses.get(k)||new Map();pm.set(p,(pm.get(p)||0)+1);localProcesses.set(k,pm);
   }
   if(typeof makeSlots==='function'){
-   const slots=makeSlots(r.day,r.shift);const end=slots[slots.length-1]?.end;
+   const slots=makeSlots(r.day,r.shift);const end=Math.max(slots.at(-1)?.end||0,makeSlots(r.day,r.shift,4)[Number(r.slot)]?.end||0);
    if(Number.isFinite(end))lastShiftEnd.set(k,Math.max(lastShiftEnd.get(k)||0,end));
   }
+ }
+ if(typeof makeSlots==='function')for(const r of statuses){
+  if(!String(r.source).startsWith('Nadgodziny:'))continue;
+  const k=key(r.date,r.login),end=makeSlots(r.date,r.source.slice('Nadgodziny:'.length),Number(r.status)).at(-1)?.end;
+  if(Number.isFinite(end))lastShiftEnd.set(k,Math.max(lastShiftEnd.get(k)||0,end));
  }
  const onlineTotals=new Map(),onlineProcesses=new Map();
  // Local day-off/leave status is authoritative for an absent day. Preserve the
@@ -38,7 +43,7 @@ function resolve({history=[],statuses=[],records=[],now=Date.now(),isConfirmed,i
   return {...r,origin:'import',kind:'work',sourceType:r.sourceType||'main',superseded:localTotals.has(k)||absent.has(k),excluded};
  });
  const localDays=new Set(statuses.filter(r=>r.source==='Planowanie').map(r=>key(r.date,r.login)));
- const resolvedStatuses=statuses.filter(r=>r.source==='Planowanie'||!localDays.has(key(r.date,r.login))).map(r=>({...r,process:r.status,hours:0,sourceType:'status',origin:r.source==='Planowanie'?'plan':'import',kind:'status',excluded:!!isExcluded({...r,kind:'status'})}));
+ const resolvedStatuses=statuses.filter(r=>!String(r.source).startsWith('Nadgodziny:')&&(r.source==='Planowanie'||!localDays.has(key(r.date,r.login)))).map(r=>({...r,process:r.status,hours:0,sourceType:'status',origin:r.source==='Planowanie'?'plan':'import',kind:'status',excluded:!!isExcluded({...r,kind:'status'})}));
  const discrepancies=[];
  for(const [k,online] of onlineTotals){
   if(!localTotals.has(k))continue;

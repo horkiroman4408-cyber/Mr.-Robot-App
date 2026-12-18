@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.28.0-shared-processes-20261218-1';
+const CACHE_REVISION = 'v3.28.0-individual-overtime-20261218-1';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -26,9 +26,9 @@ const PRECACHE_URLS = [
   'js/obsada.js?v=3.24.0-obsada-roster-20261113',
   'js/obsada-module.js?v=3.26.0-local-sync-conflict-ui-1',
   'js/obsada-merge.js?v=3.26.0-obsada-file-exchange-1',
-  'js/obsada-planner.js?v=3.28.0-shared-processes-20261218-1',
+  'js/obsada-planner.js?v=3.28.0-individual-overtime-20261218-1',
   'js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1',
-  'js/obsada-unified-history.js?v=3.26.0-worker-actions-1',
+  'js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1',
   './',
   'index.html',
   'css/styles.css?v=3.28.0-modal-surface-fix-20261218-1',
@@ -53,7 +53,7 @@ const PRECACHE_URLS = [
   'js/code128.js',
   'js/mrbot-intelligence.js',
   'js/stock-intelligence.js',
-  'js/employee-processes.js?v=3.27.0-shift-groups-theme-20261125-9',
+  'js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1',
   'js/obsada-controls.js?v=3.26.1-source-help-1',
   'js/app.js?v=3.28.0-data-center-20261215-1',
   'js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3',

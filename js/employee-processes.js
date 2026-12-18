@@ -22,7 +22,7 @@ function create(records,ids,makeSlots,now=Date.now()){
  const hours=[];const unique=new Set();
  for(const row of records){
   if(!allowed.has(normalized(row?.login))||!row.process)continue;
-  const slots=makeSlots(row.day,row.shift);const slot=slots?.[Number(row.slot)];
+  const slots=makeSlots(row.day,row.shift,4);const slot=slots?.[Number(row.slot)];
   if(!slot||!Number.isFinite(slot.start)||!Number.isFinite(slot.end)||slot.end<=slot.start)continue;
   const id=[row.day,row.shift,row.slot,normalized(row.login),row.process].join('|');
   if(unique.has(id))continue;unique.add(id);
