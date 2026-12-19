@@ -584,14 +584,29 @@ window.MRBotVisual={play:(state,ms=2200)=>avatar.play(state,ms),get state(){retu
 window.addEventListener('mrbot:task',e=>{avatar.task(e.detail);if(['start','done','error','empty'].includes(e.detail?.phase))refreshLiveContext();});
 for(const d of Object.values(window.__MRBOT_TASKS__||{}))if(d.phase==='start'||d.phase==='progress')avatar.task(d);
 // Context changes do not trigger pointing gestures; keep the current calm pose.
-let petState='idle',petReset=null,petIdleTimer=null,lastSprite='';
+let petState='idle',petReset=null,petIdleTimer=null,lastSprite='',petBusyUntil=0,petPending=null;
 const petFiles={idle:'idle',hello:'hello',think:'think',wait:'wait',success:'success',confused:'confused',stretch:'stretch',sit:'sit',lookaround:'lookaround',headscratch:'headscratch',antenna:'antenna',surprise:'surprise',rest:'rest',sway:'sway',nod:'nod'};
 function petMood(state,ms=0){
+  // Every video is 5s: a timed mood must run in full. Callers still pass
+  // short values (think 550ms, read 600ms, success 900ms) and the next mood
+  // often arrives <1s later, so normalize here AND queue instead of
+  // interrupting — otherwise the laptop/working clip only flashes.
+  if(state!=='idle'&&ms<5000)ms=5000;
+  if(state==='idle'){petPending=null;petBusyUntil=0;}
+  else if(performance.now()<petBusyUntil){
+    if(state!==petState)petPending={state,ms};
+    return;
+  }
   petState=state;
   if(petReset){clearTimeout(petReset);petReset=null;}
   const mapped={wait:'work',confused:'empty',lookaround:'scan',headscratch:'think',rest:'sleep',sway:'idle',nod:'read'};
   avatar.play(mapped[state]||state,ms);
-  if(ms)petReset=setTimeout(()=>petMood('idle'),ms);
+  petBusyUntil=ms?performance.now()+ms:0;
+  if(ms)petReset=setTimeout(()=>{
+    petBusyUntil=0;
+    const next=petPending;petPending=null;
+    if(next)petMood(next.state,next.ms);else petMood('idle');
+  },ms);
 }
 let idleStep=0;
 // Calm deterministic cycle. Greeting belongs exclusively to opening the guide.
