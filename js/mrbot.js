@@ -550,7 +550,7 @@ class ChupapiVideoAvatar{
  }
  play(state,ms=0){
   if(this.jobs.size&&!['error','work','scan'].includes(state))return;
-  if(ms&&ms<3000)ms=3000;
+  if(ms&&ms<5000)ms=5000;
   this.state=state;this.host.dataset.action=state;
   const next=CHUPAPI_VIDEO_MAP[state]||'idle';
   if(next!==this.videoState){
