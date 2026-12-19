@@ -530,7 +530,7 @@ class ChupapiVideoAvatar{
   for(const name of ['idle','working','making','success','waking']){
    const v=document.createElement('video');
    v.className='chupapi-video';v.dataset.state=name;v.src='assets/chupapi/'+name+'.webm';v.poster='assets/chupapi/poster.webp';
-   v.muted=true;v.loop=true;v.playsInline=true;v.preload=name==='idle'?'auto':'metadata';v.setAttribute('aria-hidden','true');v.tabIndex=-1;
+   v.muted=true;v.loop=true;v.playsInline=true;v.playbackRate=1;v.preload=name==='idle'?'auto':'metadata';v.setAttribute('aria-hidden','true');v.tabIndex=-1;
    if(name==='idle')v.classList.add('active');
    v.addEventListener('error',()=>{v.classList.remove('active');},true);
    this.videos[name]=v;this.box.appendChild(v);
@@ -550,6 +550,7 @@ class ChupapiVideoAvatar{
  }
  play(state,ms=0){
   if(this.jobs.size&&!['error','work','scan'].includes(state))return;
+  if(ms&&ms<3000)ms=3000;
   this.state=state;this.host.dataset.action=state;
   const next=CHUPAPI_VIDEO_MAP[state]||'idle';
   if(next!==this.videoState){
