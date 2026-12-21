@@ -3092,13 +3092,26 @@ html:is([data-theme="dark"],[data-theme="graphite"]) #app :is(.mr-kpi-pro,.mr-kp
  #app .mr-kpi-metric>strong{font-size:21px}
 }
 
-/* KPI entrance: same floatUp keyframes and .48s duration as employee-page.
-   A stable page container animates on v-show; filters and rows are not remounted. */
-#app .mr-kpi-main .mr-kpi-page.float-up{animation-duration:.48s}
-#app .mr-kpi-main .mr-kpi-upload.mr-kpi-shared-entrance.float-up{
- animation:floatUp .48s cubic-bezier(.34,1.56,.64,1) both;
+/* KPI entrance: reuse employee-page card motion, not movement of the entire page.
+   Only existing cards animate; no keys, remounts or JS timers are needed.
+   Backwards fill retains the starting position during the short delay, then
+   releases transform after the animation to avoid persistent stacking contexts. */
+#app .mr-kpi-main .mr-kpi-page .mr-kpi-upload,
+#app .mr-kpi-main .mr-kpi-upload.mr-kpi-shared-entrance,
+#app .mr-kpi-main .mr-kpi-page > :is(.mr-kpi-filters,.mr-kpi-norms,.mr-kpi-results,.glass-strong.float-up,.mr-kpi-stats-picker,.mr-kpi-stat-empty),
+#app .mr-kpi-main .mr-kpi-page > .mr-kpi-stat-dashboard > :is(.mr-kpi-stat-overview,.mr-kpi-stat-detail){
+ animation:floatUp .42s ease-out backwards;
+ animation-delay:var(--mr-kpi-enter-delay,0s);
 }
+#app .mr-kpi-main .mr-kpi-page > .mr-kpi-filters{--mr-kpi-enter-delay:.06s}
+#app .mr-kpi-main .mr-kpi-page > :is(.mr-kpi-norms,.glass-strong.float-up){--mr-kpi-enter-delay:.12s}
+#app .mr-kpi-main .mr-kpi-page > .mr-kpi-results{--mr-kpi-enter-delay:.18s}
+#app .mr-kpi-main .mr-kpi-page > .mr-kpi-stat-empty,
+#app .mr-kpi-main .mr-kpi-page > .mr-kpi-stat-dashboard > .mr-kpi-stat-overview{--mr-kpi-enter-delay:.06s}
+#app .mr-kpi-main .mr-kpi-page > .mr-kpi-stat-dashboard > .mr-kpi-stat-detail{--mr-kpi-enter-delay:.12s}
 @media (prefers-reduced-motion:reduce){
- #app .mr-kpi-main .mr-kpi-page.float-up,
- #app .mr-kpi-main .mr-kpi-upload.mr-kpi-shared-entrance.float-up{animation:none!important}
+ #app .mr-kpi-main .mr-kpi-page .mr-kpi-upload,
+ #app .mr-kpi-main .mr-kpi-upload.mr-kpi-shared-entrance,
+ #app .mr-kpi-main .mr-kpi-page > :is(.mr-kpi-filters,.mr-kpi-norms,.mr-kpi-results,.glass-strong.float-up,.mr-kpi-stats-picker,.mr-kpi-stat-empty),
+ #app .mr-kpi-main .mr-kpi-page > .mr-kpi-stat-dashboard > :is(.mr-kpi-stat-overview,.mr-kpi-stat-detail){animation:none!important}
 }

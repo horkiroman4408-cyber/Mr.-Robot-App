@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.29.1-kpi-motion-3-20261221';
+const CACHE_REVISION = 'v3.29.1-kpi-stagger-4-20261221';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -31,7 +31,7 @@ const PRECACHE_URLS = [
   'js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1',
   './',
   'index.html',
-  'css/styles.css?v=3.29.1-kpi-motion-3',
+  'css/styles.css?v=3.29.1-kpi-stagger-4',
   'css/mrbot.css',
   'js/i18n.js',
   'js/theme.js',
