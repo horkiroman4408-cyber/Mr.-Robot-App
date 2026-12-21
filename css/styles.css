@@ -3091,3 +3091,14 @@ html:is([data-theme="dark"],[data-theme="graphite"]) #app :is(.mr-kpi-pro,.mr-kp
  #app .mr-kpi-norm-footer{align-items:flex-start;flex-direction:column}
  #app .mr-kpi-metric>strong{font-size:21px}
 }
+
+/* KPI entrance: same floatUp keyframes and .48s duration as employee-page.
+   A stable page container animates on v-show; filters and rows are not remounted. */
+#app .mr-kpi-main .mr-kpi-page.float-up{animation-duration:.48s}
+#app .mr-kpi-main .mr-kpi-upload.mr-kpi-shared-entrance.float-up{
+ animation:floatUp .48s cubic-bezier(.34,1.56,.64,1) both;
+}
+@media (prefers-reduced-motion:reduce){
+ #app .mr-kpi-main .mr-kpi-page.float-up,
+ #app .mr-kpi-main .mr-kpi-upload.mr-kpi-shared-entrance.float-up{animation:none!important}
+}

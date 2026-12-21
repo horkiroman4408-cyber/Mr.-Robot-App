@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.29.1-kpi-style-2"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
+<link rel="stylesheet" href="css/styles.css?v=3.29.1-kpi-motion-3"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
 <link rel="stylesheet" href="css/mrbot.css?v=3.28.2-3">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
@@ -1365,7 +1365,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 </div>
 
 
-<div v-show="kpiTab==='audit'" class="space-y-6">
+<div v-show="kpiTab==='audit'" class="space-y-6 mr-kpi-page float-up">
 <div data-mr-kpi-bridge="audit" class="glass grafik-bar mr-kpi-upload" :class="{dragover:kpiAudit.drag,loaded:kpiAudit.loaded&&!kpiAudit.loading,loading:kpiAudit.loading}" @dragover.prevent="kpiAudit.drag=true" @dragleave.prevent="kpiAudit.drag=false" @drop.prevent="kpiOnAuditDrop($event)">
   <span class="grafik-ico" :class="{ok:kpiAudit.loaded&&!kpiAudit.loading}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></svg></span>
   <div class="min-w-0 flex-1">
@@ -1416,7 +1416,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 </tbody></table></div></div>
 </div>
 
-<div v-show="kpiTab==='scalanie'" class="space-y-6">
+<div v-show="kpiTab==='scalanie'" class="space-y-6 mr-kpi-page float-up">
 <div data-mr-kpi-bridge="scalanie" class="glass grafik-bar mr-kpi-upload" :class="{dragover:kpiScalanie.drag,loaded:kpiScalanie.loaded&&!kpiScalanie.loading,loading:kpiScalanie.loading}" @dragover.prevent="kpiScalanie.drag=true" @dragleave.prevent="kpiScalanie.drag=false" @drop.prevent="kpiOnScalanieDrop($event)">
   <span class="grafik-ico" :class="{ok:kpiScalanie.loaded&&!kpiScalanie.loading}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></svg></span>
   <div class="min-w-0 flex-1">
@@ -1467,7 +1467,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 </tbody></table></div></div>
 </div>
 
-<div v-show="kpiTab==='rozkładanie'" class="space-y-6">
+<div v-show="kpiTab==='rozkładanie'" class="space-y-6 mr-kpi-page float-up">
 <div data-mr-kpi-bridge="rozk" class="glass grafik-bar mr-kpi-upload" :class="{dragover:kpiRozk.drag,loaded:kpiRozk.loaded&&!kpiRozk.loading,loading:kpiRozk.loading}" @dragover.prevent="kpiRozk.drag=true" @dragleave.prevent="kpiRozk.drag=false" @drop.prevent="kpiOnRozkDrop($event)">
   <span class="grafik-ico" :class="{ok:kpiRozk.loaded&&!kpiRozk.loading}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></svg></span>
   <div class="min-w-0 flex-1">
@@ -1520,7 +1520,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 </div>
 
 <div v-show="kpiTab==='nadwe'||kpiTab==='vas'" class="space-y-4">
-<div data-mr-kpi-bridge="nadwevas" class="glass grafik-bar mr-kpi-upload" :class="{dragover:kpiNv.drag,loaded:kpiNv.loaded&&!kpiNv.loading,loading:kpiNv.loading}" @dragover.prevent="kpiNv.drag=true" @dragleave.prevent="kpiNv.drag=false" @drop.prevent="kpiOnNvDrop($event)">
+<div data-mr-kpi-bridge="nadwevas" class="glass grafik-bar mr-kpi-upload mr-kpi-shared-entrance float-up" :class="{dragover:kpiNv.drag,loaded:kpiNv.loaded&&!kpiNv.loading,loading:kpiNv.loading}" @dragover.prevent="kpiNv.drag=true" @dragleave.prevent="kpiNv.drag=false" @drop.prevent="kpiOnNvDrop($event)">
   <span class="grafik-ico" :class="{ok:kpiNv.loaded&&!kpiNv.loading}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></svg></span>
   <div class="min-w-0 flex-1">
     <div class="flex items-center gap-2 flex-wrap">
@@ -1542,7 +1542,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
   </label> <button v-if="mobileLite && mrMobileCanRestore('kpiNv')" type="button" class="mr-mobile-restore-button" @click.stop="mrRestoreOneMobile('kpiNv')">{{ mrMobileText('restore') }}</button>
   <button v-if="(kpiNv.loaded || kpiNv.savedAt) && !kpiNv.loading" class="grafik-btn danger" :title="tr(134)" @click="kpiResetNv">✕</button>
 </div>
-<section v-show="kpiTab==='nadwe'" class="space-y-4"><div v-if="kpiNadwe.loaded" class="glass-strong mr-kpi-filters">
+<section v-show="kpiTab==='nadwe'" class="space-y-4 mr-kpi-page float-up"><div v-if="kpiNadwe.loaded" class="glass-strong mr-kpi-filters">
 <div class="mr-kpi-filter-heading flex items-center gap-2.5 flex-wrap"><h2 class="text-sm font-semibold tracking-tight">{{ tr(135) }}</h2><div class="flex-1"></div><button class="grp-clear" :class="{enabled:kpiNadweFilterActive}" :disabled="!kpiNadweFilterActive" @click="kpiClearNadweSelection">{{ tr(137) }}</button></div>
 <div v-if="!anyPracownicyLoaded && kpiNadwe.records.length" class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">{{ tr(138) }} <b>Grafik.xlsx</b> {{ tr(139) }}</div>
 <div v-if="kpiNadwe.records.length" class="space-y-1.5"><div class="grp-label">{{ eMsg('Marka','Бренд','Brand','Бренд') }}</div><div class="grp-row"><button type="button" class="grp-chip" data-grp="all" :class="{active:!kpiNadwe.selectedBrands.length}" @click="kpiNadwe.selectedBrands=[]"><span class="dot"></span><span>{{ eMsg('Wszystkie','Все','All','Усі') }}</span></button><div class="grp-sep"></div><button v-for="b in kpiBrandOptions(kpiNadwe)" :key="b.key" type="button" class="grp-chip" :data-brand="b.key" :class="{active:kpiNadwe.selectedBrands.includes(b.key)}" @click="kpiToggleBrand(kpiNadwe,b.key)"><span class="dot"></span><span>{{ b.key }}</span><span class="cnt">{{ b.count }}</span></button></div></div>
@@ -1568,7 +1568,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 <tr v-if="kpiNadweFiltered.length===0"><td colspan="5" class="py-12 text-center text-slate-400 italic text-sm">{{ tr(177) }}</td></tr>
 <tr v-for="r in kpiNadweFiltered" :key="r.login" class="mr-table-row" :class="{'below-norm':kpiIsNadweBelow(r),'above-norm':!kpiIsNadweBelow(r)}"><td class="py-3 px-4 font-mono font-semibold text-[#0a84ff]"><button type="button" class="employee-pd" @click="employeeOpen(r.login)" :title="eMsg('Profil pracownika','Карточка сотрудника','Employee profile','Профіль працівника')">{{ r.login }} ↗</button><template v-if="anyPracownicyLoaded"><span class="grp-badge" :class="kpiIdentity(r.login).brand==='MOHITO'?'attr-brand-mohito':'attr-brand-sinsay'" :title="eMsg('Marka określona na podstawie loginu','Бренд определён по логину','Brand identified from login','Бренд визначено за логіном')">{{ kpiIdentity(r.login).brand }}</span><span v-if="r.firma" class="grp-badge attr-firma" :title="tr('Agencja: '+r.firma)">{{ r.firma }}</span><span v-else class="grp-badge attr-none">{{ tr(171) }}</span><span v-if="r.proces" class="grp-badge attr-proces" :title="tr('Proces: '+r.proces)">{{ r.proces }}</span></template><span v-else class="grp-badge" :class="kpiGroupByKey(r.group).badgeClass">{{ tr(kpiGroupByKey(r.group).shortLabel) }}</span><span v-if="r.shift" class="shift-badge" :class="r.shift==='AB'?'ab':'cd'">{{ r.shift }}</span></td><td class="py-3 px-4 font-mono text-slate-700 text-right">{{ r.items.toLocaleString('pl-PL') }}</td><td class="py-3 px-4 font-mono text-slate-700 text-right">{{ r.time.toFixed(2) }}</td><td class="py-3 px-4 font-mono font-bold text-right" :class="kpiIsNadweBelow(r)?'text-red-600':'text-emerald-600'"><button type="button" class="mr-intel-number" :title="intelT('open')" :aria-label="intelT('open')+': '+r.login" @click="intelOpenKpi('nadwe',r)">{{ r.perHour }} <span class="mr-intel-spark" aria-hidden="true">⌕</span></button></td><td class="py-3 px-4 text-center"><span v-if="kpiIsNadweBelow(r)" class="chip bg-red-100 text-red-700">{{ tr(172) }}</span><span v-else class="chip bg-emerald-100 text-emerald-700">✓ OK</span></td></tr>
 </tbody></table></div></div></section>
-<section v-show="kpiTab==='vas'" class="space-y-4"><div v-if="kpiVas.loaded" class="glass-strong mr-kpi-filters">
+<section v-show="kpiTab==='vas'" class="space-y-4 mr-kpi-page float-up"><div v-if="kpiVas.loaded" class="glass-strong mr-kpi-filters">
 <div class="mr-kpi-filter-heading flex items-center gap-2.5 flex-wrap"><h2 class="text-sm font-semibold tracking-tight">{{ tr(135) }}</h2><div class="flex-1"></div><button class="grp-clear" :class="{enabled:kpiVasFilterActive}" :disabled="!kpiVasFilterActive" @click="kpiClearVasSelection">{{ tr(137) }}</button></div>
 <div v-if="!anyPracownicyLoaded && kpiVas.records.length" class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">{{ tr(138) }} <b>Grafik.xlsx</b> {{ tr(139) }}</div>
 <div v-if="kpiVas.records.length" class="space-y-1.5"><div class="grp-label">{{ eMsg('Marka','Бренд','Brand','Бренд') }}</div><div class="grp-row"><button type="button" class="grp-chip" data-grp="all" :class="{active:!kpiVas.selectedBrands.length}" @click="kpiVas.selectedBrands=[]"><span class="dot"></span><span>{{ eMsg('Wszystkie','Все','All','Усі') }}</span></button><div class="grp-sep"></div><button v-for="b in kpiBrandOptions(kpiVas)" :key="b.key" type="button" class="grp-chip" :data-brand="b.key" :class="{active:kpiVas.selectedBrands.includes(b.key)}" @click="kpiToggleBrand(kpiVas,b.key)"><span class="dot"></span><span>{{ b.key }}</span><span class="cnt">{{ b.count }}</span></button></div></div>
@@ -1595,7 +1595,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 <tr v-for="r in kpiVasFiltered" :key="r.login" class="mr-table-row" :class="{'below-norm':kpiIsVasBelow(r),'above-norm':!kpiIsVasBelow(r)}"><td class="py-3 px-4 font-mono font-semibold text-[#0a84ff]"><button type="button" class="employee-pd" @click="employeeOpen(r.login)" :title="eMsg('Profil pracownika','Карточка сотрудника','Employee profile','Профіль працівника')">{{ r.login }} ↗</button><template v-if="anyPracownicyLoaded"><span class="grp-badge" :class="kpiIdentity(r.login).brand==='MOHITO'?'attr-brand-mohito':'attr-brand-sinsay'" :title="eMsg('Marka określona na podstawie loginu','Бренд определён по логину','Brand identified from login','Бренд визначено за логіном')">{{ kpiIdentity(r.login).brand }}</span><span v-if="r.firma" class="grp-badge attr-firma" :title="tr('Agencja: '+r.firma)">{{ r.firma }}</span><span v-else class="grp-badge attr-none">{{ tr(171) }}</span><span v-if="r.proces" class="grp-badge attr-proces" :title="tr('Proces: '+r.proces)">{{ r.proces }}</span></template><span v-else class="grp-badge" :class="kpiGroupByKey(r.group).badgeClass">{{ tr(kpiGroupByKey(r.group).shortLabel) }}</span><span v-if="r.shift" class="shift-badge" :class="r.shift==='AB'?'ab':'cd'">{{ r.shift }}</span></td><td class="py-3 px-4 font-mono text-slate-700 text-right">{{ r.items.toLocaleString('pl-PL') }}</td><td class="py-3 px-4 font-mono text-slate-700 text-right">{{ r.time.toFixed(2) }}</td><td class="py-3 px-4 font-mono font-bold text-right" :class="kpiIsVasBelow(r)?'text-red-600':'text-emerald-600'"><button type="button" class="mr-intel-number" :title="intelT('open')" :aria-label="intelT('open')+': '+r.login" @click="intelOpenKpi('vas',r)">{{ r.perHour }} <span class="mr-intel-spark" aria-hidden="true">⌕</span></button></td><td class="py-3 px-4 text-center"><span v-if="kpiIsVasBelow(r)" class="chip bg-red-100 text-red-700">{{ tr(172) }}</span><span v-else class="chip bg-emerald-100 text-emerald-700">✓ OK</span></td></tr>
 </tbody></table></div></div></section>
 </div>
-<div v-show="kpiTab==='decoversell'" class="space-y-6">
+<div v-show="kpiTab==='decoversell'" class="space-y-6 mr-kpi-page float-up">
 <div data-mr-kpi-upload="decoversell" class="glass grafik-bar mr-kpi-upload" :class="{dragover:kpiDec.drag,loaded:kpiDec.loaded&&!kpiDec.loading,loading:kpiDec.loading}" @dragover.prevent="kpiDec.drag=true" @dragleave.prevent="kpiDec.drag=false" @drop.prevent="kpiOnDecDrop($event)">
   <span class="grafik-ico" :class="{ok:kpiDec.loaded&&!kpiDec.loading}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></svg></span>
   <div class="min-w-0 flex-1">
@@ -1646,7 +1646,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 </tbody></table></div></div>
 </div>
 
-<div v-show="kpiTab==='stats'" class="mr-kpi-stats-page">
+<div v-show="kpiTab==='stats'" class="mr-kpi-stats-page mr-kpi-page float-up">
  <section class="glass-strong mr-kpi-panel mr-kpi-stats-picker">
    <div class="mr-kpi-stat-heading"><h2>{{ kpiTabLabel('stats') }}</h2><span>{{ eMsg('Wybierz proces','Выберите процесс','Select a process','Оберіть процес') }}</span></div>
    <div class="segment-control mr-kpi-stats-nav" role="tablist" :aria-label="kpiTabLabel('stats')">
