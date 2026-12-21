@@ -1,0 +1,32 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const root=require('path').resolve(__dirname,'..');
+const storage=new Map([['mrrobot.kpi.norm-thresholds.v1',JSON.stringify({audit:360,scalanie:130,rozk:90,nv:650})]]);
+const loc={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
+const noop=()=>{},classList={add:noop,remove:noop,toggle:noop,contains:()=>false};
+const document={createElement(){return {style:{},classList,setAttribute:noop,append:noop,remove:noop,set innerHTML(x){const dec=v=>v.replace(/&(?:amp|lt|gt|quot|apos|#39);/g,m=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'"})[m]);this.textContent=dec(x);this.children=[{getAttribute:()=>dec(x.slice(10,-2))}]},textContent:''}},documentElement:{dataset:{theme:'light'},classList},body:{classList},getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop,removeEventListener:noop,dispatchEvent:noop,baseURI:'http://localhost/'};
+const ctx=vm.createContext({console,document,localStorage:loc,sessionStorage:loc,MutationObserver:class{observe(){}disconnect(){}},Event:class{},CustomEvent:class{},navigator:{},location:{origin:'http://localhost',href:'http://localhost/'},requestAnimationFrame:noop,setTimeout:()=>0,clearTimeout:noop,setInterval:()=>0,clearInterval:noop,addEventListener:noop,removeEventListener:noop,dispatchEvent:noop,matchMedia:()=>({matches:false}),scrollTo:noop,URL,Blob,TextDecoder,TextEncoder,Uint8Array,ArrayBuffer,performance:{now:()=>0}});
+ctx.window=ctx;ctx.self=ctx;
+const run=p=>vm.runInContext(fs.readFileSync(root+'/'+p,'utf8'),ctx,{filename:p});
+run('js/vue.global.js');
+let setup;ctx.Vue.createApp=arg=>{setup=arg.setup;const chain={component:()=>chain,mount:()=>{ctx.state=setup();}};return chain;};
+ctx.MRI18N={language:'pl',subscribe:noop,t:x=>String(x)};ctx.MRTheme={set:noop};
+for(const p of ['js/data/shifts.js','js/changelog.js','js/cptable.js','js/xlsx.js','js/workers/kpi.js','js/workers/common.js','js/mrbot-intelligence.js','js/stock-intelligence.js','js/obsada.js','js/obsada-module.js','js/obsada-merge.js','js/obsada-planner.js','js/obsada-team-intelligence.js','js/obsada-unified-history.js','js/obsada-controls.js','js/employee-processes.js','js/app.js'])run(p);
+const s=ctx.state;
+
+const html=fs.readFileSync(root+'/index.html','utf8'),start=html.indexOf('>',html.indexOf('<div id="app"'))+1,end=html.lastIndexOf('</div>',html.indexOf('<script src="js/data/shifts.js"'));let compileErrors=[];
+const render=ctx.Vue.compile(html.slice(start,end),{onError:e=>compileErrors.push(String(e.message))});
+assert.equal(compileErrors.length,0);
+function walk(n,fn){if(!n)return;if(Array.isArray(n)){n.forEach(v=>walk(v,fn));return;}if(typeof n==='object'){fn(n);walk(n.children,fn);}}
+s.view.value='obsada';s.obsada.state.tab='competencies';
+s.obsadaPlan.state.active=true;
+let v=render(ctx.Vue.proxyRefs(s),[]);
+let empty=false;walk(v,n=>{if(typeof n.props?.class==='string'&&n.props.class.includes('obs-comp-empty'))empty=true;});assert(empty);
+s.obsadaPlan.state.records=[{day:'2026-12-21',shift:'06-16',slot:0,login:'PD1',process:'METKI',updated:'2026-12-21T09:00:00Z'},{day:'2026-12-21',shift:'06-16',slot:1,login:'PD2',process:'VAS',updated:'2026-12-21T09:00:00Z'}];
+s.obsadaPlan.state.competencies=[{login:'PD1',process:'METKI',level:'independent',updated:'2026-12-21T10:00:00Z'}];
+s.obsadaPlan.state.additionalProcesses=['WOLNY','N/N'];
+v=render(ctx.Vue.proxyRefs(s),[]);const selects=[];
+walk(v,n=>{if(n.type==='select'&&n.props?.class==='obs-comp-level')selects.push(n);});
+assert.equal(selects.length,4);assert(selects.some(n=>n.props.value==='independent'));assert(selects.some(n=>n.props.value==='unknown'));
+s.obsadaPlan.state.competenceSearch='PD2';v=render(ctx.Vue.proxyRefs(s),[]);let count=0;walk(v,n=>{if(n.type==='select'&&n.props?.class==='obs-comp-level')count++;});assert.equal(count,2);
+s.obsadaPlan.state.competenceProcessFilter='VAS';v=render(ctx.Vue.proxyRefs(s),[]);count=0;walk(v,n=>{if(n.type==='select'&&n.props?.class==='obs-comp-level')count++;});assert.equal(count,1);
+console.log('PASS Vue competency matrix: empty, populated, differentiated statuses, search, process filtering; full template compiles');

@@ -15,7 +15,7 @@ function byGroup(rows,fn){const m=new Map();for(const x of safeArray(rows)){cons
 function sortedGroup(g){return g?g.slice().sort((a,b)=>str(a).localeCompare(str(b))):[];}
 function tombMap(rows){const m=new Map();for(const t of safeArray(rows)){if(!t||!t.key||!Number.isFinite(Date.parse(t.at)))continue;const prev=m.get(t.key);if(!prev||Date.parse(t.at)>Date.parse(prev.at))m.set(t.key,{key:t.key,at:t.at});}return m;}
 function plan(local,remote){
- const conflicts=[];const counts={newAssignments:0,newHistory:0,newStatuses:0,newTeams:0,newTemplates:0,duplicates:0,deletions:0};
+ const conflicts=[];const counts={newAssignments:0,newHistory:0,newStatuses:0,newTeams:0,newTemplates:0,newCompetencies:0,duplicates:0,deletions:0};
  const decisions=[];
  function decision(kind,id,mine,theirs,description){
   const cid=kind+'|'+id;
@@ -58,6 +58,18 @@ function plan(local,remote){
  const shiftTeams=mergeObject('shiftTeams','newTeams');
  const teamTemplates=mergeObject('teamTemplates','newTemplates');
  const teamGroups=mergeGroups('teamGroups',x=>x.id,'newTeams');
+ // Unknown is an explicit reset, not a deletion: an older workbook with no
+ // competence entry must never silently undo a newer confirmed assessment.
+ const compKey=x=>JSON.stringify([String(x.login||'').trim().toUpperCase(),String(x.process||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleUpperCase('pl-PL')]);
+ const CA=mapBy(safeArray(local.competencies),compKey),CB=mapBy(safeArray(remote.competencies),compKey),competencies=[];
+ for(const k of new Set([...CA.keys(),...CB.keys()])){
+  const a=CA.get(k),b=CB.get(k);
+  if(a&&b){
+   if(a.level===b.level){competencies.push(Date.parse(b.updated)>Date.parse(a.updated)?b:a);counts.duplicates++;}
+   else competencies.push({__conflict:decision('competencies',k,a,b,a.login+' · '+a.process),mine:a,theirs:b});
+  }else if(a)competencies.push(a);else{competencies.push(b);counts.newCompetencies++;}
+ }
+
  // A saved STAN snapshot is a single dated snapshot, not historical data.
  let stan=local.stan||null;
  if(remote.stan&&!stan)stan=remote.stan;
@@ -65,10 +77,10 @@ function plan(local,remote){
  const hiddenProcesses=unique([...safeArray(local.hiddenProcesses),...safeArray(remote.hiddenProcesses)]);
  const excludedHistory=unique([...safeArray(local.excludedHistory),...safeArray(remote.excludedHistory)]);
  const confirmations={...(local.confirmations||{})};for(const [k,v] of Object.entries(remote.confirmations||{}))if(!confirmations[k]||Date.parse(v)>Date.parse(confirmations[k]))confirmations[k]=v;
- const draft={records:rows,history,statuses,shiftTeams,teamGroups,teamTemplates,stan,hiddenProcesses,excludedHistory,confirmations,tombstones:[...tombstones.values()]};
+ const draft={records:rows,history,statuses,shiftTeams,teamGroups,teamTemplates,competencies,stan,hiddenProcesses,excludedHistory,confirmations,tombstones:[...tombstones.values()]};
  function apply(choices={}){
   function resolve(x){if(Array.isArray(x))return x.flatMap(y=>{const v=resolve(y);return Array.isArray(v)?v:[v];});if(!x||typeof x!=='object')return x;if(x.__conflict)return resolve(choices[x.__conflict]==='theirs'?x.theirs:x.mine);return x;}
-  const out={...draft};for(const k of ['records','history','statuses','shiftTeams','teamGroups','teamTemplates','stan']){
+  const out={...draft};for(const k of ['records','history','statuses','shiftTeams','teamGroups','teamTemplates','competencies','stan']){
    const v=draft[k];if(Array.isArray(v))out[k]=resolve(v);else if(v&&typeof v==='object'&&!v.__conflict)out[k]=Object.fromEntries(Object.entries(v).map(([a,b])=>[a,resolve(b)]));else out[k]=resolve(v);
   }
   out.records=out.records.filter(Boolean);

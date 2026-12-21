@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pl" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Mr. Robot v3.29.1</title><meta name="author" content="Raman Horki"><meta name="copyright" content="© 2026 Mr. Robot · Made by Raman Horki · LPP">
+<!DOCTYPE html><html lang="pl" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Mr. Robot v3.30.0</title><meta name="author" content="Raman Horki"><meta name="copyright" content="© 2026 Mr. Robot · Made by Raman Horki · LPP">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Mr. Robot — Centrum narzędzi operacyjnych. Wszystko działa lokalnie w Twojej przeglądarce.">
@@ -9,8 +9,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.29.1-render-quality-8"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
-<link rel="stylesheet" href="css/mrbot.css?v=3.29.1-ios-chromakey-1">
+<link rel="stylesheet" href="css/styles.css?v=3.29.1-render-quality-8"><link rel="stylesheet" href="css/obsada-module.css?v=3.30.0-competencies-1">
+<link rel="stylesheet" href="css/mrbot.css?v=3.29.1-render-quality-8">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
 <script>
@@ -752,6 +752,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
    <button :class="{active:obsada.state.tab==='today'}" @click="obsada.state.tab='today'">{{ eMsg('Obsada','Расстановка','Staffing','Розподіл') }}</button>
    <button :class="{active:obsada.state.tab==='planning'}" @click="obsada.state.tab='planning'">{{ eMsg('Planowanie','Планирование','Planning','Планування') }}</button>
    <button :class="{active:obsada.state.tab==='nextday'}" @click="obsada.state.tab='nextday'">{{ eMsg('Plan na jutro','План на завтра','Tomorrow’s plan','План на завтра') }}</button>
+   <button :class="{active:obsada.state.tab==='competencies'}" @click="obsada.state.tab='competencies'">{{ eMsg('Kompetencje','Компетенции','Competencies','Компетенції') }}</button>
    <button :class="{active:obsada.state.tab==='history'}" @click="obsada.state.tab='history'">{{ eMsg('Historia','История','History','Історія') }}</button>
    <button :class="{active:obsada.state.tab==='intelligence'}" @click="obsada.state.tab='intelligence'">{{ eMsg('Analiza','Анализ','Analysis','Аналіз') }}</button>
   </nav>
@@ -796,14 +797,14 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 <div class="obs-merge-review obs-db-exchange-merge">
       <template v-if="obsadaPlan.state.mergePreview">
        <strong>{{ obsadaPlan.state.mergeFileName }}</strong>
-       <div class="obs-merge-stats"><span>{{ eMsg('Nowe godziny','Новые часы','New hours','Нові години') }}: {{ obsadaPlan.state.mergePreview.counts.newAssignments }}</span><span>{{ eMsg('Historia','История','History','Історія') }}: {{ obsadaPlan.state.mergePreview.counts.newHistory }}</span><span>{{ eMsg('Konflikty','Конфликты','Conflicts','Конфлікти') }}: {{ obsadaPlan.state.mergePreview.conflicts.length }}</span></div>
+       <div class="obs-merge-stats"><span>{{ eMsg('Nowe godziny','Новые часы','New hours','Нові години') }}: {{ obsadaPlan.state.mergePreview.counts.newAssignments }}</span><span>{{ eMsg('Historia','История','History','Історія') }}: {{ obsadaPlan.state.mergePreview.counts.newHistory }}</span><span>{{ eMsg("Kompetencje","Компетенции","Competencies","Компетенції") }}: {{ obsadaPlan.state.mergePreview.counts.newCompetencies || 0 }}</span><span>{{ eMsg('Konflikty','Конфликты','Conflicts','Конфлікти') }}: {{ obsadaPlan.state.mergePreview.conflicts.length }}</span></div>
        <p v-if="obsadaPlan.state.mergePreview.conflicts.length" class="obs-quiet">{{ eMsg('Sprawdź konflikty. Domyślnie pozostają Twoje dane.','Проверь конфликты. По умолчанию остаются твои данные.','Review conflicts. Your data is kept by default.','Перевір конфлікти. Типово залишаються ваші дані.') }}</p>
        <div v-if="obsadaPlan.state.mergePreview.conflicts.length" class="obs-plan-tools obs-merge-bulk-actions">
         <button type="button" :disabled="obsadaPlan.state.mergeBusy" @click="obsadaPlan.state.mergePreview.conflicts.forEach(conflict => obsadaPlan.state.mergeChoices[conflict.id] = 'theirs')">{{ eMsg('Wybierz dane kolegi dla wszystkich','Выбрать данные коллеги для всех','Use colleague data for all','Обрати дані колеги для всіх') }}</button>
        </div>
        <div v-if="obsadaPlan.state.mergePreview.conflicts.length" class="obs-merge-conflicts">
         <div v-for="conflict in obsadaPlan.state.mergePreview.conflicts" :key="conflict.id" class="obs-merge-conflict"><span :title="conflict.label">{{ obsadaPlan.mergeKindLabel(conflict.kind) }} · {{ conflict.label }}</span>
-         <mr-obsada-select :lang="uiLanguage" v-model="obsadaPlan.state.mergeChoices[conflict.id]" :aria-label="conflict.label"><option value="mine">{{ eMsg('Moje dane','Мои данные','My data','Мої дані') }}</option><option value="theirs">{{ eMsg('Dane kolegi','Данные коллеги','Colleague data','Дані колеги') }}</option></mr-obsada-select></div>
+         <mr-obsada-select :lang="uiLanguage" v-model="obsadaPlan.state.mergeChoices[conflict.id]" :aria-label="conflict.label"><option value="mine">{{ eMsg('Moje dane','Мои данные','My data','Мої дані') }}{{ conflict.kind==='competencies'?' · '+obsadaPlan.mergeCompetenceLevel(conflict,'mine'):'' }}</option><option value="theirs">{{ eMsg('Dane kolegi','Данные коллеги','Colleague data','Дані колеги') }}{{ conflict.kind==='competencies'?' · '+obsadaPlan.mergeCompetenceLevel(conflict,'theirs'):'' }}</option></mr-obsada-select></div>
        </div>
        <div v-if="obsadaPlan.state.mergeFolderAccess!=='granted'" class="obs-warning" role="alert">
         <strong>{{ eMsg('Brak dostępu do folderu bazy','Нет доступа к папке базы','Database folder access required','Немає доступу до папки бази') }}</strong>
@@ -1147,6 +1148,51 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
     <article v-if="obsadaPlan.tomorrowPlan.absentPeople.length" class="obs-tomorrow-team obs-tomorrow-absent"><header><div><strong>{{ eMsg('Nieobecni','Отсутствуют','Absent','Відсутні') }}</strong><small>WOLNY / URLOP</small></div></header><div class="obs-tomorrow-table"><div v-for="person in obsadaPlan.tomorrowPlan.absentPeople" :key="person.login" class="obs-tomorrow-worker"><b>{{ person.login }}</b><div class="obs-tomorrow-process">{{ person.status }}</div></div></div></article>
    </div>
    <p class="obs-quiet obs-tomorrow-note">{{ eMsg('Podgląd planu. Godziny są planowane, niepotwierdzone. Drukowanie otwiera osobny arkusz A4.','Предпросмотр плана. Часы запланированы, но не подтверждены. Печать откроет отдельный лист A4.','Plan preview, not confirmed worked hours. Printing opens a separate A4 sheet.','Перегляд плану, а не підтверджених годин. Друк відкриває аркуш A4.') }}</p>
+  </template>
+ </section>
+ <section v-else-if="obsada.state.tab==='competencies'" class="obs-surface obs-competencies float-up">
+  <div class="obs-headline obs-comp-head">
+   <div><h2 class="obs-section-title">{{ eMsg('Matryca kompetencji','Матрица компетенций','Competency matrix','Матриця компетенцій') }}</h2><p class="obs-quiet">{{ eMsg('Potwierdzaj umiejętności niezależnie od historii godzin.','Подтверждай компетенции независимо от истории часов.','Assess skills independently of recorded work hours.','Підтверджуй компетенції незалежно від історії годин.') }}</p></div>
+   <button type="button" class="obs-back obs-comp-export" :disabled="!obsadaPlan.competencePeople.length || !obsadaPlan.competenceVisibleProcesses.length" @click="obsadaPlan.exportCompetences()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" stroke-linecap="round" stroke-linejoin="round"/></svg> Excel</button>
+  </div>
+  <div class="obs-comp-controls">
+   <label class="obs-comp-search"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4" stroke-linecap="round"/></svg><input v-model="obsadaPlan.state.competenceSearch" @input="obsadaPlan.state.competencePage=1" type="search" :aria-label="eMsg('Szukaj pracownika','Поиск сотрудника','Find employee','Пошук працівника')" :placeholder="eMsg('Login lub nazwisko','Логин или фамилия','Login or name','Логін або прізвище')"></label>
+   <select v-model="obsadaPlan.state.competenceScope" @change="obsadaPlan.state.competencePage=1" :aria-label="eMsg('Zakres pracowników','Список сотрудников','Employee scope','Список працівників')"><option value="all">{{ eMsg('Wszyscy pracownicy','Все сотрудники','All employees','Усі працівники') }}</option><option value="team" :disabled="!obsadaPlan.team.length">{{ eMsg('Wybrany zespół','Выбранная команда','Selected team','Вибрана команда') }}</option></select>
+   <select v-model="obsadaPlan.state.competenceProcessFilter" :aria-label="eMsg('Filtr procesu','Фильтр процесса','Process filter','Фільтр процесу')"><option value="">{{ eMsg('Wszystkie procesy','Все процессы','All processes','Усі процеси') }}</option><option v-for="process in obsadaPlan.competenceProcesses" :key="process" :value="process">{{ process }}</option></select>
+   <span class="obs-comp-count">{{ obsadaPlan.competencePeople.length }} {{ eMsg('prac.','сотр.','employees','прац.') }}</span>
+  </div>
+  <div class="obs-comp-legend" aria-label="Legend">
+   <span class="obs-comp-chip" data-level="unknown"><i>—</i>{{ eMsg('Brak oceny','Не оценён','Not assessed','Не оцінено') }}</span>
+   <span class="obs-comp-chip" data-level="untrained"><i>○</i>{{ eMsg('Nieprzeszkolony','Не обучен','Untrained','Не навчений') }}</span>
+   <span class="obs-comp-chip" data-level="training"><i>◐</i>{{ eMsg('W trakcie szkolenia','Обучается','In training','Навчається') }}</span>
+   <span class="obs-comp-chip" data-level="independent"><i>✓</i>{{ eMsg('Samodzielny','Самостоятельный','Independent','Самостійний') }}</span>
+   <span class="obs-comp-chip" data-level="advanced"><i>★</i>{{ eMsg('Zaawansowany','Опытный','Advanced','Досвідчений') }}</span>
+  </div>
+  <div v-if="!obsadaPlan.competencePeople.length || !obsadaPlan.competenceVisibleProcesses.length" class="obs-comp-empty">
+   <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M10 9v11m5-6 2 2 3-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <strong>{{ !obsadaPlan.competencePeople.length?eMsg('Brak pracowników w tym widoku','Нет сотрудников в выбранном списке','No employees in this view','Немає працівників у списку'):eMsg('Brak procesów roboczych','Нет рабочих процессов','No work processes','Немає робочих процесів') }}</strong>
+   <p>{{ eMsg('Wczytaj grafik lub historię, albo dodaj proces w Planowaniu.','Загрузи график или историю, либо добавь процесс в Планировании.','Load a roster or history, or add a process in Planning.','Завантаж графік або історію, чи додай процес у Плануванні.') }}</p>
+  </div>
+  <template v-else>
+   <div class="obs-comp-table-wrap" tabindex="0">
+    <table class="obs-comp-table">
+     <thead><tr><th scope="col" class="obs-comp-person-col">{{ eMsg('Pracownik','Сотрудник','Employee','Працівник') }}</th><th v-for="item in obsadaPlan.competenceCoverage" :key="item.process" scope="col"><div>{{ item.process }}</div><small :title="eMsg('Samodzielni i zaawansowani / wszyscy, w wybranym widoku','Самостоятельные и опытные / все в выбранном списке','Independent and advanced / everyone in this view','Самостійні й досвідчені / усі у списку')">{{ item.qualified }}/{{ item.total }} <span>{{ eMsg('gotowi','готовы','ready','готові') }}</span></small><div class="obs-comp-meter"><div :style="{width:(item.total?100*item.qualified/item.total:0)+'%'}"></div></div></th></tr></thead>
+     <tbody><tr v-for="person in obsadaPlan.competencePagePeople" :key="person.login">
+      <th scope="row" class="obs-comp-person-col"><strong>{{ person.login }}</strong><small v-if="person.name">{{ person.name }}</small><small v-if="person.brand" class="obs-comp-brand">{{ person.brand }}</small></th>
+      <td v-for="process in obsadaPlan.competenceVisibleProcesses" :key="process"><select class="obs-comp-level" :data-level="obsadaPlan.competenceLevel(person.login,process)" :value="obsadaPlan.competenceLevel(person.login,process)" :disabled="!obsadaPlan.state.active || obsadaPlan.state.competenceSaving || obsadaPlan.state.mergeBusy || obsadaPlan.state.backupsBusy || !!obsadaPlan.state.mergePreview" :aria-label="person.login+' · '+process" @change="obsadaPlan.changeCompetence($event,person.login,process)">
+       <option value="unknown">— {{ eMsg('Brak oceny','Не оценён','Not assessed','Не оцінено') }}</option><option value="untrained">○ {{ eMsg('Nieprzeszkolony','Не обучен','Untrained','Не навчений') }}</option><option value="training">◐ {{ eMsg('W trakcie szkolenia','Обучается','In training','Навчається') }}</option><option value="independent">✓ {{ eMsg('Samodzielny','Самостоятельный','Independent','Самостійний') }}</option><option value="advanced">★ {{ eMsg('Zaawansowany','Опытный','Advanced','Досвідчений') }}</option></select></td>
+     </tr></tbody>
+    </table>
+   </div>
+   <div class="obs-comp-foot">
+    <div role="status" class="obs-comp-save">
+     <span v-if="obsadaPlan.state.competenceSaving">{{ eMsg('Zapisywanie…','Сохранение…','Saving…','Збереження…') }}</span>
+     <span v-else-if="obsadaPlan.state.status==='BROWSER_SAVE_FAILED'" class="obs-comp-error">{{ eMsg('Nie zapisano w przeglądarce','Не сохранено в браузере','Browser save failed','Не збережено в браузері') }}</span>
+     <span v-else-if="obsadaPlan.state.status==='XLSX_SYNCED'">✓ {{ eMsg('Baza Excel zsynchronizowana','Excel-база синхронизирована','Excel database synchronized','База Excel синхронізована') }}</span>
+     <span v-else>{{ eMsg('Lokalna baza · stan zapisu w Zarządzaj','Локальная база · статус записи в Управлении','Local database · sync status in Manage','Локальна база · стан запису в Керуванні') }}</span>
+    </div>
+    <div class="obs-comp-pagination"><button type="button" class="obs-back" :disabled="obsadaPlan.competencePage<=1" @click="obsadaPlan.state.competencePage=obsadaPlan.competencePage-1" :aria-label="eMsg('Poprzednia strona','Предыдущая страница','Previous page','Попередня сторінка')">‹</button><span>{{ obsadaPlan.competencePage }} / {{ obsadaPlan.competencePages }}</span><button type="button" class="obs-back" :disabled="obsadaPlan.competencePage>=obsadaPlan.competencePages" @click="obsadaPlan.state.competencePage=obsadaPlan.competencePage+1" :aria-label="eMsg('Następna strona','Следующая страница','Next page','Наступна сторінка')">›</button></div>
+   </div>
   </template>
  </section>
  <section v-else class="obs-surface">
@@ -2932,7 +2978,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
    <div class="settings-heading">
     <span class="settings-cog" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m9.5 3-.7 2.4-2 .9-2.2-.7-2.4 4.2 1.6 1.7v2.3L2.2 16l2.4 4.2 2.2-.7 2 .9.7 2.4h4.8l.7-2.4 2-.9 2.2.7 2.4-4.2-1.6-1.7V12l1.6-1.7-2.4-4.2-2.2.7-2-.9L14.3 3z" transform="translate(0 -1) scale(.98)"/><circle cx="12" cy="12" r="3.3"/></svg></span>
     <div><h1>{{ tr('Ustawienia') }}</h1><p>{{ tr('Dostosuj aplikację do swojej pracy') }}</p></div>
-    <span class="settings-version" aria-label="Mr. Robot 3.29.1">v3.29.1</span>
+    <span class="settings-version" aria-label="Mr. Robot 3.30.0">v3.30.0</span>
    </div>
   </header>
   <nav class="settings-nav" :aria-label="tr('Ustawienia')">
@@ -3121,7 +3167,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
      <button type="button" class="settings-tool-action" :aria-expanded="obsadaPlan.state.dataCenterOpen" aria-controls="mr-data-center" @click="obsadaPlan.state.dataCenterOpen=!obsadaPlan.state.dataCenterOpen; obsadaPlan.state.dataCenterOpen && obsadaPlan.state.dataCenterTab==='backups' && obsadaPlan.backupsRefresh()">{{ obsadaPlan.state.dataCenterOpen?eMsg('Zamknij centrum danych','Закрыть центр данных','Close data center','Закрити центр даних'):eMsg('Otwórz centrum danych','Открыть центр данных','Open data center','Відкрити центр даних') }} <span aria-hidden="true">→</span></button>
     </article>
     <article class="settings-tool-card glass-strong">
-     <div class="settings-tool-top"><span class="settings-tool-icon updates" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="settings-tool-meta">v3.29.1</span></div>
+     <div class="settings-tool-top"><span class="settings-tool-icon updates" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="settings-tool-meta">v3.30.0</span></div>
      <h3>{{ tr('Co nowego') }}</h3>
      <p>{{ tr('Historia wersji, poprawki i najważniejsze zmiany w aplikacji.') }}</p>
      <button type="button" class="settings-tool-action" @click="goFromSettings('changelog')">{{ tr('Zobacz historię zmian') }} <span aria-hidden="true">→</span></button>
@@ -3188,6 +3234,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
        <span>{{ eMsg('Pracownicy','Сотрудники','Employees','Працівники') }}</span><b>{{ obsadaPlan.state.backupPreview.currentPeople }}</b><b>{{ obsadaPlan.state.backupPreview.people }}</b>
        <span>{{ eMsg('Zespoły','Команды','Teams','Команди') }}</span><b>{{ obsadaPlan.state.backupPreview.currentTeams }}</b><b>{{ obsadaPlan.state.backupPreview.teams }}</b>
        <span>{{ eMsg('Historia','История','History','Історія') }}</span><b>{{ obsadaPlan.state.backupPreview.currentHistory }}</b><b>{{ obsadaPlan.state.backupPreview.history }}</b>
+       <span>{{ eMsg("Kompetencje","Компетенции","Competencies","Компетенції") }}</span><b>{{ obsadaPlan.state.backupPreview.currentCompetencies }}</b><b>{{ obsadaPlan.state.backupPreview.competencies }}</b>
       </div>
       <p class="mr-data-muted">{{ eMsg('Przywrócenie zastępuje bazę. Przed zmianą zostanie utworzona dodatkowa kopia aktualnego stanu.','Восстановление заменит базу. Перед заменой будет создана дополнительная копия текущего состояния.','Restore replaces the database. Another backup of the current state will be created first.','Відновлення замінить базу. Перед зміною буде створена додаткова копія поточного стану.') }}</p>
       <div class="mr-data-preview-actions"><button class="mr-data-quiet-btn" type="button" @click="obsadaPlan.state.backupPreview=null">{{ eMsg('Anuluj','Отмена','Cancel','Скасувати') }}</button><button class="mr-data-primary" type="button" :disabled="obsadaPlan.state.backupsBusy" @click="obsadaPlan.backupsRestore()">{{ eMsg('Przywróć bazę','Восстановить базу','Restore database','Відновити базу') }}</button></div>
@@ -3776,7 +3823,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=3.29.1-today-9"></script>
+<script src="js/changelog.js?v=3.30.0-competencies-1"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>
@@ -3791,18 +3838,18 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 <script src="js/stock-intelligence.js"></script>
 <script src="js/obsada.js?v=3.24.0-obsada-roster-20261113"></script>
 <script src="js/obsada-module.js?v=3.24.0-obsada-contract-repair-20261113"></script>
-<script src="js/obsada-merge.js?v=3.26.0-obsada-file-exchange-1"></script>
-<script src="js/obsada-planner.js?v=3.29.1-obsada-sync-6"></script>
+<script src="js/obsada-merge.js?v=3.30.0-competencies-1"></script>
+<script src="js/obsada-planner.js?v=3.30.0-competencies-1"></script>
 <script src="js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1"></script>
 <script src="js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>
 <script src="js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/app.js?v=3.29.1-rs-bases-5"></script>
 <script src="js/pwa-register.js?v=3.27.0-update-card-20261215-1"></script>
-<script src="js/mrbot-knowledge.js?v=3.29.1-kpi"></script>
+<script src="js/mrbot-knowledge.js?v=3.30.0-competencies-1"></script>
 <script src="js/mrbot-dialogue-data.js"></script>
 <script src="js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3"></script>
-<script src="js/mrbot.js?v=3.29.1-ios-chromakey-1"></script>
+<script src="js/mrbot.js?v=3.29.1-kpi"></script>
 <script>
 /* Keep menu visibility local to DOM. The native popover is rendered in the
    browser top layer without moving Vue-owned nodes or updating planning state. */
