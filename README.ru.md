@@ -147,7 +147,7 @@ Bridge — **необязательное расширение Edge / Chrome**, 
 ```mermaid
 flowchart LR
     A[OpenReports WMS] -->|Разрешённые отчёты| B[Mr. Robot Bridge]
-    O[Obsada · локальная база XLSX] --> E
+    O[Obsada · локальная база XLSX] --> E[Obsada · планирование и учёт персонала]
     M[Ручной XLSX / CSV] --> C[Mr. Robot · локальная обработка]
     B -->|Локальный импорт| C
     C --> D[KPI и Intelligence]

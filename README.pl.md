@@ -147,7 +147,7 @@ Bridge to **opcjonalne rozszerzenie Edge / Chrome**, aktualnie w wersji **0.3.29
 ```mermaid
 flowchart LR
     A[OpenReports WMS] -->|Uprawnione raporty| B[Mr. Robot Bridge]
-    O[Obsada · lokalna baza XLSX] --> E
+    O[Obsada · lokalna baza XLSX] --> E[Obsada · planowanie i obsada]
     M[Ręcznie XLSX / CSV] --> C[Mr. Robot · przetwarzanie lokalne]
     B -->|Lokalny import| C
     C --> D[KPI i Intelligence]

@@ -147,7 +147,7 @@ Bridge is an **optional Edge / Chrome extension**, currently **v0.3.29** in this
 ```mermaid
 flowchart LR
     A[OpenReports WMS] -->|Authorized reports| B[Mr. Robot Bridge]
-    O[Obsada local XLSX database] --> E
+    O[Obsada local XLSX database] --> E[Obsada · planning and staffing]
     M[Manual XLSX / CSV] --> C[Mr. Robot · in-browser processing]
     B -->|Local import| C
     C --> D[KPI and Intelligence]
