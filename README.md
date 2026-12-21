@@ -1,217 +1,175 @@
-<div align="center">
-  <img src="./icons/icon-192.png" width="100" alt="Mr. Robot application icon" />
+<p align="center">
+  <img src="./docs/media/mr-robot-cover.png" alt="Mr. Robot — Warehouse Operations Workspace; conceptual artwork of a modern logistics warehouse" width="1100" />
+</p>
 
-  # Mr. Robot
-  ### Warehouse Operations Workspace
+<h1 align="center">Warehouse operations. One workspace.</h1>
+<p align="center">Mr. Robot turns permitted Excel and WMS exports into productivity analysis, hourly staffing plans, inventory checks and operational reports. It runs locally in the browser as an installable progressive web app.</p>
 
-  **Better decisions from the data you already have.**  
-  An installable, local-first application for warehouse analytics, staffing, inventory workflows and reporting.
+<p align="center"><a href="https://horkiroman4408-cyber.github.io/Mr.-Robot-App/"><b>Launch Mr. Robot</b></a> · <a href="#mr-start">Quick start</a> · <a href="#mr-workspace">Explore modules</a> · <a href="#mr-architecture">Architecture</a> · <a href="#mr-documentation">Documentation</a></p>
+<p align="center"><b>English</b> · <a href="./README.pl.md">Polski</a> · <a href="./README.ru.md">Русский</a></p>
 
-  [**Launch application**](https://horkiroman4408-cyber.github.io/Mr.-Robot-App/) · [Explore modules](#the-workspace) · [Install](#installation)
+<p align="center">
+  <img alt="Version 3.29.1" src="https://img.shields.io/badge/Version-3.29.1-365F89?style=flat-square">
+  <img alt="Installable PWA" src="https://img.shields.io/badge/PWA-installable-526981?style=flat-square">
+  <img alt="Local-first" src="https://img.shields.io/badge/Data-local--first-287C70?style=flat-square">
+  <img alt="Four interface languages" src="https://img.shields.io/badge/PL%20%2F%20RU%20%2F%20EN%20%2F%20UK-interface-526981?style=flat-square">
+</p>
 
-  **English** · [Polski](./README.pl.md) · [Русский](./README.ru.md)
-
-  ![Version](https://img.shields.io/badge/Version-3.29.1-486d99?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-Installable-64748b?style=flat-square) ![Offline](https://img.shields.io/badge/Offline-Ready-398463?style=flat-square) ![Bridge](https://img.shields.io/badge/Bridge-0.3.29-716199?style=flat-square)  
-  ![Privacy](https://img.shields.io/badge/Privacy-Local%20Processing-397f84?style=flat-square) ![Updates](https://img.shields.io/badge/Updates-Automatic-537b62?style=flat-square) ![Excel](https://img.shields.io/badge/Excel-XLSX%20%2F%20CSV-44765d?style=flat-square) ![Languages](https://img.shields.io/badge/Languages-PL%20RU%20EN%20UK-64748b?style=flat-square)
-</div>
+<p align="center"><sub>Conceptual cover artwork · not an image of a real facility or a software screenshot.</sub></p>
 
 ---
 
-> [!NOTE]
-> **v3.29.1 · 21.12.2026:** KPI: refined interface, readable dates in dark themes and neutral target-based statistics.
+<a name="mr-start"></a>
 
-> **Built for real warehouse workflows.** Mr. Robot does not require a central application account. Excel processing runs in the browser. The OpenReports integration is optional and works only with the access and permissions you already have.
+## Quick start
 
-## A workspace, not another spreadsheet
+1. **Open** the [application](https://horkiroman4408-cyber.github.io/Mr.-Robot-App/) in your browser. No Mr. Robot account or separate installation is required.
+2. **Choose** a module and import a permitted XLSX/CSV report or, for supported WMS reports, use the optional Bridge. Prepare or open the local planning database in Obsada.
+3. **Work** with the results: adjust filters and norms, inspect details, plan assignments, then export or print where supported.
 
-Warehouse work rarely lives in one report. Performance comes from KPI workbooks, staffing from shift plans, stock details from WMS exports, and operational decisions from comparing them. Mr. Robot brings these tasks into one interface without forcing them into a single source of truth.
+> [!TIP]
+> You can explore the application without connecting to a WMS. Use anonymized or synthetic files when demonstrating it.
 
-| **Analyze** | **Plan** | **Verify** | **Automate** |
-|:---|:---|:---|:---|
-| KPI, norms, employee results | Hourly assignments, teams, shift history | Totes, locations, stock events, audits | Repeatable reports, local exports, optional Bridge |
+## Built for the warehouse workday
 
-**A typical workflow:** open a module → import a permitted workbook or refresh a supported report → filter the results → inspect employee/process details → export or print the outcome. Saved local files and preferences help avoid repeating the same setup every day.
+Operational information rarely arrives in a single place: KPI workbooks, shift schedules and WMS exports serve different purposes. Mr. Robot keeps the calculation rules of each process intact while bringing these workflows into a consistent interface.
 
-### The essentials
+| Situation | Workflow in Mr. Robot | Useful output |
+|:---|:---|:---|
+| A shift has just finished | Open KPI → select the process and reporting scope → review norms and results | Productivity overview, individual records, supported Excel/print reports |
+| People need to be assigned | Open Obsada → select the date and teams → plan hourly assignments | Current staffing, next-day plan and historical analysis |
+| An item or location needs checking | Open RS or MP → match inventory records, shelf information and audit or stock events | Filtered candidates, exceptions, copy-ready or exportable results |
+| A routine report is needed again | Import a workbook manually or request a supported report through Bridge | Repeatable local analysis without rebuilding the same formulas |
 
-- **Five functional areas:** KPI, Obsada, RS, MP and Inne, plus shared employee information and Mr. Bot intelligence features.
-- **Local-first:** workbook calculations and local planning data stay in your browser unless you explicitly export or connect a permitted integration.
-- **PWA:** install on desktop or phone; cached tools and saved local data can work without a network connection.
-- **Four interface languages:** Polish, Russian, English and Ukrainian, with multiple visual themes.
-- **Operationally useful output:** XLSX/CSV exports, copy-ready tables, A4 printing and PDF printing where supported.
+The goal is not to replace the WMS or HR system, but to make the data that is already available easier to use during everyday operations.
+
+<a name="mr-workspace"></a>
 
 ## The workspace
 
-### 01 / KPI · Performance & people
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>KPI · Performance</h3>
+      <p>Process-specific norms and productivity, searchable employees, neutral statistics and explainable calculations.</p>
+      <p><b>Audyt · Scalanie · Rozkładanie · NADWE · VAS · Dec Oversell</b></p>
+      <a href="./docs/WORKFLOWS.md#mr-kpi">Explore KPI →</a>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Obsada · Workforce planning</h3>
+      <p>Hourly assignments, overlapping teams, current staffing, tomorrow’s plan, local history and controlled database exchange.</p>
+      <p><b>Planowanie · Rozstawienie · Historia · Intelligence</b></p>
+      <a href="./docs/WORKFLOWS.md#mr-obsada">Explore Obsada →</a>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>RS · Totes &amp; audits</h3>
+      <p>Find matching totes by SKU/EAN, analyze RET audits and identify small-quantity totes for merging with adjustable rules.</p>
+      <p><b>Tote Finder · Audyt Geek · Scalanie Geek</b></p>
+      <a href="./docs/WORKFLOWS.md#mr-rs">Explore RS →</a>
+    </td>
+    <td valign="top">
+      <h3>MP · Location operations</h3>
+      <p>Analyze locations, time-based events, shelf closures, audits, consolidation and operational exports.</p>
+      <p><b>FORMATKA_59 · GODZINY_MDT · STOCK · Konsolidacja</b></p>
+      <a href="./docs/WORKFLOWS.md#mr-mp">Explore MP →</a>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>Inne · Everyday tools</h3>
+      <p>Investigate downtime, prepare LTT CSV files and generate printable Code 128 barcodes locally.</p>
+      <p><b>Analiza przestojów · ARTLTT · Kreseczki</b></p>
+      <a href="./docs/WORKFLOWS.md#mr-tools">Explore tools →</a>
+    </td>
+    <td valign="top">
+      <h3>Mr. Bot · Intelligence</h3>
+      <p>Contextual guides, explanations of supported calculations and an animated in-app companion.</p>
+      <p><b>Offline knowledge · PL / RU / EN / UK</b></p>
+      <a href="./docs/WORKFLOWS.md#mr-bot">Explore Mr. Bot →</a>
+    </td>
+  </tr>
+</table>
 
-Analyze employee productivity without manually rebuilding Excel formulas for each report. Process-specific views retain their own calculation rules and norm thresholds.
+### A few details that matter
 
-| Tool | What it provides |
+- **KPI:** NADWE and VAS share their source report but retain independent filters and norms. Dec Oversell uses only DecScal records, including time on rows with no item quantity.
+- **Obsada:** multiple teams can share shift hours, including shifts that cross midnight. Local XLSX exchange previews conflicts rather than silently overwriting records.
+- **Intelligence:** supported figures link to context and calculation rules. Mr. Bot uses predefined offline knowledge, not a cloud AI service.
+
+---
+
+<a name="mr-architecture"></a>
+
+## Architecture
+
+A local-first application with optional report acquisition. Manual import works independently of Bridge.
+
+<p align="center">
+  <img src="./docs/media/architecture-en.png" width="740" alt="Architecture: authorized reports, local processing, Obsada and supported exports" />
+</p>
+
+[Editable architecture diagram (Mermaid)](./docs/WORKFLOWS.md#mr-architecture-reference)
+
+| Layer | Implementation |
 |:---|:---|
-| **Audyt** | KPI and INFO analysis of audit activity |
-| **Scalanie / Pick** | Process results, norms and employee comparisons |
-| **Rozkładanie** | Storage performance and process-specific classifications |
-| **NADWE / VAS** | Quantity, time in hours and items per hour, presented separately for both processes |
-| **Dec Oversell** | DecScal only: total items, hours and items/hour |
-| **Statistics** | Target attainment, average and median, item/time totals, neutral target groups |
-| **Pracownicy** | Employee directory, training registry, profile and schedule information from imported files |
+| User interface | Vue 3, HTML, CSS and JavaScript |
+| Data processing | SheetJS for workbooks; Web Workers for supported report parsing |
+| Local persistence | IndexedDB, local preferences and the configured Obsada XLSX folder |
+| Distribution | GitHub Pages, Web App Manifest and Service Worker |
+| Integration | Separate, optional OpenReports Bridge browser extension |
 
-Depending on the view, you can filter groups, shifts and dates, adjust saved norms, open linked employee profiles and export or print reports. **Mr. Bot / Intelligence** explains supported figures and rules inside the application.
+[Developer guide (RU)](./DEVELOPMENT.md) · [Processing workers](./js/workers/) · [Bridge source](./extension/openreports-bridge/) · [Regression tests](./tests/)
 
-### 02 / Obsada · Workforce planning
+The diagram shows possible local data paths, not live automatic synchronization. Supported exports depend on the module.
 
-**Obsada is a complete operational workflow, not just a staffing table.** It uses a locally maintained planning database, with controlled XLSX exchange between colleagues. The unused SharePoint / STAN connection is no longer part of the active workflow.
+## Optional integrations
 
-| Workspace | Purpose |
-|:---|:---|
-| **Rozstawienie** | View assignments for a selected date and hour, including overlapping teams |
-| **Planowanie** | Assign people to processes hour by hour; manage teams, shifts, late arrivals and early departures |
-| **Plan na jutro** | Prepare a next-day roster with team and absence sections; export to Excel or print |
-| **Historia** | Review local and imported records and inspect discrepancies |
-| **Intelligence** | Compare working hours and days across employees, teams and selected processes |
+**OpenReports Bridge v0.3.29** (Edge / Chrome) obtains supported authorized reports for local Excel analysis. It does not grant access to WMS, store login passwords or replace process calculations.
 
-**Planning in practice**
+**Folder MrRobot** is configured separately for local Obsada backup and database exchange. This is not an active SharePoint synchronization.
 
-- Shifts can overlap and cross midnight; employees may move between processes during the same shift.
-- Saved teams and functional roles are managed separately from individual hourly assignments.
-- Several independent teams may use **the same shift hours**. Each team retains a separate name and member list; existing hourly assignments continue to be associated with employees and their time slots.
-- Past hours can be corrected in the local plan. Completed hours are taken into account by the history logic.
-- Tomorrow's plan respects selected employees and processes, with separate sections for each chosen team and for `WOLNY` / `URLOP` when included.
+[Download Bridge v0.3.29](./downloads/OpenReports-Bridge-v0.3.29.zip) · [Setup & permissions](./docs/WORKFLOWS.md#mr-bridge)
 
-**Intelligence in practice**
-
-Choose a **week, month or custom date range**, then select employees or saved teams. Filter by **one or several processes**: cards show only those processes, add their hours and count a day worked on two selected processes only once. **Ostatnia / Poprzednia** instead show the last two completed workdays across *all* processes, independently of the analysis filter. Absence-day indicators remain separate.
-
-**Exchange local databases safely**
-
-The **Przekaż koledze / Odbierz od kolegi** workflow exchanges XLSX files between colleagues. A preview identifies new entries and conflicts. Keep your local record, choose your colleague's record per conflict, or apply **Dane kolegi dla wszystkich** and then adjust individual choices. Before a merge, the app attempts to preserve a local backup and the received file in `Backup` and `Import`. This requires access to the configured folder; if access is lost, reconnect it before merging. Review any discrepancies between imported history and local assignments.
-
-> [!IMPORTANT]
-> The local database and exported XLSX files are separate copies. Back up your work before major merges, and update the app on both colleagues’ devices before exchanging files containing multiple teams per shift.
-
-### 03 / RS · Totes, SKU and audits
-
-Turn large MP/RS datasets into actionable stock locations and audit results.
-
-- **Tote Finder:** match MP/RS records by supported SKU/EAN and shelf information to locate matching totes and quantities.
-- **AUDYT GEEK / RET:** analyze stocktake records, exceptions and grouped audit results.
-- **Scalanie Geek:** group SKU records and identify totes with small quantities using adjustable thresholds.
-- **Operational outputs:** filters, selectable results, clipboard-ready tables and supported XLSX exports.
-
-### 04 / MP · Location operations
-
-Work with the location data behind audits, closures and inventory checks.
-
-| Tool | Focus |
-|:---|:---|
-| **AL_AUDYT** | Audit results and INFO classification |
-| **FORMATKA_59** | Dedicated quality-check workflow |
-| **GODZINY_MDT** | Time-based MDT and location analysis |
-| **STOCK** | Shelf closures by selected hours, operators and repeated events |
-| **Scalanie** | Location selection and result exports |
-| **Konsolidacja** | Identification of candidate locations for consolidation |
-
-Location filters cover relevant `MP1 / MP2 / MP3` cases where supported. Some tools deliberately use different rules: **FORMATKA_59**, for example, has its own MP2-specific treatment. The application does not apply one blanket rule to every report.
-
-### 05 / Inne · Everyday utilities
-
-| Tool | Purpose |
-|:---|:---|
-| **Analiza przestojów** | Investigate qualifying downtime intervals and related employee records |
-| **ARTLTT** | Produce operational LTT CSV files from product names |
-| **Kreseczki** | Generate and print Code 128 barcodes locally |
-
-## Mr. Bot · The in-app assistant
-
-Mr. Bot is Mr. Robot's **built-in, animated assistant**, not a separate web service. It offers contextual guidance around supported app functions, warehouse terminology and report interpretation, with an offline dialogue and documentation library available in **PL, RU, EN and UK**.
-
-| Part | What it does |
-|:---|:---|
-| **Ask Mr. Bot** | Answer supported questions about navigating modules, importing reports, filters and common workflows |
-| **Knowledge & guides** | Explain documented calculations, processes and where to find tools in the app |
-| **Animated companion** | React to actions such as loading, processing, completing, copying and errors with visual states |
-| **Intelligence features** | Provide contextual explanations alongside supported KPI, RS, MP and STOCK views; Obsada Intelligence separately summarizes recorded staff history |
-
-> [!NOTE]
-> Mr. Bot's offline answers use predefined knowledge and dialogue rules. It is **not a cloud AI chatbot**, does not independently browse corporate systems, and should not be treated as a source of new report figures without loaded data.
-
-## Integrations · Mr. Robot Bridge
-
-Bridge is an **optional Edge / Chrome extension**, currently **v0.3.29** in this repository. OpenReports obtains authorized WMS reports for local Excel analysis; the local Obsada folder is configured separately in Mr. Robot settings.
-
-| Connection | What happens | What it does **not** do |
-|:---|:---|:---|
-| **OpenReports** | Requests supported WMS reports and downloads XLSX files for local processing | Bypass WMS access, store a login password or replace module calculations |
-| **Folder MrRobot** | Local folder for Obsada database backups and exchange | It is not a SharePoint connection or an OpenReports access grant |
-
-```mermaid
-flowchart LR
-    A[OpenReports WMS] -->|Authorized reports| B[Mr. Robot Bridge]
-    O[Obsada local XLSX database] --> E[Obsada · planning and staffing]
-    M[Manual XLSX / CSV] --> C[Mr. Robot · in-browser processing]
-    B -->|Local import| C
-    C --> D[KPI and Intelligence]
-    C --> F[RS and MP analysis]
-    D --> X[Supported exports and printing]
-    E --> X
-    F --> X
-    C <--> L[(Local browser storage)]
-```
-
-**How to read the diagram:** It describes possible data paths, not an automatic live synchronization. Exports depend on the module.
-
-**Set up the extension**
-
-1. Download the [Bridge v0.3.29 archive](./downloads/OpenReports-Bridge-v0.3.29.zip) and extract it.
-2. Open `edge://extensions` or `chrome://extensions`, enable **Developer mode** and choose **Load unpacked**. Select the extracted extension folder containing `manifest.json`.
-3. In Mr. Robot, open **Ustawienia → Bridge** and configure access and download folders.
-4. Select **Folder MrRobot** separately in the Bridge settings if you want to save or exchange the local Obsada database.
-
-**Source:** [extension/openreports-bridge/](./extension/openreports-bridge/) · **Version:** `0.3.29` · **Note:** unpacked extensions are updated manually; organizational browser policies may restrict installation.
+---
 
 ## Installation
 
-**[Open the live application](https://horkiroman4408-cyber.github.io/Mr.-Robot-App/)**, or install it as a PWA:
+The browser version can be used directly, or installed as a PWA.
 
-| Platform | Installation |
+| Platform | Install |
 |:---|:---|
-| **Windows / macOS** | Edge / Chrome → browser's **Install app** action |
-| **Android** | Chrome menu → **Install app** (where available) |
-| **iPhone** | Safari → **Share** → **Add to Home Screen** |
+| Windows / macOS | Edge or Chrome → Install app |
+| Android | Chrome menu → Install app (where available) |
+| iPhone / iPad | Safari → Share → Add to Home Screen |
 
-The first visit requires an internet connection to cache the app. Previously cached local features may then run offline. **Fresh WMS reports and application updates still need network access.** Browser storage is not a substitute for a backed-up XLSX file.
+The first visit requires a network connection. Previously cached tools and saved local data can work offline; fresh WMS reports and updates require connectivity. The interface supports Polish, Russian, English and Ukrainian, plus four visual themes.
 
-## Architecture · Local-first by design
+## Data and privacy
 
-The application combines **Vue 3**, browser-based XLSX processing with **SheetJS**, module-specific **Web Workers**, persistent **IndexedDB** data and an installable **Service Worker** shell. Bridge remains separate from the local calculations.
+- Workbook analysis runs in the browser; exported files and permitted connections are explicit user actions.
+- Local reports, preferences and planning records may persist in browser storage. Keep backups before clearing storage or exchanging planning databases.
+- Access to WMS and local folders remains subject to existing permissions.
+- Use anonymized examples in public issues. Never publish real staff records or confidential warehouse workbooks.
+- Mr. Robot is a workflow aid, not the authoritative WMS, HR or payroll system.
 
-```text
-Mr.-Robot-App/
-├── index.html                         Vue application shell
-├── css/                               App and module styles
-├── js/
-│   ├── app.js                         Main application state
-│   ├── obsada-planner.js              Staff plans, local base, XLSX export
-│   ├── obsada-team-intelligence.js    Hour and workday summaries
-│   ├── obsada-merge.js                Database merge rules
-│   ├── obsada-unified-history.js      Reconciled history
-│   ├── changelog.js                   In-app "What's New"
-│   └── workers/                       Report-processing workers
-├── extension/openreports-bridge/      Optional browser extension
-├── downloads/                         Release archives
-├── tests/                             Project tests
-├── manifest.webmanifest               PWA metadata
-└── sw.js                              Caching and updates
-```
+<a name="mr-documentation"></a>
 
+## Documentation
 
-## Data, privacy & operational boundaries
+| Resource | Purpose |
+|:---|:---|
+| [Workflow reference](./docs/WORKFLOWS.md) | Detailed module catalogue, Obsada rules, report formats, Intelligence and operating boundaries |
+| [Bridge installation](./docs/WORKFLOWS.md#mr-bridge) | Supported connection, permissions and local database folder |
+| [Developer guide (RU)](./DEVELOPMENT.md) | Code organization and maintenance |
+| [In-app changelog](./js/changelog.js) | Version history and release details |
+| [GitHub Issues](https://github.com/horkiroman4408-cyber/Mr.-Robot-App/issues) | Reproducible bugs and feature suggestions |
 
-- Workbook analysis runs in the browser. Files you choose to export or connect to permitted systems follow those explicit actions.
-- Local data may persist in IndexedDB and an authorized local folder. Clearing browser storage or losing folder access may affect availability; keep your own backups.
-- Bridge actions require access to the underlying systems. Mr. Robot does not grant additional permissions.
-- Use anonymized samples in public bug reports. Do **not** upload real employee records or confidential company reports to public issues.
-- The tool supports operational work; it is not the authoritative WMS, HR or payroll system.
+> [!NOTE]
+> **v3.29.1 · 21 December 2026** — KPI workspace refinements, improved date contrast across themes and neutral, target-based statistics. NADWE and VAS are separate views; Dec Oversell is based on DecScal.
+
+---
 
 ## Project, credits & rights
 
