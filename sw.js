@@ -17,16 +17,16 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.30.0-competencies-1-20261221';
+const CACHE_REVISION = 'v3.30.1-competencies-2-20261221';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
 const PRECACHE_URLS = [
-  'css/obsada-module.css?v=3.30.0-competencies-1',
+  'css/obsada-module.css?v=3.30.1-competencies-2',
   'js/obsada.js?v=3.24.0-obsada-roster-20261113',
   'js/obsada-module.js?v=3.26.0-local-sync-conflict-ui-1',
-  'js/obsada-merge.js?v=3.30.0-competencies-1',
-  'js/obsada-planner.js?v=3.30.0-competencies-1',
+  'js/obsada-merge.js?v=3.30.1-competencies-2',
+  'js/obsada-planner.js?v=3.30.1-competencies-2',
   'js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1',
   'js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1',
   './',
@@ -40,7 +40,7 @@ const PRECACHE_URLS = [
   'js/xlsx.js',
   'js/vue.global.js',
   'js/data/shifts.js',
-  'js/changelog.js?v=3.30.0-competencies-1',
+  'js/changelog.js?v=3.30.1-competencies-2',
   'js/workers/kpi.js?v=3.29.1-kpi',
   'js/workers/tote.js',
   'js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108',
@@ -59,7 +59,7 @@ const PRECACHE_URLS = [
   'js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3',
   'js/mrbot-dialogue-data.js',
   'js/mrbot.js?v=3.29.1-kpi',
-  'js/mrbot-knowledge.js?v=3.30.0-competencies-1',
+  'js/mrbot-knowledge.js?v=3.30.1-competencies-2',
   'assets/mrbot-pet/wait.webp',
   'assets/mrbot-pet/stretch.webp',
   'assets/mrbot-pet/sit.webp',

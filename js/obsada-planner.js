@@ -306,7 +306,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
  function saveTomorrowDisplayPrefs(){
   try{root.localStorage?.setItem(TOMORROW_DISPLAY_KEY,JSON.stringify(Object.fromEntries(Object.keys(tomorrowDisplayDefaults).map(key=>[key,!!state[key]]))));}catch(_){/* Private mode or storage disabled: toggles still work for this session. */}
  }
- const state=reactive({day:localDate(),printDay:nextDate(),printShift:'all',printShowAbsent:false,...tomorrowDisplay,shift:'06-18',mode:false,records:[],competencies:[],competenceSearch:'',competenceScope:'all',competenceProcessFilter:'',competencePage:1,competenceSaving:false,selectedLogin:'',search:'',newProcess:'',from:0,to:1,folderName:'',busy:false,dirty:false,status:'',error:'',active:false,additionalProcesses:[],hiddenProcesses:[],historyWindow:'week',importedHistory:[],importedStatuses:[],importedSource:'',importedAt:'',unrecognized:0,stanSnapshot:null,stanDate:'',stanShift:'',showDatabase:false,staffFilter:'all',processFilter:'',processDropdownOpen:false,showAllProcesses:false,visibleWorkers:45,removingLogin:'',shiftTeams:{},teamGroups:[],activeTeamId:'',teamTemplates:{},templateName:'',selectedTemplate:'',confirmations:{},excludedHistory:[],teamSearch:'',teamPicker:false,undoAvailable:false,undoLabel:'',lastExcelSync:'',lastBrowserSave:'',syncError:'',pendingChanges:0,tombstones:[],mergePreview:null,mergeChoices:{},mergeFileName:'',mergeBusy:false,mergeMessage:'',mergeFolderAccess:'unknown',dataCenterOpen:false,dataCenterTab:'files',backups:[],backupsBusy:false,backupsError:'',backupsAccess:'unknown',backupPreview:null,stanChanges:[],stanReviewDay:'',stanReviewShift:'',stanNotice:'',actionLogin:'',actionPanel:'menu',processHighlight:'',actionSelected:[],actionType:'WOLNY',actionFrom:localDate(),actionTo:localDate(),actionHour:0,readonlyHourStamp:null,combinedView:true,extraTemplate:'',extraShift:'14-22',teamConflictPreview:null,teamConflictChoices:{},teamSetupOpen:false,teamSetupMode:'saved',teamSetupTemplate:'',teamSetupShift:'14-22',teamSetupName:'',teamRosterOpen:false,dayTeamMenu:'',processMenuLogin:'',dayTeamScheduleOpen:false,dayTeamTargetShift:'',dayTeamTargetId:'',dayTeamTargetDay:'',dayTeamNewShift:'',dayTeamDropConfirm:false,dayTeamPastDropConfirm:false,templateManagerOpen:false,templateDraftName:'',templateDraftMembers:[],templateDraftSearch:'',templateDraftError:'',otherDepartmentProcesses:readOtherDepartmentSelection(),functionalProcesses:readFunctionalProcessSelection(),otherDepartmentSettingsOpen:false,departmentDragProcess:"",departmentDragOver:""});
+ const state=reactive({day:localDate(),printDay:nextDate(),printShift:'all',printShowAbsent:false,...tomorrowDisplay,shift:'06-18',mode:false,records:[],competencies:[],competenceSearch:'',competenceScope:'mine',competenceProcessFilter:'',competencePage:1,competenceSaving:false,selectedLogin:'',search:'',newProcess:'',from:0,to:1,folderName:'',busy:false,dirty:false,status:'',error:'',active:false,additionalProcesses:[],hiddenProcesses:[],historyWindow:'week',importedHistory:[],importedStatuses:[],importedSource:'',importedAt:'',unrecognized:0,stanSnapshot:null,stanDate:'',stanShift:'',showDatabase:false,staffFilter:'all',processFilter:'',processDropdownOpen:false,showAllProcesses:false,visibleWorkers:45,removingLogin:'',shiftTeams:{},teamGroups:[],activeTeamId:'',teamTemplates:{},templateName:'',selectedTemplate:'',confirmations:{},excludedHistory:[],teamSearch:'',teamPicker:false,undoAvailable:false,undoLabel:'',lastExcelSync:'',lastBrowserSave:'',syncError:'',pendingChanges:0,tombstones:[],mergePreview:null,mergeChoices:{},mergeFileName:'',mergeBusy:false,mergeMessage:'',mergeFolderAccess:'unknown',dataCenterOpen:false,dataCenterTab:'files',backups:[],backupsBusy:false,backupsError:'',backupsAccess:'unknown',backupPreview:null,stanChanges:[],stanReviewDay:'',stanReviewShift:'',stanNotice:'',actionLogin:'',actionPanel:'menu',processHighlight:'',actionSelected:[],actionType:'WOLNY',actionFrom:localDate(),actionTo:localDate(),actionHour:0,readonlyHourStamp:null,combinedView:true,extraTemplate:'',extraShift:'14-22',teamConflictPreview:null,teamConflictChoices:{},teamSetupOpen:false,teamSetupMode:'saved',teamSetupTemplate:'',teamSetupShift:'14-22',teamSetupName:'',teamRosterOpen:false,dayTeamMenu:'',processMenuLogin:'',dayTeamScheduleOpen:false,dayTeamTargetShift:'',dayTeamTargetId:'',dayTeamTargetDay:'',dayTeamNewShift:'',dayTeamDropConfirm:false,dayTeamPastDropConfirm:false,templateManagerOpen:false,templateDraftName:'',templateDraftMembers:[],templateDraftSearch:'',templateDraftError:'',otherDepartmentProcesses:readOtherDepartmentSelection(),functionalProcesses:readFunctionalProcessSelection(),otherDepartmentSettingsOpen:false,departmentDragProcess:"",departmentDragOver:""});
 
  // Team instance identity is independent from working hours. Legacy ZESPOLY remains
  // the union of memberships per day/schedule for backwards-compatible assignments.
@@ -1030,17 +1030,53 @@ function create({reactive,computed,roster,source,sourceName,language}){
   for(const name of names)if(isCompetenceProcess(name)&&!distinct.has(processKey(name)))distinct.set(processKey(name),norm(name));
   return [...distinct.values()].sort((a,b)=>a.localeCompare(b,'pl'));
  });
+ // The persisted five legacy values remain readable; the UI and new writes use
+ // only independent/untrained. Unknown and training defer to historical work.
  const competenceIndex=computed(()=>new Map(state.competencies.map(r=>[competenceKey(r.login,r.process),r])));
- const competenceLevel=(login,process)=>competenceIndex.value.get(competenceKey(login,process))?.level||'unknown';
+ const competenceHistory=computed(()=>{
+  const keys=new Set(),confirmedDays=new Set(),excluded=new Set(state.excludedHistory);
+  const dayKey=(day,login)=>JSON.stringify([day,competenceLogin(login)]);
+  const absent=new Set(state.importedStatuses.filter(r=>r.source==='Planowanie'&&['WOLNY','URLOP'].includes(r.status)).map(r=>dayKey(r.date,r.login)));
+  const add=(login,process)=>{if(competenceLogin(login)&&isCompetenceProcess(process))keys.add(competenceKey(login,process));};
+  for(const r of state.records)if(autoHourConfirmed(r,clock.now)){
+   confirmedDays.add(dayKey(r.day,r.login));if(!absent.has(dayKey(r.day,r.login)))add(r.login,r.process);
+  }
+  const today=localDate(new Date(clock.now));
+  // The same corrections as Historia: excluded entries, future assignments,
+  // and imported days superseded by completed local hours do not prove work.
+  const history=state.importedHistory.length?state.importedHistory:(source()?.history||[]);
+  for(const r of history){
+   const key=dayKey(r.date,r.login);
+   if(Number(r.hours)>0&&r.date<=today&&!excluded.has(historyExclusionKey(r))&&!confirmedDays.has(key)&&!absent.has(key))add(r.login,r.process);
+  }
+  return keys;
+ });
+ const competenceManual=(login,process)=>{
+  const raw=competenceIndex.value.get(competenceKey(login,process))?.level;
+  return raw==='independent'||raw==='advanced'?'independent':raw==='untrained'?'untrained':'';
+ };
+ const competenceLevel=(login,process)=>competenceManual(login,process)||(competenceHistory.value.has(competenceKey(login,process))?'independent':'untrained');
+ const competenceOrigin=(login,process)=>competenceManual(login,process)?'manual':competenceHistory.value.has(competenceKey(login,process))?'history':'none';
+ const competenceTeams=computed(()=>{
+  const unique=members=>[...new Set((members||[]).map(competenceLogin).filter(Boolean))];
+  const saved=Object.entries(state.teamTemplates).sort(([a],[b])=>a.localeCompare(b,'pl')).map(([name,members])=>({id:'saved:'+name,name,members:unique(members)}));
+  // Without a saved template the active real team is the only fallback;
+  // never expand the matrix to all warehouse employees.
+  return saved.length?saved:team.value.length?[{id:'current',name:'',members:unique(team.value)}]:[];
+ });
+ const competenceTeamTotal=computed(()=>new Set(competenceTeams.value.flatMap(g=>g.members)).size);
+ const competenceScope=computed(()=>competenceTeams.value.some(g=>g.id===state.competenceScope)?state.competenceScope:'mine');
+ function selectCompetenceTeam(scope){state.competenceScope=scope;state.competencePage=1;}
  const competencePeople=computed(()=>{
-  const activeRoster=(roster()||[]).filter(p=>p.source!=='rezygnacje');
   const labels=new Map();
-  for(const p of activeRoster){const id=competenceLogin(p.id),name=norm(p.name);if(!labels.has(id))labels.set(id,{name,brand:p.brand||''});else if(labels.get(id).name!==name||labels.get(id).brand!==p.brand)labels.set(id,{name:'',brand:''});}
-  const archived=new Set((roster()||[]).filter(p=>p.source==='rezygnacje').map(p=>competenceLogin(p.id)).filter(id=>!labels.has(id)));
-  const ids=new Set([...initialWorkers.value,...Object.values(state.shiftTeams).flat(),...Object.values(state.teamTemplates).flat(),...state.competencies.map(r=>r.login)].map(competenceLogin).filter(Boolean));
-  const members=new Set(team.value.map(competenceLogin));
+  for(const p of (roster()||[]).filter(p=>p.source!=='rezygnacje')){
+   const id=competenceLogin(p.id),name=norm(p.name),brand=norm(p.brand);
+   if(!labels.has(id))labels.set(id,{name,brand});else if(labels.get(id).name!==name||labels.get(id).brand!==brand)labels.set(id,{name:'',brand:''});
+  }
+  const groups=competenceScope.value==='mine'?competenceTeams.value:competenceTeams.value.filter(g=>g.id===competenceScope.value);
+  const ids=new Set(groups.flatMap(g=>g.members));
   const query=state.competenceSearch.trim().toLocaleLowerCase('pl');
-  return [...ids].filter(id=>state.competenceScope==='team'?members.has(id):!archived.has(id)).map(login=>({login,...(labels.get(login)||{name:'',brand:''})}))
+  return [...ids].map(login=>({login,...(labels.get(login)||{name:'',brand:''})}))
    .filter(p=>!query||[p.login,p.name,p.brand].some(x=>x.toLocaleLowerCase('pl').includes(query))).sort((a,b)=>a.login.localeCompare(b.login,'pl'));
  });
  const competenceVisibleProcesses=computed(()=>competenceProcesses.value.filter(p=>!state.competenceProcessFilter||processKey(p)===processKey(state.competenceProcessFilter)));
@@ -1048,15 +1084,15 @@ function create({reactive,computed,roster,source,sourceName,language}){
  const competencePage=computed(()=>Math.min(Math.max(1,state.competencePage),competencePages.value));
  const competencePagePeople=computed(()=>competencePeople.value.slice((competencePage.value-1)*25,competencePage.value*25));
  const competenceCoverage=computed(()=>competenceVisibleProcesses.value.map(process=>{
-  let evaluated=0,qualified=0,training=0;
-  for(const p of competencePeople.value){const level=competenceLevel(p.login,process);if(level!=='unknown')evaluated++;if(level==='independent'||level==='advanced')qualified++;if(level==='training')training++;}
-  return {process,evaluated,qualified,training,total:competencePeople.value.length};
+  let qualified=0;
+  for(const p of competencePeople.value)if(competenceLevel(p.login,process)==='independent')qualified++;
+  return {process,qualified,total:competencePeople.value.length};
  }));
  async function setCompetence(login,process,level){
-  if(!state.active||state.competenceSaving||state.mergeBusy||state.backupsBusy||state.mergePreview||!COMPETENCE_LEVELS.includes(level))return false;
+  if(!state.active||state.competenceSaving||state.mergeBusy||state.backupsBusy||state.mergePreview||!['independent','untrained','unknown'].includes(level))return false;
   const id=competenceLogin(login),label=competenceProcesses.value.find(p=>processKey(p)===processKey(process));
   if(!id||!label||!competencePeople.value.some(p=>p.login===id))return false;
-  const old=competenceLevel(id,label);if(old===level)return true;
+  if(level==='unknown'?!competenceManual(id,label):competenceManual(id,label)===level)return true;
   state.competenceSaving=true;
   const previous=state.competencies;
   try{
@@ -1066,23 +1102,21 @@ function create({reactive,computed,roster,source,sourceName,language}){
    return true;
   }finally{state.competenceSaving=false;}
  }
- async function changeCompetence(event,login,process){
-  const target=event?.target;if(!target)return false;
-  const ok=await setCompetence(login,process,target.value);
-  target.value=competenceLevel(login,process);return ok;
+ async function toggleCompetence(login,process){
+  return setCompetence(login,process,competenceLevel(login,process)==='independent'?'untrained':'independent');
  }
  function mergeCompetenceLevel(conflict,side){
   try{
    const level=JSON.parse(conflict[side]).level;
-   const labels={pl:['Brak oceny','Nieprzeszkolony','W trakcie szkolenia','Samodzielny','Zaawansowany'],ru:['Не оценён','Не обучен','Обучается','Самостоятельный','Опытный'],en:['Not assessed','Untrained','In training','Independent','Advanced'],uk:['Не оцінено','Не навчений','Навчається','Самостійний','Досвідчений']};
-   return (labels[language?.()]||labels.pl)[COMPETENCE_LEVELS.indexOf(level)]||level;
+   const labels={pl:['Zna','Nie zna','Z historii'],ru:['Знает','Не знает','По истории'],en:['Knows','Does not know','From history'],uk:['Знає','Не знає','За історією']};
+   return (labels[language?.()]||labels.pl)[level==='independent'||level==='advanced'?0:level==='untrained'?1:2];
   }catch(_){return '';}
  }
  function exportCompetences(){
   if(!root.XLSX||!competenceVisibleProcesses.value.length||!competencePeople.value.length)return false;
-  const translations={pl:['Brak oceny','Nieprzeszkolony','W trakcie szkolenia','Samodzielny','Zaawansowany'],ru:['Не оценён','Не обучен','Обучается','Самостоятельный','Опытный'],en:['Not assessed','Untrained','In training','Independent','Advanced'],uk:['Не оцінено','Не навчений','Навчається','Самостійний','Досвідчений']};
+  const translations={pl:['Nie zna','Zna'],ru:['Не знает','Знает'],en:['Does not know','Knows'],uk:['Не знає','Знає']};
   const labels=translations[language?.()]||translations.pl,cols=competenceVisibleProcesses.value;
-  const rows=[['LOGIN_TH','IMIĘ I NAZWISKO','MARKA',...cols],...competencePeople.value.map(p=>[p.login,p.name,p.brand,...cols.map(c=>labels[COMPETENCE_LEVELS.indexOf(competenceLevel(p.login,c))])])];
+  const rows=[['LOGIN_TH','IMIĘ I NAZWISKO','MARKA',...cols],...competencePeople.value.map(p=>[p.login,p.name,p.brand,...cols.map(c=>labels[competenceLevel(p.login,c)==='independent'?1:0])])];
   const wb=root.XLSX.utils.book_new(),ws=root.XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((x,i)=>({wch:i===1?30:Math.max(16,Math.min(30,String(x).length+4))}));root.XLSX.utils.book_append_sheet(wb,ws,'Matryca');root.XLSX.writeFile(wb,'Matryca_kompetencji_'+localDate()+'.xlsx');return true;
  }
  const processes=computed(()=>{
@@ -2114,7 +2148,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
    // Recheck the actual file before claiming a synchronized Excel after startup.
    if(folderHandle && typeof folderHandle.queryPermission==='function'){try{if(await folderHandle.queryPermission({mode:'readwrite'})==='granted')await syncIfAllowed(true);}catch(err){state.status='FOLDER_PERMISSION_REQUIRED';}}}catch(err){state.error=err.message||String(err);state.active=true;}}
  init().then(()=>{if(planningEntryPending)enterPlanning();});
- return {workerExt,competenceProcesses,competencePeople,competenceVisibleProcesses,competencePages,competencePage,competencePagePeople,competenceCoverage,competenceLevel,setCompetence,changeCompetence,mergeCompetenceLevel,exportCompetences,extensionEnd,extensionOptions,extensionProcess,actionSlots,openExtension,applyExtension,tomorrowPlan,tomorrowPlanAvailableShifts,saveTomorrowDisplayPrefs,printTomorrowPlan,openTomorrowPrint,exportTomorrowExcel,exportCandidates,exportVisiblePeople,exportVisibleAbsent,exportSelectedCount,exportWorkerChecked,exportPartChecked,setExportWorker,setExportPart,toggleVisibleExport,openTomorrowExport,closeTomorrowExport,confirmTomorrowExport,openProcessMenu,openProcessActions,removeProcessPerson,staffStatus,staffWorkingCount,isWorkerAbsentAt,canAssignPerson,state,templateNames,templateDraftCandidates,newTeamTemplate,addTemplateDraftMember,removeTemplateDraftMember,saveTemplateDraft,sharedTimeline,activeTeamShifts,dayTeams,chooseTemplateForManagement,selectDayShift,enterPlanning,leavePlanning,selectPlanningTeam,openDayTeamRoster,openDayTeamSchedule,closeDayTeamEditor,dayTeamSchedulePreview,changeDayTeamSchedule,setupDayTeam,removeDayTeam,chooseSharedHour,combinedAtHour,displayedAssignments,combinedScheduled,staffEntries,listedStaffEntries,visibleStaffEntries,staffTotal,staffAssignedCount,staffFreeCount,focusStaffEntry,dragStaffEntry,staffProcess,openStaffActions,removeStaffMember,combinedConflicts,foreignCount,assignmentContext,focusAssignment,addParallelTeam,confirmParallelTeamConflicts,cancelTeamConflicts,selectedWorkerProcess,saveTeamTemplate,loadTeamTemplate,deleteTeamTemplate,renameTeamTemplate,historyExclusionKey,isExcluded,toggleHistoryExclusion,removeHistoryPlan,manageHistoryRows,shifts,slots,teamKey,isConfirmed,finishedHours,futureHours,clockNow:computed(()=>clock.now),shiftHasEnded,shiftStatus,selectedSlot,current,readonlyRoster,readonlyDepartments,readonlyProcessChoices,isOtherDepartmentProcess,isFunctionalProcess,setOtherDepartmentProcess,setProcessDisplayGroup,restoreOtherDepartmentDefaults,startDepartmentDrag,endDepartmentDrag,leaveDepartmentDrop,dropDepartmentCard,readonlyTimeline,readonlyDisplayShifts,readonlySelectedHour,readonlyActiveShifts,chooseReadonlyHour,syncFromSharePoint,team,teamFree,teamCandidates,initialWorkers,listedWorkers,visibleWorkerList,unassigned,processes,processCatalog,existingProcess,processFilterExisting,processSuggestions,selectProcessSuggestion,processCards,currentPeopleCount,days,historyRows,importPreview,importFromCurrent,importHistoryFile,selectLogin,assign,remove,removeRange,chooseRemoval,confirmRemoval,openWorkerActions,toggleActionWorker,closeWorkerActions,applyDayStatus,markEarlyExit,markLateArrival,clearLateArrival,lateArrival,clearWorkerStatus,resumeWorker,removeFromSelectedHour,localAbsence,earlyExit,addTeamMember,removeTeamMember,restoreUndo,syncKind,canClose,syncTimeText,startDrag,drop,addProcess,hideProcess,seedFromSource,compareStanPlan,stanSelectedCount,selectStanReview,applyStanReview,dismissStanReview,chooseFolder,syncIfAllowed,resolveConflictWithBackup,download,importFile,getSharePointFolder,mergeKindLabel,previewColleagueFile,checkMergeFolderAccess,reconnectMergeFolder,applyColleagueMerge,cancelColleagueMerge,backupsRefresh,backupsPreview,backupsDownload,backupsRemove,backupsRestore};
+ return {workerExt,competenceProcesses,competencePeople,competenceVisibleProcesses,competencePages,competencePage,competencePagePeople,competenceCoverage,competenceLevel,competenceOrigin,competenceTeams,competenceTeamTotal,competenceScope,selectCompetenceTeam,setCompetence,toggleCompetence,mergeCompetenceLevel,exportCompetences,extensionEnd,extensionOptions,extensionProcess,actionSlots,openExtension,applyExtension,tomorrowPlan,tomorrowPlanAvailableShifts,saveTomorrowDisplayPrefs,printTomorrowPlan,openTomorrowPrint,exportTomorrowExcel,exportCandidates,exportVisiblePeople,exportVisibleAbsent,exportSelectedCount,exportWorkerChecked,exportPartChecked,setExportWorker,setExportPart,toggleVisibleExport,openTomorrowExport,closeTomorrowExport,confirmTomorrowExport,openProcessMenu,openProcessActions,removeProcessPerson,staffStatus,staffWorkingCount,isWorkerAbsentAt,canAssignPerson,state,templateNames,templateDraftCandidates,newTeamTemplate,addTemplateDraftMember,removeTemplateDraftMember,saveTemplateDraft,sharedTimeline,activeTeamShifts,dayTeams,chooseTemplateForManagement,selectDayShift,enterPlanning,leavePlanning,selectPlanningTeam,openDayTeamRoster,openDayTeamSchedule,closeDayTeamEditor,dayTeamSchedulePreview,changeDayTeamSchedule,setupDayTeam,removeDayTeam,chooseSharedHour,combinedAtHour,displayedAssignments,combinedScheduled,staffEntries,listedStaffEntries,visibleStaffEntries,staffTotal,staffAssignedCount,staffFreeCount,focusStaffEntry,dragStaffEntry,staffProcess,openStaffActions,removeStaffMember,combinedConflicts,foreignCount,assignmentContext,focusAssignment,addParallelTeam,confirmParallelTeamConflicts,cancelTeamConflicts,selectedWorkerProcess,saveTeamTemplate,loadTeamTemplate,deleteTeamTemplate,renameTeamTemplate,historyExclusionKey,isExcluded,toggleHistoryExclusion,removeHistoryPlan,manageHistoryRows,shifts,slots,teamKey,isConfirmed,finishedHours,futureHours,clockNow:computed(()=>clock.now),shiftHasEnded,shiftStatus,selectedSlot,current,readonlyRoster,readonlyDepartments,readonlyProcessChoices,isOtherDepartmentProcess,isFunctionalProcess,setOtherDepartmentProcess,setProcessDisplayGroup,restoreOtherDepartmentDefaults,startDepartmentDrag,endDepartmentDrag,leaveDepartmentDrop,dropDepartmentCard,readonlyTimeline,readonlyDisplayShifts,readonlySelectedHour,readonlyActiveShifts,chooseReadonlyHour,syncFromSharePoint,team,teamFree,teamCandidates,initialWorkers,listedWorkers,visibleWorkerList,unassigned,processes,processCatalog,existingProcess,processFilterExisting,processSuggestions,selectProcessSuggestion,processCards,currentPeopleCount,days,historyRows,importPreview,importFromCurrent,importHistoryFile,selectLogin,assign,remove,removeRange,chooseRemoval,confirmRemoval,openWorkerActions,toggleActionWorker,closeWorkerActions,applyDayStatus,markEarlyExit,markLateArrival,clearLateArrival,lateArrival,clearWorkerStatus,resumeWorker,removeFromSelectedHour,localAbsence,earlyExit,addTeamMember,removeTeamMember,restoreUndo,syncKind,canClose,syncTimeText,startDrag,drop,addProcess,hideProcess,seedFromSource,compareStanPlan,stanSelectedCount,selectStanReview,applyStanReview,dismissStanReview,chooseFolder,syncIfAllowed,resolveConflictWithBackup,download,importFile,getSharePointFolder,mergeKindLabel,previewColleagueFile,checkMergeFolderAccess,reconnectMergeFolder,applyColleagueMerge,cancelColleagueMerge,backupsRefresh,backupsPreview,backupsDownload,backupsRemove,backupsRestore};
 }
 root.MRObsadaPlanner={create,isCompetenceProcess,normalizeCompetencies,competenceKey,scheduleChangePlan,assignFromHour,autoHourConfirmed,finishedHourCount,historyExclusionKey,processKey,findProcessMatch,makeSlots,recordSlot,extensionHours,sheetRows,readWorkbook,readDatabase,buildWorkbook,validRecord,applyAssignment,dropAssignments,localDate,replaceImported,absenceDates,updateLocalAbsences,cutAfterHour,simultaneousAssignments,shiftHourForTimestamp,combinedTimeline,rosterAtTimestamp,splitRosterDepartments};
 if(typeof module==='object'&&module.exports)module.exports=root.MRObsadaPlanner;

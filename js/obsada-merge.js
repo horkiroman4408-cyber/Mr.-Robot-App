@@ -61,11 +61,12 @@ function plan(local,remote){
  // Unknown is an explicit reset, not a deletion: an older workbook with no
  // competence entry must never silently undo a newer confirmed assessment.
  const compKey=x=>JSON.stringify([String(x.login||'').trim().toUpperCase(),String(x.process||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleUpperCase('pl-PL')]);
+ const compState=level=>level==='independent'||level==='advanced'?'yes':level==='untrained'?'no':'history';
  const CA=mapBy(safeArray(local.competencies),compKey),CB=mapBy(safeArray(remote.competencies),compKey),competencies=[];
  for(const k of new Set([...CA.keys(),...CB.keys()])){
   const a=CA.get(k),b=CB.get(k);
   if(a&&b){
-   if(a.level===b.level){competencies.push(Date.parse(b.updated)>Date.parse(a.updated)?b:a);counts.duplicates++;}
+   if(compState(a.level)===compState(b.level)){competencies.push(Date.parse(b.updated)>Date.parse(a.updated)?b:a);counts.duplicates++;}
    else competencies.push({__conflict:decision('competencies',k,a,b,a.login+' · '+a.process),mine:a,theirs:b});
   }else if(a)competencies.push(a);else{competencies.push(b);counts.newCompetencies++;}
  }
