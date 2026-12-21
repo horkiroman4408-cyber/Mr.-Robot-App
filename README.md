@@ -18,7 +18,7 @@
 ---
 
 > [!NOTE]
-> **v3.30.3 · 21.12.2026:** My teams reflects today’s scheduled teams; the matrix always shows the full selected roster.
+> **v3.30.3 · 21.12.2026:** My teams reflects today’s scheduled teams; the matrix always shows the full selected roster. Planning suggests known processes based on previous process and work history.
 >
 > **v3.30.2 · 21.12.2026:** Obsada competency search: select multiple processes, find qualified people across rosters or teams, and hide columns without changing stored skills.
 >

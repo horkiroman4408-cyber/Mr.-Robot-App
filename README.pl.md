@@ -18,7 +18,7 @@
 ---
 
 > [!NOTE]
-> **v3.30.3 · 21.12.2026:** Moje zespoły obejmują zespoły ustawione na dziś; matryca pokazuje cały wybrany skład.
+> **v3.30.3 · 21.12.2026:** Moje zespoły obejmują zespoły ustawione na dziś; matryca pokazuje cały wybrany skład. Planowanie proponuje procesy według poprzedniego procesu, historii i kompetencji.
 >
 > **v3.30.2 · 21.12.2026:** Obsada: wielokrotny wybór procesów, wyszukiwanie kompetencji w grafikach i zespołach oraz ukrywanie kolumn bez zmiany danych.
 >
