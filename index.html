@@ -764,9 +764,9 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
        <span class="mr-obs-db-icon" aria-hidden="true">▤</span>
        <span class="mr-obs-db-meta">
          <strong>{{ eMsg('Baza lokalna','Локальная база','Local database','Локальна база') }}</strong>
-         <span class="mr-obs-db-status" role="status">
+         <span class="mr-obs-db-status" role="status" :title="obsadaPlan.state.error || (obsadaPlan.state.status==='EXTERNAL_CHANGES_DETECTED'?eMsg('Plik na dysku różni się od ostatniej zapisanej wersji.','Файл на диске отличается от последней записанной версии.','The disk file differs from the last saved version.','Файл на диску відрізняється від останньої збереженої версії.'):'')">
            <span class="obs-share-sync-dot" :class="'is-'+obsadaPlan.syncKind" aria-hidden="true"></span>
-           <span>{{ obsadaPlan.syncKind==='synced'?eMsg('Excel zapisany','Excel сохранён','Excel saved','Excel збережено'):obsadaPlan.syncKind==='saving'?eMsg('Zapisywanie…','Сохранение…','Saving…','Збереження…'):obsadaPlan.syncKind==='no-folder'?eMsg('Wybierz folder MrRobot','Выбери папку MrRobot','Choose MrRobot folder','Оберіть папку MrRobot'):obsadaPlan.syncKind==='error'?eMsg('Błąd zapisu Excel','Ошибка сохранения Excel','Excel save error','Помилка збереження Excel'):eMsg('Zapisano w przeglądarce','Сохранено в браузере','Saved in browser','Збережено у браузері') }}</span>
+           <span>{{ obsadaPlan.syncKind==='synced'?eMsg('Excel zapisany','Excel сохранён','Excel saved','Excel збережено'):obsadaPlan.syncKind==='saving'?eMsg('Zapisywanie…','Сохранение…','Saving…','Збереження…'):obsadaPlan.syncKind==='no-folder'?eMsg('Wybierz folder MrRobot','Выбери папку MrRobot','Choose MrRobot folder','Оберіть папку MrRobot'):obsadaPlan.state.status==='EXTERNAL_CHANGES_DETECTED'?eMsg('Konflikt wersji Excel','Конфликт версий Excel','Excel version conflict','Конфлікт версій Excel'):obsadaPlan.state.status==='FOLDER_PERMISSION_REQUIRED'?eMsg('Brak dostępu do folderu','Нет доступа к папке','Folder access required','Немає доступу до папки'):obsadaPlan.state.status==='BROWSER_SAVE_FAILED'?eMsg('Błąd zapisu w przeglądarce','Ошибка записи в браузере','Browser save error','Помилка збереження в браузері'):obsadaPlan.syncKind==='error'?eMsg('Błąd zapisu Excel','Ошибка сохранения Excel','Excel save error','Помилка збереження Excel'):eMsg('Zapisano w przeglądarce','Сохранено в браузере','Saved in browser','Збережено у браузері') }}</span>
            <span v-if="obsadaPlan.syncKind==='synced' && obsadaPlan.syncTimeText" class="mr-obs-db-date">· {{ obsadaPlan.syncTimeText }}</span>
          </span>
        </span>
@@ -788,7 +788,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
      </div>
      <div v-if="obsadaPlan.syncKind==='no-folder' || obsadaPlan.state.status==='FOLDER_PERMISSION_REQUIRED' || obsadaPlan.state.status==='EXTERNAL_CHANGES_DETECTED' || obsadaPlan.syncKind==='error' || obsadaPlan.syncKind==='pending'" class="mr-obs-db-repair">
        <button v-if="obsadaPlan.syncKind==='no-folder' || obsadaPlan.state.status==='FOLDER_PERMISSION_REQUIRED'" type="button" class="obs-bridge-small-btn" @click="obsadaPlan.chooseFolder()">{{ eMsg('Wybierz folder','Выбрать папку','Choose folder','Обрати папку') }}</button>
-       <button v-else-if="obsadaPlan.state.status==='EXTERNAL_CHANGES_DETECTED'" type="button" class="obs-bridge-small-btn" @click="obsadaPlan.resolveConflictWithBackup()">{{ eMsg('Napraw zapis','Исправить запись','Fix save','Виправити запис') }}</button>
+       <button v-else-if="obsadaPlan.state.status==='EXTERNAL_CHANGES_DETECTED'" type="button" class="obs-bridge-small-btn" @click="obsadaPlan.resolveConflictWithBackup()">{{ eMsg('Rozwiąż konflikt','Разрешить конфликт','Resolve conflict','Вирішити конфлікт') }}</button>
        <button v-else type="button" class="obs-bridge-small-btn" @click="obsadaPlan.syncIfAllowed(true)">{{ eMsg('Ponów zapis','Повторить запись','Retry save','Повторити запис') }}</button>
      </div>
    </div>
@@ -3792,7 +3792,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 <script src="js/obsada.js?v=3.24.0-obsada-roster-20261113"></script>
 <script src="js/obsada-module.js?v=3.24.0-obsada-contract-repair-20261113"></script>
 <script src="js/obsada-merge.js?v=3.26.0-obsada-file-exchange-1"></script>
-<script src="js/obsada-planner.js?v=3.28.0-individual-overtime-20261218-1"></script>
+<script src="js/obsada-planner.js?v=3.29.1-obsada-sync-6"></script>
 <script src="js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1"></script>
 <script src="js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>

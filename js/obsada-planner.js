@@ -340,12 +340,14 @@ function create({reactive,computed,roster,source,sourceName,language}){
  }
  let folderHandle=null,writing=false,queued=false,lastExportHash=null,undoSnapshot=null,revision=0,exportRevision=0,lastSavedRecords=[];
  const fingerprint=(records,history=[],statuses=[],teams={},stan=null,hiddenProcesses=[],confirmations={},excludedHistory=[],teamTemplates={},tombstones=[],teamGroups=[])=>JSON.stringify({tombstones:tombstones.map(t=>[t.key,t.at]).sort((a,b)=>a[0].localeCompare(b[0])),excludedHistory:[...excludedHistory].sort(),...(Object.keys(confirmations).length?{confirmations:Object.entries(confirmations).sort((a,b)=>a[0].localeCompare(b[0]))}:{}),stan:stan?{updatedAt:stan.updatedAt,...(stan.day?{day:stan.day,shift:stan.shift}:{}),intervals:stan.intervals.map(iv=>[iv.label,(iv.people||[]).map(p=>[p.login,p.process])])}:null,teams:Object.entries(teams).map(([k,v])=>[k,[...v].sort()]).sort((a,b)=>a[0].localeCompare(b[0])),records:records.map(r=>[r.day,r.shift,r.slot,r.login,r.process]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),history:history.map(r=>[r.date,r.login,r.process,r.hours,r.source,r.sourceType]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),statuses:statuses.map(r=>[r.date,r.login,r.status,r.source]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),...(hiddenProcesses.length?{hiddenProcesses:[...hiddenProcesses].sort()}: {}),...(Object.keys(teamTemplates).length?{teamTemplates:Object.entries(teamTemplates).map(([k,v])=>[k,[...v].sort()]).sort((a,b)=>a[0].localeCompare(b[0]))}: {}),...(teamGroups.length?{teamGroups:teamGroups.map(g=>[g.id,g.day,g.shift,g.name,[...g.members].sort()]).sort((a,b)=>a[0].localeCompare(b[0]))}: {})});
+ // One canonical fingerprint for disk files, write snapshots and repair backups.
+ const databaseFingerprint=model=>fingerprint(model.records,model.history,model.statuses,model.shiftTeams,model.stan,model.hiddenProcesses,model.confirmations,model.excludedHistory,model.teamTemplates,model.tombstones,model.teamGroups);
  // Compare what actually survives XLSX serialization, not the live STAN model.
  // STAN_SNAPSHOT stores rows only for intervals with people, so empty hourly
  // intervals cannot be expected to reappear after reading the workbook.
  const persistedFingerprint=(XLSX,records,history=[],statuses=[],teams={},stan=null,hiddenProcesses=[],confirmations={},excludedHistory=[],teamTemplates={},tombstones=[],teamGroups=[])=>{
   const model=readDatabase(XLSX,buildWorkbook(XLSX,records,history,statuses,teams,stan,hiddenProcesses,confirmations,excludedHistory,teamTemplates,tombstones,teamGroups));
-  return fingerprint(model.records,model.history,model.statuses,model.shiftTeams,model.stan,model.hiddenProcesses,model.confirmations,model.excludedHistory,model.teamTemplates,model.tombstones,model.teamGroups);
+  return databaseFingerprint(model);
  };
  const legacyFingerprint=records=>JSON.stringify(records.map(r=>[r.day,r.shift,r.slot,r.login,r.process]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))));
  const shifts=SHIFT_OPTIONS.map(([value,start,end])=>({value,label:start+'–'+end}));
@@ -1690,6 +1692,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
  async function ensureFolders(rootHandle){for(const name of ['OpenReports','SharePoint','Obsada','Import','Backup'])await rootHandle.getDirectoryHandle(name,{create:true});}
  async function getSharePointFolder(){const saved=await get('storageRoot');if(!saved)return null;if(await saved.queryPermission({mode:'read'})!=='granted')return null;return saved.getDirectoryHandle('SharePoint');}
  async function chooseFolder(){
+  if(writing||state.busy)return false;
   if(typeof root.showDirectoryPicker!=='function'){state.error='FOLDER_ACCESS_UNSUPPORTED';return false;}
   try{
    const selected=await root.showDirectoryPicker({id:'mrrobot-storage-root',mode:'readwrite'});
@@ -1704,6 +1707,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
    // An existing base in the chosen folder is never silently moved.
    let active=storageRoot;
    try{await storageRoot.getFileHandle(FILE);}catch(e){if(e.name!=='NotFoundError')throw e;active=await storageRoot.getDirectoryHandle('Obsada',{create:true});}
+   if(writing||state.busy)return false;
    folderHandle=active;state.folderName=storageRoot.name+(active===storageRoot?'':'/Obsada');
    await put('folder',active);await put('storageRoot',storageRoot);
    await syncIfAllowed(true);
@@ -1712,31 +1716,68 @@ function create({reactive,computed,roster,source,sourceName,language}){
    return true;
   }catch(err){if(err?.name!=='AbortError')state.error=err.message||String(err);return false;}
  }
- async function syncIfAllowed(force=false){if(writing){queued=true;return;}if(!folderHandle){state.status='LOCAL_SAVED_NOT_EXPORTED';return;}let permission;try{permission=await folderHandle.queryPermission({mode:'readwrite'});}catch(err){state.error=String(err);state.status='FOLDER_PERMISSION_REQUIRED';return;}if(permission!=='granted'){state.status='FOLDER_PERMISSION_REQUIRED';return;}writing=true;state.busy=true;const startedRevision=revision;try{const workbook=buildWorkbook(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups);const buffer=root.XLSX.write(workbook,{type:'array',bookType:'xlsx'});let existing=null;
- try{existing=await folderHandle.getFileHandle(FILE);}catch(e){if(e.name!=='NotFoundError')throw e;}
- if(existing){
-  const file=await existing.getFile();const workbook=root.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const disk=readDatabase(root.XLSX,workbook);const currentRecords=disk.records;
-  const diskHash=fingerprint(disk.records,disk.history,disk.statuses,disk.shiftTeams,disk.stan,disk.hiddenProcesses,disk.confirmations,disk.excludedHistory,disk.teamTemplates,disk.tombstones,disk.teamGroups);
-  const localHash=persistedFingerprint(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups);
-  const diskLegacyHash=legacyFingerprint(disk.records);
-  // Previous versions stored a fingerprint of the in-memory STAN, including
-  // intervals with no workers. They are not present in the saved XLSX.
-  // If the on-disk file already contains the same effective data, accept it
-  // and upgrade the stored fingerprint without overwriting or making a backup.
-  if(diskHash===localHash){
-   lastExportHash=diskHash;await put('lastExportHash',diskHash);
+ async function syncIfAllowed(force=false){
+  if(writing){queued=true;return;}
+  if(!folderHandle){state.status='LOCAL_SAVED_NOT_EXPORTED';return;}
+  // Take the lock before the first await: two permission checks must never
+  // start two competing writes to the same workbook.
+  writing=true;state.busy=true;
+  const targetFolder=folderHandle;
+  try{
+   let permission;
+   try{permission=await targetFolder.queryPermission({mode:'readwrite'});}
+   catch(err){state.error=String(err);state.status='FOLDER_PERMISSION_REQUIRED';return;}
+   if(permission!=='granted'){state.status='FOLDER_PERMISSION_REQUIRED';return;}
+   if(folderHandle!==targetFolder){queued=true;return;}
+   const startedRevision=revision;
+   const workbook=buildWorkbook(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups);
+   const buffer=root.XLSX.write(workbook,{type:'array',bookType:'xlsx'});
+   // The hash describes exactly these bytes. Never recompute it from mutable
+   // Vue state after an asynchronous disk write (edits may have occurred).
+   const localHash=databaseFingerprint(readDatabase(root.XLSX,root.XLSX.read(buffer,{type:'array',cellDates:false})));
+   let existing=null;
+   try{existing=await targetFolder.getFileHandle(FILE);}catch(e){if(e.name!=='NotFoundError')throw e;}
+   if(folderHandle!==targetFolder){queued=true;return;}
+   if(existing){
+    const file=await existing.getFile();
+    const disk=readDatabase(root.XLSX,root.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false}));
+    if(folderHandle!==targetFolder){queued=true;return;}
+    const currentRecords=disk.records;
+    const diskHash=databaseFingerprint(disk);
+    const diskLegacyHash=legacyFingerprint(disk.records);
+    // Compare the actual on-disk workbook with the captured local snapshot.
+    // Equal data can safely update the fingerprint without rewriting the file.
+    if(diskHash===localHash){
+     lastExportHash=diskHash;await put('lastExportHash',diskHash);
+     state.lastExcelSync=new Date().toISOString();await put('lastExcelSync',state.lastExcelSync);
+     state.dirty=revision!==startedRevision;
+     state.pendingChanges=state.dirty?Math.max(1,revision-startedRevision):0;
+     state.status=state.dirty?'LOCAL_SAVED_NOT_EXPORTED':'XLSX_SYNCED';state.error='';
+     return;
+    }
+  if(revision===startedRevision && lastExportHash===null && (currentRecords.length||disk.history.length||disk.statuses.length) && !state.records.length && !state.importedHistory.length && !state.importedStatuses.length && !Object.keys(state.shiftTeams).length){state.records=currentRecords;state.importedHistory=disk.history;state.importedStatuses=disk.statuses;state.shiftTeams=disk.shiftTeams;state.teamGroups=disk.teamGroups||[];state.stanSnapshot=disk.stan;state.hiddenProcesses=disk.hiddenProcesses;state.confirmations=disk.confirmations;state.excludedHistory=disk.excludedHistory;state.teamTemplates=disk.teamTemplates;state.tombstones=disk.tombstones;await put('records',{records:JSON.parse(JSON.stringify(state.records)),additionalProcesses:[...state.additionalProcesses],importedHistory:disk.history,importedStatuses:disk.statuses,shiftTeams:disk.shiftTeams,teamGroups:disk.teamGroups||[],stanSnapshot:disk.stan,hiddenProcesses:disk.hiddenProcesses,confirmations:disk.confirmations,excludedHistory:disk.excludedHistory,teamTemplates:disk.teamTemplates,tombstones:disk.tombstones});lastExportHash=diskHash;await put('lastExportHash',diskHash);state.dirty=false;state.status='XLSX_IMPORTED_FROM_FOLDER';return;}
+    // Never ignore a real or ambiguous change made outside this browser.
+    if(diskHash!==lastExportHash && diskLegacyHash!==lastExportHash){state.status='EXTERNAL_CHANGES_DETECTED';state.error='';return;}
+   }
+   if(folderHandle!==targetFolder){queued=true;return;}
+   const fileHandle=existing||await targetFolder.getFileHandle(FILE,{create:true});
+   const writable=await fileHandle.createWritable();
+   try{
+    if(folderHandle!==targetFolder){await writable.abort();queued=true;return;}
+    await writable.write(buffer);await writable.close();
+   }catch(e){await writable.abort().catch(()=>{});throw e;}
+   // Commit the fingerprint of the successful write, even if a newer edit is
+   // already waiting. The queued sync can now recognize our own prior write.
+   lastExportHash=localHash;await put('lastExportHash',localHash);
+   state.lastExcelSync=new Date().toISOString();await put('lastExcelSync',state.lastExcelSync);
    state.dirty=revision!==startedRevision;
    state.pendingChanges=state.dirty?Math.max(1,revision-startedRevision):0;
-   state.lastExcelSync=new Date().toISOString();await put('lastExcelSync',state.lastExcelSync);
    state.status=state.dirty?'LOCAL_SAVED_NOT_EXPORTED':'XLSX_SYNCED';state.error='';
-   return;
-  }
-  if(lastExportHash===null && (currentRecords.length||disk.history.length||disk.statuses.length) && !state.records.length && !state.importedHistory.length && !state.importedStatuses.length && !Object.keys(state.shiftTeams).length){state.records=currentRecords;state.importedHistory=disk.history;state.importedStatuses=disk.statuses;state.shiftTeams=disk.shiftTeams;state.teamGroups=disk.teamGroups||[];state.stanSnapshot=disk.stan;state.hiddenProcesses=disk.hiddenProcesses;state.confirmations=disk.confirmations;state.excludedHistory=disk.excludedHistory;state.teamTemplates=disk.teamTemplates;state.tombstones=disk.tombstones;await put('records',{records:JSON.parse(JSON.stringify(state.records)),additionalProcesses:[...state.additionalProcesses],importedHistory:disk.history,importedStatuses:disk.statuses,shiftTeams:disk.shiftTeams,teamGroups:disk.teamGroups||[],stanSnapshot:disk.stan,hiddenProcesses:disk.hiddenProcesses,confirmations:disk.confirmations,excludedHistory:disk.excludedHistory,teamTemplates:disk.teamTemplates,tombstones:disk.tombstones});lastExportHash=diskHash;await put('lastExportHash',diskHash);state.dirty=false;state.status='XLSX_IMPORTED_FROM_FOLDER';return;}
-  if(diskHash!==localHash && diskHash!==lastExportHash && diskLegacyHash!==lastExportHash){state.status='EXTERNAL_CHANGES_DETECTED';return;}
+  }catch(err){state.status='XLSX_FAILED';state.error=err.message||String(err);}
+  finally{writing=false;state.busy=false;if(queued){queued=false;syncIfAllowed();}}
  }
- const fileHandle=existing||await folderHandle.getFileHandle(FILE,{create:true});const writable=await fileHandle.createWritable();try{await writable.write(buffer);await writable.close();}catch(e){await writable.abort().catch(()=>{});throw e;}lastExportHash=persistedFingerprint(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups);await put('lastExportHash',lastExportHash);state.dirty=revision!==startedRevision;state.pendingChanges=state.dirty?Math.max(1,revision-startedRevision):0;state.lastExcelSync=new Date().toISOString();await put('lastExcelSync',state.lastExcelSync);state.status=state.dirty?'LOCAL_SAVED_NOT_EXPORTED':'XLSX_SYNCED';state.error='';}catch(err){state.status='XLSX_FAILED';state.error=err.message||String(err);}finally{writing=false;state.busy=false;if(queued){queued=false;syncIfAllowed();}}}
  async function resolveConflictWithBackup(){
-  if(state.status!=='EXTERNAL_CHANGES_DETECTED'||!folderHandle||state.busy)return false;
+  if(state.status!=='EXTERNAL_CHANGES_DETECTED'||!folderHandle||state.busy||writing)return false;
   const locale=language?.()||'pl';
   const warning={
    pl:'Plik Excel na dysku jest inny niż dane w Robocie. Przed zastąpieniem Robot utworzy kopię starego pliku w tym samym folderze. Zachowasz obie wersje. Kontynuować?',
@@ -1745,15 +1786,16 @@ function create({reactive,computed,roster,source,sourceName,language}){
    uk:'Excel на диску відрізняється від даних Робота. Перед заміною Робот збереже резервну копію старого файлу в тій самій папці. Обидві версії залишаться. Продовжити?'
   };
   if(!root.confirm?.(warning[locale]||warning.pl))return false;
-  state.busy=true;
+  state.busy=true;writing=true;
+  const targetFolder=folderHandle;
   try{
-   if(await folderHandle.queryPermission({mode:'readwrite'})!=='granted')throw Error('FOLDER_PERMISSION_REQUIRED');
-   const original=await folderHandle.getFileHandle(FILE);
+   if(await targetFolder.queryPermission({mode:'readwrite'})!=='granted')throw Error('FOLDER_PERMISSION_REQUIRED');
+   const original=await targetFolder.getFileHandle(FILE);
    const file=await original.getFile();
    const raw=await file.arrayBuffer();
    const parsed=readDatabase(root.XLSX,root.XLSX.read(raw,{type:'array',cellDates:false}));
    const timestamp=new Date().toISOString().replace(/[-:]/g,'').replace('T','_').slice(0,15);
-   const backupRoot=await get('storageRoot')||folderHandle;
+   const backupRoot=await get('storageRoot')||targetFolder;
    const backupDirectory=await backupRoot.getDirectoryHandle('Backup',{create:true});
    let backup;
    for(let i=0;i<20;i++){
@@ -1766,15 +1808,16 @@ function create({reactive,computed,roster,source,sourceName,language}){
    try{await writable.write(raw);await writable.close();}catch(err){await writable.abort().catch(()=>{});throw err;}
    // Accept exactly the backed-up disk version as the last known version.
    // The normal save path still re-reads the original and refuses unexpected changes.
-   lastExportHash=fingerprint(parsed.records,parsed.history,parsed.statuses,parsed.shiftTeams,parsed.stan,parsed.hiddenProcesses,parsed.confirmations,parsed.excludedHistory,parsed.teamTemplates,parsed.tombstones);
+   if(folderHandle!==targetFolder)throw Error('FOLDER_CHANGED_DURING_REPAIR');
+   lastExportHash=databaseFingerprint(parsed);
    state.status='LOCAL_SAVED_NOT_EXPORTED';
    state.error='';
   }catch(err){state.status='XLSX_FAILED';state.error=err.message||String(err);return false;}
-  finally{state.busy=false;}
+  finally{writing=false;state.busy=false;queued=false;}
   await syncIfAllowed(true);
   return state.status==='XLSX_SYNCED';
  }
- function download(){const workbook=buildWorkbook(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups);root.XLSX.writeFile(workbook,FILE);state.status='XLSX_DOWNLOADED';}
+ function download(){const workbook=buildWorkbook(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups);root.XLSX.writeFile(workbook,FILE);}
  function mergeKindLabel(kind){
   const labels={assignment:['Przydział','Назначение','Assignment','Призначення'],history:['Historia','История','History','Історія'],statuses:['Status','Статус','Status','Статус'],shiftTeams:['Zmiana','Смена','Shift','Зміна'],teamTemplates:['Zespół','Команда','Team','Команда'],stan:['STAN','STAN','STAN','STAN']};
   const index=({pl:0,ru:1,en:2,uk:3})[language?.()]??0;
@@ -1948,7 +1991,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
    const disk=await mainHandle.getFile();const diskRaw=await disk.arrayBuffer();
    const diskData=readDatabase(root.XLSX,root.XLSX.read(diskRaw,{type:'array',cellDates:false}));
    const currentHash=persistedFingerprint(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups);
-   const diskHash=fingerprint(diskData.records,diskData.history,diskData.statuses,diskData.shiftTeams,diskData.stan,diskData.hiddenProcesses,diskData.confirmations,diskData.excludedHistory,diskData.teamTemplates,diskData.tombstones,diskData.teamGroups);
+   const diskHash=databaseFingerprint(diskData);
    if(diskHash!==currentHash)throw Error('BACKUP_DISK_CONFLICT');
    const parent=await backupsRoot('readwrite');const dir=await parent.getDirectoryHandle('Backup',{create:true});
    const stamp=new Date().toISOString().replace(/[-:.]/g,'').slice(0,15);
