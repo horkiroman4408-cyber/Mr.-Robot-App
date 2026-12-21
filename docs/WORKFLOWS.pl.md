@@ -37,6 +37,7 @@ W zależności od widoku można filtrować grupy, zmiany i daty, zapamiętywać 
 | **Rozstawienie** | Podgląd przydziałów dla wybranej daty i godziny, również przy nakładających się zespołach |
 | **Planowanie** | Przydziały godzinowe, zespoły, grafiki, spóźnienia i wcześniejsze wyjścia |
 | **Plan na jutro** | Lista na kolejny dzień z podziałem na zespoły i nieobecności; Excel oraz druk |
+| **Kompetencje** | Porównanie znajomości procesów w dzisiejszych zespołach, wybranym zespole lub wszystkich grafikach; eksport Excel |
 | **Historia** | Podgląd zapisów lokalnych i importowanych oraz rozbieżności |
 | **Intelligence** | Porównywanie godzin i dni pracy między pracownikami, zespołami i procesami |
 
@@ -47,6 +48,10 @@ W zależności od widoku można filtrować grupy, zmiany i daty, zapamiętywać 
 - Kilka niezależnych zespołów może mieć **identyczne godziny zmiany**. Każdy zachowuje osobną nazwę i skład, a przydziały godzinowe nadal należą do konkretnych pracowników i przedziałów czasu.
 - W lokalnym planie można korygować godziny, które już minęły; historia uwzględnia zakończone okresy pracy.
 - Plan na jutro respektuje wybranych pracowników i procesy. Zawiera osobne sekcje dla wybranych zespołów oraz `WOLNY` / `URLOP`, jeśli je uwzględniono.
+
+**Planowanie z uwzględnieniem kompetencji**
+
+W Kompetencje wybierz procesy i skład do porównania. Stan Zna / Nie zna wynika z historii zakończonej pracy i można go poprawić ręcznie. W Planowaniu wybór pracownika pokazuje maksymalnie trzy szybkie propozycje procesów na podstawie poprzedniego przydziału, historii i kompetencji. Rozwiń Pozostałe procesy, aby zobaczyć resztę. Kliknięcie propozycji wykonuje zwykły ręczny przydział.
 
 **Intelligence w praktyce**
 

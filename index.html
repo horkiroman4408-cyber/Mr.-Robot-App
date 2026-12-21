@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.29.1-render-quality-8"><link rel="stylesheet" href="css/obsada-module.css?v=3.30.3-planning-5">
+<link rel="stylesheet" href="css/styles.css?v=3.29.1-render-quality-8"><link rel="stylesheet" href="css/obsada-module.css?v=3.30.3-compact-7">
 <link rel="stylesheet" href="css/mrbot.css?v=3.29.1-render-quality-8">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
@@ -1081,28 +1081,23 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
      <div class="obs-plan-sidehead"><h3>{{ eMsg('Procesy','Процессы','Processes','Процеси') }}</h3><div class="obs-plan-inline"><button type="button" @click="obsadaPlan.state.showAllProcesses=!obsadaPlan.state.showAllProcesses">{{ obsadaPlan.state.showAllProcesses?eMsg('Aktywne','Активные','Active','Активні'):eMsg('Wszystkie','Все','All','Усі') }}</button></div></div>
      <div class="obs-plan-unified-process"><div class="obs-plan-process-entry"><input class="obs-plan-side-search" type="search" v-model="obsadaPlan.state.processFilter" maxlength="90" autocomplete="off" :aria-expanded="obsadaPlan.state.processDropdownOpen && !!obsadaPlan.processSuggestions.length" aria-controls="obsada-process-suggestions" :placeholder="eMsg('Szukaj lub wpisz nowy proces','Найти или ввести новый процесс','Find or enter a new process','Знайти або ввести новий процес')" @focus="obsadaPlan.state.processDropdownOpen=true" @blur="obsadaPlan.state.processDropdownOpen=false" @keydown.escape="obsadaPlan.state.processDropdownOpen=false" @keydown.enter.prevent="obsadaPlan.addProcess(obsadaPlan.state.processFilter)"><div v-if="obsadaPlan.state.processDropdownOpen && obsadaPlan.processSuggestions.length" id="obsada-process-suggestions" class="obs-plan-process-suggestions" role="listbox"><button v-for="name in obsadaPlan.processSuggestions" :key="name" type="button" role="option" :aria-selected="obsadaPlan.state.processFilter===name" @mousedown.prevent="obsadaPlan.selectProcessSuggestion(name)">{{ name }}</button></div></div><button type="button" :disabled="!obsadaPlan.state.processFilter.trim()" @click="obsadaPlan.addProcess(obsadaPlan.state.processFilter)">{{ obsadaPlan.processFilterExisting?eMsg('Pokaż','Показать','Show','Показати'):eMsg('+ Dodaj','+ Добавить','+ Add','+ Додати') }}</button></div>
      <p class="obs-quiet obs-plan-sidehint">{{ eMsg('Upuść pracownika na proces lub wybierz login i kliknij Przypisz. Przydział trwa do końca zmiany.','Перетащи сотрудника или выбери логин и нажми Назначить. Назначение действует до конца смены.','Drop a worker or select a login and click Assign. Assignment continues through shift end.','Перетягніть працівника або виберіть логін та натисніть Призначити. Призначення діє до кінця зміни.') }}</p>
-     <div v-if="obsadaPlan.state.selectedLogin" class="obs-plan-competence-recommend">
-      <div class="obs-plan-rec-heading"><strong>{{ eMsg('Proponowane procesy','Подходящие процессы','Suggested processes','Запропоновані процеси') }} · {{ obsadaPlan.state.selectedLogin }}</strong><small>{{ eMsg('Na podstawie poprzedniego procesu i historii','По предыдущему процессу и истории','Based on previous process and history','За попереднім процесом та історією') }}</small></div>
-      <div v-if="obsadaPlan.competenceRecommendations.length" class="obs-plan-rec-list">
-       <div v-for="suggestion in obsadaPlan.competenceRecommendations" :key="suggestion.process" class="obs-plan-rec-item">
-        <div><strong>{{ suggestion.process }}</strong><small>{{ suggestion.reason==='previous'?eMsg('Poprzedni proces','Предыдущий процесс','Previous process','Попередній процес'):suggestion.reason==='history'?eMsg('Ostatnia praca','Последняя работа','Last worked','Остання робота')+' · '+suggestion.lastDate:eMsg('Zna · matryca','Знает · матрица','Knows · matrix','Знає · матриця') }}</small></div>
-        <button type="button" class="obs-plan-rec-assign" :disabled="obsadaPlan.state.busy" @click="obsadaPlan.assignCompetenceRecommendation(suggestion.process)" :aria-label="eMsg('Przypisz do procesu','Назначить на процесс','Assign to process','Призначити на процес')+' '+suggestion.process">+ {{ eMsg('Przypisz','Назначить','Assign','Призначити') }}</button>
+     <section v-if="obsadaPlan.state.selectedLogin && obsadaPlan.competenceRecommendations.length" :key="obsadaPlan.state.selectedLogin+'|'+obsadaPlan.state.day+'|'+obsadaPlan.state.shift+'|'+obsadaPlan.state.from" class="obs-plan-competence-recommend">
+      <div class="obs-plan-rec-heading"><strong>{{ eMsg('Szybkie przypisanie','Быстрое назначение','Quick assignment','Швидке призначення') }} <span>· {{ obsadaPlan.state.selectedLogin }}</span></strong><small>{{ eMsg('Proponowane procesy','Подходящие процессы','Suggested processes','Запропоновані процеси') }}</small></div>
+      <div class="obs-plan-rec-list">
+       <button v-for="suggestion in obsadaPlan.competenceRecommendations.slice(0,3)" :key="suggestion.process" type="button" class="obs-plan-rec-assign" :class="{'obs-plan-rec-previous':suggestion.reason==='previous'}" :disabled="obsadaPlan.state.busy" @click="obsadaPlan.assignCompetenceRecommendation(suggestion.process)" :aria-label="eMsg('Przypisz do procesu','Назначить на процесс','Assign to process','Призначити на процес')+' '+suggestion.process">
+          <span class="obs-plan-rec-copy"><strong>{{ suggestion.process }}</strong><small>{{ suggestion.reason==='previous'?eMsg('Poprzedni proces','Предыдущий процесс','Previous process','Попередній процес'):suggestion.reason==='history'?eMsg('Ostatnia praca','Последняя работа','Last worked','Остання робота')+' · '+suggestion.lastDate:eMsg('Z matrycy','Из матрицы','From matrix','З матриці') }}</small></span><span class="obs-plan-rec-plus" aria-hidden="true">+</span>
+         </button>
+      </div>
+      <details v-if="obsadaPlan.competenceRecommendations.length>3" class="obs-plan-rec-more">
+       <summary><span>{{ eMsg('Pozostałe procesy','Остальные процессы','More processes','Інші процеси') }} ({{ obsadaPlan.competenceRecommendations.length-3 }})</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
+       <div class="obs-plan-rec-list obs-plan-rec-extra">
+        <button v-for="suggestion in obsadaPlan.competenceRecommendations.slice(3)" :key="suggestion.process" type="button" class="obs-plan-rec-assign" :class="{'obs-plan-rec-previous':suggestion.reason==='previous'}" :disabled="obsadaPlan.state.busy" @click="obsadaPlan.assignCompetenceRecommendation(suggestion.process)" :aria-label="eMsg('Przypisz do procesu','Назначить на процесс','Assign to process','Призначити на процес')+' '+suggestion.process">
+          <span class="obs-plan-rec-copy"><strong>{{ suggestion.process }}</strong><small>{{ suggestion.reason==='previous'?eMsg('Poprzedni proces','Предыдущий процесс','Previous process','Попередній процес'):suggestion.reason==='history'?eMsg('Ostatnia praca','Последняя работа','Last worked','Остання робота')+' · '+suggestion.lastDate:eMsg('Z matrycy','Из матрицы','From matrix','З матриці') }}</small></span><span class="obs-plan-rec-plus" aria-hidden="true">+</span>
+         </button>
        </div>
-      </div>
-      <p v-else class="obs-quiet">{{ eMsg('Brak innych potwierdzonych procesów. Nadal możesz przypisać pracownika ręcznie.','Нет других подтверждённых процессов. Можно назначить сотрудника вручную.','No other confirmed processes. You can still assign the employee manually.','Немає інших підтверджених процесів. Можна призначити працівника вручну.') }}</p>
-     </div>
-     <div v-if="obsadaPlan.competencePlanningNotice" class="obs-plan-competence-warning" role="status"><span>ⓘ {{ obsadaPlan.competencePlanningNotice.login }} · {{ obsadaPlan.competencePlanningNotice.process }} — {{ eMsg('przydział bez potwierdzonej znajomości procesu','назначение без подтверждённого знания процесса','assignment without confirmed process knowledge','призначення без підтвердженого знання процесу') }}</span><button type="button" @click="obsadaPlan.state.competenceAssignmentNotice=null" :aria-label="eMsg('Zamknij','Закрыть','Close','Закрити')">×</button></div>
+      </details>
+     </section>
      <div class="obs-plan-processgrid"><article v-for="(item,i) in obsadaPlan.processCards" :key="item.name" class="obs-roster-card obs-plan-dropzone" :data-obs-process="item.name.trim().normalize('NFKC').replace(/\s+/g,' ').toLocaleUpperCase('pl-PL')" :class="{'obs-process-just-found':obsadaPlan.state.processHighlight===item.name.trim().normalize('NFKC').replace(/\s+/g,' ').toLocaleUpperCase('pl-PL')}" :style="{'--obs-order':Math.min(i,10)}" @dragover.prevent @drop="obsadaPlan.drop($event,item.name)"><div class="obs-roster-heading"><h3>{{ item.name }}</h3><span class="obs-roster-count">{{ item.people.length }}</span><button v-if="!obsadaPlan.displayedAssignments.some(r=>r.process.trim().toLocaleUpperCase('pl-PL')===item.name.trim().toLocaleUpperCase('pl-PL'))" type="button" class="obs-plan-card-hide" :title="eMsg('Usuń kartę procesu','Убрать карточку процесса','Hide process card','Прибрати картку процесу')" @click="obsadaPlan.hideProcess(item.name)" :aria-label="eMsg('Usuń kartę procesu','Убрать карточку процесса','Hide process card','Прибрати картку процесу')+' '+item.name">×</button></div>
-     <div v-if="obsadaPlan.isCompetenceProcess(item.name)" class="obs-plan-competence-card">
-      <button type="button" class="obs-plan-competence-toggle" :aria-expanded="obsadaPlan.isCompetenceAdvisorOpen(item.name)" @click="obsadaPlan.toggleCompetenceAdvisor(item.name)" :title="eMsg('Znają proces w aktualnym składzie; wolni w wybranej godzinie','Знают процесс в текущем составе; свободны в выбранный час','Know the process in the current roster; free during this hour','Знають процес у поточному складі; вільні у вибрану годину')">
-       <span>✓ {{ eMsg('Zna','Знают','Know','Знають') }} {{ obsadaPlan.competencePlanningInfo(item.name).known }}/{{ obsadaPlan.competencePlanningInfo(item.name).total }}</span><b>{{ eMsg('Wolni','Свободны','Free','Вільні') }} {{ obsadaPlan.competencePlanningInfo(item.name).free.length }}</b><span aria-hidden="true">{{ obsadaPlan.isCompetenceAdvisorOpen(item.name)?'⌃':'⌄' }}</span>
-      </button>
-      <div v-if="obsadaPlan.isCompetenceAdvisorOpen(item.name)" class="obs-plan-competence-candidates">
-       <button v-for="candidate in obsadaPlan.competencePlanningInfo(item.name).free" :key="candidate.login+'|'+candidate.day+'|'+candidate.shift" type="button" :class="{active:obsadaPlan.state.selectedLogin===candidate.login}" @click="obsadaPlan.selectCompetenceCandidate(candidate,item.name)" :title="candidate.name||candidate.login"><strong>{{ candidate.login }}</strong><small v-if="candidate.name">{{ candidate.name }}</small><span>✓</span></button>
-       <p v-if="!obsadaPlan.competencePlanningInfo(item.name).free.length" class="obs-quiet">{{ eMsg('Brak wolnych osób znających proces','Нет свободных людей, знающих процесс','No free employees who know the process','Немає вільних людей, які знають процес') }}</p>
-      </div>
-      <span v-if="obsadaPlan.state.selectedLogin" class="obs-plan-selected-knowledge" :data-known="obsadaPlan.competenceLevel(obsadaPlan.state.selectedLogin,item.name)==='independent'">{{ obsadaPlan.competenceLevel(obsadaPlan.state.selectedLogin,item.name)==='independent'?eMsg('✓ Wybrany zna','✓ Выбранный знает','✓ Selected knows','✓ Вибраний знає'):eMsg('Nie zna wg matrycy','Не знает по матрице','Does not know in matrix','Не знає за матрицею') }}</span>
-     </div>
      <div v-if="item.people.length" class="obs-roster-people"><div v-for="person in item.people" :key="person.login" class="obs-plan-person-row obs-plan-person-menu-wrap">
       <button type="button" class="obs-person-button" :draggable="true" @dragstart="obsadaPlan.focusAssignment(person) && obsadaPlan.startDrag($event,person.login)" @click="obsadaPlan.focusAssignment(person)"><span class="obs-person-avatar" aria-hidden="true">{{ obsada.personInitials(pracownicyKpiLookup(person.login)?.name)||'•' }}</span><span class="obs-person-id">{{ person.login }}<span v-if="obsadaPlan.extensionEnd(person.login,person.day,person.shift)" class="mr-obs-overtime-icon" :aria-label="eMsg('Nadgodziny','Продлённая смена','Overtime','Продовжена зміна')"><svg class="mr-obs-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 7v4l3 2m4-10 2 2"/></svg></span></span></button>
       <button type="button" class="obs-plan-person-remove" aria-haspopup="menu" aria-expanded="false" :aria-label="eMsg('Opcje przydziału','Действия с назначением','Assignment actions','Дії з призначенням')" @click.stop>···</button>
@@ -3873,7 +3868,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=3.30.3-release-6"></script>
+<script src="js/changelog.js?v=3.30.3-compact-7"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>
@@ -3889,14 +3884,14 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 <script src="js/obsada.js?v=3.24.0-obsada-roster-20261113"></script>
 <script src="js/obsada-module.js?v=3.24.0-obsada-contract-repair-20261113"></script>
 <script src="js/obsada-merge.js?v=3.30.1-competencies-2"></script>
-<script src="js/obsada-planner.js?v=3.30.3-planning-5"></script>
+<script src="js/obsada-planner.js?v=3.30.3-compact-7"></script>
 <script src="js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1"></script>
 <script src="js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>
 <script src="js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/app.js?v=3.29.1-rs-bases-5"></script>
 <script src="js/pwa-register.js?v=3.27.0-update-card-20261215-1"></script>
-<script src="js/mrbot-knowledge.js?v=3.30.3-planning-5"></script>
+<script src="js/mrbot-knowledge.js?v=3.30.3-compact-7"></script>
 <script src="js/mrbot-dialogue-data.js"></script>
 <script src="js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3"></script>
 <script src="js/mrbot.js?v=3.29.1-kpi"></script>

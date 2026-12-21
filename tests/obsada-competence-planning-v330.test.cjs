@@ -24,15 +24,14 @@ const wait=()=>new Promise(r=>setTimeout(r,25));
  app.state.competencies=[{login:'PD15',process:'AUDYT',level:'independent',updated:'2026-12-01T10:00:00Z'},{login:'PD15',process:'PICK',level:'untrained',updated:'2026-12-01T10:00:00Z'}];
  app.state.records=[{day,shift,slot:0,login:'PD15',process:'METKI',updated:'2026-12-21T09:00:00Z'},{day,shift,slot:1,login:'PD99',process:'VAS',updated:'2026-12-21T09:00:00Z'},{day,shift,slot:2,login:'PD15',process:'NEW',updated:'2026-12-21T09:00:00Z'}];
  app.state.importedStatuses=[{date:day,login:'PD88',status:'WOLNY',source:'Planowanie'}];
- const old=json(app.state.records),info=app.competencePlanningInfo('METKI');
- assert.equal(info.total,3);assert.equal(info.known,3);assert.deepEqual(info.free.map(x=>x.login),['PD15','PD16']);
- assert(app.toggleCompetenceAdvisor('METKI'));assert(app.isCompetenceAdvisorOpen('METKI'));
- assert(app.selectCompetenceCandidate(info.free.find(x=>x.login==='PD15'),'METKI'));assert.deepEqual(json(app.state.records),old);assert.equal(app.state.selectedLogin,'PD15');
+ const old=json(app.state.records);
+ app.state.selectedLogin='PD88';assert.deepEqual(app.competenceRecommendations.value,[]); // absent
+ app.state.selectedLogin='PD77';assert.deepEqual(app.competenceRecommendations.value,[]); // outside roster
+ app.state.selectedLogin='PD15';assert.deepEqual(json(app.state.records),old);
  assert.deepEqual(app.competenceRecommendations.value.map(x=>[x.process,x.reason]),[['METKI','previous'],['VAS','history'],['AUDYT','known']]);
  assert.equal(await app.assignCompetenceRecommendation('NEW'),false);assert.deepEqual(json(app.state.records),old);
- assert(await app.assignCompetenceRecommendation('VAS'));assert(app.state.records.some(x=>x.login==='PD15'&&x.slot===1&&x.process==='VAS'));assert.equal(app.competencePlanningNotice.value,null);
- assert(!app.competencePlanningInfo('METKI').free.some(x=>x.login==='PD15'));
- assert(await app.assign('PD16','VAS'));assert.equal(app.competencePlanningNotice.value.login,'PD16');assert(app.state.records.some(x=>x.login==='PD16'&&x.slot===1&&x.process==='VAS'));
+ assert(await app.assignCompetenceRecommendation('VAS'));assert(app.state.records.some(x=>x.login==='PD15'&&x.slot===1&&x.process==='VAS'));
+ assert(await app.assign('PD16','VAS'));assert(app.state.records.some(x=>x.login==='PD16'&&x.slot===1&&x.process==='VAS'));
  assert.equal(await app.assign('PD88','METKI'),false); // existing absence guard not bypassed
- console.log('PASS planning recommendations: previous, latest real history, manual knowledge, no future experience, free-only candidates, explicit assignment and nonblocking warning');
+ console.log('PASS planning recommendations: previous, latest real history, manual knowledge, no future experience, selected and present staff only, explicit assignment and unrestricted manual assignment');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{Object.assign(global,previous)});

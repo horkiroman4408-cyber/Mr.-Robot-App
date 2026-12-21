@@ -1677,29 +1677,24 @@ html[data-theme="graphite"] .mr-obs-control-layer.obsada-module{
 .obs-comp-col-hide:hover,.obs-comp-selected-chip:hover{color:var(--obs-accent)}
 .obs-comp-process-option:focus-visible,.obs-comp-selected-chip:focus-visible,.obs-comp-col-hide:focus-visible{outline:2px solid var(--obs-accent);outline-offset:2px}
 
-/* Planning · recommendations remain advisory; existing assignment actions are unchanged. */
-#app .obs-plan-competence-recommend{border:1px solid var(--obs-border);border-radius:13px;padding:10px 11px;margin:6px 0 11px;background:var(--obs-surface)}
-#app .obs-plan-rec-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-#app .obs-plan-rec-heading strong{font-size:12px}
-#app .obs-plan-rec-heading small,#app .obs-plan-rec-item small{font-size:10px;color:var(--obs-muted)}
-#app .obs-plan-rec-list{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 5px}
-#app .obs-plan-rec-item{display:flex;gap:9px;align-items:center;flex:none;border:1px solid var(--obs-border);background:var(--obs-surface);border-radius:11px;padding:7px 9px}
-#app .obs-plan-rec-item strong,#app .obs-plan-rec-item small{display:block;white-space:nowrap}
-#app .obs-plan-rec-item strong{font-size:11px}
-#app .obs-plan-rec-assign{border:1px solid rgba(42,180,118,.3);background:rgba(42,180,118,.15);color:var(--obs-text);padding:5px 8px;border-radius:20px;cursor:pointer;font-size:10px;font-weight:650;white-space:nowrap}
-#app .obs-plan-rec-assign:disabled{opacity:.45}
-#app .obs-plan-competence-warning{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;margin-bottom:9px;border:1px solid rgba(229,155,53,.28);background:rgba(229,155,53,.12);border-radius:10px;font-size:11px;color:var(--obs-text)}
-#app .obs-plan-competence-warning button{border:0;background:transparent;color:var(--obs-muted);cursor:pointer;font-size:17px}
-#app .obs-plan-competence-card{margin:5px 0 8px;display:grid;gap:5px}
-#app .obs-plan-competence-toggle{display:flex;align-items:center;gap:5px;flex-wrap:wrap;width:100%;border:1px solid var(--obs-border);background:var(--obs-surface);color:var(--obs-muted);border-radius:10px;padding:5px 7px;font:inherit;font-size:10px;cursor:pointer;text-align:left}
-#app .obs-plan-competence-toggle b{margin-left:auto;color:var(--obs-text);font-weight:650}
-#app .obs-plan-competence-toggle span:first-child{color:var(--obs-text)}
-#app .obs-plan-competence-candidates{display:grid;gap:4px;max-height:160px;overflow-y:auto}
-#app .obs-plan-competence-candidates button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:2px 5px;border:1px solid var(--obs-border);border-radius:8px;padding:5px 7px;background:var(--obs-surface);color:var(--obs-text);cursor:pointer;font-size:10px}
-#app .obs-plan-competence-candidates button.active{border-color:var(--obs-accent)}
-#app .obs-plan-competence-candidates button strong{grid-column:1}
-#app .obs-plan-competence-candidates button small{grid-column:1;color:var(--obs-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#app .obs-plan-competence-candidates button span{grid-row:1;grid-column:2;color:#159d6a}
-#app .obs-plan-selected-knowledge{color:var(--obs-muted);font-size:10px}
-#app .obs-plan-selected-knowledge[data-known="true"]{color:#159d6a}
-#app .obs-plan-selected-knowledge[data-known="false"]{color:var(--obs-text);background:rgba(229,155,53,.12);border-radius:8px;padding:3px 6px}
+/* Planning · compact employee-first suggestions. Process cards stay unchanged. */
+#app .obs-plan-competence-recommend{min-width:0;border:1px solid var(--obs-border);border-radius:14px;padding:10px 11px;margin:6px 0 11px;background:var(--obs-surface)}
+#app .obs-plan-rec-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin-bottom:8px}
+#app .obs-plan-rec-heading strong{font-size:12px;color:var(--obs-text);font-weight:700}
+#app .obs-plan-rec-heading strong span,#app .obs-plan-rec-heading small{font-size:10px;color:var(--obs-muted);font-weight:500}
+#app .obs-plan-rec-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:7px;min-width:0}
+#app .obs-plan-rec-assign{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;width:100%;text-align:left;border:1px solid var(--obs-border);background:var(--obs-surface);color:var(--obs-text);padding:8px 9px;border-radius:11px;cursor:pointer;font:inherit;transition:background .15s,border-color .15s}
+#app .obs-plan-rec-assign:hover,#app .obs-plan-rec-assign.obs-plan-rec-previous{border-color:var(--obs-accent);background:color-mix(in srgb,var(--obs-accent) 7%,var(--obs-surface))}
+#app .obs-plan-rec-copy{display:grid;gap:3px;min-width:0}
+#app .obs-plan-rec-copy strong{font-size:11px;font-weight:700;overflow-wrap:anywhere;line-height:1.2}
+#app .obs-plan-rec-copy small{font-size:10px;color:var(--obs-muted);white-space:normal;line-height:1.2}
+#app .obs-plan-rec-plus{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;font-size:17px;font-weight:500;line-height:1;color:var(--obs-accent);background:color-mix(in srgb,var(--obs-accent) 10%,var(--obs-surface))}
+#app .obs-plan-rec-assign:disabled{opacity:.45;cursor:default}
+#app .obs-plan-rec-assign:focus-visible,#app .obs-plan-rec-more summary:focus-visible{outline:2px solid var(--obs-accent);outline-offset:2px}
+#app .obs-plan-rec-more{margin-top:7px}
+#app .obs-plan-rec-more summary{display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;width:fit-content;margin:0 auto;padding:5px 10px;border-radius:8px;list-style:none;color:var(--obs-muted);font-size:11px;font-weight:650}
+#app .obs-plan-rec-more summary::-webkit-details-marker{display:none}
+#app .obs-plan-rec-more summary:hover{color:var(--obs-accent)}
+#app .obs-plan-rec-more summary svg{width:13px;height:13px;transition:transform .15s}
+#app .obs-plan-rec-more[open] summary svg{transform:rotate(180deg)}
+#app .obs-plan-rec-extra{margin-top:7px}

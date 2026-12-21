@@ -47,6 +47,18 @@ v=render(ctx.Vue.proxyRefs(s),[]);
 const planningClasses=[];
 walk(v,n=>{if(typeof n.props?.class==='string')planningClasses.push(n.props.class);else if(Array.isArray(n.props?.class))planningClasses.push(...n.props.class.filter(k=>typeof k==='string'));});
 assert(planningClasses.some(c=>c.includes('obs-plan-competence-recommend')));
-assert(planningClasses.some(c=>c.includes('obs-plan-competence-toggle')));
+assert(!planningClasses.some(c=>c.includes('obs-plan-competence-toggle')||c.includes('obs-plan-competence-card')||c.includes('obs-plan-selected-knowledge')||c.includes('obs-plan-competence-warning')));
 assert(planningClasses.some(c=>c.includes('obs-plan-rec-assign')));
 console.log('PASS Vue planning competency recommendations render');
+
+// The first three suggestions are immediately accessible, others remain in native details.
+for(const process of ['AUDYT','NADWE','PICK','MDT','DEC'])s.obsadaPlan.state.competencies.push({login:'PD1',process,level:'independent',updated:'2026-12-21T11:00:00Z'});
+v=render(ctx.Vue.proxyRefs(s),[]);
+let quick,more;
+walk(v,n=>{if(n.props?.class==='obs-plan-rec-list')quick=n;if(n.type==='details'&&n.props?.class==='obs-plan-rec-more')more=n;});
+assert(quick);assert(more);
+const recButtons=n=>{let count=0;walk(n,v=>{if(v.type==='button'&&[].concat(v.props?.class||[]).some(c=>typeof c==='string'&&c.includes('obs-plan-rec-assign')))count++});return count;};
+assert.equal(recButtons(quick),3);assert.equal(recButtons(more),s.obsadaPlan.competenceRecommendations.length-3);
+s.obsadaPlan.state.selectedLogin='';v=render(ctx.Vue.proxyRefs(s),[]);
+let visible=false;walk(v,n=>{if(n.props?.class==='obs-plan-competence-recommend')visible=true;});assert(!visible);
+console.log('PASS compact quick assignment: first three, expandable remainder, clean process cards, hidden when no employee selected');
