@@ -11,15 +11,16 @@ global.indexedDB={open(){const req={};queueMicrotask(()=>{req.result={createObje
 const row={day:'2026-11-13',shift:'18-06',slot:0,login:'PD15',process:'METKI',updated:'2026-11-14T02:00:00Z'};
 
 const X=ctx.XLSX, json=x=>JSON.parse(JSON.stringify(x));
-const opts={reactive:x=>x,computed:f=>({get value(){return f()}}),roster:()=>[{id:'PD15',name:'Test',brand:'SINSAY',source:'grafik'},{id:'PD16',name:'Test 2',brand:'MOHITO',source:'grafik'}],source:()=>null,language:()=> 'pl'};
+const opts={reactive:x=>x,computed:f=>({get value(){return f()}}),roster:()=>[{id:'PD15',name:'Test',brand:'SINSAY',source:'grafik'},{id:'PD16',name:'Test 2',brand:'MOHITO',source:'grafik'},{id:'PD99',name:'Outside',brand:'SINSAY',source:'grafik'},{id:'PD88',name:'Unknown',brand:'MOHITO',source:'grafik'},{id:'PD77',name:'Former',brand:'SINSAY',source:'rezygnacje'}],source:()=>null,language:()=> 'pl'};
 const wait=()=>new Promise(r=>setTimeout(r,25));
 (async()=>{
  const app=p.create(opts);await wait();assert(app.state.active);await app.chooseFolder();
  app.state.records=[row];
  app.state.teamTemplates={'Mój A':['PD15'],'Mój B':['PD16','PD15']};
  assert.equal(app.competenceTeamTotal.value,2);
- assert.equal(app.competencePeople.value.length,2);
- app.selectCompetenceTeam('saved:Mój A');assert.deepEqual(app.competencePeople.value.map(x=>x.login),['PD15']);app.selectCompetenceTeam('mine');
+ assert.equal(app.competenceRosterTotal.value,4);
+ assert.equal(app.competencePeople.value.length,0); // process-first view
+ app.selectCompetenceTeam('saved:Mój A');assert.deepEqual(app.competenceScopePeople.value.map(x=>x.login),['PD15']);app.selectCompetenceTeam('mine');
  app.state.importedHistory=[{date:'2026-11-12',login:'PD16',process:'VAS',hours:2,source:'Listopad',sourceType:'main',raw:'VAS'}];
  const excluded={date:'2026-11-10',login:'PD15',process:'VAS',hours:2,source:'Listopad',sourceType:'main',raw:'VAS'};
  app.state.importedHistory.push(excluded);app.state.excludedHistory=[p.historyExclusionKey(excluded)];
@@ -30,6 +31,21 @@ const wait=()=>new Promise(r=>setTimeout(r,25));
  assert.equal(app.competenceOrigin('PD16','VAS'),'history');
 app.state.additionalProcesses=['VAS','Metki','URLOP','N/N','W DOMU','INNE DZIAŁY','PRZERWA','L4','WOLNY'];
  assert.deepEqual(app.competenceProcesses.value.map(x=>x.toUpperCase()),['METKI','VAS']);
+ app.state.importedHistory.push({date:'2026-11-12',login:'PD99',process:'VAS',hours:2,source:'Listopad',sourceType:'main',raw:'VAS'},{date:'2026-11-13',login:'PD99',process:'METKI',hours:1,source:'Listopad',sourceType:'main',raw:'METKI'});
+ app.selectCompetenceTeam('all');
+ app.toggleCompetenceProcess('VAS');assert.deepEqual(app.competencePeople.value.map(x=>x.login),['PD16','PD99']);
+ app.toggleCompetenceProcess('METKI');assert.deepEqual(app.competencePeople.value.map(x=>x.login),['PD15','PD16','PD99']);
+ assert.equal(app.competenceCoverage.value.find(x=>x.process==='VAS').total,4);
+ app.state.competenceMatch='all';assert.deepEqual(app.competencePeople.value.map(x=>x.login),['PD99']);
+ app.selectCompetenceTeam('mine');assert.equal(app.competencePeople.value.length,0);
+ app.state.competenceMatch='everyone';assert.equal(app.competencePeople.value.length,2);
+ const beforeHide=json([app.state.records,app.state.importedHistory,app.state.competencies]);
+ app.removeCompetenceProcess('METKI');assert.deepEqual(app.competenceVisibleProcesses.value,['VAS']);
+ assert.deepEqual(json([app.state.records,app.state.importedHistory,app.state.competencies]),beforeHide);
+ app.clearCompetenceProcesses();assert.equal(app.competencePeople.value.length,0);
+ app.state.competenceProcessSearch='metki';app.selectAllCompetenceProcesses();assert.equal(app.competenceVisibleProcesses.value.length,1);
+ app.state.competenceProcessSearch='';app.toggleCompetenceProcess('VAS');
+
  assert.equal(app.competenceLevel('PD15','METKI'),'independent');
  const oldAssignments=json(app.state.records);
  assert(await app.setCompetence('pd15','metki','independent'));

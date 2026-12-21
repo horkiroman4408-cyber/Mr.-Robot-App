@@ -11,13 +11,15 @@
 
   [English](./README.md) · **Polski** · [Русский](./README.ru.md)
 
-  ![Version](https://img.shields.io/badge/Version-3.30.1-486d99?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-Installable-64748b?style=flat-square) ![Offline](https://img.shields.io/badge/Offline-Ready-398463?style=flat-square) ![Bridge](https://img.shields.io/badge/Bridge-0.3.29-716199?style=flat-square)  
+  ![Version](https://img.shields.io/badge/Version-3.30.2-486d99?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-Installable-64748b?style=flat-square) ![Offline](https://img.shields.io/badge/Offline-Ready-398463?style=flat-square) ![Bridge](https://img.shields.io/badge/Bridge-0.3.29-716199?style=flat-square)  
   ![Privacy](https://img.shields.io/badge/Privacy-Local%20Processing-397f84?style=flat-square) ![Updates](https://img.shields.io/badge/Updates-Automatic-537b62?style=flat-square) ![Excel](https://img.shields.io/badge/Excel-XLSX%20%2F%20CSV-44765d?style=flat-square) ![Languages](https://img.shields.io/badge/Languages-PL%20RU%20EN%20UK-64748b?style=flat-square)
 </div>
 
 ---
 
 > [!NOTE]
+> **v3.30.2 · 21.12.2026:** Obsada: wielokrotny wybór procesów, wyszukiwanie kompetencji w grafikach i zespołach oraz ukrywanie kolumn bez zmiany danych.
+>
 > **v3.30.1 · 21.12.2026:** Obsada: zapisane zespoły, Zna / Nie zna, automatyczne oznaczenia z historii pracy i ręczne korekty.
 >
 > **v3.30.0 · 21.12.2026:** Matryca kompetencji w Obsada: pięć stanów oceny, filtry pracowników i procesów, eksport Excel oraz wymiana bazy z rozwiązywaniem konfliktów.
