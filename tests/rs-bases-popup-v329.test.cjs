@@ -39,4 +39,23 @@ const elements=()=>{const t=tree();return {panel:find(t,n=>n.props?.id==='rs-upl
  elements().button.props.onClick();s.rsView.value='manual';await ctx.Vue.nextTick();assert(!s.rsBasesOpen.value);s.rsView.value='cards';await ctx.Vue.nextTick();assert.equal(elements().button.props['aria-expanded'],'false');
  assert.equal(s.toteMp.fileName,'mp.xlsx');assert.equal(s.toteRs.fileName,'rs.xlsx');
  console.log('PASS RS popup: closed by default, both original inputs always present, counter 0/2 -> 1/2 -> 2/2, closes manually/Escape/navigation, preserves loaded files.');
+ // KPI uses the same mounted, inert panel and open-state class as RS. Unlike
+ // v-show, closing it does not immediately remove layout or the fade target.
+ s.view.value='kpi';await ctx.Vue.nextTick();
+ const kpiElements=()=>{const t=tree();return {panel:find(t,n=>n.props?.id==='mr-kpi-base-panel'),button:find(t,cls('mr-kpi-base-toggle')),overlay:find(t,cls('mr-kpi-base-overlay'))};};
+ let k=kpiElements();assert(k.panel&&k.button);assert(cls('mr-base-popover')(k.panel));assert.equal(k.panel.props.inert,true);assert.equal(k.panel.props['aria-hidden'],'true');assert(!k.overlay);
+ k.button.props.onClick();k=kpiElements();assert.equal(k.panel.props.inert,false);assert.equal(k.panel.props['aria-hidden'],'false');assert(cls('is-open')(k.panel));assert(k.overlay);
+ k.overlay.props.onClick();k=kpiElements();assert(k.panel);assert.equal(k.panel.props.inert,true);assert(!cls('is-open')(k.panel));
+ k.button.props.onClick();for(const f of handlers.get('keydown')||[])f({key:'Escape'});assert(!s.kpiBasesOpen.value);
+ kpiElements().button.props.onClick();s.kpiTab.value=s.kpiTab.value==='audit'?'scalanie':'audit';await ctx.Vue.nextTick();assert(!s.kpiBasesOpen.value);
+ const css=fs.readFileSync(root+'/css/styles.css','utf8');
+ const style=css.slice(css.indexOf('/* 3.29.1 · Native compact controls'));
+ assert(style.length>0);assert.match(style,/#app \.mr-base-popover\{[^}]*opacity:0;visibility:hidden;pointer-events:none;[^}]*visibility 0s linear \.20s/);
+ assert.match(style,/#app \.mr-base-popover\.is-open\{visibility:visible;opacity:1;pointer-events:auto;/);
+ assert.match(style,/#app \.mr-base-popover \.grafik-bar\{[^}]*backdrop-filter:none;-webkit-backdrop-filter:none;animation:none/);
+ assert.match(style,/@media\(prefers-reduced-motion:reduce\)\{[^}]*transition:none!important/);
+ assert(!html.includes('v-show="kpiBasesOpen" id="mr-kpi-base-panel"'));
+ assert.match(html,/id="rs-upload-block" class="mr-rs-base-panel mr-base-popover"/);
+ assert.match(html,/id="mr-kpi-base-panel" class="mr-kpi-base-panel mr-base-popover"/);
+ console.log('PASS shared RS/KPI mounted popover contract, close-state semantics, CSS transition and nested blur removal, reduced-motion rules');
 })().catch(e=>{console.error(e);process.exitCode=1;});

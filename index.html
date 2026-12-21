@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.29.1-rs-bases-5"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
+<link rel="stylesheet" href="css/styles.css?v=3.29.1-control-polish-7"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
 <link rel="stylesheet" href="css/mrbot.css?v=3.28.2-3">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
@@ -1255,7 +1255,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" :class="{rotated:kpiBasesOpen}" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
  </button>
  <div v-if="kpiBasesOpen" class="mr-kpi-base-overlay" @click="kpiBasesOpen=false"></div>
- <div v-show="kpiBasesOpen" id="mr-kpi-base-panel" class="mr-kpi-base-panel glass-strong" @click.stop>
+ <div id="mr-kpi-base-panel" class="mr-kpi-base-panel mr-base-popover" :class="{'is-open':kpiBasesOpen}" :aria-hidden="String(!kpiBasesOpen)" :inert="!kpiBasesOpen" role="region" :aria-label="eMsg('Bazy pracowników','Базы сотрудников','Employee rosters','Бази працівників')" @click.stop>
  <div class="mr-kpi-base-panel-head"><strong>{{ eMsg('Bazy pracowników','Базы сотрудников','Employee rosters','Бази працівників') }}</strong><button type="button" @click="kpiBasesOpen=false" :aria-label="eMsg('Zamknij','Закрыть','Close','Закрити')">×</button></div>
  <div class="kpi-roster-grid mr-kpi-roster-stack">
 <div class="glass grafik-bar float-up" :class="{dragover:pracownicy.drag,loaded:pracownicy.loaded&&!pracownicy.loading}"
@@ -1702,7 +1702,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
   <div v-if="rsBasesOpen" class="mr-rs-base-overlay" @click="rsBasesOpen=false"></div>
   <!-- Keep the file inputs laid out when the menu is closed: the existing Bridge
        discovers the MP input with getClientRects() when its download completes. -->
-  <div id="rs-upload-block" class="mr-rs-base-panel glass-strong" :class="{'is-open':rsBasesOpen}" :aria-hidden="String(!rsBasesOpen)" :inert="!rsBasesOpen" role="region" :aria-label="tr(219)" @click.stop>
+  <div id="rs-upload-block" class="mr-rs-base-panel mr-base-popover" :class="{'is-open':rsBasesOpen}" :aria-hidden="String(!rsBasesOpen)" :inert="!rsBasesOpen" role="region" :aria-label="tr(219)" @click.stop>
    <div class="mr-rs-base-panel-head"><strong>{{ tr(219) }}</strong><button type="button" @click="rsBasesOpen=false" :aria-label="eMsg('Zamknij','Закрыть','Close','Закрити')">×</button></div>
    <div class="mr-rs-base-stack">
     <div id="rs-drop-mp" class="rounded-2xl transition-all">
@@ -1728,7 +1728,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 
         <label class="grafik-btn" :class="{primary:!toteMpLoaded,disabled:toteMp.loading}">
           <input type="file" class="hidden" accept=".xlsx,.xls" data-mr-mp-base-input="true" @change="toteOnMpFile" :disabled="toteMp.loading"/>
-          <span>{{ tr(toteMpLoaded ? '↻ Zmień' : '📥 Wczytaj') }}</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg><span>{{ toteMpLoaded?eMsg('Zmień','Заменить','Replace','Замінити'):eMsg('Wczytaj','Загрузить','Upload','Завантажити') }}</span>
         </label> <button v-if="mobileLite && mrMobileCanRestore('toteMp')" type="button" class="mr-mobile-restore-button" @click.stop="mrRestoreOneMobile('toteMp')">{{ mrMobileText('restore') }}</button>
         <button v-if="(toteMpLoaded || toteMp.savedAt) && !toteMp.loading" class="grafik-btn danger" :title="tr(128)" @click="toteResetMp">✕</button>
         </div>
@@ -1753,7 +1753,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
         </div>
         <label class="grafik-btn" :class="{primary:!toteRsLoaded,disabled:toteRs.loading}">
           <input type="file" class="hidden" accept=".xlsx,.xls" @change="toteOnRsFile" :disabled="toteRs.loading"/>
-          <span>{{ tr(toteRsLoaded ? '↻ Zmień' : '📥 Wczytaj') }}</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg><span>{{ toteRsLoaded?eMsg('Zmień','Заменить','Replace','Замінити'):eMsg('Wczytaj','Загрузить','Upload','Завантажити') }}</span>
         </label> <button v-if="mobileLite && mrMobileCanRestore('toteRs')" type="button" class="mr-mobile-restore-button" @click.stop="mrRestoreOneMobile('toteRs')">{{ mrMobileText('restore') }}</button>
         <button v-if="(toteRsLoaded || toteRs.savedAt) && !toteRs.loading" class="grafik-btn danger" :title="tr(128)" @click="toteResetRs">✕</button>
       </div>

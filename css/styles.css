@@ -3179,3 +3179,124 @@ html:is([data-theme="dark"],[data-theme="graphite"]) #app :is(.mr-kpi-pro,.mr-kp
  #app .mr-rs-base-stack #rs-drop-mp .rs-mp-drop-actions{margin-left:auto}
  #app .mr-rs-header .mr-bridge-upload-status{max-width:175px}
 }
+
+/* 3.29.1 · Native compact controls (KPI + RS).
+   Keep the existing module palettes and uploader/Bridge hooks. Popovers are
+   a single composited, opaque surface; descendants never have independent
+   backdrop filters. Closing preserves layout for asynchronous Bridge import. */
+#app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header){
+ --mr-compact-text:var(--mr-c11,#1c1c1e);
+ --mr-compact-muted:var(--mr-control-text,#475569);
+ --mr-compact-accent:var(--module-accent,#087ddf);
+ --mr-compact-fill:var(--module-button,linear-gradient(180deg,#52aeff 0%,#168df0 58%,#0878dd 100%));
+ --mr-compact-soft:var(--module-soft,rgba(10,132,255,.09));
+ --mr-compact-selected:color-mix(in srgb,var(--mr-compact-accent) 9%,var(--mr-compact-top));
+ --mr-compact-top:#ffffff;--mr-compact-bottom:#f0f3f8;
+ --mr-compact-line:rgba(116,139,164,.22);
+ --mr-compact-highlight:rgba(255,255,255,.9);
+ --mr-compact-shadow:0 1px 1px rgba(37,54,78,.06),0 3px 8px rgba(37,54,78,.09),inset 0 1px 0 var(--mr-compact-highlight);
+ --mr-compact-raised:0 2px 3px rgba(37,54,78,.08),0 6px 14px rgba(37,54,78,.13),inset 0 1px 0 var(--mr-compact-highlight);
+ --mr-compact-colored-shadow:var(--module-shadow,rgba(10,132,255,.25));
+ --mr-pop-top:#fff;--mr-pop-bottom:#f6f7fb;--mr-pop-row-top:#fff;--mr-pop-row-bottom:#fafbfc;
+ --mr-pop-line:rgba(112,131,160,.17);
+ --mr-pop-shadow:0 1px 0 rgba(255,255,255,.96) inset,0 12px 24px rgba(37,54,78,.12),0 24px 48px rgba(37,54,78,.15);
+}
+#app .mr-rs-header{--mr-compact-accent:var(--module-accent,#149653);--mr-compact-colored-shadow:var(--module-shadow,rgba(10,132,255,.25));}
+html[data-theme="dark"] #app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header){
+ --mr-compact-top:#314156;--mr-compact-bottom:#243144;--mr-compact-line:#42536a;--mr-compact-highlight:rgba(255,255,255,.10);
+ --mr-compact-shadow:0 1px 2px rgba(0,0,0,.24),0 3px 8px rgba(0,0,0,.17),inset 0 1px 0 var(--mr-compact-highlight);
+ --mr-compact-raised:0 2px 4px rgba(0,0,0,.22),0 6px 14px rgba(0,0,0,.26),inset 0 1px 0 var(--mr-compact-highlight);
+ --mr-pop-top:#253346;--mr-pop-bottom:#1b2737;--mr-pop-row-top:#2e3c50;--mr-pop-row-bottom:#263448;--mr-pop-line:#3c4b60;
+ --mr-pop-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 28px rgba(0,0,0,.34),0 28px 48px rgba(0,0,0,.25);
+}
+html[data-theme="graphite"] #app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header){
+ --mr-compact-top:#34463e;--mr-compact-bottom:#27372f;--mr-compact-line:#41574b;--mr-compact-highlight:rgba(255,255,255,.10);
+ --mr-compact-shadow:0 1px 2px rgba(0,0,0,.24),0 3px 8px rgba(0,0,0,.17),inset 0 1px 0 var(--mr-compact-highlight);
+ --mr-compact-raised:0 2px 4px rgba(0,0,0,.22),0 6px 14px rgba(0,0,0,.26),inset 0 1px 0 var(--mr-compact-highlight);
+ --mr-pop-top:#2d3e35;--mr-pop-bottom:#233129;--mr-pop-row-top:#36473e;--mr-pop-row-bottom:#2a3a31;--mr-pop-line:#40554a;
+ --mr-pop-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 28px rgba(0,0,0,.34),0 28px 48px rgba(0,0,0,.25);
+}
+html[data-theme="ivory"] #app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header){
+ --mr-compact-top:#fffdf8;--mr-compact-bottom:#f2ebe0;--mr-compact-line:#d8ccbb;--mr-compact-highlight:rgba(255,255,255,.92);
+ --mr-pop-top:#fffdf8;--mr-pop-bottom:#f6efe5;--mr-pop-row-top:#fffdf8;--mr-pop-row-bottom:#faf5ec;--mr-pop-line:#e4d9c9;
+}
+/* One shared raised-button treatment, including the extension-injected action.
+   No layout/style changes in other modules or to the KPI tables. */
+#app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header) :is(.mr-kpi-base-toggle,.mr-rs-base-toggle,.mr-bridge-upload-status,.kpi-action-btn,.grafik-btn,.mr-kpi-option,.mr-kpi-quiet-button){
+ border-radius:999px;line-height:1.2;letter-spacing:-.015em;font-weight:650;
+ background:linear-gradient(180deg,var(--mr-compact-top),var(--mr-compact-bottom));
+ border:1px solid var(--mr-compact-line);box-shadow:var(--mr-compact-shadow);color:var(--mr-compact-text);
+ transition:transform .19s cubic-bezier(.2,.8,.2,1),box-shadow .19s ease,border-color .17s ease,background-color .17s ease,filter .17s ease;
+}
+#app :is(.mr-kpi-pro,.mr-rs-header) :is(.mr-kpi-base-toggle,.mr-rs-base-toggle,.mr-bridge-upload-status,.kpi-action-btn){min-height:36px;padding:8px 13px;font-size:12px;gap:7px;}
+#app :is(.mr-kpi-pro,.mr-rs-header) .mr-bridge-upload-status{font-size:11.5px;color:var(--mr-compact-muted);}
+#app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header) :is(.grafik-btn,.mr-mobile-restore-button){min-height:33px;padding:7px 12px;font-size:11.5px;gap:5px;}
+#app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header) :is(.grafik-btn.danger){min-width:33px;width:33px;height:33px;padding:0;justify-content:center;color:var(--mr-c25,#ef4444);}
+#app .mr-rs-header .mr-rs-base-stack #rs-drop-mp .grafik-btn.danger{padding:0;}
+#app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header) :is(.grafik-btn.primary,.kpi-action-btn-download){
+ background:var(--mr-compact-fill);border-color:transparent;color:#fff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.36),inset 0 -1px 0 rgba(0,0,0,.09),0 4px 11px var(--mr-compact-colored-shadow);
+}
+html #app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header) .grafik-bar .mr-or-trigger{
+ background:linear-gradient(180deg,var(--mr-compact-top),var(--mr-compact-bottom))!important;
+ border:1px solid var(--mr-compact-line)!important;border-radius:999px!important;color:var(--mr-compact-muted)!important;
+ box-shadow:var(--mr-compact-shadow)!important;min-height:33px;padding:7px 12px!important;font-size:11.5px!important;line-height:1.2;
+ transition:transform .19s cubic-bezier(.2,.8,.2,1),box-shadow .19s ease,border-color .17s ease!important;
+}
+/* Selected tools remain recognizable without a loud solid fill. */
+#app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header) :is(.mr-kpi-base-toggle[aria-expanded=true],.mr-rs-base-toggle[aria-expanded=true],.mr-kpi-option.active){
+ background:linear-gradient(180deg,var(--mr-compact-selected),color-mix(in srgb,var(--mr-compact-accent) 12%,var(--mr-compact-bottom)));
+ color:var(--mr-compact-accent);border-color:color-mix(in srgb,var(--mr-compact-accent) 48%,var(--mr-compact-line));box-shadow:var(--mr-compact-shadow);
+}
+#app :is(.mr-kpi-base-toggle,.mr-rs-base-toggle) svg:last-child{transition:transform .22s cubic-bezier(.2,.8,.2,1);}
+#app :is(.mr-kpi-base-toggle,.mr-rs-base-toggle)[aria-expanded=true]{position:relative;z-index:102;}
+#app .mr-kpi-tools .kpi-report-date{min-height:36px;border-radius:999px;background:linear-gradient(180deg,var(--mr-compact-top),var(--mr-compact-bottom));border-color:var(--mr-compact-line);box-shadow:var(--mr-compact-shadow);padding:3px 7px 3px 12px;}
+#app .mr-kpi-tools .kpi-report-date input[type=date]{border-radius:999px;box-shadow:inset 0 1px 3px rgba(0,0,0,.06)!important;}
+#app .mr-kpi-main :is(.mr-kpi-option,.sort-btn){min-height:30px;padding:6px 11px;}
+#app .mr-kpi-main .mr-kpi-filter-field .sort-btn{border:1px solid transparent;}
+#app .mr-kpi-main .mr-kpi-filter-field .sort-btn.active{background:linear-gradient(180deg,var(--mr-compact-selected),var(--mr-compact-bottom));border-color:var(--mr-compact-line);box-shadow:var(--mr-compact-shadow);color:var(--mr-compact-accent);}
+#app .mr-kpi-main .mr-kpi-filters .grp-chip{box-shadow:var(--mr-compact-shadow);}
+#app .mr-kpi-main .mr-kpi-filters .grp-chip.active{box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 3px 8px var(--mr-compact-colored-shadow);}
+#app :is(.mr-kpi-pro,.mr-kpi-main) .mr-kpi-tab.active{background:linear-gradient(180deg,var(--mr-compact-top),var(--mr-compact-bottom));box-shadow:var(--mr-compact-raised);color:var(--mr-compact-accent);}
+@media (hover:hover) and (pointer:fine){
+ #app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header) :is(.mr-kpi-base-toggle,.mr-rs-base-toggle,.mr-bridge-upload-status,.kpi-action-btn,.grafik-btn,.mr-kpi-option,.mr-kpi-quiet-button):not(:disabled,.disabled):hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--mr-compact-accent) 42%,var(--mr-compact-line));box-shadow:var(--mr-compact-raised);}
+ #app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header) :is(.grafik-btn.primary,.kpi-action-btn-download):not(:disabled,.disabled):hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 6px 15px var(--mr-compact-colored-shadow);filter:brightness(1.05);border-color:transparent;}
+ html #app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header) .grafik-bar .mr-or-trigger:hover{background:linear-gradient(180deg,var(--mr-compact-top),var(--mr-compact-bottom))!important;box-shadow:var(--mr-compact-raised)!important;transform:translateY(-1px);}
+}
+#app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header) :is(.mr-kpi-base-toggle,.mr-rs-base-toggle,.mr-bridge-upload-status,.kpi-action-btn,.grafik-btn,.mr-or-trigger,.mr-kpi-option,.mr-kpi-quiet-button):not(:disabled,.disabled):active{transform:scale(.97);}
+#app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header) :is(.kpi-action-btn,.grafik-btn):is(:disabled,.disabled){opacity:.5;box-shadow:none;transform:none;cursor:not-allowed;}
+/* Both popovers share one reversible transition: no child-only fade/blur.
+   visibility changes only after opacity reaches zero; pointer access is revoked
+   immediately with inert. This intentionally keeps MP bar client rectangles. */
+#app .mr-base-popover{
+ background:linear-gradient(155deg,var(--mr-pop-top) 0%,var(--mr-pop-bottom) 100%);border:1px solid var(--mr-pop-line);
+ border-radius:24px;padding:12px;box-shadow:var(--mr-pop-shadow);backdrop-filter:none;-webkit-backdrop-filter:none;
+ opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px) scale(.985);transform-origin:top right;
+ transition:opacity .16s ease,transform .20s cubic-bezier(.2,.75,.3,1),visibility 0s linear .20s;
+ overflow:auto;overscroll-behavior:contain;
+}
+#app .mr-base-popover.is-open{visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0) scale(1);transition:opacity .19s ease,transform .24s cubic-bezier(.2,.8,.2,1),visibility 0s;}
+#app .mr-base-popover :is(.mr-kpi-base-panel-head,.mr-rs-base-panel-head){margin:0 2px 10px 4px;min-height:30px;font-size:13px;font-weight:700;letter-spacing:-.02em;color:var(--mr-compact-text);}
+#app .mr-base-popover :is(.mr-kpi-base-panel-head,.mr-rs-base-panel-head) button{width:29px;height:29px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--mr-compact-line);background:linear-gradient(180deg,var(--mr-compact-top),var(--mr-compact-bottom));box-shadow:var(--mr-compact-shadow);color:var(--mr-compact-muted);font-size:19px;line-height:1;}
+#app .mr-base-popover .grafik-bar{
+ background:linear-gradient(165deg,var(--mr-pop-row-top),var(--mr-pop-row-bottom));border:1px solid var(--mr-pop-line);border-radius:17px;
+ box-shadow:0 1px 0 var(--mr-compact-highlight) inset,0 4px 12px rgba(24,38,61,.045);
+ backdrop-filter:none;-webkit-backdrop-filter:none;animation:none;transition:border-color .15s,background-color .15s;min-height:58px;
+}
+#app .mr-base-popover .grafik-bar.dragover{border-color:var(--mr-compact-accent);background:var(--mr-compact-selected);}
+#app .mr-base-popover .grafik-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 8px rgba(24,38,61,.10);}
+#app .mr-base-popover :is(.mr-kpi-roster-stack,.mr-rs-base-stack){gap:8px;}
+#app .mr-base-popover #rs-drop-mp .rs-mp-drop-actions{gap:7px;}
+@media(max-width:760px){
+ #app .mr-kpi-top{position:relative;}
+ #app .mr-kpi-base-anchor{position:static;}
+ #app .mr-kpi-base-panel{position:absolute;top:calc(100% + 9px);left:0;right:0;width:min(470px,100%);margin-left:auto;max-height:min(65dvh,520px);}
+}
+@media(max-width:620px){
+ #app .mr-rs-base-panel{position:absolute;top:calc(100% + 9px);left:0;right:0;width:min(510px,100%);margin-left:auto;max-height:min(65dvh,520px);}
+ #app .mr-rs-tools{position:relative;}
+}
+@media(prefers-reduced-motion:reduce){
+ #app .mr-base-popover,#app .mr-base-popover.is-open{transition:none!important;transform:none!important;}
+ #app :is(.mr-kpi-pro,.mr-kpi-main,.mr-rs-header) :is(.mr-kpi-base-toggle,.mr-rs-base-toggle,.mr-bridge-upload-status,.kpi-action-btn,.grafik-btn,.mr-or-trigger,.mr-kpi-option,.mr-kpi-quiet-button){transition:none!important;transform:none!important;}
+}
