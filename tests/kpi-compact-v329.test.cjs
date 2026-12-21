@@ -18,16 +18,15 @@ s.kpiNadweNormThreshold.value=250;s.kpiVasNormThreshold.value=750;
 assert.equal(s.kpiStatsNadwe.value.above,1);assert.equal(s.kpiStatsVas.value.below,1);
 s.kpiNadwe.statusFilter='below';assert.equal(s.kpiNadweFiltered.value.length,0);assert.equal(s.kpiVasFiltered.value.length,1);s.kpiNadwe.statusFilter='all';assert.equal(s.kpiNvReportRows.value.length,1);
 s.kpiDec.records=[{login:'PD02',group:'sinsay',shift:'AB',items:500,time:2,perHour:250,tsu:5,sourceRows:[{excelRow:4,items:500,time:2,tsu:5}],period:{from:'2026-12-18 16:00:00',to:'2026-12-19 01:59:59'}}];s.kpiDec.fileName='sample.xlsx';
-assert.equal(s.kpiStatsDec.value.totalTsu,5);assert.equal(s.kpiStatsDec.value.above,1);assert.equal(s.kpiDecPeriod.value.from,'2026-12-18 16:00:00');
-s.intelOpenKpi('decoversell',s.kpiDec.records[0]);assert.equal(s.intelPanel.value.tsu,5);assert.equal(s.intelPanel.value.ruleKey,'decOversellRule');
+assert(!('totalTsu' in s.kpiStatsDec.value));assert.equal(s.kpiStatsDec.value.above,1);assert.equal(s.kpiDecPeriod.value.from,'2026-12-18 16:00:00');
+s.intelOpenKpi('decoversell',s.kpiDec.records[0]);assert(!('tsu' in s.intelPanel.value));assert.equal(s.intelPanel.value.ruleKey,'decOversellRule');
 assert(s.kpiTabLoaded('decoversell'));assert(s.kpiAnyLoaded.value);
 let output;
 ctx.XLSX.writeFile=(wb,name)=>{output={wb,name};};
 s.kpiExportDec();
 assert.equal(output.name,'MrRobot_Dec_Oversell_Norms.xlsx');
 const exportRows=ctx.XLSX.utils.sheet_to_json(output.wb.Sheets['Dec Oversell'],{header:1});
-assert.equal(exportRows[0][8],'NUMBER OF TSU');
-assert.equal(exportRows[1][8],5);
+assert(!exportRows[0].includes('NUMBER OF TSU'));assert.equal(exportRows[0][8],'STATUS');
 s.kpiExportNadwe();
 assert.equal(output.name,'MrRobot_NADWE_Norms.xlsx');
 s.kpiExportVas();
@@ -44,3 +43,35 @@ s.view.value='kpi';
 for(const tab of s.KPI_TABS){s.kpiTab.value=tab;try{render(ctx.Vue.proxyRefs(s),[]);}catch(e){console.error('RENDER FAILED',tab,e.message);throw e;}}
 for(const tab of s.KPI_TABS.slice(0,6)){s.kpiStatsTab.value=tab;try{render(ctx.Vue.proxyRefs(s),[]);}catch(e){console.error('STATS RENDER FAILED',tab,e.message);throw e;}}
 console.log('PASS full Vue template compiles and KPI tab VNodes render');
+
+function walk(node,fn){if(!node)return;if(Array.isArray(node)){for(const n of node)walk(n,fn);return;}if(typeof node==='object'){fn(node);if(node.children)walk(node.children,fn);}}
+function hasClass(vnode,name){let found=false;walk(vnode,n=>{if(typeof n.props?.class==='string'&&n.props.class.split(/\s+/).includes(name))found=true;});return found;}
+s.kpiNv.records=[];s.kpiAudit.records=[];s.kpiScalanie.records=[];s.kpiRozk.records=[];
+s.kpiDec.records=[
+ {login:'PD02',group:'sinsay',shift:'AB',items:500,time:2,perHour:250},
+ {login:'PD01',group:'sinsay',shift:'AB',items:100,time:2,perHour:50},
+ {login:'PD03',group:'sinsay',shift:'AB',items:0,time:0,perHour:null},
+ {login:'PD04',group:'sinsay',shift:'AB',items:1000,time:2,perHour:500}
+];
+s.kpiDec.fileName='sample.xlsx';s.kpiTab.value='stats';s.kpiStatsTab.value='decoversell';
+assert(s.kpiHasAnyReport.value);assert.equal(s.kpiStatsView.value.rated,3);assert.equal(s.kpiStatsView.value.groups[0].rows.length,2);assert.equal(s.kpiStatsView.value.groups[1].rows.length,1);assert.equal(s.kpiStatsView.value.groups[2].rows.length,1);
+assert.deepEqual(Array.from(s.kpiStatsView.value.groups[0].rows,r=>r.login),['PD02','PD04']);
+let tree=render(ctx.Vue.proxyRefs(s),[]);
+assert(hasClass(tree,'mr-kpi-stat-dashboard'),'Dec-only report must render statistics dashboard');
+assert(!hasClass(tree,'mr-kpi-stat-empty'),'Dec-only report must not render no-report message');
+assert(!hasClass(tree,'top-rank'),'Employee rankings must not render');
+s.kpiStatsTab.value='audit';tree=render(ctx.Vue.proxyRefs(s),[]);assert(hasClass(tree,'mr-kpi-stat-empty'));assert(!hasClass(tree,'mr-kpi-stat-dashboard'));
+s.kpiStatsTab.value='decoversell';s.kpiDec.records=[];tree=render(ctx.Vue.proxyRefs(s),[]);assert(hasClass(tree,'mr-kpi-stat-empty'));assert(s.kpiHasAnyReport.value,'valid zero-row workbook is still loaded');
+console.log('PASS rendered Dec-only statistics; neutral threshold groups; no ranking; proper zero/no-report states');
+const sample=(login,perHour,rodzaj)=>({login,group:'sinsay',shift:'AB',items:perHour,time:1,perHour,rodzaj,infoTime:0,auditTime:0,notice:0});
+s.kpiAudit.records=[sample('PDA',400)];
+s.kpiScalanie.records=[sample('PDS',200)];
+s.kpiRozk.records=[sample('PDR',200,'SCAL')];
+s.kpiNv.records=[sample('PDN',300,'NADWE'),sample('PDV',800,'VAS')];
+s.kpiDec.records=[sample('PDD',250)];
+for(const key of s.KPI_PROCESSES){
+ s.kpiStatsTab.value=key;
+ assert.equal(s.kpiStatsView.value.rows.length,1,key);
+ assert(hasClass(render(ctx.Vue.proxyRefs(s),[]),'mr-kpi-stat-dashboard'),key);
+}
+console.log('PASS actual populated statistics dashboard in all six processes');

@@ -11,14 +11,14 @@
 
   [English](./README.md) · **Polski** · [Русский](./README.ru.md)
 
-  ![Version](https://img.shields.io/badge/Version-3.29.0-486d99?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-Installable-64748b?style=flat-square) ![Offline](https://img.shields.io/badge/Offline-Ready-398463?style=flat-square) ![Bridge](https://img.shields.io/badge/Bridge-0.3.29-716199?style=flat-square)  
+  ![Version](https://img.shields.io/badge/Version-3.29.1-486d99?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-Installable-64748b?style=flat-square) ![Offline](https://img.shields.io/badge/Offline-Ready-398463?style=flat-square) ![Bridge](https://img.shields.io/badge/Bridge-0.3.29-716199?style=flat-square)  
   ![Privacy](https://img.shields.io/badge/Privacy-Local%20Processing-397f84?style=flat-square) ![Updates](https://img.shields.io/badge/Updates-Automatic-537b62?style=flat-square) ![Excel](https://img.shields.io/badge/Excel-XLSX%20%2F%20CSV-44765d?style=flat-square) ![Languages](https://img.shields.io/badge/Languages-PL%20RU%20EN%20UK-64748b?style=flat-square)
 </div>
 
 ---
 
 > [!NOTE]
-> **v3.29.0 · 21.12.2026:** KPI Pro: kompaktowy nagłówek, osobne NADWE i VAS oraz Dec Oversell (DecScal; 250 szt./h).
+> **v3.29.1 · 21.12.2026:** KPI: dopracowany interfejs, czytelna data w ciemnych motywach i neutralne statystyki według normy.
 
 > **Stworzony do rzeczywistych procesów magazynowych.** Mr. Robot nie wymaga centralnego konta aplikacji. Pliki Excel są analizowane w przeglądarce. Integracja OpenReports jest opcjonalna i działa wyłącznie w ramach posiadanych uprawnień.
 
@@ -52,8 +52,8 @@ Analiza wydajności bez codziennego odtwarzania formuł w Excelu. Poszczególne 
 | **Scalanie / Pick** | Wyniki procesowe, normy i porównania pracowników |
 | **Rozkładanie** | Wydajność rozkładania i klasyfikacje procesowe |
 | **NADWE / VAS** | Liczba sztuk, czas w godzinach i sztuki na godzinę osobno dla obu procesów |
-| **Dec Oversell** | Tylko DecScal: suma sztuk, godzin, TSU oraz sztuk/h |
-| **Statistics** | Zestawienia ogólne, rankingi i miary podsumowujące |
+| **Dec Oversell** | Tylko DecScal: suma sztuk, godzin oraz sztuk/h |
+| **Statistics** | Wykonanie normy, średnia i mediana, sumy sztuk i czasu, neutralne grupy według normy |
 | **Pracownicy** | Baza pracowników, rejestr szkoleń, profil i grafik z wczytanych plików |
 
 W zależności od widoku można filtrować grupy, zmiany i daty, zapamiętywać normy, otwierać profile pracowników oraz eksportować lub drukować wyniki. **Mr. Bot / Intelligence** objaśnia obsługiwane wskaźniki i reguły bezpośrednio w aplikacji.

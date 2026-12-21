@@ -57,7 +57,7 @@ function parseRozkladanie(rows){const hIdx=findHeaderRow(rows,['USER LOGIN','NUM
 function parseNadweVas(rows){let hIdx=-1;for(let i=0;i<Math.min(15,rows.length);i++){const firstCell=String(rows[i][0]||'').toUpperCase().trim();if(firstCell==='USER LOGIN'){hIdx=i;break;}}if(hIdx===-1)return [];const out=[];const total=rows.length-hIdx-1;let lastReport=0;for(let i=hIdx+1;i<rows.length;i++){const r=rows[i];if(r&&!r.every(c=>c==='')){const login=String(val(r,0)).trim();const shift=detectShift(login);if(!login||login.toUpperCase()==='USER LOGIN'){const pct=Math.floor((i-hIdx)/total*100);if(pct>=lastReport+2){lastReport=pct;self.postMessage({type:'progress',stage:'parse',percent:pct});}continue;}const nadweItems=num(val(r,1));const vasItems=num(val(r,2));const nadweTime=num(val(r,3));const vasTime=num(val(r,4));const nadwePerH=num(val(r,10));const vasPerH=num(val(r,11));if(nadweItems>0||nadwePerH>0){out.push({excelRow:i+1,login,items:nadweItems,time:nadweTime,perHour:nadwePerH,infoTime:0,auditTime:0,rodzaj:'NADWE',group:detectGroup(login),shift,firma:detectFirma(login),proces:detectProces(login)});}if(vasItems>0||vasPerH>0){out.push({excelRow:i+1,login,items:vasItems,time:vasTime,perHour:vasPerH,infoTime:0,auditTime:0,rodzaj:'VAS',group:detectGroup(login),shift,firma:detectFirma(login),proces:detectProces(login)});}}const pct=Math.floor((i-hIdx)/total*100);if(pct>=lastReport+2){lastReport=pct;self.postMessage({type:'progress',stage:'parse',percent:pct});}}return out;}
 
 function parseDecOversell(rows){
- const names=['USER LOGIN','NUMBER OF ITEMS','TOTAL TIME IN PROCESS (H)','NUMBER OF TSU','PROCESS'];
+ const names=['USER LOGIN','NUMBER OF ITEMS','TOTAL TIME IN PROCESS (H)','PROCESS'];
  const norm=v=>String(v??'').trim().toUpperCase().replace(/\\s+/g,' ');
  const hIdx=rows.slice(0,15).findIndex(r=>names.every(n=>r.map(norm).includes(n)));
  if(hIdx<0)throw Error('Dec Oversell: invalid Decanting_ECM_KPI headers');
@@ -69,9 +69,9 @@ function parseDecOversell(rows){
  for(let i=hIdx+1;i<rows.length;i++){
   const r=rows[i],login=norm(r[col('USER LOGIN')]);
   if(norm(r[col('PROCESS')])==='DECSCAL'&&login&&login!=='USER LOGIN'){
-   const items=n(r[col('NUMBER OF ITEMS')]),time=n(r[col('TOTAL TIME IN PROCESS (H)')]),tsu=n(r[col('NUMBER OF TSU')]);
-   if(!byLogin.has(login))byLogin.set(login,{login,items:0,time:0,tsu:0,infoTime:0,auditTime:0,group:detectGroup(login),shift:detectShift(login),firma:detectFirma(login),proces:detectProces(login),sourceRows:[],period});
-   const entry=byLogin.get(login);entry.items+=items;entry.time+=time;entry.tsu+=tsu;entry.sourceRows.push({excelRow:i+1,items,time,tsu});
+   const items=n(r[col('NUMBER OF ITEMS')]),time=n(r[col('TOTAL TIME IN PROCESS (H)')]);
+   if(!byLogin.has(login))byLogin.set(login,{login,items:0,time:0,infoTime:0,auditTime:0,group:detectGroup(login),shift:detectShift(login),firma:detectFirma(login),proces:detectProces(login),sourceRows:[],period});
+   const entry=byLogin.get(login);entry.items+=items;entry.time+=time;entry.sourceRows.push({excelRow:i+1,items,time});
   }
   const pct=Math.floor((i-hIdx)/Math.max(1,rows.length-hIdx-1)*100);if(pct>=last+2){last=pct;self.postMessage({type:'progress',stage:'parse',percent:pct});}
  }

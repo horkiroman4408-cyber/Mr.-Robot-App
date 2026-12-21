@@ -11,14 +11,14 @@
 
   [English](./README.md) · [Polski](./README.pl.md) · **Русский**
 
-  ![Version](https://img.shields.io/badge/Version-3.29.0-486d99?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-Installable-64748b?style=flat-square) ![Offline](https://img.shields.io/badge/Offline-Ready-398463?style=flat-square) ![Bridge](https://img.shields.io/badge/Bridge-0.3.29-716199?style=flat-square)  
+  ![Version](https://img.shields.io/badge/Version-3.29.1-486d99?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-Installable-64748b?style=flat-square) ![Offline](https://img.shields.io/badge/Offline-Ready-398463?style=flat-square) ![Bridge](https://img.shields.io/badge/Bridge-0.3.29-716199?style=flat-square)  
   ![Privacy](https://img.shields.io/badge/Privacy-Local%20Processing-397f84?style=flat-square) ![Updates](https://img.shields.io/badge/Updates-Automatic-537b62?style=flat-square) ![Excel](https://img.shields.io/badge/Excel-XLSX%20%2F%20CSV-44765d?style=flat-square) ![Languages](https://img.shields.io/badge/Languages-PL%20RU%20EN%20UK-64748b?style=flat-square)
 </div>
 
 ---
 
 > [!NOTE]
-> **v3.29.0 · 21.12.2026:** KPI Pro: компактная шапка, отдельные NADWE и VAS, Dec Oversell (DecScal; 250 шт./ч).
+> **v3.29.1 · 21.12.2026:** KPI: переработанный интерфейс, читаемая дата в тёмных темах и нейтральная статистика по норме.
 
 > **Создан для реальных складских процессов.** Mr. Robot не требует центральной учётной записи приложения. Excel обрабатывается в браузере. Интеграция OpenReports необязательна и работает только с тем доступом, который уже есть у пользователя.
 
@@ -52,8 +52,8 @@
 | **Scalanie / Pick** | Результаты процессов, нормы, сравнение сотрудников |
 | **Rozkładanie** | Производительность раскладки и классификация операций |
 | **NADWE / VAS** | Количество, время в часах и штук в час по каждому процессу |
-| **Dec Oversell** | Только DecScal: сумма штук, часов, TSU и штук/ч |
-| **Statistics** | Общие показатели, рейтинги и сводные метрики |
+| **Dec Oversell** | Только DecScal: сумма штук, часов и штук/ч |
+| **Statistics** | Выполнение нормы, среднее, медиана, суммы штук и часов, нейтральные категории по норме |
 | **Pracownicy** | База сотрудников, реестр обучения, профили и графики из импортированных файлов |
 
 В зависимости от раздела доступны фильтры групп, смен и дат, сохранение настроек норм, переходы в карточки сотрудников, экспорт и печать. **Mr. Bot / Intelligence** объясняет поддерживаемые показатели и правила прямо внутри приложения.
