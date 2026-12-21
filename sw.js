@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.29.1-today-9-20261221';
+const CACHE_REVISION = 'v3.29.1-ios-chromakey-20261221-1';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -32,7 +32,7 @@ const PRECACHE_URLS = [
   './',
   'index.html',
   'css/styles.css?v=3.29.1-render-quality-8',
-  'css/mrbot.css?v=3.29.1-render-quality-8',
+  'css/mrbot.css?v=3.29.1-ios-chromakey-1',
   'js/i18n.js',
   'js/theme.js',
   'js/vendor-tailwind.js',
@@ -58,7 +58,7 @@ const PRECACHE_URLS = [
   'js/app.js?v=3.29.1-rs-bases-5',
   'js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3',
   'js/mrbot-dialogue-data.js',
-  'js/mrbot.js?v=3.29.1-kpi',
+  'js/mrbot.js?v=3.29.1-ios-chromakey-1',
   'js/mrbot-knowledge.js?v=3.29.1-kpi',
   'assets/mrbot-pet/wait.webp',
   'assets/mrbot-pet/stretch.webp',

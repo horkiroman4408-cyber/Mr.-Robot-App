@@ -366,3 +366,7 @@ html[data-theme="ivory"] #mrbot-suggestions button:hover{background:#e0ede2;colo
    The five original video states, transitions and theme-independent artwork stay intact. */
 #mrbot-root .mrbot-mascot .chupapi-avatar{transform:none!important;filter:none!important;}
 #mrbot-root .mrbot-mascot :is(.chupapi-video,.chupapi-poster){object-fit:contain!important;object-position:center;image-rendering:auto;filter:none!important;transform:none!important;}
+/* MR. BOT avatar on iOS Safari: canvas chromakey (no alpha WebM there);
+   the videos keep playing hidden as the frame source. */
+#mrbot-root .mrbot-mascot .chupapi-canvas-key .chupapi-video{opacity:0!important}
+#mrbot-root .mrbot-mascot .chupapi-key-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}

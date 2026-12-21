@@ -519,11 +519,24 @@ const CHUPAPI_VIDEO_MAP={
  success:'success',
  hello:'waking',surprise:'waking',waking:'waking',error:'waking'
 };
+/* iOS/iPadOS Safari ignores the alpha channel in WebM and shows the pink
+ * chromakey background instead. There (and wherever VP9 WebM is not
+ * playable) the frame is keyed out on a canvas at runtime; every other
+ * platform keeps the direct transparent video, unchanged. */
+function chupapiNeedsCanvasKey(){
+ const ua=navigator.userAgent||'';
+ const isIOS=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(isIOS)return true;
+ const probe=document.createElement('video');
+ return !probe.canPlayType('video/webm; codecs="vp9"');
+}
 class ChupapiVideoAvatar{
  constructor(host){
   this.host=host;this.jobs=new Map();this.state='idle';this.videoState='idle';
   this.compact=true;this.look=[0,0];this.until=0;this.revertTimer=null;
   this.motion=matchMedia('(prefers-reduced-motion: reduce)');
+  this.useCanvasKey=chupapiNeedsCanvasKey();
+  this.keyCanvas=null;this.keyCtx=null;this.keyRaf=0;this.keyLast=0;this.keyVisible=true;this.keyObserver=null;
   this.box=document.createElement('span');this.box.className='chupapi-avatar';this.box.setAttribute('aria-hidden','true');
   const poster=document.createElement('img');poster.className='chupapi-poster';poster.src='assets/chupapi/poster.webp';poster.alt='';poster.draggable=false;this.box.appendChild(poster);
   this.videos={};
@@ -532,8 +545,26 @@ class ChupapiVideoAvatar{
    v.className='chupapi-video';v.dataset.state=name;v.src='assets/chupapi/'+name+'.webm';v.poster='assets/chupapi/poster.webp';
    v.muted=true;v.loop=true;v.playsInline=true;v.playbackRate=1;v.preload=name==='idle'?'auto':'metadata';v.setAttribute('aria-hidden','true');v.tabIndex=-1;
    if(name==='idle')v.classList.add('active');
+   v.addEventListener('loadeddata',()=>{if(this.useCanvasKey&&this.videoState===name)this.drawKeyFrame();});
    v.addEventListener('error',()=>{v.classList.remove('active');},true);
    this.videos[name]=v;this.box.appendChild(v);
+  }
+  if(this.useCanvasKey){
+   this.box.classList.add('chupapi-canvas-key');
+   /* 240x240 is plenty for a 64px launcher / ~122px panel avatar and
+    * keeps the per-pixel keying cheap on a phone. */
+   this.keyCanvas=document.createElement('canvas');
+   this.keyCanvas.className='chupapi-key-canvas';this.keyCanvas.width=240;this.keyCanvas.height=240;
+   this.keyCanvas.setAttribute('aria-hidden','true');
+   this.keyCtx=this.keyCanvas.getContext('2d',{willReadFrequently:true});
+   this.box.appendChild(this.keyCanvas);
+   if(window.IntersectionObserver){
+    this.keyObserver=new IntersectionObserver(entries=>{
+     this.keyVisible=entries.some(e=>e.isIntersecting);
+     if(this.keyVisible)this.startKeyLoop();else this.stopKeyLoop();
+    });
+    this.keyObserver.observe(this.box);
+   }
   }
   host.appendChild(this.box);
   this.onVisibility=()=>{if(document.hidden)this.pauseAll();else this.resume();};
@@ -542,11 +573,48 @@ class ChupapiVideoAvatar{
   this.motion.addEventListener?.('change',this.onMotion);
   this.resume();
  }
- pauseAll(){for(const v of Object.values(this.videos))v.pause();}
+ pauseAll(){
+  for(const v of Object.values(this.videos))v.pause();
+  this.stopKeyLoop();
+  if(this.useCanvasKey)this.drawKeyFrame();
+ }
  resume(){
-  if(document.hidden||this.motion.matches)return;
+  if(document.hidden||this.motion.matches){if(this.useCanvasKey)this.drawKeyFrame();return;}
   const v=this.videos[this.videoState];
   if(v)v.play().catch(()=>{});
+  this.startKeyLoop();
+ }
+ startKeyLoop(){
+  if(!this.useCanvasKey||this.keyRaf||document.hidden||this.motion.matches||!this.keyVisible)return;
+  const tick=t=>{
+   this.keyRaf=0;
+   if(document.hidden||this.motion.matches||!this.keyVisible)return;
+   if(t-this.keyLast>=33){this.keyLast=t;this.drawKeyFrame();}
+   this.keyRaf=requestAnimationFrame(tick);
+  };
+  this.keyRaf=requestAnimationFrame(tick);
+ }
+ stopKeyLoop(){if(this.keyRaf){cancelAnimationFrame(this.keyRaf);this.keyRaf=0;}}
+ drawKeyFrame(){
+  if(!this.useCanvasKey||!this.keyCtx)return;
+  const v=this.videos[this.videoState];
+  if(!v||v.readyState<2)return;
+  const ctx=this.keyCtx,w=this.keyCanvas.width,h=this.keyCanvas.height;
+  ctx.drawImage(v,0,0,w,h);
+  /* Chromakey the pink background (0xF400F6) in CbCr space, mirroring
+   * ffmpeg chromakey similarity 0.28 / blend 0.04. No despill: it killed
+   * the green channel and turned the blue eyes dark. */
+  const img=ctx.getImageData(0,0,w,h),d=img.data;
+  const keyCb=81.83,keyCr=102.0,sim=71.4,edge=81.6,sim2=sim*sim,edge2=edge*edge;
+  for(let i=0;i<d.length;i+=4){
+   const r=d[i],g=d[i+1],b=d[i+2];
+   const dc=(-0.168736*r-0.331264*g+0.5*b)-keyCb;
+   const dr=(0.5*r-0.418688*g-0.081312*b)-keyCr;
+   const d2=dc*dc+dr*dr;
+   if(d2<=sim2)d[i+3]=0;
+   else if(d2<edge2)d[i+3]=255*(Math.sqrt(d2)-sim)/(edge-sim);
+  }
+  ctx.putImageData(img,0,0);
  }
  play(state,ms=0){
   if(this.jobs.size&&!['error','work','scan'].includes(state))return;
@@ -563,6 +631,7 @@ class ChupapiVideoAvatar{
   }else if(this.videos[next]?.paused&&!document.hidden&&!this.motion.matches){
    this.videos[next].play().catch(()=>{});
   }
+  if(this.useCanvasKey){this.drawKeyFrame();this.startKeyLoop();}
   if(this.revertTimer){clearTimeout(this.revertTimer);this.revertTimer=null;}
   this.until=ms?performance.now()+ms:0;
   if(ms)this.revertTimer=setTimeout(()=>{this.until=0;this.play(this.jobs.size?'work':'idle');},ms);
@@ -574,6 +643,8 @@ class ChupapiVideoAvatar{
  }
  destroy(){
   if(this.revertTimer)clearTimeout(this.revertTimer);
+  this.stopKeyLoop();
+  if(this.keyObserver)this.keyObserver.disconnect();
   document.removeEventListener('visibilitychange',this.onVisibility);
   this.motion.removeEventListener?.('change',this.onMotion);
   this.pauseAll();this.box.remove();
