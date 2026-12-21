@@ -3115,3 +3115,67 @@ html:is([data-theme="dark"],[data-theme="graphite"]) #app :is(.mr-kpi-pro,.mr-kp
  #app .mr-kpi-main .mr-kpi-page > :is(.mr-kpi-filters,.mr-kpi-norms,.mr-kpi-results,.glass-strong.float-up,.mr-kpi-stats-picker,.mr-kpi-stat-empty),
  #app .mr-kpi-main .mr-kpi-page > .mr-kpi-stat-dashboard > :is(.mr-kpi-stat-overview,.mr-kpi-stat-detail){animation:none!important}
 }
+
+/* RS hub: on-demand databases, same glass controls as KPI,
+   scoped to the RS header. Preserve both uploaders for the existing Bridge. */
+#app .mr-rs-header{
+ position:relative;z-index:25;
+ --rs-base-text:var(--mr-c11,#1c1c1e);
+ --rs-base-muted:var(--mr-control-text,#475569);
+ --rs-base-accent:var(--module-accent,#149653);
+ --rs-base-soft:var(--module-soft,rgba(48,209,88,.12));
+ --rs-base-border:var(--mr-c22,rgba(148,163,184,.24));
+ --rs-base-surface:var(--mr-c21,#fff);
+}
+#app .mr-rs-header-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+#app .mr-rs-header .mr-rs-back{padding:8px 12px;font-size:12px;min-height:36px}
+#app .mr-rs-header .mr-rs-identity{min-width:0;gap:10px}
+#app .mr-rs-header .mr-rs-mark{width:42px;height:42px;border-radius:14px}
+#app .mr-rs-header .mr-rs-mark svg{width:24px;height:24px}
+#app .mr-rs-tools{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;min-width:0;margin-left:auto}
+#app .mr-rs-base-anchor{position:static;flex-shrink:0}
+#app .mr-rs-base-toggle,#app .mr-rs-header .mr-bridge-upload-status{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:35px;max-width:100%;padding:0 11px;
+ color:var(--rs-base-text);background:var(--mr-control-bg,rgba(255,255,255,.85));border:1px solid var(--rs-base-border);border-radius:999px;
+ box-shadow:0 1px 0 var(--mr-c12,rgba(255,255,255,.8)) inset,0 3px 10px rgba(15,23,42,.06);font:inherit;font-weight:650;font-size:12px;line-height:1.15;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s;
+}
+#app .mr-rs-base-toggle:hover,#app .mr-rs-header .mr-bridge-upload-status:hover{border-color:var(--rs-base-accent)}
+#app .mr-rs-base-toggle[aria-expanded=true]{background:var(--rs-base-soft);border-color:var(--rs-base-accent);color:var(--rs-base-accent)}
+#app .mr-rs-base-toggle .rotated{transform:rotate(180deg)}
+#app .mr-rs-base-toggle:focus-visible,#app .mr-rs-header .mr-bridge-upload-status:focus-visible{outline:2px solid var(--rs-base-accent);outline-offset:2px}
+#app .mr-rs-base-count{background:var(--rs-base-soft);color:var(--rs-base-muted);padding:3px 6px;border-radius:999px;font-size:10px;font-weight:700}
+#app .mr-rs-base-count.ready{background:var(--mr-c70,rgba(48,209,88,.13));color:var(--mr-c18,#08764a)}
+#app .mr-rs-header .mr-bridge-upload-status{color:var(--rs-base-muted);font-size:11px;max-width:188px;min-width:0}
+#app .mr-rs-header .mr-bridge-status-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#app .mr-rs-header .mr-bridge-status-dot{width:7px;height:7px;border-radius:50%;background:#a5adb8;flex:none}
+#app .mr-rs-header .mr-bridge-upload-status[data-state="connected"] .mr-bridge-status-dot{background:#20b37c;box-shadow:0 0 0 3px var(--rs-base-soft)}
+#app .mr-rs-header .mr-bridge-upload-status[data-state="update"] .mr-bridge-status-dot{background:#d6a049}
+#app .mr-rs-header .mr-bridge-upload-status svg{flex:none}
+#app .mr-rs-base-overlay{position:fixed;inset:0;z-index:100;cursor:default}
+#app .mr-rs-base-panel{
+ position:absolute;top:calc(100% + 10px);right:0;width:min(510px,calc(100vw - 30px));z-index:101;padding:12px;
+ border-radius:22px;background:var(--rs-base-surface);box-shadow:0 18px 50px rgba(0,0,0,.20);max-height:min(65vh,520px);overflow:auto;
+ visibility:hidden;pointer-events:none;
+}
+#app .mr-rs-base-panel.is-open{visibility:visible;pointer-events:auto}
+#app .mr-rs-base-panel-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:0 3px 9px;color:var(--rs-base-text)}
+#app .mr-rs-base-panel-head button{font-size:20px;line-height:1;padding:2px 7px;cursor:pointer;border:none;background:transparent;color:inherit}
+#app .mr-rs-base-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#app .mr-rs-base-stack .grafik-bar{padding:10px;gap:8px;border-radius:16px;animation:none;min-height:56px;flex-wrap:wrap}
+#app .mr-rs-base-stack .grafik-ico{width:30px;height:30px}
+#app .mr-rs-base-stack #rs-drop-mp .rs-mp-drop-card{flex-direction:row;align-items:center;gap:8px}
+#app .mr-rs-base-stack #rs-drop-mp .rs-mp-drop-main{flex:1 1 150px;width:auto;min-width:0;grid-template-columns:auto minmax(0,1fr)}
+#app .mr-rs-base-stack #rs-drop-mp .rs-mp-drop-actions{flex:0 1 auto;width:auto;justify-content:flex-end}
+#app .mr-rs-base-stack #rs-drop-rs .grafik-bar>.min-w-0{flex:1 1 150px;min-width:0}
+#app .mr-rs-base-stack .grafik-btn{font-size:11.5px;min-height:30px;padding:7px 10px}
+#app .mr-rs-base-stack #rs-drop-mp .grafik-btn.danger{padding:0}
+#app .mr-rs-base-stack #rs-drop-mp .mr-or-trigger-mp{min-height:30px;padding:6px 9px!important;border-radius:999px!important;font-size:11px!important}
+#app .mr-rs-base-caption{margin:9px 3px 1px;font-size:11px;color:var(--rs-base-muted)}
+@media(max-width:620px){
+ #app .mr-rs-header-row{gap:9px}
+ #app .mr-rs-header .mr-rs-back{padding:8px 10px}
+ #app .mr-rs-tools{width:100%;justify-content:flex-start;margin-left:0}
+ #app .mr-rs-base-panel{position:fixed;top:88px;left:12px;right:12px;width:auto;max-height:calc(100dvh - 105px)}
+ #app .mr-rs-base-stack #rs-drop-mp .rs-mp-drop-actions{margin-left:auto}
+ #app .mr-rs-header .mr-bridge-upload-status{max-width:175px}
+}

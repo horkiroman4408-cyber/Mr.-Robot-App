@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.29.1-kpi-stagger-4"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
+<link rel="stylesheet" href="css/styles.css?v=3.29.1-rs-bases-5"><link rel="stylesheet" href="css/obsada-module.css?v=3.27.0-bridge-status-fix-20261215-2">
 <link rel="stylesheet" href="css/mrbot.css?v=3.28.2-3">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
@@ -1689,25 +1689,24 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 
 <template v-else-if="view === 'rs'">
 <template v-if="rsView === 'cards'">
-<header class="px-6 pt-8 pb-4 max-w-4xl w-full mx-auto"><div class="flex items-center gap-6 flex-wrap">
-<button class="back-to-hub shrink-0" @click="view = 'hub'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>{{ tr(112) }}</button>
-<div class="flex items-center gap-4 shrink-0"><div class="w-12 h-12 rounded-[18px] bg-gradient-to-br from-[#4ade80] via-[#30d158] to-[#059669] flex items-center justify-center module-context-badge robot-glow green shrink-0"><svg class="module-context-icon" width="28" height="28" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6" stroke-width="1.8"/></svg></div><div class="shrink-0"><h1 class="text-[22px] font-bold tracking-tight leading-tight" style="background:linear-gradient(135deg,#4ade80,#059669);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">RS</h1><div class="text-[12px] font-semibold text-slate-600 tracking-tight leading-tight mt-0.5">{{ tr(218) }}</div></div></div>
-</div></header>
-
-<main class="flex-1 px-6 pb-10 max-w-4xl w-full mx-auto space-y-6">
-
-<div class="glass-strong p-5 space-y-4 float-up" id="rs-upload-block">
-  <div class="flex items-center gap-2.5 flex-wrap">
-<span class="w-7 h-7 rounded-full bg-gradient-to-br from-[#4ade80] to-[#059669] flex items-center justify-center shrink-0"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span>    <h2 class="text-base font-semibold tracking-tight">{{ tr(219) }}</h2>
-    <span class="text-[10px] text-slate-400 font-medium">{{ tr(220) }}</span>
-    <div class="flex-1"></div>
-    <span v-if="toteMpLoaded && toteRsLoaded" class="chip bg-emerald-100/80 text-emerald-700 module-ready-chip">{{ tr(221) }}</span>
-    <span v-else class="chip bg-amber-100/80 text-amber-700">{{ tr(222) }}</span>
-  </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<header class="mr-rs-header px-6 pt-5 pb-4 max-w-4xl w-full mx-auto"><div class="mr-rs-header-row">
+<button class="back-to-hub mr-rs-back shrink-0" @click="view = 'hub'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>{{ tr(112) }}</button>
+<div class="mr-rs-identity flex items-center gap-3 shrink-0"><div class="mr-rs-mark w-12 h-12 rounded-[18px] bg-gradient-to-br from-[#4ade80] via-[#30d158] to-[#059669] flex items-center justify-center module-context-badge robot-glow green shrink-0"><svg class="module-context-icon" width="28" height="28" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6" stroke-width="1.8"/></svg></div><div class="shrink-0"><h1 class="text-[22px] font-bold tracking-tight leading-tight" style="background:linear-gradient(135deg,#4ade80,#059669);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">RS</h1><div class="text-[12px] font-semibold text-slate-600 tracking-tight leading-tight mt-0.5">{{ tr(218) }}</div></div></div>
+<div class="mr-rs-tools">
+ <div class="mr-rs-base-anchor">
+  <button type="button" class="mr-rs-base-toggle" @click="rsBasesOpen=!rsBasesOpen" :aria-expanded="String(rsBasesOpen)" aria-controls="rs-upload-block" :title="tr(219)">
+   <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>
+   <span>{{ eMsg('Bazy','Базы','Databases','Бази') }}</span><span class="mr-rs-base-count" :class="{ready:toteMpLoaded||toteRsLoaded}">{{ Number(toteMpLoaded)+Number(toteRsLoaded) }}/2</span>
+   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" :class="{rotated:rsBasesOpen}" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <div v-if="rsBasesOpen" class="mr-rs-base-overlay" @click="rsBasesOpen=false"></div>
+  <!-- Keep the file inputs laid out when the menu is closed: the existing Bridge
+       discovers the MP input with getClientRects() when its download completes. -->
+  <div id="rs-upload-block" class="mr-rs-base-panel glass-strong" :class="{'is-open':rsBasesOpen}" :aria-hidden="String(!rsBasesOpen)" :inert="!rsBasesOpen" role="region" :aria-label="tr(219)" @click.stop>
+   <div class="mr-rs-base-panel-head"><strong>{{ tr(219) }}</strong><button type="button" @click="rsBasesOpen=false" :aria-label="eMsg('Zamknij','Закрыть','Close','Закрити')">×</button></div>
+   <div class="mr-rs-base-stack">
     <div id="rs-drop-mp" class="rounded-2xl transition-all">
-      <div class="glass grafik-bar float-up rs-mp-drop-card" :class="{dragover:toteMp.drag,loaded:toteMpLoaded&&!toteMp.loading,loading:toteMp.loading}" @dragover.prevent="toteMp.drag=true" @dragleave.prevent="toteMp.drag=false" @drop.prevent="toteOnMpDrop($event)">
+      <div class="glass grafik-bar rs-mp-drop-card" :class="{dragover:toteMp.drag,loaded:toteMpLoaded&&!toteMp.loading,loading:toteMp.loading}" @dragover.prevent="toteMp.drag=true" @dragleave.prevent="toteMp.drag=false" @drop.prevent="toteOnMpDrop($event)">
         <div class="rs-mp-drop-main">
         <span class="grafik-ico green" :class="{ok:toteMpLoaded&&!toteMp.loading}"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 11v6c0 1.66 4 3 9 3s9-1.34 9-3v-6"/></svg></span>
         <div class="min-w-0 flex-1">
@@ -1720,10 +1719,10 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
           <div v-if="toteMp.loading" class="progress-track mt-1.5" style="height:4px"><div class="progress-fill" :style="{width:toteMp.progress.percent+'%'}"></div></div>
           <div v-else class="text-[10px] text-slate-400 font-medium truncate mt-0.5">
             <template v-if="toteMpLoaded">{{ toteMp.fileName }}<template v-if="toteMp.savedAt"> {{ tr(123) }} {{ pracownicyFmtDate(toteMp.savedAt) }}</template></template>
-            <template v-else>{{ tr(133) }}</template>
+            <template v-else>{{ eMsg('Upuść XLSX lub wczytaj','Перетащи XLSX или загрузи','Drop XLSX or upload','Перетягни XLSX або завантаж') }}</template>
           </div>
         </div>
-                  <button type="button" class="mr-bridge-upload-status" data-mr-bridge-status data-state="disconnected" @click="openBridgeSettings" :title="eMsg('Ustawienia OpenReports Bridge','Настройки OpenReports Bridge','OpenReports Bridge settings','Налаштування OpenReports Bridge')" aria-label="OpenReports Bridge"><span class="mr-bridge-status-dot" aria-hidden="true"></span><span class="mr-bridge-status-label">Bridge</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+                  
         </div>
         <div class="rs-mp-drop-actions">
 
@@ -1737,7 +1736,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
     </div>
 
     <div id="rs-drop-rs" class="rounded-2xl transition-all">
-      <div class="glass grafik-bar float-up" :class="{dragover:toteRs.drag,loaded:toteRsLoaded&&!toteRs.loading,loading:toteRs.loading}" @dragover.prevent="toteRs.drag=true" @dragleave.prevent="toteRs.drag=false" @drop.prevent="toteOnRsDrop($event)">
+      <div class="glass grafik-bar" :class="{dragover:toteRs.drag,loaded:toteRsLoaded&&!toteRs.loading,loading:toteRs.loading}" @dragover.prevent="toteRs.drag=true" @dragleave.prevent="toteRs.drag=false" @drop.prevent="toteOnRsDrop($event)">
         <span class="grafik-ico green" :class="{ok:toteRsLoaded&&!toteRs.loading}"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 11v6c0 1.66 4 3 9 3s9-1.34 9-3v-6"/></svg></span>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
@@ -1749,7 +1748,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
           <div v-if="toteRs.loading" class="progress-track mt-1.5" style="height:4px"><div class="progress-fill" :style="{width:toteRs.progress.percent+'%'}"></div></div>
           <div v-else class="text-[10px] text-slate-400 font-medium truncate mt-0.5">
             <template v-if="toteRsLoaded">{{ toteRs.fileName }}<template v-if="toteRs.savedAt"> {{ tr(123) }} {{ pracownicyFmtDate(toteRs.savedAt) }}</template></template>
-            <template v-else>{{ tr(133) }}</template>
+            <template v-else>{{ eMsg('Upuść XLSX lub wczytaj','Перетащи XLSX или загрузи','Drop XLSX or upload','Перетягни XLSX або завантаж') }}</template>
           </div>
         </div>
         <label class="grafik-btn" :class="{primary:!toteRsLoaded,disabled:toteRs.loading}">
@@ -1759,13 +1758,15 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
         <button v-if="(toteRsLoaded || toteRs.savedAt) && !toteRs.loading" class="grafik-btn danger" :title="tr(128)" @click="toteResetRs">✕</button>
       </div>
     </div>
+   </div>
+   <div class="mr-rs-base-caption">{{ tr(220) }}</div>
   </div>
-
-  <div v-if="!toteMpLoaded || !toteRsLoaded" class="flex items-center gap-2 text-[11px] text-slate-500">
-    <span>💡</span>
-    <span>{{ tr(226) }} <b>{{ tr(227) }}</b>{{ tr(228) }}</span>
-  </div>
+ </div>
+ <button type="button" class="mr-bridge-upload-status" data-mr-bridge-status data-state="disconnected" @click="openBridgeSettings" :title="eMsg('Ustawienia OpenReports Bridge','Настройки OpenReports Bridge','OpenReports Bridge settings','Налаштування OpenReports Bridge')" aria-label="OpenReports Bridge"><span class="mr-bridge-status-dot" aria-hidden="true"></span><span class="mr-bridge-status-label">Bridge</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
 </div>
+</div></header>
+
+<main class="flex-1 px-6 pb-10 max-w-4xl w-full mx-auto space-y-6">
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 <div class="subcard float-up" style="--accent-soft:rgba(48,209,88,.12);" @click="rsView = 'tote'">
@@ -3796,7 +3797,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 <script src="js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>
 <script src="js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1"></script>
-<script src="js/app.js?v=3.29.1-kpi"></script>
+<script src="js/app.js?v=3.29.1-rs-bases-5"></script>
 <script src="js/pwa-register.js?v=3.27.0-update-card-20261215-1"></script>
 <script src="js/mrbot-knowledge.js?v=3.29.1-kpi"></script>
 <script src="js/mrbot-dialogue-data.js"></script>
