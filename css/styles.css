@@ -2899,3 +2899,39 @@ html #app .obs-intel-minimal-filter-body .obs-intel-modal-actions{
 #app .mr-app-toast{background:rgba(30,41,59,.82);backdrop-filter:var(--mr-floating-blur);-webkit-backdrop-filter:var(--mr-floating-blur);}
 #mr-update-pill{background:rgba(28,28,30,.82);backdrop-filter:var(--mr-floating-blur);-webkit-backdrop-filter:var(--mr-floating-blur);}
 html:is([data-theme="dark"],[data-theme="graphite"]) #mr-update-pill{background:rgba(239,241,247,.82);}
+
+/* 3.29.0 · KPI Pro. These rules are scoped to KPI; all other uploaders remain untouched. */
+#app .mr-kpi-pro{position:relative;z-index:25;display:flex;flex-direction:column;gap:12px}
+#app .mr-kpi-top{display:flex;align-items:center;gap:13px;flex-wrap:wrap;min-width:0}
+#app .mr-kpi-title{display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0}
+#app .mr-kpi-title h1{font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .mr-kpi-title>div:last-child{min-width:0}
+#app .mr-kpi-back{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:8px 11px;font-size:12px}
+#app .mr-kpi-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;min-width:0}
+#app .mr-kpi-tools .kpi-header-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#app .mr-kpi-tools .kpi-header-actions .kpi-action-btn{min-height:34px;padding:7px 10px;font-size:11.5px}
+#app .mr-kpi-base-anchor{position:static;flex-shrink:0}
+#app .mr-kpi-base-toggle{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 10px;color:var(--mr-c11,#1c1c1e);background:var(--mr-c106,rgba(255,255,255,.82));border:1px solid var(--mr-c8,rgba(255,255,255,.9));border-radius:11px;font-family:inherit;font-weight:700;font-size:12px;line-height:1.2;cursor:pointer;white-space:nowrap}
+#app .mr-kpi-base-toggle:hover,#app .mr-kpi-base-toggle[aria-expanded=true]{background:var(--mr-c15,rgba(10,132,255,.1));color:var(--mr-c16,#0a84ff)}
+#app .mr-kpi-base-toggle .rotated{transform:rotate(180deg)}
+#app .mr-kpi-base-count{background:var(--mr-c128,rgba(100,116,139,.12));color:var(--mr-c23,#475569);padding:3px 6px;border-radius:20px;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+#app .mr-kpi-base-count.ready{background:var(--mr-c70,rgba(48,209,88,.13));color:var(--mr-c18,#059669)}
+#app .mr-kpi-base-overlay{position:fixed;inset:0;z-index:100;cursor:default}
+#app .mr-kpi-base-panel{position:absolute;top:62px;right:24px;width:min(510px,calc(100vw - 28px));z-index:101;padding:12px;border-radius:19px;box-shadow:0 16px 48px rgba(15,23,42,.22);max-height:min(65vh,520px);overflow:auto}
+#app .mr-kpi-base-panel-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:0 2px 9px;color:var(--mr-c11,#1c1c1e)}
+#app .mr-kpi-base-panel-head button{font-size:20px;line-height:1;padding:2px 7px;cursor:pointer;border:0;background:transparent;color:inherit}
+#app .mr-kpi-roster-stack{grid-template-columns:1fr!important;gap:8px}
+#app .mr-kpi-roster-stack>.grafik-bar{padding:10px;gap:8px;border-radius:13px;animation:none;min-height:59px;background:var(--mr-c106,rgba(255,255,255,.82))}
+#app .mr-kpi-roster-stack>.grafik-bar .grafik-ico{width:30px;height:30px}
+#app .mr-kpi-tabs,#app .mr-kpi-stats-nav{display:flex!important;flex-wrap:nowrap!important;width:100%;min-width:0;overflow-x:auto;scrollbar-width:thin;align-items:center;justify-content:flex-start;gap:2px;padding:4px}
+#app .mr-kpi-tabs .segment-btn,#app .mr-kpi-stats-nav .segment-btn{flex:0 0 auto;white-space:nowrap;display:flex;align-items:center;gap:6px;padding:9px 13px;font-size:12px;min-height:33px}
+#app .mr-kpi-loaded-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#20b86d;flex-shrink:0}
+#app .mr-kpi-upload{min-height:52px;padding:8px 11px;gap:9px;border-radius:15px;animation:none;transition:background .16s ease,border-color .16s ease}
+#app .mr-kpi-upload .grafik-ico{width:32px;height:32px;color:#fff;flex-shrink:0}
+#app .mr-kpi-upload .grafik-btn,#app .mr-kpi-upload .mr-or-trigger{font-size:11.5px;min-height:31px;padding:6px 10px;flex-shrink:0}
+#app .mr-kpi-upload .grafik-btn.danger{padding:6px 9px}
+#app .mr-kpi-main>.space-y-6,#app .mr-kpi-main>.space-y-4{margin-top:0}
+#app .mr-kpi-main .mr-kpi-upload + *{margin-top:14px}
+@media(min-width:950px){#app .mr-kpi-tabs .segment-btn{padding-left:15px;padding-right:15px}}
+@media(max-width:850px){#app .mr-kpi-pro{padding-top:12px;gap:9px}#app .mr-kpi-tools{justify-content:flex-start}#app .mr-kpi-tools .kpi-header-actions{order:2;width:100%;justify-content:flex-start}#app .mr-kpi-back span{display:none}#app .mr-kpi-title h1{font-size:17px}}
+@media(max-width:620px){#app .mr-kpi-pro,#app .mr-kpi-main{padding-left:12px;padding-right:12px}#app .mr-kpi-top{gap:7px}#app .mr-kpi-tools{margin-left:auto;gap:5px}#app .mr-kpi-base-panel{position:fixed;top:86px;left:12px;right:12px;width:auto;max-height:calc(100dvh - 105px)}#app .mr-kpi-tools .mr-bridge-upload-status{max-width:145px;overflow:hidden;text-overflow:ellipsis}#app .mr-kpi-tools .mr-bridge-status-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#app .mr-kpi-tabs .segment-btn{padding:7px 10px}#app .mr-kpi-upload>.min-w-0{flex:1 1 155px}#app .mr-kpi-upload{gap:6px;min-height:60px}#app .mr-kpi-title{flex:1 1 auto}#app .mr-kpi-tools .kpi-header-actions{width:auto}#app .mr-kpi-tools .kpi-header-actions .kpi-action-btn span{display:none}}

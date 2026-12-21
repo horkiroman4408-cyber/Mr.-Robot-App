@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.28.2-chupapi-avatar-20261219-9';
+const CACHE_REVISION = 'v3.29.0-kpi-pro-20261221';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -31,7 +31,7 @@ const PRECACHE_URLS = [
   'js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1',
   './',
   'index.html',
-  'css/styles.css?v=3.28.0-modal-surface-fix-20261218-1',
+  'css/styles.css?v=3.29.0-kpi',
   'css/mrbot.css',
   'js/i18n.js',
   'js/theme.js',
@@ -40,8 +40,8 @@ const PRECACHE_URLS = [
   'js/xlsx.js',
   'js/vue.global.js',
   'js/data/shifts.js',
-  'js/changelog.js?v=3.28.2-release-20261218-1',
-  'js/workers/kpi.js',
+  'js/changelog.js?v=3.29.0-kpi',
+  'js/workers/kpi.js?v=3.29.0-kpi',
   'js/workers/tote.js',
   'js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108',
   'js/workers/mdt.js',
@@ -51,15 +51,15 @@ const PRECACHE_URLS = [
   'js/workers/geek.js',
   'js/workers/common.js',
   'js/code128.js',
-  'js/mrbot-intelligence.js',
+  'js/mrbot-intelligence.js?v=3.29.0-kpi',
   'js/stock-intelligence.js',
   'js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1',
   'js/obsada-controls.js?v=3.26.1-source-help-1',
-  'js/app.js?v=3.28.0-data-center-20261215-1',
+  'js/app.js?v=3.29.0-kpi',
   'js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3',
   'js/mrbot-dialogue-data.js',
-  'js/mrbot.js',
-  'js/mrbot-knowledge.js',
+  'js/mrbot.js?v=3.29.0-kpi',
+  'js/mrbot-knowledge.js?v=3.29.0-kpi',
   'assets/mrbot-pet/wait.webp',
   'assets/mrbot-pet/stretch.webp',
   'assets/mrbot-pet/sit.webp',

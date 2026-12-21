@@ -588,7 +588,8 @@ function kpiGroupByKey(k){return GROUP_DEFS.find(g=>g.key===k)||GROUP_DEFS[GROUP
 const kpiStatusFilters=[{value:'all',label:'Wszyscy'},{value:'above',label:'✓ W normie'},{value:'below',label:'▼ Poniżej'}];
 const kpiSortOptions=[{value:'perHour',label:'Szt./h'},{value:'items',label:'Sztuki'},{value:'time',label:'Czas'},{value:'login',label:'Login'}];
 const STAGE_LABELS={read:'Czytanie pliku…',excel:'Parsowanie Excel…',parse:'Przetwarzanie wierszy…'};
-const kpiTab=ref('audit'),kpiStatsTab=ref('audit'),kpiTopCountNorm=ref(3),kpiTopCountItems=ref(3);
+const KPI_TABS=['audit','scalanie','rozkładanie','nadwe','vas','decoversell','pracownicy','stats'];
+const kpiTab=ref((()=>{try{const v=localStorage.getItem('mrrobot.kpi.tab.v1');return KPI_TABS.includes(v)?v:'audit';}catch(_){return 'audit';}})()),kpiStatsTab=ref('audit'),kpiTopCountNorm=ref(3),kpiTopCountItems=ref(3);
 // Presentation date for KPI reports. Does not filter or recalculate any loaded data.
 const kpiReportDate=ref((()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;})());
 function kpiReportDateLabel(){const s=String(kpiReportDate.value||'');const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return '';const year=Number(m[1]),month=Number(m[2]),day=Number(m[3]);const d=new Date(year,month-1,day);if(d.getFullYear()!==year||d.getMonth()!==month-1||d.getDate()!==day)return '';return `${m[3]}.${m[2]}.${m[1]}`;}
@@ -601,6 +602,17 @@ const kpiRozk=reactive({records:[],fileName:'',drag:false,loading:false,progress
 Object.defineProperty(kpiRozk,'loaded',{get(){return this.records.length>0;}});
 const kpiNv=reactive({records:[],fileName:'',drag:false,loading:false,progress:{percent:0,label:''},savedAt:'',statusFilter:'all',sortBy:'perHour',sortDir:'desc',selectedGroups:[],selectedFirmy:[],selectedProcesy:[],selectedBrands:[],selectedShifts:[...allShiftKeys]});
 Object.defineProperty(kpiNv,'loaded',{get(){return this.records.length>0;}});
+const kpiDec=reactive({records:[],fileName:'',drag:false,loading:false,progress:{percent:0,label:''},savedAt:'',statusFilter:'all',sortBy:'perHour',sortDir:'desc',selectedGroups:[],selectedFirmy:[],selectedProcesy:[],selectedBrands:[],selectedShifts:[...allShiftKeys]});
+Object.defineProperty(kpiDec,'loaded',{get(){return !!this.fileName;}});
+function kpiNvView(kind){return reactive({get records(){return kpiNv.records.filter(r=>r.rodzaj===kind);},get loaded(){return kpiNv.loaded;},statusFilter:'all',sortBy:'perHour',sortDir:'desc',selectedGroups:[],selectedFirmy:[],selectedProcesy:[],selectedBrands:[],selectedShifts:[...allShiftKeys]});}
+const kpiNadwe=kpiNvView('NADWE'),kpiVas=kpiNvView('VAS');
+const kpiBasesOpen=ref(false);
+watch(kpiTab,v=>{kpiBasesOpen.value=false;try{localStorage.setItem('mrrobot.kpi.tab.v1',v);}catch(_){}});
+watch(view,()=>{kpiBasesOpen.value=false;});
+window.addEventListener('keydown',e=>{if(e.key==='Escape')kpiBasesOpen.value=false;});
+function kpiTabLabel(key){return ({audit:tr(38),scalanie:tr(39),'rozkładanie':tr(40),nadwe:'NADWE',vas:'VAS',decoversell:'Dec Oversell',pracownicy:eMsg('Pracownicy','Сотрудники','Employees','Працівники'),stats:tr(115)})[key]||key;}
+function kpiTabLoaded(key){return ({audit:kpiAudit,scalanie:kpiScalanie,'rozkładanie':kpiRozk,nadwe:kpiNadwe,vas:kpiVas,decoversell:kpiDec})[key]?.records.length>0;}
+
 // Personal KPI thresholds persist independently of report files and are local to this browser.
 const KPI_NORM_PREF_KEY='mrrobot.kpi.norm-thresholds.v1';
 function kpiStoredNorms(){
@@ -623,6 +635,12 @@ watch([kpiNormThreshold,kpiScalanieNormThreshold,kpiRozkNormThreshold,kpiNvNormT
  if(normValues.some(n=>!Number.isFinite(n)||n<0||n>10000000))return;
  try{window.localStorage.setItem(KPI_NORM_PREF_KEY,JSON.stringify({audit:normValues[0],scalanie:normValues[1],rozk:normValues[2],nv:normValues[3]}));}catch(_){/* In private browsing the norms remain usable until reload. */}
 });
+// New threshold preferences are separate; an existing shared NV threshold initializes both views.
+const KPI_EXTRA_NORMS='mrrobot.kpi.extra-norm-thresholds.v1';
+let extraNorms={};try{extraNorms=JSON.parse(localStorage.getItem(KPI_EXTRA_NORMS)||'{}')||{};}catch(_){}
+const extraNorm=(k,f)=>{const v=extraNorms[k];return v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0?Number(v):f;};
+const kpiNadweNormThreshold=ref(extraNorm('nadwe',kpiNvNormThreshold.value)),kpiVasNormThreshold=ref(extraNorm('vas',kpiNvNormThreshold.value)),kpiDecNormThreshold=ref(extraNorm('dec',250));
+watch([kpiNadweNormThreshold,kpiVasNormThreshold,kpiDecNormThreshold],v=>{if(v.some(x=>x===''||x==null||!Number.isFinite(Number(x))||Number(x)<0||Number(x)>10000000))return;try{localStorage.setItem(KPI_EXTRA_NORMS,JSON.stringify({nadwe:Number(v[0]),vas:Number(v[1]),dec:Number(v[2])}));}catch(_){}});
 const kpiHasSelection=computed(()=>true);const kpiAuditFilterActive=computed(()=>kpiAudit.selectedBrands.length>0||kpiAudit.selectedFirmy.length>0||kpiAudit.selectedProcesy.length>0||kpiAudit.selectedShifts.length!==allShiftKeys.length);
 const kpiHasScalanieSelection=computed(()=>true);const kpiScalanieFilterActive=computed(()=>kpiScalanie.selectedBrands.length>0||kpiScalanie.selectedFirmy.length>0||kpiScalanie.selectedProcesy.length>0||kpiScalanie.selectedShifts.length!==allShiftKeys.length);
 const kpiHasRozkSelection=computed(()=>true);const kpiRozkFilterActive=computed(()=>kpiRozk.selectedBrands.length>0||kpiRozk.selectedFirmy.length>0||kpiRozk.selectedProcesy.length>0||kpiRozk.selectedShifts.length!==allShiftKeys.length||!ROZK_RODZAJE.every(k=>kpiRozk.selectedRodzaje.includes(k)));
@@ -676,7 +694,7 @@ function attrSummary(mod){let t='';if(mod.selectedFirmy.length)t+=' · Agencja: 
 function kpiToggleAttr(mod,field,k){const p=field==='firma'?'selectedFirmy':'selectedProcesy';mod[p]=toggleInArray(mod[p],k);}
 function kpiClearAttr(mod,field){mod[field==='firma'?'selectedFirmy':'selectedProcesy']=[];}
 function makeAttrOpts(mod){return {firma:computed(()=>attrOptions(filterByGroup(mod.records,mod.selectedGroups,mod.selectedShifts),'firma',mod.selectedFirmy)),proces:computed(()=>attrOptions(filterByAttr(filterByGroup(mod.records,mod.selectedGroups,mod.selectedShifts),mod.selectedFirmy,[]),'proces',mod.selectedProcesy))};}
-const kpiAttrOpts=reactive({audit:makeAttrOpts(kpiAudit),scalanie:makeAttrOpts(kpiScalanie),rozk:makeAttrOpts(kpiRozk),nv:makeAttrOpts(kpiNv)});
+const kpiAttrOpts=reactive({audit:makeAttrOpts(kpiAudit),scalanie:makeAttrOpts(kpiScalanie),rozk:makeAttrOpts(kpiRozk),nv:makeAttrOpts(kpiNv),nadwe:makeAttrOpts(kpiNadwe),vas:makeAttrOpts(kpiVas),dec:makeAttrOpts(kpiDec)});
 const KPI_SHIFT_AB_SET=new Set(SHIFT_AB),KPI_SHIFT_CD_SET=new Set(SHIFT_CD);
 // Employee identity rules for KPI reports. SPD123 maps to PD123 only if the exact SPD record does not exist.
 function kpiIdentity(login){
@@ -693,7 +711,7 @@ function kpiFilterBrand(rows,chosen){if(!chosen.length)return rows;const allowed
 function kpiToggleBrand(mod,brand){mod.selectedBrands=toggleInArray(mod.selectedBrands,brand);}
 function kpiBrandOptions(mod){const counts={MOHITO:0,SINSAY:0};for(const r of mod.records)counts[kpiIdentity(r.login).brand]++;return [{key:'MOHITO',count:counts.MOHITO},{key:'SINSAY',count:counts.SINSAY}];}
 function kpiEnrichRecords(records){return records.map(r=>{const identity=kpiIdentity(r.login);const p=pracownicyKpiLookup(r.login);const fb=KPI_SHIFT_AB_SET.has(r.login)?'AB':(KPI_SHIFT_CD_SET.has(r.login)?'CD':null);return {...r,brand:identity.brand,firma:(p&&p.firma)||null,proces:(p&&p.proces)||null,shift:(p&&p.shift)||fb};});}
-function kpiReapplyPracownicy(){for(const mod of [kpiAudit,kpiScalanie,kpiRozk,kpiNv]){if(!mod.records.length)continue;mod.records=markRaw(kpiEnrichRecords(mod.records));mod.selectedFirmy=[];mod.selectedProcesy=[];}}
+function kpiReapplyPracownicy(){for(const mod of [kpiAudit,kpiScalanie,kpiRozk,kpiNv,kpiDec]){if(!mod.records.length)continue;mod.records=markRaw(kpiEnrichRecords(mod.records));mod.selectedFirmy=[];mod.selectedProcesy=[];}for(const mod of [kpiNadwe,kpiVas]){mod.selectedFirmy=[];mod.selectedProcesy=[];}}
 function filterByGroup(records,groups,shifts){if(shifts.length===allShiftKeys.length)return records;const selS=new Set(shifts);return records.filter(r=>r.shift&&selS.has(r.shift));}
 const kpiAuditFilteredByGroup=computed(()=>kpiFilterBrand(filterByAttr(filterByGroup(kpiAudit.records,kpiAudit.selectedGroups,kpiAudit.selectedShifts),kpiAudit.selectedFirmy,kpiAudit.selectedProcesy),kpiAudit.selectedBrands));
 const kpiScalanieFilteredByGroup=computed(()=>kpiFilterBrand(filterByAttr(filterByGroup(kpiScalanie.records,kpiScalanie.selectedGroups,kpiScalanie.selectedShifts),kpiScalanie.selectedFirmy,kpiScalanie.selectedProcesy),kpiScalanie.selectedBrands));
@@ -709,8 +727,8 @@ const kpiStatsRozk=computed(()=>calcStats(kpiRozkFilteredByGroup.value,kpiRozkNo
 const kpiStatsNv=computed(()=>calcStats(kpiNvFilteredByGroup.value,kpiNvNormThreshold.value));
 const kpiNvFilteredNadwe=computed(()=>kpiNvFilteredByGroup.value.filter(r=>r.rodzaj==='NADWE'));
 const kpiNvFilteredVas=computed(()=>kpiNvFilteredByGroup.value.filter(r=>r.rodzaj==='VAS'));
-const kpiStatsNadwe=computed(()=>calcStats(kpiNvFilteredNadwe.value,kpiNvNormThreshold.value));
-const kpiStatsVas=computed(()=>calcStats(kpiNvFilteredVas.value,kpiNvNormThreshold.value));
+const kpiStatsNadwe=computed(()=>calcStats(kpiNadweFilteredByGroup.value,kpiNadweNormThreshold.value));
+const kpiStatsVas=computed(()=>calcStats(kpiVasFilteredByGroup.value,kpiVasNormThreshold.value));
 function calcTopByNorm(records,count){if(!records.length)return {best:[],worst:[],bestAvg:0,worstAvg:0};const n=Math.min(count,records.length);const sorted=[...records].sort((a,b)=>b.perHour-a.perHour);const best=sorted.slice(0,n);const worst=[...sorted].reverse().slice(0,n);return {best,worst,bestAvg:(best.reduce((s,r)=>s+r.perHour,0)/best.length).toFixed(0),worstAvg:(worst.reduce((s,r)=>s+r.perHour,0)/worst.length).toFixed(0)};}
 function calcTopByItems(records,count){if(!records.length)return {best:[],worst:[],bestAvg:0,worstAvg:0};const n=Math.min(count,records.length);const sorted=[...records].sort((a,b)=>b.items-a.items);const best=sorted.slice(0,n);const worst=[...sorted].reverse().slice(0,n);return {best,worst,bestAvg:Math.round(best.reduce((s,r)=>s+r.items,0)/best.length).toLocaleString('pl-PL'),worstAvg:Math.round(worst.reduce((s,r)=>s+r.items,0)/worst.length).toLocaleString('pl-PL')};}
 const kpiTopByNorm=computed(()=>calcTopByNorm(kpiAuditFilteredByGroup.value,kpiTopCountNorm.value));
@@ -719,10 +737,10 @@ const kpiScalanieTopByNorm=computed(()=>calcTopByNorm(kpiScalanieFilteredByGroup
 const kpiScalanieTopByItems=computed(()=>calcTopByItems(kpiScalanieFilteredByGroup.value,kpiTopCountItems.value));
 const kpiRozkTopByNorm=computed(()=>calcTopByNorm(kpiRozkFilteredByGroup.value,kpiTopCountNorm.value));
 const kpiRozkTopByItems=computed(()=>calcTopByItems(kpiRozkFilteredByGroup.value,kpiTopCountItems.value));
-const kpiNadweTopByNorm=computed(()=>calcTopByNorm(kpiNvFilteredNadwe.value,kpiTopCountNorm.value));
-const kpiNadweTopByItems=computed(()=>calcTopByItems(kpiNvFilteredNadwe.value,kpiTopCountItems.value));
-const kpiVasTopByNorm=computed(()=>calcTopByNorm(kpiNvFilteredVas.value,kpiTopCountNorm.value));
-const kpiVasTopByItems=computed(()=>calcTopByItems(kpiNvFilteredVas.value,kpiTopCountItems.value));
+const kpiNadweTopByNorm=computed(()=>calcTopByNorm(kpiNadweFilteredByGroup.value,kpiTopCountNorm.value));
+const kpiNadweTopByItems=computed(()=>calcTopByItems(kpiNadweFilteredByGroup.value,kpiTopCountItems.value));
+const kpiVasTopByNorm=computed(()=>calcTopByNorm(kpiVasFilteredByGroup.value,kpiTopCountNorm.value));
+const kpiVasTopByItems=computed(()=>calcTopByItems(kpiVasFilteredByGroup.value,kpiTopCountItems.value));
 function filterAndSort(records,statusFilter,normThreshold,sortBy,sortDir){let arr=records;if(statusFilter==='above')arr=arr.filter(r=>r.perHour>=normThreshold);else if(statusFilter==='below')arr=arr.filter(r=>r.perHour<normThreshold);const dir=sortDir==='asc'?1:-1;return [...arr].sort((a,b)=>{if(sortBy==='login')return a.login.localeCompare(b.login)*dir;return (a[sortBy]-b[sortBy])*dir;});}
 const kpiAuditFiltered=computed(()=>filterAndSort(kpiAuditFilteredByGroup.value,kpiAudit.statusFilter,kpiNormThreshold.value,kpiAudit.sortBy,kpiAudit.sortDir));
 const kpiScalanieFiltered=computed(()=>filterAndSort(kpiScalanieFilteredByGroup.value,kpiScalanie.statusFilter,kpiScalanieNormThreshold.value,kpiScalanie.sortBy,kpiScalanie.sortDir));
@@ -732,7 +750,63 @@ const kpiIsBelow=r=>r.perHour<kpiNormThreshold.value;
 const kpiIsScalanieBelow=r=>r.perHour<kpiScalanieNormThreshold.value;
 const kpiIsRozkBelow=r=>r.perHour<kpiRozkNormThreshold.value;
 const kpiIsNvBelow=r=>r.perHour<kpiNvNormThreshold.value;
-function kpiProcessFile(file,kind,mod,onDone){if(!file)return;mod.progress.percent=0;mod.progress.label=STAGE_LABELS.read;const reader=new FileReader();reader.onload=e=>{const buffer=e.target.result;const worker=createKpiWorker();worker.onmessage=msg=>{const d=msg.data;if(d.type==='progress'){let pct=d.percent;if(d.stage==='read')pct=5;else if(d.stage==='excel')pct=d.percent;else if(d.stage==='parse')pct=60+Math.floor(d.percent*0.35);mod.progress.percent=Math.min(pct,99);mod.progress.label=STAGE_LABELS[d.stage]||'Przetwarzanie…';}else if(d.type==='done'){mod.progress.percent=100;mod.progress.label='Gotowe';setTimeout(()=>{try{onDone(d.records);}catch(error){console.error('Mr. Robot: processing completed workbook failed',kind,error);mod.loading=false;mod.progress.percent=0;mod.progress.label='';showToast('Błąd przetwarzania danych: '+(error?.message||'nieznany'));}finally{mrRobotDisposeWorker(worker);}},200);}else if(d.type==='error'){mrRobotDisposeWorker(worker);mod.loading=false;mod.progress.percent=0;mod.progress.label='';showToast('Błąd: '+d.message);}};worker.onerror=err=>{console.error('Mr. Robot Worker error',err);mrRobotDisposeWorker(worker);mod.loading=false;mod.progress.percent=0;mod.progress.label='';showToast('Błąd modułu Excel. Spróbuj ponownie.');};const pracownicyMap={};for(const[login,p]of pracownicy.byLogin){pracownicyMap[login]={firma:p.firma,proces:p.proces,shift:p.shift};}for(const [login,person] of pracownicy.byLogin){if(/^PD\d+$/.test(login)&&!pracownicyMap['S'+login])pracownicyMap['S'+login]={firma:person.firma,proces:person.proces,shift:person.shift};}
+
+const kpiHasNadweSelection=computed(()=>true);
+const kpiNadweFilterActive=computed(()=>kpiNadwe.selectedBrands.length>0||kpiNadwe.selectedFirmy.length>0||kpiNadwe.selectedProcesy.length>0||kpiNadwe.selectedShifts.length!==allShiftKeys.length);
+const kpiIsAllNadweShiftsActive=computed(()=>kpiNadwe.selectedShifts.length===allShiftKeys.length);
+const kpiAvailableNadweShifts=computed(()=>availableShiftsFor(kpiNadwe.records));
+function kpiClearNadweSelection(){kpiNadwe.selectedGroups=[];kpiNadwe.selectedShifts=[...allShiftKeys];kpiNadwe.selectedFirmy=[];kpiNadwe.selectedProcesy=[];kpiNadwe.selectedBrands=[];}
+function kpiToggleNadweShift(k){kpiNadwe.selectedShifts=toggleInArray(kpiNadwe.selectedShifts,k);}
+function kpiSelectAllNadweShifts(){kpiNadwe.selectedShifts=toggleAllInArray(kpiNadwe.selectedShifts,allShiftKeys);}
+const kpiNadweFilteredByGroup=computed(()=>kpiFilterBrand(filterByAttr(filterByGroup(kpiNadwe.records,kpiNadwe.selectedGroups,kpiNadwe.selectedShifts),kpiNadwe.selectedFirmy,kpiNadwe.selectedProcesy),kpiNadwe.selectedBrands));
+const kpiNadweActiveGroupSummary=computed(()=>attrSummary(kpiNadwe).replace(/^ · /,'')||'wszyscy pracownicy');
+const kpiNadweFiltered=computed(()=>filterAndSort(kpiNadweFilteredByGroup.value,kpiNadwe.statusFilter,kpiNadweNormThreshold.value,kpiNadwe.sortBy,kpiNadwe.sortDir));
+const kpiIsNadweBelow=r=>r.perHour!==null&&r.perHour<kpiNadweNormThreshold.value;
+
+const kpiHasVasSelection=computed(()=>true);
+const kpiVasFilterActive=computed(()=>kpiVas.selectedBrands.length>0||kpiVas.selectedFirmy.length>0||kpiVas.selectedProcesy.length>0||kpiVas.selectedShifts.length!==allShiftKeys.length);
+const kpiIsAllVasShiftsActive=computed(()=>kpiVas.selectedShifts.length===allShiftKeys.length);
+const kpiAvailableVasShifts=computed(()=>availableShiftsFor(kpiVas.records));
+function kpiClearVasSelection(){kpiVas.selectedGroups=[];kpiVas.selectedShifts=[...allShiftKeys];kpiVas.selectedFirmy=[];kpiVas.selectedProcesy=[];kpiVas.selectedBrands=[];}
+function kpiToggleVasShift(k){kpiVas.selectedShifts=toggleInArray(kpiVas.selectedShifts,k);}
+function kpiSelectAllVasShifts(){kpiVas.selectedShifts=toggleAllInArray(kpiVas.selectedShifts,allShiftKeys);}
+const kpiVasFilteredByGroup=computed(()=>kpiFilterBrand(filterByAttr(filterByGroup(kpiVas.records,kpiVas.selectedGroups,kpiVas.selectedShifts),kpiVas.selectedFirmy,kpiVas.selectedProcesy),kpiVas.selectedBrands));
+const kpiVasActiveGroupSummary=computed(()=>attrSummary(kpiVas).replace(/^ · /,'')||'wszyscy pracownicy');
+const kpiVasFiltered=computed(()=>filterAndSort(kpiVasFilteredByGroup.value,kpiVas.statusFilter,kpiVasNormThreshold.value,kpiVas.sortBy,kpiVas.sortDir));
+const kpiIsVasBelow=r=>r.perHour!==null&&r.perHour<kpiVasNormThreshold.value;
+
+const kpiHasDecSelection=computed(()=>true);
+const kpiDecFilterActive=computed(()=>kpiDec.selectedBrands.length>0||kpiDec.selectedFirmy.length>0||kpiDec.selectedProcesy.length>0||kpiDec.selectedShifts.length!==allShiftKeys.length);
+const kpiIsAllDecShiftsActive=computed(()=>kpiDec.selectedShifts.length===allShiftKeys.length);
+const kpiAvailableDecShifts=computed(()=>availableShiftsFor(kpiDec.records));
+function kpiClearDecSelection(){kpiDec.selectedGroups=[];kpiDec.selectedShifts=[...allShiftKeys];kpiDec.selectedFirmy=[];kpiDec.selectedProcesy=[];kpiDec.selectedBrands=[];}
+function kpiToggleDecShift(k){kpiDec.selectedShifts=toggleInArray(kpiDec.selectedShifts,k);}
+function kpiSelectAllDecShifts(){kpiDec.selectedShifts=toggleAllInArray(kpiDec.selectedShifts,allShiftKeys);}
+const kpiDecFilteredByGroup=computed(()=>kpiFilterBrand(filterByAttr(filterByGroup(kpiDec.records,kpiDec.selectedGroups,kpiDec.selectedShifts),kpiDec.selectedFirmy,kpiDec.selectedProcesy),kpiDec.selectedBrands));
+const kpiDecActiveGroupSummary=computed(()=>attrSummary(kpiDec).replace(/^ · /,'')||'wszyscy pracownicy');
+const kpiDecFiltered=computed(()=>filterAndSort(kpiDecFilteredByGroup.value,kpiDec.statusFilter,kpiDecNormThreshold.value,kpiDec.sortBy,kpiDec.sortDir).filter(r=>r.perHour!==null||kpiDec.statusFilter==='all'));
+const kpiIsDecBelow=r=>r.perHour!==null&&r.perHour<kpiDecNormThreshold.value;
+
+const kpiStatsDec=computed(()=>{const rows=kpiDecFilteredByGroup.value,stats=calcStats(rows.filter(r=>r.perHour!==null),kpiDecNormThreshold.value);return {...stats,totalItems:rows.reduce((s,r)=>s+r.items,0),totalTime:rows.reduce((s,r)=>s+r.time,0),totalTsu:rows.reduce((s,r)=>s+r.tsu,0)};});
+const kpiDecTopByNorm=computed(()=>calcTopByNorm(kpiDecFilteredByGroup.value.filter(r=>r.perHour!==null),kpiTopCountNorm.value));
+const kpiDecTopByItems=computed(()=>calcTopByItems(kpiDecFilteredByGroup.value,kpiTopCountItems.value));
+const kpiDecPeriod=computed(()=>kpiDec.records[0]?.period||{from:'',to:''});
+
+function kpiResetNvViews(){for(const mod of [kpiNadwe,kpiVas]){mod.statusFilter='all';mod.sortBy='perHour';mod.sortDir='desc';}kpiClearNadweSelection();kpiClearVasSelection();}
+function kpiOnDecFile(e){const f=e.target.files[0];if(!f||kpiDec.loading)return;kpiDec.loading=true;kpiProcessFile(f,'DEC_OVERSELL',kpiDec,records=>{kpiDec.records=markRaw(kpiEnrichRecords(records));kpiDec.fileName=f.name;kpiDec.loading=false;kpiDec.statusFilter='all';kpiClearDecSelection();showToast('Dec Oversell: '+records.length);});}
+function kpiOnDecDrop(e){kpiDec.drag=false;const f=e.dataTransfer.files[0];if(f)kpiOnDecFile({target:{files:[f]}});}
+function kpiResetDec(){kpiDec.records=[];kpiDec.fileName='';kpiDec.savedAt='';kpiDec.statusFilter='all';kpiClearDecSelection();}
+function kpiExportExtra(kind,rows,norm){
+ if(!rows.length)return;
+ const dec=kind==='Dec Oversell';
+ const data=[['USER LOGIN','GRUPA','ZMIANA','AGENCJA','PROCES','NUMBER OF ITEMS','TOTAL TIME IN PROCESS (H)','NUMBER OF ITEMS PER HOUR',...(dec?['NUMBER OF TSU']:[]),'STATUS','NORMA']];
+ for(const r of rows)data.push([r.login,kpiGroupByKey(r.group).label,r.shift||'',r.firma||'',r.proces||'',r.items,r.time,r.perHour??'',...(dec?[r.tsu]:[]),r.perHour===null?'BRAK CZASU':r.perHour<norm?'PONIŻEJ NORMY':'OK',norm]);
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(data);XLSX.utils.book_append_sheet(wb,ws,kind);XLSX.writeFile(wb,'MrRobot_'+kind.replace(/ /g,'_')+'_Norms.xlsx');showToast('Wygenerowano plik');
+}
+function kpiExportDec(){kpiExportExtra('Dec Oversell',kpiDecFiltered.value,kpiDecNormThreshold.value);}
+function kpiExportNadwe(){kpiExportExtra('NADWE',kpiNadweFiltered.value,kpiNadweNormThreshold.value);}
+function kpiExportVas(){kpiExportExtra('VAS',kpiVasFiltered.value,kpiVasNormThreshold.value);}
+function kpiProcessFile(file,kind,mod,onDone){if(!file)return;const clearFailedDec=()=>{if(kind==='DEC_OVERSELL')delete mrPending.kpiDec;};mod.progress.percent=0;mod.progress.label=STAGE_LABELS.read;const reader=new FileReader();reader.onload=e=>{const buffer=e.target.result;const worker=createKpiWorker();worker.onmessage=msg=>{const d=msg.data;if(d.type==='progress'){let pct=d.percent;if(d.stage==='read')pct=5;else if(d.stage==='excel')pct=d.percent;else if(d.stage==='parse')pct=60+Math.floor(d.percent*0.35);mod.progress.percent=Math.min(pct,99);mod.progress.label=STAGE_LABELS[d.stage]||'Przetwarzanie…';}else if(d.type==='done'){mod.progress.percent=100;mod.progress.label='Gotowe';setTimeout(()=>{try{onDone(d.records);}catch(error){console.error('Mr. Robot: processing completed workbook failed',kind,error);clearFailedDec();mod.loading=false;mod.progress.percent=0;mod.progress.label='';showToast('Błąd przetwarzania danych: '+(error?.message||'nieznany'));}finally{mrRobotDisposeWorker(worker);}},200);}else if(d.type==='error'){mrRobotDisposeWorker(worker);clearFailedDec();mod.loading=false;mod.progress.percent=0;mod.progress.label='';showToast('Błąd: '+d.message);}};worker.onerror=err=>{console.error('Mr. Robot Worker error',err);mrRobotDisposeWorker(worker);clearFailedDec();mod.loading=false;mod.progress.percent=0;mod.progress.label='';showToast('Błąd modułu Excel. Spróbuj ponownie.');};const pracownicyMap={};for(const[login,p]of pracownicy.byLogin){pracownicyMap[login]={firma:p.firma,proces:p.proces,shift:p.shift};}for(const [login,person] of pracownicy.byLogin){if(/^PD\d+$/.test(login)&&!pracownicyMap['S'+login])pracownicyMap['S'+login]={firma:person.firma,proces:person.proces,shift:person.shift};}
  // A MOHITO PM/SPM login may appear as PD in its roster. A 36 login
  // is a separate identifier and is mapped ONLY by its full, exact value.
  for(const [login,person] of pracownicyMohito.byLogin){
@@ -742,7 +816,7 @@ function kpiProcessFile(file,kind,mod,onDone){if(!file)return;mod.progress.perce
   if(!number)continue;
   for(const key of ['PM'+number,'SPM'+number])if(!pracownicyMap[key])pracownicyMap[key]=data;
  }
- worker.postMessage({buffer,kind,pracownicyMap});};reader.onerror=()=>showToast('Błąd czytania pliku');reader.readAsArrayBuffer(file);}
+ worker.postMessage({buffer,kind,pracownicyMap});};reader.onerror=()=>{if(kind==='DEC_OVERSELL'){clearFailedDec();mod.loading=false;mod.progress.percent=0;mod.progress.label='';}showToast('Błąd czytania pliku');};reader.readAsArrayBuffer(file);}
 function kpiOnAuditFile(e){const f=e.target.files[0];if(!f)return;kpiAudit.loading=true;kpiProcessFile(f,'AUDYT',kpiAudit,records=>{kpiAudit.records=markRaw(records);kpiAudit.fileName=f.name;kpiAudit.loading=false;kpiAudit.selectedGroups=[];kpiAudit.selectedShifts=[...allShiftKeys];kpiAudit.selectedFirmy=[];kpiAudit.selectedProcesy=[];kpiAudit.selectedBrands=[];showToast(`Audyt: ${records.length} pracowników`);});}
 function kpiOnAuditDrop(e){kpiAudit.drag=false;const f=e.dataTransfer.files[0];if(f)kpiOnAuditFile({target:{files:[f]}});}
 function kpiResetAudit(){kpiAudit.records=[];kpiAudit.fileName='';kpiAudit.savedAt='';kpiAudit.statusFilter='all';kpiAudit.selectedGroups=[];kpiAudit.selectedShifts=[...allShiftKeys];kpiAudit.selectedFirmy=[];kpiAudit.selectedProcesy=[];kpiAudit.selectedBrands=[];}
@@ -752,19 +826,19 @@ function kpiResetScalanie(){kpiScalanie.records=[];kpiScalanie.fileName='';kpiSc
 function kpiOnRozkFile(e){const f=e.target.files[0];if(!f)return;kpiRozk.loading=true;kpiProcessFile(f,'ROZKŁADANIE',kpiRozk,records=>{kpiRozk.records=markRaw(records);kpiRozk.fileName=f.name;kpiRozk.loading=false;kpiRozk.selectedGroups=[];kpiRozk.selectedShifts=[...allShiftKeys];kpiRozk.selectedFirmy=[];kpiRozk.selectedProcesy=[];kpiRozk.selectedBrands=[];kpiRozk.selectedRodzaje=[...ROZK_RODZAJE];showToast(`Rozkładanie: ${records.length}`);});}
 function kpiOnRozkDrop(e){kpiRozk.drag=false;const f=e.dataTransfer.files[0];if(f)kpiOnRozkFile({target:{files:[f]}});}
 function kpiResetRozk(){kpiRozk.records=[];kpiRozk.fileName='';kpiRozk.savedAt='';kpiRozk.statusFilter='all';kpiRozk.selectedGroups=[];kpiRozk.selectedShifts=[...allShiftKeys];kpiRozk.selectedFirmy=[];kpiRozk.selectedProcesy=[];kpiRozk.selectedBrands=[];kpiRozk.selectedRodzaje=[...ROZK_RODZAJE];}
-function kpiOnNvFile(e){const f=e.target.files[0];if(!f)return;kpiNv.loading=true;kpiProcessFile(f,'NADWE_VAS',kpiNv,records=>{kpiNv.records=markRaw(records);kpiNv.fileName=f.name;kpiNv.loading=false;kpiNv.selectedGroups=[];kpiNv.selectedShifts=[...allShiftKeys];kpiNv.selectedFirmy=[];kpiNv.selectedProcesy=[];kpiNv.selectedBrands=[];showToast(`NADWE/VAS: ${records.length}`);});}
+function kpiOnNvFile(e){const f=e.target.files[0];if(!f)return;kpiNv.loading=true;kpiProcessFile(f,'NADWE_VAS',kpiNv,records=>{kpiNv.records=markRaw(records);kpiResetNvViews();kpiNv.fileName=f.name;kpiNv.loading=false;kpiNv.selectedGroups=[];kpiNv.selectedShifts=[...allShiftKeys];kpiNv.selectedFirmy=[];kpiNv.selectedProcesy=[];kpiNv.selectedBrands=[];showToast(`NADWE/VAS: ${records.length}`);});}
 function kpiOnNvDrop(e){kpiNv.drag=false;const f=e.dataTransfer.files[0];if(f)kpiOnNvFile({target:{files:[f]}});}
-function kpiResetNv(){kpiNv.records=[];kpiNv.fileName='';kpiNv.savedAt='';kpiNv.statusFilter='all';kpiNv.selectedGroups=[];kpiNv.selectedShifts=[...allShiftKeys];kpiNv.selectedFirmy=[];kpiNv.selectedProcesy=[];kpiNv.selectedBrands=[];}
+function kpiResetNv(){kpiResetNvViews();kpiNv.records=[];kpiNv.fileName='';kpiNv.savedAt='';kpiNv.statusFilter='all';kpiNv.selectedGroups=[];kpiNv.selectedShifts=[...allShiftKeys];kpiNv.selectedFirmy=[];kpiNv.selectedProcesy=[];kpiNv.selectedBrands=[];}
 function kpiExportAudit(){if(!kpiAuditFiltered.value.length)return;const data=[['USER LOGIN','GRUPA','ZMIANA','AGENCJA','PROCES','NUMBER OF ITEMS','TOTAL TIME (H)','NUMBER OF ITEMS PER HOUR','INFO TIME','AUDIT PROCESS TIME','STATUS','NORMA']];for(const r of kpiAuditFiltered.value)data.push([r.login,kpiGroupByKey(r.group).label,r.shift,r.firma||'',r.proces||'',r.items,r.time,r.perHour,r.infoTime,r.auditTime,kpiIsBelow(r)?'PONIŻEJ NORMY':'OK',kpiNormThreshold.value]);const ws=XLSX.utils.aoa_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Audit Norms');XLSX.writeFile(wb,'MrRobot_Audit_Norms.xlsx');showToast('Wygenerowano plik');}
 function kpiExportScalanie(){if(!kpiScalanieFiltered.value.length)return;const data=[['USER LOGIN','GRUPA','ZMIANA','AGENCJA','PROCES','NUMBER OF ITEMS','TOTAL TIME IN PROCESS (H)','NUMBER OF ITEMS PER HOUR','STATUS','NORMA']];for(const r of kpiScalanieFiltered.value)data.push([r.login,kpiGroupByKey(r.group).label,r.shift,r.firma||'',r.proces||'',r.items,r.time,r.perHour,kpiIsScalanieBelow(r)?'PONIŻEJ NORMY':'OK',kpiScalanieNormThreshold.value]);const ws=XLSX.utils.aoa_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Scalanie Norms');XLSX.writeFile(wb,'MrRobot_Scalanie_Norms.xlsx');showToast('Wygenerowano plik');}
 function kpiExportRozk(){if(!kpiRozkFiltered.value.length)return;const data=[['USER LOGIN','GRUPA','ZMIANA','AGENCJA','PROCES','RODZAJ','NUMBER OF ITEMS','TOTAL TIME IN PROCESS (H)','NUMBER OF ITEMS PER HOUR','STATUS','NORMA']];for(const r of kpiRozkFiltered.value)data.push([r.login,kpiGroupByKey(r.group).label,r.shift,r.firma||'',r.proces||'',r.rodzaj||'SCAL',r.items,r.time,r.perHour,kpiIsRozkBelow(r)?'PONIŻEJ NORMY':'OK',kpiRozkNormThreshold.value]);const ws=XLSX.utils.aoa_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Rozkładanie Norms');XLSX.writeFile(wb,'MrRobot_Rozkladanie_Norms.xlsx');showToast('Wygenerowano plik');}
 function kpiNvColorFor(perHour,norm){const v=Number(perHour);const lo=Number(norm)||DEFAULT_NORM_NV,hi=lo+50;if(perHour===''||perHour===null||perHour===undefined)return null;if(isNaN(v)||v===0)return null;if(v>=lo&&v<=hi)return 'C6EFCE';const dist=v<lo?(lo-v):(v-hi);if(dist<=50)return 'D9EAD3';if(dist<=150)return 'FFF2CC';if(dist<=300)return 'FCE4D6';if(dist<=450)return 'F4CCCC';return 'E6B8B7';}
 function kpiNvCellStyle(perHour,norm){const colorKey=kpiNvColorFor(perHour,norm);if(!colorKey)return {};const theme=currentTheme.value||'light';const palettes={light:{C6EFCE:{backgroundColor:'#d8f3df',color:'#15603a'},D9EAD3:{backgroundColor:'#e2f2e6',color:'#1f6b44'},FFF2CC:{backgroundColor:'#fff2cf',color:'#8a5a00'},FCE4D6:{backgroundColor:'#fde6dc',color:'#9a4d24'},F4CCCC:{backgroundColor:'#f8d3d3',color:'#a23333'},E6B8B7:{backgroundColor:'#efc5ca',color:'#8f2333'}},ivory:{C6EFCE:{backgroundColor:'#d7eadc',color:'#23573d'},D9EAD3:{backgroundColor:'#dfede1',color:'#2b6346'},FFF2CC:{backgroundColor:'#f7ebc8',color:'#87630b'},FCE4D6:{backgroundColor:'#f5ddd1',color:'#8b5331'},F4CCCC:{backgroundColor:'#f1d1d0',color:'#8f3341'},E6B8B7:{backgroundColor:'#e7c3c7',color:'#7f2f3b'}},dark:{C6EFCE:{backgroundColor:'rgba(35,96,62,.92)',color:'#eafff1'},D9EAD3:{backgroundColor:'rgba(52,110,76,.9)',color:'#f2fff6'},FFF2CC:{backgroundColor:'rgba(113,90,31,.9)',color:'#fff6da'},FCE4D6:{backgroundColor:'rgba(117,73,45,.9)',color:'#fff0e5'},F4CCCC:{backgroundColor:'rgba(123,54,58,.9)',color:'#ffe7e8'},E6B8B7:{backgroundColor:'rgba(106,40,51,.92)',color:'#ffe6eb'}},graphite:{C6EFCE:{backgroundColor:'rgba(36,84,60,.94)',color:'#ecfff3'},D9EAD3:{backgroundColor:'rgba(47,96,70,.92)',color:'#effff4'},FFF2CC:{backgroundColor:'rgba(106,88,38,.92)',color:'#fff7dc'},FCE4D6:{backgroundColor:'rgba(108,71,49,.92)',color:'#fff0e8'},F4CCCC:{backgroundColor:'rgba(116,58,62,.94)',color:'#ffe8ea'},E6B8B7:{backgroundColor:'rgba(102,46,56,.96)',color:'#ffe5e9'}}};const tone=(palettes[theme]||palettes.light)[colorKey]||{};return {...tone,borderColor:'rgba(255,255,255,.08)',boxShadow:'inset 0 1px 0 rgba(255,255,255,.04)',fontWeight:'800'};}
-const kpiNvReportRows=computed(()=>{const byLogin=new Map();for(const r of kpiNvFiltered.value){if(!byLogin.has(r.login))byLogin.set(r.login,{login:r.login,NADWE:null,VAS:null});byLogin.get(r.login)[r.rodzaj]=r;}return Array.from(byLogin.values());});
-function kpiExportNv(){const reportRows=kpiNvReportRows.value;const now=new Date();const dd=String(now.getDate()).padStart(2,'0'),mm=String(now.getMonth()+1).padStart(2,'0'),yyyy=now.getFullYear(),hh=String(now.getHours()).padStart(2,'0'),mi=String(now.getMinutes()).padStart(2,'0'),ss=String(now.getSeconds()).padStart(2,'0');const dateStr=`${dd}.${mm}.${yyyy} ${hh}:${mi}:${ss}`;const wsData=[];wsData.push(['NADWE / VAS','','','','','','']);wsData.push(['Report wygenerowano:\n'+dateStr,'NUMBER OF ITEMS','','TOTAL TIME IN THE MASK [H]','','ITEMS PER HOUR','']);wsData.push(['USER LOGIN','NADWE','VAS','NADWE','VAS','NADWE','VAS']);for(const entry of reportRows){const n=entry.NADWE,v=entry.VAS;wsData.push([entry.login,n?n.items:'',v?v.items:'',n?n.time:'',v?v.time:'',n?n.perHour:'',v?v.perHour:'']);}const ws=XLSX.utils.aoa_to_sheet(wsData);ws['!cols']=[{wch:14},{wch:12},{wch:12},{wch:22},{wch:22},{wch:14},{wch:14}];ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:6}},{s:{r:1,c:1},e:{r:1,c:2}},{s:{r:1,c:3},e:{r:1,c:4}},{s:{r:1,c:5},e:{r:1,c:6}}];const nvBorder={style:'thin',color:{rgb:'BFBFBF'}};const nvBorderAll={top:nvBorder,bottom:nvBorder,left:nvBorder,right:nvBorder};for(let r=0;r<=2;r++)for(let c=0;c<=6;c++){const ref=XLSX.utils.encode_cell({r,c});if(!ws[ref])ws[ref]={t:'s',v:''};ws[ref].s={font:{name:'Calibri',sz:r===0?13:11,bold:true},fill:{fgColor:{rgb:'E6E6E6'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:nvBorderAll};}for(let r=3;r<wsData.length;r++){for(let c=0;c<=6;c++){const ref=XLSX.utils.encode_cell({r,c});if(!ws[ref])continue;const st={font:{name:'Calibri',sz:11},alignment:{horizontal:c===0?'left':'center',vertical:'center'},border:nvBorderAll};if(c>=5){const col=kpiNvColorFor(ws[ref].v,kpiNvNormThreshold.value);if(col)st.fill={fgColor:{rgb:col}};}ws[ref].s=st;}}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'NADWE_VAS');XLSX.writeFile(wb,'NADWE_VAS_ECM_KPI_report.xlsx');showToast('Wygenerowano plik');}
-const kpiAnyLoaded=computed(()=>kpiAudit.records.length>0||kpiScalanie.records.length>0||kpiRozk.records.length>0||kpiNv.records.length>0);
+const kpiNvReportRows=computed(()=>{const byLogin=new Map();for(const r of [...kpiNadweFiltered.value,...kpiVasFiltered.value]){if(!byLogin.has(r.login))byLogin.set(r.login,{login:r.login,NADWE:null,VAS:null});byLogin.get(r.login)[r.rodzaj]=r;}return Array.from(byLogin.values());});
+function kpiExportNv(){const reportRows=kpiNvReportRows.value;const now=new Date();const dd=String(now.getDate()).padStart(2,'0'),mm=String(now.getMonth()+1).padStart(2,'0'),yyyy=now.getFullYear(),hh=String(now.getHours()).padStart(2,'0'),mi=String(now.getMinutes()).padStart(2,'0'),ss=String(now.getSeconds()).padStart(2,'0');const dateStr=`${dd}.${mm}.${yyyy} ${hh}:${mi}:${ss}`;const wsData=[];wsData.push(['NADWE / VAS','','','','','','']);wsData.push(['Report wygenerowano:\n'+dateStr,'NUMBER OF ITEMS','','TOTAL TIME IN THE MASK [H]','','ITEMS PER HOUR','']);wsData.push(['USER LOGIN','NADWE','VAS','NADWE','VAS','NADWE','VAS']);for(const entry of reportRows){const n=entry.NADWE,v=entry.VAS;wsData.push([entry.login,n?n.items:'',v?v.items:'',n?n.time:'',v?v.time:'',n?n.perHour:'',v?v.perHour:'']);}const ws=XLSX.utils.aoa_to_sheet(wsData);ws['!cols']=[{wch:14},{wch:12},{wch:12},{wch:22},{wch:22},{wch:14},{wch:14}];ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:6}},{s:{r:1,c:1},e:{r:1,c:2}},{s:{r:1,c:3},e:{r:1,c:4}},{s:{r:1,c:5},e:{r:1,c:6}}];const nvBorder={style:'thin',color:{rgb:'BFBFBF'}};const nvBorderAll={top:nvBorder,bottom:nvBorder,left:nvBorder,right:nvBorder};for(let r=0;r<=2;r++)for(let c=0;c<=6;c++){const ref=XLSX.utils.encode_cell({r,c});if(!ws[ref])ws[ref]={t:'s',v:''};ws[ref].s={font:{name:'Calibri',sz:r===0?13:11,bold:true},fill:{fgColor:{rgb:'E6E6E6'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:nvBorderAll};}for(let r=3;r<wsData.length;r++){for(let c=0;c<=6;c++){const ref=XLSX.utils.encode_cell({r,c});if(!ws[ref])continue;const st={font:{name:'Calibri',sz:11},alignment:{horizontal:c===0?'left':'center',vertical:'center'},border:nvBorderAll};if(c>=5){const col=kpiNvColorFor(ws[ref].v,c===5?kpiNadweNormThreshold.value:kpiVasNormThreshold.value);if(col)st.fill={fgColor:{rgb:col}};}ws[ref].s=st;}}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'NADWE_VAS');XLSX.writeFile(wb,'NADWE_VAS_ECM_KPI_report.xlsx');showToast('Wygenerowano plik');}
+const kpiAnyLoaded=computed(()=>kpiAudit.records.length>0||kpiScalanie.records.length>0||kpiRozk.records.length>0||kpiNv.records.length>0||kpiDec.records.length>0);
 const kpiCanGlobalExport=kpiAnyLoaded;
-function kpiExportGlobalXlsx(){const sections=[];const add=(title,recs,norm,color)=>{if(recs.length)sections.push({title,records:recs,norm:Number(norm)||0,color});};add('AUDYT',kpiAuditFilteredByGroup.value,kpiNormThreshold.value,'475569');add('SCALANIE',kpiScalanieFilteredByGroup.value,kpiScalanieNormThreshold.value,'475569');for(const [kind,label] of [['SCAL','SCAL'],['RSORT','RSORT'],['Zwroty','ZWROTY']])add('ROZKŁADANIE · '+label,kpiRozkFilteredByGroup.value.filter(r=>rozkKey(r)===kind),kpiRozkNormThreshold.value,'475569');add('NADWE',kpiNvFilteredByGroup.value.filter(r=>r.rodzaj==='NADWE'),kpiNvNormThreshold.value,'475569');add('VAS',kpiNvFilteredByGroup.value.filter(r=>r.rodzaj==='VAS'),kpiNvNormThreshold.value,'475569');if(!sections.length){showToast('Brak danych');return;}
+function kpiExportGlobalXlsx(){const sections=[];const add=(title,recs,norm,color)=>{if(recs.length)sections.push({title,records:recs,norm:Number(norm)||0,color});};add('AUDYT',kpiAuditFilteredByGroup.value,kpiNormThreshold.value,'475569');add('SCALANIE',kpiScalanieFilteredByGroup.value,kpiScalanieNormThreshold.value,'475569');for(const [kind,label] of [['SCAL','SCAL'],['RSORT','RSORT'],['Zwroty','ZWROTY']])add('ROZKŁADANIE · '+label,kpiRozkFilteredByGroup.value.filter(r=>rozkKey(r)===kind),kpiRozkNormThreshold.value,'475569');add('NADWE',kpiNadweFilteredByGroup.value,kpiNadweNormThreshold.value,'475569');add('VAS',kpiVasFilteredByGroup.value,kpiVasNormThreshold.value,'475569');add('DEC OVERSELL',kpiDecFilteredByGroup.value,kpiDecNormThreshold.value,'475569');if(!sections.length){showToast('Brak danych');return;}
 const COLS=4;const now=new Date();const p2=n=>String(n).padStart(2,'0');const dateStr=`${p2(now.getDate())}.${p2(now.getMonth()+1)}.${now.getFullYear()} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
 const reportDate=kpiReportDateLabel()||dateStr.slice(0,10);
 const rows=[],styles=[],merges=[],heights=[];const blank=()=>Array(COLS).fill('');
@@ -773,12 +847,12 @@ const push=(row,rowStyles,h)=>{rows.push(row);styles.push(rowStyles);heights.pus
 push(['MR. ROBOT · KPI NORMS — RAPORT ZBIORCZY','','',''],Array(COLS).fill({font:font({sz:14,bold:true,color:{rgb:'FFFFFF'}}),fill:{fgColor:{rgb:'1E293B'}},alignment:{horizontal:'left',vertical:'center',indent:1}}),28);merges.push({s:{r:0,c:0},e:{r:0,c:COLS-1}});
 push([`Data raportu: ${reportDate}   ·   Wygenerowano: ${dateStr}   ·   Sekcje: ${sections.map(s=>s.title).join(', ')}`,'','',''],Array(COLS).fill({font:font({sz:10,italic:true,color:{rgb:'475569'}}),fill:{fgColor:{rgb:'F1F5F9'}},alignment:{horizontal:'left',vertical:'center',indent:1}}),20);merges.push({s:{r:1,c:0},e:{r:1,c:COLS-1}});
 for(const sec of sections){push(blank(),Array(COLS).fill({}),10);
-const tr=rows.length;const below=sec.records.filter(r=>r.perHour<sec.norm).length;
+const tr=rows.length;const below=sec.records.filter(r=>r.perHour!==null&&r.perHour<sec.norm).length;
 push([`${sec.title}`,'',`NORMA: ${sec.norm} szt./h`,`Poniżej normy: ${below} / ${sec.records.length}`],[{font:font({sz:12,bold:true,color:{rgb:'FFFFFF'}}),fill:{fgColor:{rgb:sec.color}},alignment:{horizontal:'left',vertical:'center',indent:1},border:borderAll},{fill:{fgColor:{rgb:sec.color}},border:borderAll},{font:font({bold:true,color:{rgb:'FFFFFF'}}),fill:{fgColor:{rgb:sec.color}},alignment:{horizontal:'center',vertical:'center'},border:borderAll},{font:font({bold:true,color:{rgb:'FFFFFF'}}),fill:{fgColor:{rgb:sec.color}},alignment:{horizontal:'center',vertical:'center'},border:borderAll}],22);merges.push({s:{r:tr,c:0},e:{r:tr,c:1}});
 push(['USER LOGIN','NUMBER OF ITEMS','TOTAL TIME IN THE PROCESS (A+I) (H)','NUMBER OF ITEMS PER HOUR'],Array(COLS).fill({font:font({bold:true,color:{rgb:'1E293B'}}),fill:{fgColor:{rgb:'E2E8F0'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:borderAll}),30);
 const sorted=[...sec.records].sort((a,b)=>b.perHour-a.perHour);
-sorted.forEach((r,i)=>{const zebra=i%2?'F8FAFC':'FFFFFF';const isBelow=r.perHour<sec.norm;const base=(o={})=>({font:font(),fill:{fgColor:{rgb:zebra}},alignment:{horizontal:'center',vertical:'center'},border:borderAll,...o});
-push([r.login,r.items,r.time,r.perHour],[base({font:font({bold:true}),alignment:{horizontal:'left',vertical:'center',indent:1}}),base({numFmt:'#,##0'}),base({numFmt:'0.00'}),base({numFmt:'0.00',font:font({bold:true,color:{rgb:isBelow?'9C0006':'006100'}}),fill:{fgColor:{rgb:isBelow?'FFC7CE':'C6EFCE'}}})]);});}
+sorted.forEach((r,i)=>{const zebra=i%2?'F8FAFC':'FFFFFF';const isBelow=r.perHour!==null&&r.perHour<sec.norm;const base=(o={})=>({font:font(),fill:{fgColor:{rgb:zebra}},alignment:{horizontal:'center',vertical:'center'},border:borderAll,...o});
+push([r.login,r.items,r.time,r.perHour??''],[base({font:font({bold:true}),alignment:{horizontal:'left',vertical:'center',indent:1}}),base({numFmt:'#,##0'}),base({numFmt:'0.00'}),base({numFmt:'0.00',font:font({bold:true,color:{rgb:r.perHour===null?'475569':isBelow?'9C0006':'006100'}}),fill:{fgColor:{rgb:r.perHour===null?'E2E8F0':isBelow?'FFC7CE':'C6EFCE'}}})]);});}
 const ws=XLSX.utils.aoa_to_sheet(rows);
 for(let r=0;r<rows.length;r++)for(let c=0;c<COLS;c++){const ref=XLSX.utils.encode_cell({r,c});if(!ws[ref])ws[ref]={t:'s',v:''};const st=styles[r][c];if(st&&Object.keys(st).length){const{numFmt,...rest}=st;ws[ref].s=rest;if(numFmt&&ws[ref].t==='n'){ws[ref].z=numFmt;ws[ref].s.numFmt=numFmt;}}}
 ws['!cols']=[{wch:18},{wch:18},{wch:34},{wch:28}];ws['!rows']=heights;ws['!merges']=merges;
@@ -791,8 +865,9 @@ function kpiPrintGlobalReport(){
  add('AUDYT',kpiAuditFilteredByGroup.value,kpiNormThreshold.value);
  add('SCALANIE',kpiScalanieFilteredByGroup.value,kpiScalanieNormThreshold.value);
  for(const [kind,label] of [['SCAL','SCAL'],['RSORT','RSORT'],['Zwroty','ZWROTY']])add('ROZKŁADANIE · '+label,kpiRozkFilteredByGroup.value.filter(r=>rozkKey(r)===kind),kpiRozkNormThreshold.value);
- add('NADWE',kpiNvFilteredByGroup.value.filter(r=>r.rodzaj==='NADWE'),kpiNvNormThreshold.value);
- add('VAS',kpiNvFilteredByGroup.value.filter(r=>r.rodzaj==='VAS'),kpiNvNormThreshold.value);
+ add('NADWE',kpiNadweFilteredByGroup.value,kpiNadweNormThreshold.value);
+ add('VAS',kpiVasFilteredByGroup.value,kpiVasNormThreshold.value);
+ add('DEC OVERSELL',kpiDecFilteredByGroup.value,kpiDecNormThreshold.value);
  if(!sections.length){showToast('Brak danych');return false;}
  const popup=window.open('','_blank');
  if(!popup){showToast(({pl:'Zezwól na wyskakujące okna, aby wydrukować KPI.',ru:'Разреши всплывающие окна для печати KPI.',en:'Allow pop-ups to print KPI.',uk:'Дозвольте спливні вікна для друку KPI.'})[uiLanguage.value||'pl']);return false;}
@@ -802,6 +877,7 @@ function kpiPrintGlobalReport(){
  const fmt=(x,d=0)=>{const n=Number(x);return Number.isFinite(n)?n.toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';};
  const day=kpiReportDateLabel()||(()=>{const now=new Date();const p2=n=>String(n).padStart(2,'0');return `${p2(now.getDate())}.${p2(now.getMonth()+1)}.${now.getFullYear()}`;})();
  const scoreTone=(value,norm)=>{
+  if(value===null)return {bg:'#eef2f6',fg:'#22354a'};
   const v=Number(value), n=Number(norm)||0;
   if(!Number.isFinite(v))return {bg:'#eef2f6',fg:'#22354a'};
   if(n<=0)return {bg:'#dff4e6',fg:'#0f5b2e'};
@@ -839,10 +915,10 @@ function kpiPrintGlobalReport(){
  }
  flush();
  const renderProcess=({sec,records,continued})=>{
-  const good=sec.records.filter(r=>Number(r.perHour)>=sec.norm).length;
+  const good=sec.records.filter(r=>r.perHour!==null&&Number(r.perHour)>=sec.norm).length;
   const rows=records.map(r=>{
    const tone=scoreTone(r.perHour,sec.norm);
-   return `<tr><td class="login">${esc(r.login)}</td><td>${fmt(r.items,0)}</td><td>${fmt(r.time,2)}</td><td class="score" style="background:${tone.bg};color:${tone.fg}">${fmt(r.perHour,2)}</td></tr>`;
+   return `<tr><td class="login">${esc(r.login)}</td><td>${fmt(r.items,0)}</td><td>${fmt(r.time,2)}</td><td class="score" style="background:${tone.bg};color:${tone.fg}">${r.perHour===null?'—':fmt(r.perHour,2)}</td></tr>`;
   }).join('');
   const title=sec.title+(continued?' · '+txt('ciąg dalszy','продолжение','continued','продовження'):'');
   return `<section class="process-card"><div class="process-summary"><div class="process-name">${esc(title)}</div><div class="process-meta"><span class="meta-chip"><span class="meta-icon">◎</span>${esc(txt('Norma','Норма','Target','Норма'))}: ${fmt(sec.norm,0)} szt./h</span><span class="meta-divider" aria-hidden="true"></span><span class="meta-chip"><span class="meta-icon">◌</span>${esc(txt('W normie','В норме','On target','У нормі'))}: ${good} / ${sec.records.length}</span></div></div><table><colgroup><col style="width:25%"><col style="width:18%"><col style="width:27%"><col style="width:30%"></colgroup><thead><tr><th>LOGIN</th><th>${esc(txt('LICZBA SZTUK','КОЛ-ВО ШТУК','NUMBER OF ITEMS','КІЛЬКІСТЬ ШТУК'))}</th><th>${esc(txt('CZAS W PROCESIE (h)','ВРЕМЯ В ПРОЦЕССЕ (ч)','TIME IN PROCESS (h)','ЧАС У ПРОЦЕСІ (г)'))}</th><th>KPI (szt./h)</th></tr></thead><tbody>${rows}</tbody></table></section>`;
@@ -2264,8 +2340,8 @@ const przestojeReport=computed(()=>{if(!przestoje.rows.length)return null;const 
 
 // ==================== 💾 PAMIĘĆ PLIKÓW (IndexedDB) ====================
 const MR_FILES_DB='mrrobot_files',MR_FILES_STORE='files',MR_META_STORE='fileMeta';
-const MR_SLOT_LABELS={kpiAudit:'KPI · Audyt',kpiScalanie:'KPI · Scalanie',kpiRozk:'KPI · Rozkładanie',kpiNv:'KPI · NADWE/VAS',audyt:'MP · Audyt',mdt:'MP · GODZINY_MDT',stock:'MP · STOCK',przestoje:'Inne · Analiza_Przestojów',toteMp:'RS · Baza MP',toteRs:'RS · Baza RS',geek:'Audyt Geek · Stocktake order',obsada:'Obsada · STAN'};
-const MR_SLOT_STATE={kpiAudit,kpiScalanie,kpiRozk,kpiNv,audyt,mdt,stock,przestoje,toteMp,toteRs,geek,obsada:obsada.state};
+const MR_SLOT_LABELS={kpiAudit:'KPI · Audyt',kpiScalanie:'KPI · Scalanie',kpiRozk:'KPI · Rozkładanie',kpiNv:'KPI · NADWE/VAS',kpiDec:'KPI · Dec Oversell',audyt:'MP · Audyt',mdt:'MP · GODZINY_MDT',stock:'MP · STOCK',przestoje:'Inne · Analiza_Przestojów',toteMp:'RS · Baza MP',toteRs:'RS · Baza RS',geek:'Audyt Geek · Stocktake order',obsada:'Obsada · STAN'};
+const MR_SLOT_STATE={kpiAudit,kpiScalanie,kpiRozk,kpiNv,kpiDec,audyt,mdt,stock,przestoje,toteMp,toteRs,geek,obsada:obsada.state};
 const mrSaved=reactive({});
 const mrPending={};
 // Small, reactive status of the startup restore queue. Only file keys are read
@@ -2351,6 +2427,7 @@ kpiOnAuditFile=mrWrapLoad('kpiAudit',kpiOnAuditFile);
 kpiOnScalanieFile=mrWrapLoad('kpiScalanie',kpiOnScalanieFile);
 kpiOnRozkFile=mrWrapLoad('kpiRozk',kpiOnRozkFile);
 kpiOnNvFile=mrWrapLoad('kpiNv',kpiOnNvFile);
+kpiOnDecFile=mrWrapLoad('kpiDec',kpiOnDecFile);
 audytOnFile=mrWrapLoad('audyt',audytOnFile);
 mdtOnFile=mrWrapLoad('mdt',mdtOnFile);
 stockOnFile=mrWrapLoad('stock',stockOnFile);
@@ -2362,6 +2439,7 @@ kpiResetAudit=mrWrapReset('kpiAudit',kpiResetAudit);
 kpiResetScalanie=mrWrapReset('kpiScalanie',kpiResetScalanie);
 kpiResetRozk=mrWrapReset('kpiRozk',kpiResetRozk);
 kpiResetNv=mrWrapReset('kpiNv',kpiResetNv);
+kpiResetDec=mrWrapReset('kpiDec',kpiResetDec);
 audytReset=mrWrapReset('audyt',audytReset);
 mdtReset=mrWrapReset('mdt',mdtReset);
 stockReset=mrWrapReset('stock',stockReset);
@@ -2371,9 +2449,9 @@ toteResetRs=mrWrapReset('toteRs',toteResetRs);
 geekReset=mrWrapReset('geek',geekReset);
 const mrSavedList=computed(()=>{const out=[];if(employeeTraining.savedAt)out.push({slot:'employeeTraining',label:eMsg('Rejestr szkoleń','Реестр обучения','Training register','Реєстр навчання'),name:employeeTraining.fileName,savedAt:employeeTraining.savedAt});if(pracownicyMohito.savedAt)out.push({slot:'pracownicyMohito',label:'Grafik MOHITO',name:pracownicyMohito.fileName,savedAt:pracownicyMohito.savedAt});if(pracownicy.savedAt)out.push({slot:'pracownicy',label:'Grafik SINSAY',name:pracownicy.fileName,savedAt:pracownicy.savedAt});for(const slot of Object.keys(MR_SLOT_LABELS)){const st=MR_SLOT_STATE[slot];if(st&&st.savedAt)out.push({slot,label:MR_SLOT_LABELS[slot],name:st.fileName,savedAt:st.savedAt});}return out;});
 function mrSavedTitle(slot){const v=mrSaved[slot];return v?`Zapamiętany w przeglądarce · ${pracownicyFmtDate(v.savedAt)}`:'';}
-function mrClearAllSaved(){if(!window.confirm(uiLanguage.value==='ru'?'Удалить все сохранённые файлы из браузера?\nЗагруженные данные будут очищены.':uiLanguage.value==='en'?'Delete all saved files from this browser?\nCurrently loaded data will be cleared.':uiLanguage.value==='uk'?'Видалити всі збережені файли з браузера?\nЗавантажені дані буде очищено.':'Usunąć wszystkie zapamiętane pliki z przeglądarki?\nAktualnie wczytane dane zostaną wyczyszczone.'))return;mrRestore.runId++;mrRestore.items=[];mrRestore.phase='complete';for(const slot of Object.keys(MR_SLOT_LABELS))delete mrPending[slot];mrDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction([MR_FILES_STORE,MR_META_STORE],'readwrite');tx.objectStore(MR_FILES_STORE).clear();tx.objectStore(MR_META_STORE).clear();tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error);})).catch(e=>console.warn('Mr. Robot: czyszczenie pamięci nieudane',e));for(const k of Object.keys(mrSaved))delete mrSaved[k];kpiResetAudit();kpiResetScalanie();kpiResetRozk();kpiResetNv();audytReset();mdtReset();stockReset();przestojeReset();toteResetMp();toteResetRs();geekReset();obsada.reset();if(pracownicy.loaded||pracownicy.savedAt)pracownicyReset();if(pracownicyMohito.loaded||pracownicyMohito.savedAt)pracownicyMohitoReset();employeeClearTraining();showToast('Pamięć przeglądarki wyczyszczona');}
+function mrClearAllSaved(){if(!window.confirm(uiLanguage.value==='ru'?'Удалить все сохранённые файлы из браузера?\nЗагруженные данные будут очищены.':uiLanguage.value==='en'?'Delete all saved files from this browser?\nCurrently loaded data will be cleared.':uiLanguage.value==='uk'?'Видалити всі збережені файли з браузера?\nЗавантажені дані буде очищено.':'Usunąć wszystkie zapamiętane pliki z przeglądarki?\nAktualnie wczytane dane zostaną wyczyszczone.'))return;mrRestore.runId++;mrRestore.items=[];mrRestore.phase='complete';for(const slot of Object.keys(MR_SLOT_LABELS))delete mrPending[slot];mrDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction([MR_FILES_STORE,MR_META_STORE],'readwrite');tx.objectStore(MR_FILES_STORE).clear();tx.objectStore(MR_META_STORE).clear();tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error);})).catch(e=>console.warn('Mr. Robot: czyszczenie pamięci nieudane',e));for(const k of Object.keys(mrSaved))delete mrSaved[k];kpiResetAudit();kpiResetScalanie();kpiResetRozk();kpiResetNv();kpiResetDec();audytReset();mdtReset();stockReset();przestojeReset();toteResetMp();toteResetRs();geekReset();obsada.reset();if(pracownicy.loaded||pracownicy.savedAt)pracownicyReset();if(pracownicyMohito.loaded||pracownicyMohito.savedAt)pracownicyMohitoReset();employeeClearTraining();showToast('Pamięć przeglądarki wyczyszczona');}
 // Remove one saved file, not the entire browser memory. Never interrupt a running worker.
-const MR_MEMORY_RESET={kpiAudit:()=>kpiResetAudit(),kpiScalanie:()=>kpiResetScalanie(),kpiRozk:()=>kpiResetRozk(),kpiNv:()=>kpiResetNv(),audyt:()=>audytReset(),mdt:()=>mdtReset(),stock:()=>stockReset(),przestoje:()=>przestojeReset(),toteMp:()=>toteResetMp(),toteRs:()=>toteResetRs(),geek:()=>geekReset(),obsada:()=>obsada.reset()};
+const MR_MEMORY_RESET={kpiAudit:()=>kpiResetAudit(),kpiScalanie:()=>kpiResetScalanie(),kpiRozk:()=>kpiResetRozk(),kpiNv:()=>kpiResetNv(),kpiDec:()=>kpiResetDec(),audyt:()=>audytReset(),mdt:()=>mdtReset(),stock:()=>stockReset(),przestoje:()=>przestojeReset(),toteMp:()=>toteResetMp(),toteRs:()=>toteResetRs(),geek:()=>geekReset(),obsada:()=>obsada.reset()};
 async function mrMemoryRemove(slot){
  const item=mrRestore.items.find(x=>x.slot===slot);
  if(item?.status==='loading'||item?.status==='removing'||MR_SLOT_STATE[slot]?.loading||(slot==='pracownicy'&&pracownicy.loading||slot==='pracownicyMohito'&&pracownicyMohito.loading)){showToast(mrRestoreText('cannotRemove'));return;}
@@ -2411,7 +2489,7 @@ function mrRestoreWait(st,limitMs=180000){return new Promise(resolve=>{
 const mrManualRestore=reactive({active:''});
 const MR_MANUAL_HANDLERS={
  kpiAudit:()=>kpiOnAuditFile,kpiScalanie:()=>kpiOnScalanieFile,kpiRozk:()=>kpiOnRozkFile,
- kpiNv:()=>kpiOnNvFile,audyt:()=>audytOnFile,mdt:()=>mdtOnFile,
+ kpiNv:()=>kpiOnNvFile,kpiDec:()=>kpiOnDecFile,audyt:()=>audytOnFile,mdt:()=>mdtOnFile,
  stock:()=>stockOnFile,przestoje:()=>przestojeOnFile,toteMp:()=>toteOnMpFile,
  toteRs:()=>toteOnRsFile,geek:()=>geekOnFile,
  obsada:()=>e=>obsada.loadFile(e.target.files[0],{restore:true,savedAt:mrSaved.obsada?.savedAt})
@@ -2443,7 +2521,7 @@ async function mrRestoreOneMobile(slot){
   const completed=await mrRestoreWait(state);
   if(runId!==mrRestore.runId||item.status==='removed')return;
   if(completed&&state.fileName===file.name&&
-    (Array.isArray(state.records)?state.records.length>0:Array.isArray(state.rows)?state.rows.length>0:(slot==='obsada'?!!state.model:!!state.result))){
+    (Array.isArray(state.records)?(slot==='kpiDec'?state.progress.percent===100:state.records.length>0):Array.isArray(state.rows)?state.rows.length>0:(slot==='obsada'?!!state.model:!!state.result))){
     item.status='done';showToast(mrMobileText('ready'));
   }else{item.status=completed?'error':'paused';showToast(mrMobileText('failed'));}
  }catch(err){if(runId===mrRestore.runId&&item.status!=='removed')item.status='error';console.warn('Mr. Robot: mobile manual restore failed',slot,err);showToast(mrMobileText('failed'));}
@@ -2452,7 +2530,7 @@ async function mrRestoreOneMobile(slot){
 async function mrRestoreFiles(){
  if(!mrHasIndexedDB()){mrRestore.phase='unavailable';return;}
  const runId=++mrRestore.runId;
- const handlers={kpiAudit:kpiOnAuditFile,kpiScalanie:kpiOnScalanieFile,kpiRozk:kpiOnRozkFile,kpiNv:kpiOnNvFile,audyt:audytOnFile,mdt:mdtOnFile,stock:stockOnFile,przestoje:przestojeOnFile,toteMp:toteOnMpFile,toteRs:toteOnRsFile,geek:geekOnFile,obsada:e=>obsada.loadFile(e.target.files[0],{restore:true,savedAt:mrSaved.obsada?.savedAt})};
+ const handlers={kpiAudit:kpiOnAuditFile,kpiScalanie:kpiOnScalanieFile,kpiRozk:kpiOnRozkFile,kpiNv:kpiOnNvFile,kpiDec:kpiOnDecFile,audyt:audytOnFile,mdt:mdtOnFile,stock:stockOnFile,przestoje:przestojeOnFile,toteMp:toteOnMpFile,toteRs:toteOnRsFile,geek:geekOnFile,obsada:e=>obsada.loadFile(e.target.files[0],{restore:true,savedAt:mrSaved.obsada?.savedAt})};
  let n=0;
  try{
   const [keys,metadata]=await Promise.all([mrStoredKeys(),mrStoredMeta()]);
@@ -2490,7 +2568,7 @@ async function mrRestoreFiles(){
     }
     // Do not claim success merely because the worker stopped; verify the
     // existing module has accepted the workbook under its original filename.
-    if(ms.fileName===file.name && (Array.isArray(ms.records)?ms.records.length>0:Array.isArray(ms.rows)?ms.rows.length>0:(slot==='obsada'?!!ms.model:!!ms.result))){item.status='done';n++;}
+    if(ms.fileName===file.name && (Array.isArray(ms.records)?(slot==='kpiDec'?ms.progress.percent===100:ms.records.length>0):Array.isArray(ms.rows)?ms.rows.length>0:(slot==='obsada'?!!ms.model:!!ms.result))){item.status='done';n++;}
     else item.status='error';
     await new Promise(resolve=>setTimeout(resolve,80));
    }catch(e){item.status='error';console.warn('Mr. Robot: nie udało się przywrócić',slot,e);}
@@ -2697,11 +2775,13 @@ function intelPresent(details){
  Vue.nextTick(()=>document.querySelector('.mr-intel-dialog .mr-intel-close')?.focus());
 }
 function intelOpenKpi(kind,record){
- const options={audit:[kpiAudit,kpiNormThreshold.value,'AUDYT'],scalanie:[kpiScalanie,kpiScalanieNormThreshold.value,'SCALANIE'],rozk:[kpiRozk,kpiRozkNormThreshold.value,'ROZKŁADANIE']};
+ if(kind==='decoversell'&&record?.perHour===null)return;
+ const options={decoversell:[kpiDec,kpiDecNormThreshold.value,'Dec Oversell'],nadwe:[kpiNadwe,kpiNadweNormThreshold.value,'NADWE'],vas:[kpiVas,kpiVasNormThreshold.value,'VAS'],audit:[kpiAudit,kpiNormThreshold.value,'AUDYT'],scalanie:[kpiScalanie,kpiScalanieNormThreshold.value,'SCALANIE'],rozk:[kpiRozk,kpiRozkNormThreshold.value,'ROZKŁADANIE']};
  const item=options[kind];if(!item||!record||!item[0].records?.length)return;
  const [mod,norm,process]=item;
  const details=window.MRIntelligence.buildKpi(record,norm,record.rodzaj||process);
- details.fileName=mod.fileName;details.statusFilter=mod.statusFilter;
+ details.fileName=kind==='nadwe'||kind==='vas'?kpiNv.fileName:mod.fileName;details.statusFilter=mod.statusFilter;
+ if(kind==='decoversell'){details.ruleKey='decOversellRule';details.sourceRows=record.sourceRows;details.tsu=record.tsu;details.period=record.period;}
  details.shiftFilter=mod.selectedShifts?.length===allShiftKeys.length?'':(mod.selectedShifts||[]).join(', ');
  details.firmaFilter=(mod.selectedFirmy||[]).map(attrLabel).join(', ');
  details.procesFilter=(mod.selectedProcesy||[]).map(attrLabel).join(', ');
@@ -3102,7 +3182,7 @@ const intelPageCount=computed(()=>Math.max(1,Math.ceil(intelFilteredRows.value.l
 const intelVisibleRows=computed(()=>intelFilteredRows.value.slice(intelPage.value*intelPageSize,(intelPage.value+1)*intelPageSize));
 function intelSelectRows(filter){intelRowsMode.value=filter;intelPage.value=0;}
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&intelPanel.value){if(intelPanel.value.type==='mdtExplore'&&employeeProfile.value){employeeClose();return;}intelClose();}});
-watch([()=>geek.result,()=>kpiNv.records,()=>kpiAudit.records,()=>kpiScalanie.records,()=>kpiRozk.records,()=>mdt.result,()=>stock.rows,()=>audyt.result,()=>formatka59.result,()=>konsolidacja.result,()=>przestoje.rows],()=>intelClose());
+watch([()=>geek.result,()=>kpiNv.records,()=>kpiDec.records,()=>kpiAudit.records,()=>kpiScalanie.records,()=>kpiRozk.records,()=>mdt.result,()=>stock.rows,()=>audyt.result,()=>formatka59.result,()=>konsolidacja.result,()=>przestoje.rows],()=>intelClose());
 
 // MR. BOT visual bridge: reads existing state; never writes report data.
 const mrBotEmit=(type,detail)=>{try{window.dispatchEvent(new CustomEvent(type,{detail}));}catch(e){/* visual diagnostics must not interrupt work */}};
@@ -3112,7 +3192,7 @@ const mrBotHelpState=()=>{
  let module='hub',source=null,hasResult=false;
  if(viewName==='kpi'){
   module='kpi-'+kpiTab.value;
-  const byTab={audit:kpiAudit,scalanie:kpiScalanie,rozkładanie:kpiRozk,nadwevas:kpiNv,roz:kpiRozk,nv:kpiNv,pracownicy:pracownicy};
+  const byTab={audit:kpiAudit,scalanie:kpiScalanie,rozkładanie:kpiRozk,nadwevas:kpiNv,nadwe:kpiNv,vas:kpiNv,decoversell:kpiDec,roz:kpiRozk,nv:kpiNv,pracownicy:pracownicy};
   source=byTab[kpiTab.value]||null;
   hasResult=false; // KPI statistics are computed from loaded records; no separate run is required.
   if(kpiTab.value==='stats')module='kpi-stats-'+kpiStatsTab.value;
@@ -3143,7 +3223,7 @@ window.__MRBOT_CONTEXT__=mrBotContext();
 // Keep the helper's loading/loaded/analyzed hint current without touching data.
 watch(()=>{const info=mrBotHelpState();return info.module+'|'+(info.stage||'');},()=>mrBotEmit('mrbot:context',mrBotContext()));
 window.__MRBOT_TASKS__={};
-for(const [name,st] of Object.entries({kpiAudit,kpiScalanie,kpiRozk,kpiNv,pracownicy,toteMp,toteRs,audyt,geek,mdt,stock,przestoje})){
+for(const [name,st] of Object.entries({kpiAudit,kpiScalanie,kpiRozk,kpiNv,kpiDec,pracownicy,toteMp,toteRs,audyt,geek,mdt,stock,przestoje})){
  let id=null,seq=0,peak=0,priorData=null;
  const send=(phase)=>{const detail={taskId:id,module:name,phase,percent:Number(st.progress?.percent)||0};window.__MRBOT_TASKS__[name]=detail;mrBotEmit('mrbot:task',detail);};
  watch(()=>!!st.loading,(loading,was)=>{
@@ -3167,7 +3247,7 @@ for(const [getter,setter,state] of [
  [()=>scalanieExportCSV,v=>scalanieExportCSV=v,'download'],[()=>mdtExportCSV,v=>mdtExportCSV=v,'download'],
  [()=>audytExportExcel,v=>audytExportExcel=v,'download'],
  [()=>kpiExportAudit,v=>kpiExportAudit=v,'download'],[()=>kpiExportScalanie,v=>kpiExportScalanie=v,'download'],
- [()=>kpiExportRozk,v=>kpiExportRozk=v,'download'],[()=>kpiExportNv,v=>kpiExportNv=v,'download'],
+ [()=>kpiExportRozk,v=>kpiExportRozk=v,'download'],[()=>kpiExportDec,v=>kpiExportDec=v,'download'],[()=>kpiExportNadwe,v=>kpiExportNadwe=v,'download'],[()=>kpiExportVas,v=>kpiExportVas=v,'download'],[()=>kpiExportNv,v=>kpiExportNv=v,'download'],
  [()=>scalanieCopyClipboard,v=>scalanieCopyClipboard=v,'copy'],[()=>stockCopySelectedLoc,v=>stockCopySelectedLoc=v,'copy']
 ]){const original=getter();setter(function(...args){const value=original.apply(this,args);mrBotCue(state);return value;});}
 
@@ -3178,7 +3258,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{void mrRestoreFiles();}));
 return{stockIntelResetPreferences,stockIntelTab,stockIntelScope,stockIntelMp,stockIntelExcludeP,stockIntelExcludeS,stockIntelSearch,stockIntelExpanded,stockIntelT,stockIntelData,stockIntelVisibleRepeats,intelMdtTab,intelMdtProfileTab,intelMdtOperator,intelMdtLocation,intelMdtFilter,intelMdtQuery,intelMdtSort,intelMdtData,intelMdtT,intelMdtOpen,intelMdtShowOperator,intelMdtBack,intelMdtCurrentOperator,intelMdtOperators,intelMdtLocations,intelMdtSelectedLocation,intelMdtChooseLocation,intelMdtShowEmployee,intelAuditTab,intelAuditAnalysisMode,intelAuditGroup,intelAuditSearch,intelAuditRecountMode,intelAuditProduct,intelAuditPage,intelAuditT2,intelAuditHasRich,intelAuditGroupStats,intelAuditRecountRows,intelAuditFilteredProducts,intelAuditTotalPages,intelAuditVisibleProducts,intelAuditChosenProduct,intelAuditProductRelated,intelAuditCountArray,intelAuditProductNarrative,intelAuditSetTab,intelAuditSetAnalysis,intelAuditChooseAnalysisGroup,intelAuditSelectProduct,intelConsLoading,intelConsTab,intelConsScenario,intelConsMin,intelConsExpanded,intelConsNear,intelConsNearPercent,intelConsFragmented,intelConsBalanced,intelConsClusters,intelConsAlternative,intelConsConcentration,intelConsSimulation,intelConsT,INTEL_FMT_METRICS,intelFmtMetric,intelFmtT,intelFmtLabel,intelFmtDetails,intelAuditMetric,intelAuditInfo,intelAuditView,intelAuditScope,intelAuditVisibleMetrics,INTEL_AUDIT_METRICS,intelAuditLabel,intelAuditMetricValue,intelAuditSetScope,intelAuditChooseGroup,intelAuditT,intelAuditGroups,intelAuditDetail,intelAuditRows,intelPanel,intelT,intelClose,intelOpenKpi,intelOpenOverview,intelOpenRet,intelOpenGeekT1,intelOpenNv,intelRowsMode,intelPage,intelPageCount,intelVisibleRows,intelSelectRows,intelPageSize,mrIntel:window.MRIntelligence,mobileLite,uiLanguage,uiLanguages,currentTheme,tr,setLanguage,setTheme,openSettings,openBridgeSettings,closeSettings,goFromSettings,openSettingsMemory,openSettingsDataCenter,view,toast,showToast,startupPanel,introT,introWelcomeFeatures,startupChanges,introChangeLabel,introChangeSummary,dismissStartup,openStartupChangelog,latestChangelog,kpiMedal:medal,changelogAll,moduleLabels,isChangelogEntryNew,hasUnreadChangelog,unreadChangelogCount,
 rsView,mpView,mpLocationPrefixes,MP_LOCATION_PREFIXES,mpToggleLocationPrefix,scalanieState,SCALANIE_SHELF_OPTIONS,SCALANIE_ABC_OPTIONS,scalanieNeedEan,scalanieCanRun,scalanieRun,scalanieVisibleResults,scalanieDescriptionActiveCount,scalanieDescriptionVariants,scalanieDescriptionSelectAll,scalanieDescriptionToggle,scalaniePreVariants,scalaniePreSelectAll,scalaniePreToggle,scalaniePreExclude,scalaniePreRemove,scalaniePreClear,scalanieManualToggle,scalanieManualToggleAll,scalanieDescriptionExclude,scalanieDescriptionUndo,scalanieDescriptionClear,scalanieExportCSV,scalanieCopyClipboard,scalanieReset,
 scalanieTab,konsolidacja,konsolidacjaRun,konsolidacjaReset,konsolidacjaClearResult,konsolidacjaCopyEan,konsolidacjaToggle,konsolidacjaSelCount,konsolidacjaIsAllSel,konsolidacjaSelAll,konsolidacjaCopyCard,
-kpiTab,kpiStatsTab,kpiTopCountNorm,kpiTopCountItems,kpiAudit,kpiScalanie,kpiRozk,kpiNv,
+kpiTab,kpiStatsTab,kpiTopCountNorm,kpiTopCountItems,kpiAudit,kpiScalanie,kpiRozk,kpiNv,KPI_TABS,kpiTabLabel,kpiTabLoaded,kpiBasesOpen,kpiDec,kpiNadwe,kpiVas,kpiDecNormThreshold,kpiNadweNormThreshold,kpiVasNormThreshold,kpiOnDecFile,kpiOnDecDrop,kpiResetDec,kpiStatsDec,kpiDecTopByNorm,kpiDecTopByItems,kpiDecPeriod,kpiHasNadweSelection,kpiNadweFilterActive,kpiIsAllNadweShiftsActive,kpiAvailableNadweShifts,kpiClearNadweSelection,kpiToggleNadweShift,kpiSelectAllNadweShifts,kpiNadweFilteredByGroup,kpiNadweActiveGroupSummary,kpiNadweFiltered,kpiIsNadweBelow,kpiExportNadwe,kpiHasVasSelection,kpiVasFilterActive,kpiIsAllVasShiftsActive,kpiAvailableVasShifts,kpiClearVasSelection,kpiToggleVasShift,kpiSelectAllVasShifts,kpiVasFilteredByGroup,kpiVasActiveGroupSummary,kpiVasFiltered,kpiIsVasBelow,kpiExportVas,kpiHasDecSelection,kpiDecFilterActive,kpiIsAllDecShiftsActive,kpiAvailableDecShifts,kpiClearDecSelection,kpiToggleDecShift,kpiSelectAllDecShifts,kpiDecFilteredByGroup,kpiDecActiveGroupSummary,kpiDecFiltered,kpiIsDecBelow,kpiExportDec,
 kpiNormThreshold,kpiScalanieNormThreshold,kpiRozkNormThreshold,kpiNvNormThreshold,
 kpiHasSelection,kpiHasScalanieSelection,kpiHasRozkSelection,kpiHasNvSelection,
 kpiIsAllGroupsActive,kpiIsAllScalanieGroupsActive,kpiIsAllRozkGroupsActive,kpiIsAllNvGroupsActive,

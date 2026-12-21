@@ -1,0 +1,46 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const root=require('path').resolve(__dirname,'..');
+const storage=new Map([['mrrobot.kpi.norm-thresholds.v1',JSON.stringify({audit:360,scalanie:130,rozk:90,nv:650})]]);
+const loc={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
+const noop=()=>{},classList={add:noop,remove:noop,toggle:noop,contains:()=>false};
+const document={createElement(){return {style:{},classList,setAttribute:noop,append:noop,remove:noop,set innerHTML(x){const dec=v=>v.replace(/&(?:amp|lt|gt|quot|apos|#39);/g,m=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'"})[m]);this.textContent=dec(x);this.children=[{getAttribute:()=>dec(x.slice(10,-2))}]},textContent:''}},documentElement:{dataset:{theme:'light'},classList},body:{classList},getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop,removeEventListener:noop,dispatchEvent:noop,baseURI:'http://localhost/'};
+const ctx=vm.createContext({console,document,localStorage:loc,sessionStorage:loc,MutationObserver:class{observe(){}disconnect(){}},Event:class{},CustomEvent:class{},navigator:{},location:{origin:'http://localhost',href:'http://localhost/'},requestAnimationFrame:noop,setTimeout:()=>0,clearTimeout:noop,setInterval:()=>0,clearInterval:noop,addEventListener:noop,removeEventListener:noop,dispatchEvent:noop,matchMedia:()=>({matches:false}),scrollTo:noop,URL,Blob,TextDecoder,TextEncoder,Uint8Array,ArrayBuffer,performance:{now:()=>0}});
+ctx.window=ctx;ctx.self=ctx;
+const run=p=>vm.runInContext(fs.readFileSync(root+'/'+p,'utf8'),ctx,{filename:p});
+run('js/vue.global.js');
+let setup;ctx.Vue.createApp=arg=>{setup=arg.setup;const chain={component:()=>chain,mount:()=>{ctx.state=setup();}};return chain;};
+ctx.MRI18N={language:'pl',subscribe:noop,t:x=>String(x)};ctx.MRTheme={set:noop};
+for(const p of ['js/data/shifts.js','js/changelog.js','js/cptable.js','js/xlsx.js','js/workers/kpi.js','js/workers/common.js','js/mrbot-intelligence.js','js/stock-intelligence.js','js/obsada.js','js/obsada-module.js','js/obsada-merge.js','js/obsada-planner.js','js/obsada-team-intelligence.js','js/obsada-unified-history.js','js/obsada-controls.js','js/employee-processes.js','js/app.js'])run(p);
+const s=ctx.state;
+assert(s);assert.equal(s.kpiDecNormThreshold.value,250);assert.equal(s.kpiNadweNormThreshold.value,650);assert.equal(s.kpiVasNormThreshold.value,650);
+s.kpiNv.records=[{login:'PD01',group:'sinsay',shift:'AB',rodzaj:'NADWE',items:300,time:1,perHour:300},{login:'PD01',group:'sinsay',shift:'AB',rodzaj:'VAS',items:700,time:1,perHour:700}];
+s.kpiNadweNormThreshold.value=250;s.kpiVasNormThreshold.value=750;
+assert.equal(s.kpiStatsNadwe.value.above,1);assert.equal(s.kpiStatsVas.value.below,1);
+s.kpiNadwe.statusFilter='below';assert.equal(s.kpiNadweFiltered.value.length,0);assert.equal(s.kpiVasFiltered.value.length,1);s.kpiNadwe.statusFilter='all';assert.equal(s.kpiNvReportRows.value.length,1);
+s.kpiDec.records=[{login:'PD02',group:'sinsay',shift:'AB',items:500,time:2,perHour:250,tsu:5,sourceRows:[{excelRow:4,items:500,time:2,tsu:5}],period:{from:'2026-12-18 16:00:00',to:'2026-12-19 01:59:59'}}];s.kpiDec.fileName='sample.xlsx';
+assert.equal(s.kpiStatsDec.value.totalTsu,5);assert.equal(s.kpiStatsDec.value.above,1);assert.equal(s.kpiDecPeriod.value.from,'2026-12-18 16:00:00');
+s.intelOpenKpi('decoversell',s.kpiDec.records[0]);assert.equal(s.intelPanel.value.tsu,5);assert.equal(s.intelPanel.value.ruleKey,'decOversellRule');
+assert(s.kpiTabLoaded('decoversell'));assert(s.kpiAnyLoaded.value);
+let output;
+ctx.XLSX.writeFile=(wb,name)=>{output={wb,name};};
+s.kpiExportDec();
+assert.equal(output.name,'MrRobot_Dec_Oversell_Norms.xlsx');
+const exportRows=ctx.XLSX.utils.sheet_to_json(output.wb.Sheets['Dec Oversell'],{header:1});
+assert.equal(exportRows[0][8],'NUMBER OF TSU');
+assert.equal(exportRows[1][8],5);
+s.kpiExportNadwe();
+assert.equal(output.name,'MrRobot_NADWE_Norms.xlsx');
+s.kpiExportVas();
+assert.equal(output.name,'MrRobot_VAS_Norms.xlsx');
+s.kpiExportNv();
+assert(output.wb.SheetNames.length>0);
+console.log('PASS individual Dec/NADWE/VAS XLSX and shared export');
+console.log('PASS Vue setup & independent NV thresholds/filters, shared report, Dec stats/Intelligence');
+
+const html=fs.readFileSync(root+'/index.html','utf8'),start=html.indexOf('>',html.indexOf('<div id="app"'))+1,end=html.lastIndexOf('</div>',html.indexOf('<script src="js/data/shifts.js"'));let compileErrors=[];
+const render=ctx.Vue.compile(html.slice(start,end),{onError:e=>compileErrors.push(String(e.message))});
+assert.equal(compileErrors.length,0);
+s.view.value='kpi';
+for(const tab of s.KPI_TABS){s.kpiTab.value=tab;try{render(ctx.Vue.proxyRefs(s),[]);}catch(e){console.error('RENDER FAILED',tab,e.message);throw e;}}
+for(const tab of s.KPI_TABS.slice(0,6)){s.kpiStatsTab.value=tab;try{render(ctx.Vue.proxyRefs(s),[]);}catch(e){console.error('STATS RENDER FAILED',tab,e.message);throw e;}}
+console.log('PASS full Vue template compiles and KPI tab VNodes render');

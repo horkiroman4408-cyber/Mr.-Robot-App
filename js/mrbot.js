@@ -227,13 +227,13 @@ function smartContext(){
   'audyt-geek':['ret','input','other',null,'AUDYT GEEK'],'scalanie-geek':['rs','scalanie-geek','other',null,'Scalanie Geek'],przestoje:['inne','downtime','other',null,'Przestoje'],
   artltt:['inne','artltt',null,null,'ARTLTT'],kreseczki:['inne','barcode',null,null,'Kreseczki'],
   'kpi-audit':['kpi','rates','other','use','KPI · Audyt'],'kpi-scalanie':['kpi','rates','other','use','KPI · Scalanie'],
-  'kpi-rozkładanie':['kpi','rates','other','use','KPI · Rozkładanie'],'kpi-nadwevas':['kpi','nadwe','other','use','KPI · NADWE/VAS'],'kpi-pracownicy':['kpi','employees',null,null,'KPI · Pracownicy'],'kpi-stats':['kpi','rates',null,null,'KPI · Statistics'],
+  'kpi-rozkładanie':['kpi','rates','other','use','KPI · Rozkładanie'],'kpi-nadwevas':['kpi','nadwe','other','use','KPI · NADWE/VAS'],'kpi-nadwe':['kpi','nadwe','other','use','KPI · NADWE'],'kpi-vas':['kpi','nadwe','other','use','KPI · VAS'],'kpi-decoversell':['kpi','dec-oversell','other',null,'KPI · Dec Oversell'],'kpi-pracownicy':['kpi','employees',null,null,'KPI · Pracownicy'],'kpi-stats':['kpi','rates',null,null,'KPI · Statistics'],
   obsada:['obsada','overview',null,'sharepoint','Obsada'],
   settings:['rights','license',null,null,'Ustawienia / O projekcie'],
   mp:['mp','audit',null,null,'MP']
  };
  const statsProcess=key.startsWith('kpi-stats-')?key.slice('kpi-stats-'.length):null;
- const statsLabel=statsProcess?({'audit':'Audyt','scalanie':'Scalanie','rozkładanie':'Rozkładanie','nadwevas':'NADWE/VAS'}[statsProcess]||statsProcess):null;
+ const statsLabel=statsProcess?({'audit':'Audyt','scalanie':'Scalanie','rozkładanie':'Rozkładanie','nadwevas':'NADWE/VAS','nadwe':'NADWE','vas':'VAS','decoversell':'Dec Oversell'}[statsProcess]||statsProcess):null;
  const match=map[key]||(statsLabel?['kpi','rates',null,null,'KPI · Statistics · '+statsLabel]:null)||(context()==='kpi'?['kpi','source','other','use','KPI Norms']:null);
  if(match){[doc,intel,bridge, ,label]=match;const vals=match;doc={category:vals[0],topic:vals[1]};intel=vals[2]?{category:'intelligence',topic:vals[2]}:null;bridge=vals[3]?{category:'openreports',topic:vals[3]}:null;}
  // Only offer linked articles that are actually present in the loaded knowledge base.
