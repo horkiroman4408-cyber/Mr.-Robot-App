@@ -62,3 +62,12 @@ assert.equal(recButtons(quick),3);assert.equal(recButtons(more),s.obsadaPlan.com
 s.obsadaPlan.state.selectedLogin='';v=render(ctx.Vue.proxyRefs(s),[]);
 let visible=false;walk(v,n=>{if(n.props?.class==='obs-plan-competence-recommend')visible=true;});assert(!visible);
 console.log('PASS compact quick assignment: first three, expandable remainder, clean process cards, hidden when no employee selected');
+s.view.value='hub';s.obsada.state.tab='today';v=render(ctx.Vue.proxyRefs(s),[]);
+let hubObsada,skillsTile;
+walk(v,n=>{if(n.props?.['data-app']==='obsada')hubObsada=n;if(n.type==='details'&&String(n.props?.class||'').includes('obsada-wide-feature-skills'))skillsTile=n;});
+assert(hubObsada);assert(skillsTile);
+let tiles=0,shortcut;walk(hubObsada,n=>{if(n.type==='details'&&String(n.props?.class||'').includes('obsada-wide-feature'))tiles++;});assert.equal(tiles,6);
+walk(skillsTile,n=>{if(n.type==='summary')shortcut=n;});assert(shortcut);
+shortcut.props.onClick({stopPropagation:noop,preventDefault:noop});
+assert.equal(s.view.value,'obsada');assert.equal(s.obsada.state.tab,'competencies');
+console.log('PASS Hub Obsada six feature tiles and direct Skills shortcut');

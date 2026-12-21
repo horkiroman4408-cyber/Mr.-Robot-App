@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.29.1-render-quality-8"><link rel="stylesheet" href="css/obsada-module.css?v=3.30.3-compact-7">
+<link rel="stylesheet" href="css/styles.css?v=3.29.1-render-quality-8"><link rel="stylesheet" href="css/obsada-module.css?v=3.30.3-hub-9">
 <link rel="stylesheet" href="css/mrbot.css?v=3.29.1-render-quality-8">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
@@ -89,6 +89,7 @@
       return;
     }
     var tile = summary.parentElement;
+    if (tile.classList.contains('obsada-wide-feature-skills')) { reset(); return; }
     // Explicit mouse clicks open immediately. Touch and keyboard retain native details toggling.
     if (event.detail !== 0 && event.pointerType !== 'touch' && fineHover()) {
       event.preventDefault();
@@ -596,7 +597,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
       <div class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11M15 9v11M6 13h1M12 13h1M18 13h1"/></svg></div>
       <div class="min-w-0"><div class="app-title">Obsada</div><div class="app-sub">{{ eMsg('Obsada procesów','Расстановка процессов','Process staffing','Розподіл процесів') }}</div></div>
     </div>
-    <p class="app-desc">{{ eMsg('Planuj obsadę pracowników według godzin, zarządzaj wieloma zespołami i grafikami zmian. Przygotowuj plan na jutro, eksportuj listy do Excela i drukuj je w formacie A4. Przeglądaj historię procesów i analizuj godziny pracy.','Планируй расстановку сотрудников по часам, управляй несколькими командами и графиками смен. Формируй план на завтра, экспортируй списки в Excel и печатай их в формате A4. Просматривай историю процессов и анализируй рабочие часы.','Plan hourly staffing, manage multiple teams and shift schedules. Prepare tomorrow’s plan, export lists to Excel and print them in A4 format. Review process history and analyze work hours.','Плануй розподіл працівників за годинами, керуй кількома командами та графіками змін. Формуй план на завтра, експортуй списки в Excel і друкуй їх у форматі A4. Переглядай історію процесів та аналізуй робочі години.') }}</p>
+    <p class="app-desc">{{ eMsg('Planuj obsadę pracowników według godzin, zarządzaj wieloma zespołami i grafikami zmian. Przygotowuj plan na jutro, eksportuj listy do Excela i drukuj je w formacie A4. Sprawdzaj znajomość procesów, przeglądaj historię i analizuj godziny pracy.','Планируй расстановку сотрудников по часам, управляй несколькими командами и графиками смен. Формируй план на завтра, экспортируй списки в Excel и печатай их в формате A4. Проверяй знание процессов, просматривай историю и анализируй рабочие часы.','Plan hourly staffing, manage multiple teams and shift schedules. Prepare tomorrow’s plan, export lists to Excel and print them in A4 format. Check process knowledge, review history and analyze work hours.','Плануй розподіл працівників за годинами, керуй кількома командами та графіками змін. Формуй план на завтра, експортуй списки в Excel і друкуй їх у форматі A4. Перевіряй знання процесів, переглядай історію та аналізуй робочі години.') }}</p>
   </div>
   <div class="obsada-wide-features">
     <details class="obsada-wide-feature" name="mr-home-features" @click.stop>
@@ -638,6 +639,20 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
           <li>{{ eMsg('Wybór daty i zespołów','Выбор даты и команд','Choose date and teams','Вибір дати й команд') }}</li>
           <li>{{ eMsg('Filtrowanie pracowników i procesów','Фильтры сотрудников и процессов','Filter staff and processes','Фільтри працівників і процесів') }}</li>
           <li>{{ eMsg('Excel, PDF i druk A4','Excel, PDF и печать A4','Excel, PDF and A4 printing','Excel, PDF і друк A4') }}</li>
+        </ul>
+      </div>
+    </details>
+    <details class="obsada-wide-feature obsada-wide-feature-skills" name="mr-home-features" @click.stop>
+      <summary class="obsada-wide-feature-summary" :aria-label="eMsg('Otwórz Umiejętności','Открыть навыки','Open Skills','Відкрити навички')" @click.stop.prevent="obsada.state.tab='competencies';view='obsada'">
+        <span class="obsada-wide-feature-icon" aria-hidden="true">🧩</span><span class="obsada-wide-feature-text"><b>{{ eMsg('Umiejętności','Навыки','Skills','Навички') }}</b><small>{{ eMsg('Znajomość procesów','Знание процессов','Process knowledge','Знання процесів') }}</small></span>
+      </summary>
+      <div class="obsada-wide-feature-popover" role="note">
+        <strong>{{ eMsg('Umiejętności','Навыки','Skills','Навички') }}</strong>
+        <p>{{ eMsg('Sprawdź, które procesy znają pracownicy, i korzystaj z tych informacji podczas planowania.','Проверяй, какие процессы знают сотрудники, и используй эти данные при планировании.','See which processes employees know and use that information when planning.','Перевіряй, які процеси знають працівники, та використовуй ці дані під час планування.') }}</p>
+        <ul>
+          <li>{{ eMsg('Zespoły na dziś i wszyscy z grafików','Команды на сегодня и все из графиков','Today’s teams and all roster employees','Команди на сьогодні й усі з графіків') }}</li>
+          <li>{{ eMsg('Historia pracy i ręczne korekty','История работы и ручные корректировки','Work history and manual corrections','Історія роботи й ручні виправлення') }}</li>
+          <li>{{ eMsg('Propozycje procesów w Planowaniu','Рекомендации процессов в планировании','Process recommendations in Planning','Рекомендації процесів у Плануванні') }}</li>
         </ul>
       </div>
     </details>
