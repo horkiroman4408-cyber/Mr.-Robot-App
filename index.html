@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pl" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Mr. Robot v3.30.2</title><meta name="author" content="Raman Horki"><meta name="copyright" content="© 2026 Mr. Robot · Made by Raman Horki · LPP">
+<!DOCTYPE html><html lang="pl" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Mr. Robot v3.30.3</title><meta name="author" content="Raman Horki"><meta name="copyright" content="© 2026 Mr. Robot · Made by Raman Horki · LPP">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Mr. Robot — Centrum narzędzi operacyjnych. Wszystko działa lokalnie w Twojej przeglądarce.">
@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.29.1-render-quality-8"><link rel="stylesheet" href="css/obsada-module.css?v=3.30.2-competencies-3">
+<link rel="stylesheet" href="css/styles.css?v=3.29.1-render-quality-8"><link rel="stylesheet" href="css/obsada-module.css?v=3.30.3-competencies-4">
 <link rel="stylesheet" href="css/mrbot.css?v=3.29.1-render-quality-8">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
@@ -1179,17 +1179,12 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
   </div>
   <div class="obs-comp-teams">
    <button type="button" class="obs-comp-team" :class="{active:obsadaPlan.competenceScope==='all'}" :aria-pressed="obsadaPlan.competenceScope==='all'" @click="obsadaPlan.selectCompetenceTeam('all')">{{ eMsg('Wszyscy z grafików','Все из графиков','All from rosters','Усі з графіків') }} <b>{{ obsadaPlan.competenceRosterTotal }}</b></button>
-   <button v-if="obsadaPlan.competenceTeams.length" type="button" class="obs-comp-team" :class="{active:obsadaPlan.competenceScope==='mine'}" :aria-pressed="obsadaPlan.competenceScope==='mine'" @click="obsadaPlan.selectCompetenceTeam('mine')">{{ eMsg('Moje zespoły','Мои команды','My teams','Мої команди') }} <b>{{ obsadaPlan.competenceTeamTotal }}</b></button>
-   <button v-for="group in obsadaPlan.competenceTeams" :key="group.id" type="button" class="obs-comp-team" :class="{active:obsadaPlan.competenceScope===group.id}" :aria-pressed="obsadaPlan.competenceScope===group.id" @click="obsadaPlan.selectCompetenceTeam(group.id)">{{ group.name || eMsg('Bieżący zespół','Текущая команда','Current team','Поточна команда') }} <b>{{ group.members.length }}</b></button>
+   <button type="button" class="obs-comp-team" :class="{active:obsadaPlan.competenceScope==='mine'}" :aria-pressed="obsadaPlan.competenceScope==='mine'" @click="obsadaPlan.selectCompetenceTeam('mine')" :title="eMsg('Wszystkie zespoły ustawione na dziś','Все команды, выставленные на сегодня','All teams scheduled today','Усі команди, виставлені на сьогодні')+' · '+obsadaPlan.competenceToday">{{ eMsg('Moje zespoły','Мои команды','My teams','Мої команди') }} <b>{{ obsadaPlan.competenceTeamTotal }}</b></button>
+   <button v-for="group in obsadaPlan.competenceTeams" :key="group.id" type="button" class="obs-comp-team" :class="{active:obsadaPlan.competenceScope===group.id}" :aria-pressed="obsadaPlan.competenceScope===group.id" @click="obsadaPlan.selectCompetenceTeam(group.id)" :title="group.kind==='today'?eMsg('Dzisiaj','Сегодня','Today','Сьогодні')+' · '+group.time:eMsg('Zapisany szablon','Сохранённый шаблон','Saved template','Збережений шаблон')">{{ group.name || eMsg('Bieżący zespół','Текущая команда','Current team','Поточна команда') }} <b>{{ group.members.length }}</b></button>
   </div>
   <div class="obs-comp-controls">
    <label class="obs-comp-search"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4" stroke-linecap="round"/></svg><input v-model="obsadaPlan.state.competenceSearch" @input="obsadaPlan.state.competencePage=1" type="search" :aria-label="eMsg('Szukaj pracownika','Поиск сотрудника','Find employee','Пошук працівника')" :placeholder="eMsg('Login lub nazwisko','Логин или фамилия','Login or name','Логін або прізвище')"></label>
-   <div class="obs-comp-match" role="group" :aria-label="eMsg('Dopasowanie','Совпадение','Matching','Збіг')">
-    <button type="button" :class="{active:obsadaPlan.state.competenceMatch==='any'}" :aria-pressed="obsadaPlan.state.competenceMatch==='any'" @click="obsadaPlan.state.competenceMatch='any';obsadaPlan.state.competencePage=1">{{ eMsg('Zna min. 1','Знает хотя бы 1','Knows any','Знає хоча б 1') }}</button>
-    <button type="button" :class="{active:obsadaPlan.state.competenceMatch==='all'}" :aria-pressed="obsadaPlan.state.competenceMatch==='all'" @click="obsadaPlan.state.competenceMatch='all';obsadaPlan.state.competencePage=1">{{ eMsg('Zna wszystkie','Знает все','Knows all','Знає всі') }}</button>
-    <button type="button" :class="{active:obsadaPlan.state.competenceMatch==='everyone'}" :aria-pressed="obsadaPlan.state.competenceMatch==='everyone'" @click="obsadaPlan.state.competenceMatch='everyone';obsadaPlan.state.competencePage=1">{{ eMsg('Wszyscy','Все','Everyone','Усі') }}</button>
-   </div>
-   <span class="obs-comp-count" v-if="obsadaPlan.competenceVisibleProcesses.length" role="status">{{ obsadaPlan.competencePeople.length }}/{{ obsadaPlan.competenceScopePeople.length }} {{ eMsg('prac.','сотр.','employees','прац.') }}</span>
+   <span class="obs-comp-count" v-if="obsadaPlan.competenceVisibleProcesses.length" role="status">{{ obsadaPlan.competencePeople.length }} {{ eMsg('prac.','сотр.','employees','прац.') }}</span>
   </div>
   <div class="obs-comp-legend">
    <span class="obs-comp-chip" data-level="independent"><i>✓</i>{{ eMsg('Zna','Знает','Knows','Знає') }}</span>
@@ -1197,8 +1192,8 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
   </div>
   <div v-if="!obsadaPlan.competencePeople.length || !obsadaPlan.competenceVisibleProcesses.length" class="obs-comp-empty">
    <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M10 9v11m5-6 2 2 3-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-   <strong>{{ !obsadaPlan.competenceVisibleProcesses.length?eMsg('Wybierz procesy do porównania','Выбери процессы для сравнения','Select processes to compare','Вибери процеси для порівняння'):!obsadaPlan.competenceScopePeople.length?eMsg('Brak pracowników w wybranym zakresie','Нет сотрудников в выбранном списке','No employees in selected scope','Немає працівників у вибраному списку'):eMsg('Brak pasujących pracowników','Нет подходящих сотрудников','No matching employees','Немає відповідних працівників') }}</strong>
-   <p>{{ !obsadaPlan.competenceVisibleProcesses.length?eMsg('Możesz zaznaczyć kilka procesów jednocześnie.','Можно выбрать сразу несколько процессов.','You can select several processes at once.','Можна вибрати кілька процесів одночасно.'):!obsadaPlan.competenceScopePeople.length?eMsg('Sprawdź grafik, zespół lub wyszukiwanie.','Проверь график, команду или поиск.','Check the roster, team or search.','Перевір графік, команду або пошук.'):eMsg('Zmień dopasowanie na Wszyscy, aby zobaczyć także osoby, które nie znają procesu.','Выбери «Все», чтобы увидеть и тех, кто не знает процесс.','Choose Everyone to also see employees who do not know a process.','Вибери «Усі», щоб побачити й тих, хто не знає процес.') }}</p>
+   <strong>{{ !obsadaPlan.competenceVisibleProcesses.length?eMsg('Wybierz procesy do porównania','Выбери процессы для сравнения','Select processes to compare','Вибери процеси для порівняння'):obsadaPlan.competenceScope==='mine'&&!obsadaPlan.competenceTeamTotal?eMsg('Brak zespołów na dziś','Нет команд на сегодня','No teams scheduled today','Немає команд на сьогодні'):!obsadaPlan.competenceScopePeople.length?eMsg('Brak pracowników w wybranym zakresie','Нет сотрудников в выбранном списке','No employees in selected scope','Немає працівників у вибраному списку'):eMsg('Brak pracowników','Нет сотрудников','No employees','Немає працівників') }}</strong>
+   <p>{{ !obsadaPlan.competenceVisibleProcesses.length?eMsg('Możesz zaznaczyć kilka procesów jednocześnie.','Можно выбрать сразу несколько процессов.','You can select several processes at once.','Можна вибрати кілька процесів одночасно.'):obsadaPlan.competenceScope==='mine'&&!obsadaPlan.competenceTeamTotal?eMsg('Ustaw zespoły na dzisiejszy dzień w Planowaniu.','Выставь команды на сегодня в Планировании.','Set up today’s teams in Planning.','Вистав команди на сьогодні у Плануванні.'):!obsadaPlan.competenceScopePeople.length?eMsg('Sprawdź grafik, zespół lub wyszukiwanie.','Проверь график, команду или поиск.','Check the roster, team or search.','Перевір графік, команду або пошук.'):eMsg('Sprawdź zakres i wyszukiwanie.','Проверь выбранный список и поиск.','Check scope and search.','Перевір вибраний список і пошук.') }}</p>
   </div>
   <template v-else>
    <div class="obs-comp-table-wrap" tabindex="0">
@@ -3011,7 +3006,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
    <div class="settings-heading">
     <span class="settings-cog" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m9.5 3-.7 2.4-2 .9-2.2-.7-2.4 4.2 1.6 1.7v2.3L2.2 16l2.4 4.2 2.2-.7 2 .9.7 2.4h4.8l.7-2.4 2-.9 2.2.7 2.4-4.2-1.6-1.7V12l1.6-1.7-2.4-4.2-2.2.7-2-.9L14.3 3z" transform="translate(0 -1) scale(.98)"/><circle cx="12" cy="12" r="3.3"/></svg></span>
     <div><h1>{{ tr('Ustawienia') }}</h1><p>{{ tr('Dostosuj aplikację do swojej pracy') }}</p></div>
-    <span class="settings-version" aria-label="Mr. Robot 3.30.2">v3.30.2</span>
+    <span class="settings-version" aria-label="Mr. Robot 3.30.3">v3.30.3</span>
    </div>
   </header>
   <nav class="settings-nav" :aria-label="tr('Ustawienia')">
@@ -3200,7 +3195,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
      <button type="button" class="settings-tool-action" :aria-expanded="obsadaPlan.state.dataCenterOpen" aria-controls="mr-data-center" @click="obsadaPlan.state.dataCenterOpen=!obsadaPlan.state.dataCenterOpen; obsadaPlan.state.dataCenterOpen && obsadaPlan.state.dataCenterTab==='backups' && obsadaPlan.backupsRefresh()">{{ obsadaPlan.state.dataCenterOpen?eMsg('Zamknij centrum danych','Закрыть центр данных','Close data center','Закрити центр даних'):eMsg('Otwórz centrum danych','Открыть центр данных','Open data center','Відкрити центр даних') }} <span aria-hidden="true">→</span></button>
     </article>
     <article class="settings-tool-card glass-strong">
-     <div class="settings-tool-top"><span class="settings-tool-icon updates" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="settings-tool-meta">v3.30.2</span></div>
+     <div class="settings-tool-top"><span class="settings-tool-icon updates" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="settings-tool-meta">v3.30.3</span></div>
      <h3>{{ tr('Co nowego') }}</h3>
      <p>{{ tr('Historia wersji, poprawki i najważniejsze zmiany w aplikacji.') }}</p>
      <button type="button" class="settings-tool-action" @click="goFromSettings('changelog')">{{ tr('Zobacz historię zmian') }} <span aria-hidden="true">→</span></button>
@@ -3856,7 +3851,7 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=3.30.2-competencies-3"></script>
+<script src="js/changelog.js?v=3.30.3-competencies-4"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>
@@ -3872,14 +3867,14 @@ html[data-theme="graphite"] #app .obs-plan-person-menu-wrap .obs-plan-process-po
 <script src="js/obsada.js?v=3.24.0-obsada-roster-20261113"></script>
 <script src="js/obsada-module.js?v=3.24.0-obsada-contract-repair-20261113"></script>
 <script src="js/obsada-merge.js?v=3.30.1-competencies-2"></script>
-<script src="js/obsada-planner.js?v=3.30.2-competencies-3"></script>
+<script src="js/obsada-planner.js?v=3.30.3-competencies-4"></script>
 <script src="js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1"></script>
 <script src="js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>
 <script src="js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/app.js?v=3.29.1-rs-bases-5"></script>
 <script src="js/pwa-register.js?v=3.27.0-update-card-20261215-1"></script>
-<script src="js/mrbot-knowledge.js?v=3.30.2-competencies-3"></script>
+<script src="js/mrbot-knowledge.js?v=3.30.3-competencies-4"></script>
 <script src="js/mrbot-dialogue-data.js"></script>
 <script src="js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3"></script>
 <script src="js/mrbot.js?v=3.29.1-kpi"></script>

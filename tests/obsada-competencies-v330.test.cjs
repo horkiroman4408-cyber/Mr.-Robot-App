@@ -16,11 +16,19 @@ const wait=()=>new Promise(r=>setTimeout(r,25));
 (async()=>{
  const app=p.create(opts);await wait();assert(app.state.active);await app.chooseFolder();
  app.state.records=[row];
- app.state.teamTemplates={'Mój A':['PD15'],'Mój B':['PD16','PD15']};
- assert.equal(app.competenceTeamTotal.value,2);
+ app.state.teamTemplates={'Mój A':['PD15','PD88'],'Mój B':['PD16','PD15'],'Tylko szablon':['PD99']};
+ const today=app.competenceToday.value;
+ assert.equal(app.competenceTeamTotal.value,0); // templates alone don't count
+ app.state.teamGroups=[{id:'a',day:today,shift:'06-16',name:'Mój A',members:['PD15']},{id:'b',day:today,shift:'16-02',name:'Mój B',members:['PD15','PD16']},{id:'tomorrow',day:'2099-01-01',shift:'06-16',name:'Future',members:['PD99']}];
+ app.state.shiftTeams={ [today+'|06-16']:['PD15'],[today+'|16-02']:['PD15','PD16'],[today+'|06-14']:['PD16']};
+ assert.equal(app.competenceTodayTeams.value.length,3); // includes legacy scheduled group
+ assert.equal(app.competenceTeamTotal.value,2); // unique across all scheduled shifts
+ const planDay=app.state.day;app.state.day='2099-01-01';assert.equal(app.competenceTeamTotal.value,2);app.state.day=planDay;
+ assert(!app.competenceTeams.value.some(g=>g.id==='saved:Mój A'));
+ assert(app.competenceTeams.value.some(g=>g.id==='saved:Tylko szablon'));
  assert.equal(app.competenceRosterTotal.value,4);
  assert.equal(app.competencePeople.value.length,0); // process-first view
- app.selectCompetenceTeam('saved:Mój A');assert.deepEqual(app.competenceScopePeople.value.map(x=>x.login),['PD15']);app.selectCompetenceTeam('mine');
+ app.selectCompetenceTeam('today:a');assert.deepEqual(app.competenceScopePeople.value.map(x=>x.login),['PD15']);app.selectCompetenceTeam('mine');
  app.state.importedHistory=[{date:'2026-11-12',login:'PD16',process:'VAS',hours:2,source:'Listopad',sourceType:'main',raw:'VAS'}];
  const excluded={date:'2026-11-10',login:'PD15',process:'VAS',hours:2,source:'Listopad',sourceType:'main',raw:'VAS'};
  app.state.importedHistory.push(excluded);app.state.excludedHistory=[p.historyExclusionKey(excluded)];
@@ -33,12 +41,10 @@ app.state.additionalProcesses=['VAS','Metki','URLOP','N/N','W DOMU','INNE DZIAŁ
  assert.deepEqual(app.competenceProcesses.value.map(x=>x.toUpperCase()),['METKI','VAS']);
  app.state.importedHistory.push({date:'2026-11-12',login:'PD99',process:'VAS',hours:2,source:'Listopad',sourceType:'main',raw:'VAS'},{date:'2026-11-13',login:'PD99',process:'METKI',hours:1,source:'Listopad',sourceType:'main',raw:'METKI'});
  app.selectCompetenceTeam('all');
- app.toggleCompetenceProcess('VAS');assert.deepEqual(app.competencePeople.value.map(x=>x.login),['PD16','PD99']);
- app.toggleCompetenceProcess('METKI');assert.deepEqual(app.competencePeople.value.map(x=>x.login),['PD15','PD16','PD99']);
+ app.toggleCompetenceProcess('VAS');assert.deepEqual(app.competencePeople.value.map(x=>x.login),['PD15','PD16','PD88','PD99']);
+ app.toggleCompetenceProcess('METKI');assert.deepEqual(app.competencePeople.value.map(x=>x.login),['PD15','PD16','PD88','PD99']);
  assert.equal(app.competenceCoverage.value.find(x=>x.process==='VAS').total,4);
- app.state.competenceMatch='all';assert.deepEqual(app.competencePeople.value.map(x=>x.login),['PD99']);
- app.selectCompetenceTeam('mine');assert.equal(app.competencePeople.value.length,0);
- app.state.competenceMatch='everyone';assert.equal(app.competencePeople.value.length,2);
+ app.selectCompetenceTeam('mine');assert.deepEqual(app.competencePeople.value.map(x=>x.login),['PD15','PD16']);
  const beforeHide=json([app.state.records,app.state.importedHistory,app.state.competencies]);
  app.removeCompetenceProcess('METKI');assert.deepEqual(app.competenceVisibleProcesses.value,['VAS']);
  assert.deepEqual(json([app.state.records,app.state.importedHistory,app.state.competencies]),beforeHide);

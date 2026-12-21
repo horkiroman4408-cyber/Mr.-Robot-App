@@ -1672,10 +1672,7 @@ html[data-theme="graphite"] .mr-obs-control-layer.obsada-module{
 .obs-comp-process-options{display:flex;gap:6px;flex-wrap:wrap;max-height:150px;overflow:auto;margin-top:9px;padding:2px}
 .obs-comp-process-option.active{background:var(--obs-accent);color:#fff;border-color:var(--obs-accent)}
 .obs-comp-process-option span{font-weight:800;min-width:10px}
-.obs-comp-match{display:flex;gap:3px;padding:3px;border:1px solid var(--obs-border);border-radius:22px;background:var(--mr-c104,rgba(130,145,160,.12));flex-wrap:wrap}
-.obs-comp-match button{border:0;border-radius:20px;padding:6px 10px;color:var(--obs-muted);background:transparent;font:inherit;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
-.obs-comp-match button.active{background:var(--obs-surface);color:var(--obs-text);box-shadow:0 2px 6px rgba(27,39,68,.10)}
 .obs-comp-col-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .obs-comp-col-hide{flex:none;width:20px;height:20px;border:0;border-radius:50%;background:var(--obs-border);color:var(--obs-muted);font-size:14px;cursor:pointer;line-height:1}
 .obs-comp-col-hide:hover,.obs-comp-selected-chip:hover{color:var(--obs-accent)}
-.obs-comp-process-option:focus-visible,.obs-comp-selected-chip:focus-visible,.obs-comp-col-hide:focus-visible,.obs-comp-match button:focus-visible{outline:2px solid var(--obs-accent);outline-offset:2px}
+.obs-comp-process-option:focus-visible,.obs-comp-selected-chip:focus-visible,.obs-comp-col-hide:focus-visible{outline:2px solid var(--obs-accent);outline-offset:2px}

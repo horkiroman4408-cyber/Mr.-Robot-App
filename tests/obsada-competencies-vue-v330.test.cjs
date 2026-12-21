@@ -25,11 +25,12 @@ s.obsadaPlan.state.records=[{day:'2026-12-21',shift:'06-16',slot:0,login:'PD1',p
 s.obsadaPlan.state.teamTemplates={'Zespół A':['PD1'],'Zespół B':['PD2']};
 s.obsadaPlan.state.competencies=[{login:'PD1',process:'METKI',level:'independent',updated:'2026-12-21T10:00:00Z'}];
 s.obsadaPlan.state.additionalProcesses=['WOLNY','N/N'];
-s.obsadaPlan.selectCompetenceTeam('mine');s.obsadaPlan.state.competenceMatch='everyone';s.obsadaPlan.toggleCompetenceProcess('METKI');s.obsadaPlan.toggleCompetenceProcess('VAS');
+s.obsadaPlan.state.teamGroups=[{id:'a',day:s.obsadaPlan.competenceToday,shift:'06-16',name:'Zespół A',members:['PD1']},{id:'b',day:s.obsadaPlan.competenceToday,shift:'16-02',name:'Zespół B',members:['PD2']}];
+s.obsadaPlan.selectCompetenceTeam('mine');s.obsadaPlan.toggleCompetenceProcess('METKI');s.obsadaPlan.toggleCompetenceProcess('VAS');
 v=render(ctx.Vue.proxyRefs(s),[]);const selects=[];
 walk(v,n=>{if(n.type==='button'&&n.props?.class==='obs-comp-level')selects.push(n);});
 assert.equal(selects.length,4);assert(selects.some(n=>n.props['data-level']==='independent'));assert(selects.some(n=>n.props['data-level']==='untrained'));
 s.obsadaPlan.state.competenceSearch='PD2';v=render(ctx.Vue.proxyRefs(s),[]);let count=0;walk(v,n=>{if(n.type==='button'&&n.props?.class==='obs-comp-level')count++;});assert.equal(count,2);
 s.obsadaPlan.removeCompetenceProcess('METKI');v=render(ctx.Vue.proxyRefs(s),[]);count=0;walk(v,n=>{if(n.type==='button'&&n.props?.class==='obs-comp-level')count++;});assert.equal(count,1);
-let hideCount=0;walk(v,n=>{if(n.type==='button'&&n.props?.class==='obs-comp-col-hide')hideCount++;});assert.equal(hideCount,1);
+let hideCount=0;walk(v,n=>{if(n.type==='button'&&n.props?.class==='obs-comp-col-hide')hideCount++;});assert.equal(hideCount,1);assert(!html.includes('obs-comp-match'));
 console.log('PASS Vue competency matrix: empty, populated, differentiated statuses, search, process filtering; full template compiles');
