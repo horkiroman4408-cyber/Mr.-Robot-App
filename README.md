@@ -17,17 +17,6 @@
 
 ---
 
-> [!NOTE]
-> **v3.30.3 · 21.12.2026:** My teams reflects today’s scheduled teams; the matrix always shows the full selected roster. Planning suggests known processes based on previous process and work history.
->
-> **v3.30.2 · 21.12.2026:** Obsada competency search: select multiple processes, find qualified people across rosters or teams, and hide columns without changing stored skills.
->
-> **v3.30.1 · 21.12.2026:** Obsada: saved teams, binary process knowledge, automatic marks from work history and manual corrections.
->
-> **v3.30.0 · 21.12.2026:** Obsada competency matrix: five assessment states, employee and process filters, Excel export, and local database exchange with conflict review.
->
-> **v3.29.1 · 21.12.2026:** KPI: refined interface, readable dates in dark themes and neutral target-based statistics.
-
 > **Built for real warehouse workflows.** Mr. Robot does not require a central application account. Excel processing runs in the browser. The OpenReports integration is optional and works only with the access and permissions you already have.
 
 ## A workspace, not another spreadsheet
@@ -75,6 +64,7 @@ Depending on the view, you can filter groups, shifts and dates, adjust saved nor
 | **Rozstawienie** | View assignments for a selected date and hour, including overlapping teams |
 | **Planowanie** | Assign people to processes hour by hour; manage teams, shifts, late arrivals and early departures |
 | **Plan na jutro** | Prepare a next-day roster with team and absence sections; export to Excel or print |
+| **Kompetencje** | Compare process knowledge across today’s teams, a selected team or all loaded rosters; export to Excel |
 | **Historia** | Review local and imported records and inspect discrepancies |
 | **Intelligence** | Compare working hours and days across employees, teams and selected processes |
 
@@ -85,6 +75,10 @@ Depending on the view, you can filter groups, shifts and dates, adjust saved nor
 - Several independent teams may use **the same shift hours**. Each team retains a separate name and member list; existing hourly assignments continue to be associated with employees and their time slots.
 - Past hours can be corrected in the local plan. Completed hours are taken into account by the history logic.
 - Tomorrow's plan respects selected employees and processes, with separate sections for each chosen team and for `WOLNY` / `URLOP` when included.
+
+**Skills-based planning**
+
+The skills matrix uses **knows / does not know**, automatically recognizing completed work from history while retaining manual corrections. Select the processes you want to compare and hide other columns without altering saved skills. The planning assistant recommends known processes based on the previous assignment and recent work history, and identifies available staff who know each process. Assignments remain manual.
 
 **Intelligence in practice**
 

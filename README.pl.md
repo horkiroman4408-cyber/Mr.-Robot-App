@@ -17,17 +17,6 @@
 
 ---
 
-> [!NOTE]
-> **v3.30.3 · 21.12.2026:** Moje zespoły obejmują zespoły ustawione na dziś; matryca pokazuje cały wybrany skład. Planowanie proponuje procesy według poprzedniego procesu, historii i kompetencji.
->
-> **v3.30.2 · 21.12.2026:** Obsada: wielokrotny wybór procesów, wyszukiwanie kompetencji w grafikach i zespołach oraz ukrywanie kolumn bez zmiany danych.
->
-> **v3.30.1 · 21.12.2026:** Obsada: zapisane zespoły, Zna / Nie zna, automatyczne oznaczenia z historii pracy i ręczne korekty.
->
-> **v3.30.0 · 21.12.2026:** Matryca kompetencji w Obsada: pięć stanów oceny, filtry pracowników i procesów, eksport Excel oraz wymiana bazy z rozwiązywaniem konfliktów.
->
-> **v3.29.1 · 21.12.2026:** KPI: dopracowany interfejs, czytelna data w ciemnych motywach i neutralne statystyki według normy.
-
 > **Stworzony do rzeczywistych procesów magazynowych.** Mr. Robot nie wymaga centralnego konta aplikacji. Pliki Excel są analizowane w przeglądarce. Integracja OpenReports jest opcjonalna i działa wyłącznie w ramach posiadanych uprawnień.
 
 ## Jedno środowisko zamiast kolejnego arkusza
@@ -75,6 +64,7 @@ W zależności od widoku można filtrować grupy, zmiany i daty, zapamiętywać 
 | **Rozstawienie** | Podgląd przydziałów dla wybranej daty i godziny, również przy nakładających się zespołach |
 | **Planowanie** | Przydziały godzinowe, zespoły, grafiki, spóźnienia i wcześniejsze wyjścia |
 | **Plan na jutro** | Lista na kolejny dzień z podziałem na zespoły i nieobecności; Excel oraz druk |
+| **Kompetencje** | Porównanie znajomości procesów w dzisiejszych zespołach, wybranym zespole lub wszystkich grafikach; eksport Excel |
 | **Historia** | Podgląd zapisów lokalnych i importowanych oraz rozbieżności |
 | **Intelligence** | Porównywanie godzin i dni pracy między pracownikami, zespołami i procesami |
 
@@ -85,6 +75,10 @@ W zależności od widoku można filtrować grupy, zmiany i daty, zapamiętywać 
 - Kilka niezależnych zespołów może mieć **identyczne godziny zmiany**. Każdy zachowuje osobną nazwę i skład, a przydziały godzinowe nadal należą do konkretnych pracowników i przedziałów czasu.
 - W lokalnym planie można korygować godziny, które już minęły; historia uwzględnia zakończone okresy pracy.
 - Plan na jutro respektuje wybranych pracowników i procesy. Zawiera osobne sekcje dla wybranych zespołów oraz `WOLNY` / `URLOP`, jeśli je uwzględniono.
+
+**Planowanie z uwzględnieniem kompetencji**
+
+Matryca wykorzystuje dwa stany: **Zna / Nie zna**. Znajomość procesu jest ustalana automatycznie na podstawie zakończonej pracy w historii, z możliwością ręcznej korekty. Wybierz procesy do porównania i ukryj pozostałe kolumny bez zmiany zapisanych kompetencji. Asystent planowania proponuje znane procesy na podstawie poprzedniego przydziału i historii pracy oraz wskazuje wolne osoby, które je znają. Przydział pozostaje ręczny.
 
 **Intelligence w praktyce**
 
