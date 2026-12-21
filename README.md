@@ -58,7 +58,7 @@ The goal is not to replace the WMS or HR system, but to make the data that is al
     <td width="50%" valign="top">
       <h3>Obsada · Workforce planning</h3>
       <p>Hourly assignments, overlapping teams, competency matrix, process recommendations, tomorrow’s plan and controlled local database exchange.</p>
-      <p><b>Planowanie · Rozstawienie · Kompetencje · Historia · Intelligence</b></p>
+      <p><b>Planowanie · Rozstawienie · Umiejętności · Historia · Intelligence</b></p>
       <a href="./docs/WORKFLOWS.md#mr-obsada">Explore Obsada →</a>
     </td>
   </tr>

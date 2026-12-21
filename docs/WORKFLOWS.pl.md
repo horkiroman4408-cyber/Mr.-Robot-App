@@ -37,7 +37,7 @@ W zależności od widoku można filtrować grupy, zmiany i daty, zapamiętywać 
 | **Rozstawienie** | Podgląd przydziałów dla wybranej daty i godziny, również przy nakładających się zespołach |
 | **Planowanie** | Przydziały godzinowe, zespoły, grafiki, spóźnienia i wcześniejsze wyjścia |
 | **Plan na jutro** | Lista na kolejny dzień z podziałem na zespoły i nieobecności; Excel oraz druk |
-| **Kompetencje** | Porównanie znajomości procesów w dzisiejszych zespołach, wybranym zespole lub wszystkich grafikach; eksport Excel |
+| **Umiejętności** | Porównanie znajomości procesów w dzisiejszych zespołach, wybranym zespole lub wszystkich grafikach; eksport Excel |
 | **Historia** | Podgląd zapisów lokalnych i importowanych oraz rozbieżności |
 | **Intelligence** | Porównywanie godzin i dni pracy między pracownikami, zespołami i procesami |
 
@@ -51,7 +51,7 @@ W zależności od widoku można filtrować grupy, zmiany i daty, zapamiętywać 
 
 **Planowanie z uwzględnieniem kompetencji**
 
-W Kompetencje wybierz procesy i skład do porównania. Stan Zna / Nie zna wynika z historii zakończonej pracy i można go poprawić ręcznie. W Planowaniu wybór pracownika pokazuje maksymalnie trzy szybkie propozycje procesów na podstawie poprzedniego przydziału, historii i kompetencji. Rozwiń Pozostałe procesy, aby zobaczyć resztę. Kliknięcie propozycji wykonuje zwykły ręczny przydział.
+W Umiejętności wybierz procesy i skład do porównania. Stan Zna / Nie zna wynika z historii zakończonej pracy i można go poprawić ręcznie. W Planowaniu wybór pracownika pokazuje maksymalnie trzy szybkie propozycje procesów na podstawie poprzedniego przydziału, historii i kompetencji. Rozwiń Pozostałe procesy, aby zobaczyć resztę. Kliknięcie propozycji wykonuje zwykły ręczny przydział.
 
 **Intelligence w praktyce**
 

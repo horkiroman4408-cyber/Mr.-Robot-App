@@ -37,7 +37,7 @@ Depending on the view, you can filter groups, shifts and dates, adjust saved nor
 | **Rozstawienie** | View assignments for a selected date and hour, including overlapping teams |
 | **Planowanie** | Assign people to processes hour by hour; manage teams, shifts, late arrivals and early departures |
 | **Plan na jutro** | Prepare a next-day roster with team and absence sections; export to Excel or print |
-| **Kompetencje** | Compare process knowledge across today’s teams, a selected team or all loaded rosters; export to Excel |
+| **Umiejętności** | Compare process knowledge across today’s teams, a selected team or all loaded rosters; export to Excel |
 | **Historia** | Review local and imported records and inspect discrepancies |
 | **Intelligence** | Compare working hours and days across employees, teams and selected processes |
 
@@ -51,7 +51,7 @@ Depending on the view, you can filter groups, shifts and dates, adjust saved nor
 
 **Skills-based planning**
 
-In Kompetencje, select the processes and roster you want to compare. Knowledge is recorded as knows / does not know, based on completed work history with manual corrections available. In Planowanie, selecting a worker reveals up to three quick process recommendations based on the previous assignment, recent history and known skills; expand More processes for the rest. Selecting a suggestion assigns the worker through the existing manual assignment workflow.
+In Umiejętności, select the processes and roster you want to compare. Knowledge is recorded as knows / does not know, based on completed work history with manual corrections available. In Planowanie, selecting a worker reveals up to three quick process recommendations based on the previous assignment, recent history and known skills; expand More processes for the rest. Selecting a suggestion assigns the worker through the existing manual assignment workflow.
 
 **Intelligence in practice**
 
