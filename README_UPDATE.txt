@@ -1,9 +1,10 @@
-Mr. Robot v3.31.0 · Obsada Intelligence (22.12.2026)
+Mr. Robot v3.32.0 · Signature (22.12.2026)
 =======================================================
-Aktualizacja dla v3.30.3. Rozpakuj ZIP i zastąp pliki w odpowiadających ścieżkach GitHub.
+Aktualizacja dla v3.31.0. Rozpakuj ZIP i zastąp pliki w odpowiadających ścieżkach GitHub.
 Zachowaj pozostałe pliki repozytorium i dane przeglądarki. Nie usuwaj bazy lokalnej.
+- Hub: animowany znak Signature w 13 językach, bez dodatkowej ikony.
+- Jedna losowa sekwencja po wejściu do Hub, następnie statyczny Mr. Robot.
+- Typografia podpisu, wszystkie sześć motywów, tryb ograniczonego ruchu, zasoby offline.
+- Zawiera również poprawki Obsada Intelligence z ostatniego wydania 3.31.0-refined.
+- Co nowego, wersje README, aktualizacja cache PWA.
 Brak automatycznego commit/push.
-- Planowanie: rotacja 2/3-osobowa, bilans godzinowy, podgląd grup i karty pracowników.
-- Zatwierdzenie całych grup, blokady, cofnięcie ostatniej operacji. Rekomendacje tylko dla aktywnego zespołu i godzin jeszcze nierozpoczętych. Mieszane przydziały nie są zmieniane automatycznie.
-- Motywy: Evergreen (migracja z Graphite), Titan, Cashmere; Light, Dark i Ivory pozostają.
-- Co nowego, Mr. Bot, README w trzech językach, aktualizacja cache PWA.

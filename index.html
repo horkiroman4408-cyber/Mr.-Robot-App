@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pl" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Mr. Robot v3.31.0</title><meta name="author" content="Raman Horki"><meta name="copyright" content="© 2026 Mr. Robot · Made by Raman Horki · LPP">
+<!DOCTYPE html><html lang="pl" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Mr. Robot v3.32.0</title><meta name="author" content="Raman Horki"><meta name="copyright" content="© 2026 Mr. Robot · Made by Raman Horki · LPP">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Mr. Robot — Centrum narzędzi operacyjnych. Wszystko działa lokalnie w Twojej przeglądarce.">
@@ -11,6 +11,7 @@
 <style>[v-cloak]{display:none!important}</style>
 <link rel="stylesheet" href="css/styles.css?v=3.31.0-intelligence"><link rel="stylesheet" href="css/obsada-module.css?v=3.31.0-refined">
 <link rel="stylesheet" href="css/mrbot.css?v=3.31.0-intelligence">
+<link rel="stylesheet" href="css/hub-signature.css?v=3.32.0-signature">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
 <script>
@@ -376,10 +377,12 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
   </div>
 </transition>
 <header class="px-6 pt-14 pb-6 max-w-6xl w-full mx-auto text-center mr-home-desktop-hero">
-<div class="flex justify-center mb-6 float-up"><div class="w-24 h-24 rounded-[30px] flex items-center justify-center robot-glow neutral" style="background:linear-gradient(135deg,#64748b 0%,#334155 50%,#1e293b 100%);"><svg viewBox="0 0 48 48" class="w-14 h-14" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="24" y1="6" x2="24" y2="11" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="5" r="2" fill="#fff"/><rect x="11" y="11" width="26" height="22" rx="7" fill="#fff"/><circle cx="19" cy="21" r="2.3" fill="#475569"/><circle cx="29" cy="21" r="2.3" fill="#475569"/><path d="M18 26.5 Q24 30.5 30 26.5" stroke="#475569" stroke-width="1.8" stroke-linecap="round" fill="none"/><rect x="6" y="19" width="4" height="6" rx="2" fill="#fff"/><rect x="38" y="19" width="4" height="6" rx="2" fill="#fff"/><rect x="16" y="35" width="16" height="8" rx="3" fill="#fff" opacity="0.9"/></svg></div></div>
-<h1 class="text-[44px] sm:text-[52px] font-extrabold tracking-tight leading-none float-up gradient-text-neutral" style="animation-delay:.05s">Mr. Robot</h1>
-<p class="text-[15px] font-semibold text-slate-600 tracking-tight mt-3 float-up" style="animation-delay:.1s">{{ tr(32) }} <span class="text-slate-800 font-bold">{{ tr(33) }}</span> · LPP</p>
-<p class="text-[13px] text-slate-500 mt-2 max-w-xl mx-auto float-up" style="animation-delay:.15s">{{ tr(35) }}</p>
+<mr-hub-signature></mr-hub-signature>
+<div class="mr-hub-editorial-caption float-up" style="animation-delay:.1s">
+<h2 class="mr-hub-editorial-heading">{{ tr(32).replace(/\s*·\s*$/, '') }}</h2>
+<p class="mr-hub-affiliation"><span>{{ tr(33) }}</span><span class="mr-hub-affiliation-separator" aria-hidden="true">·</span><strong>LPP</strong></p>
+<p class="mr-hub-editorial-description">{{ tr(35) }}</p>
+</div>
 </header>
 <main class="flex-1 px-6 pb-10 max-w-6xl w-full mx-auto mr-hub-main"><div v-if="mobileLite" class="mr-mobile-workspace"><span class="mr-mobile-workspace-kicker">MR. ROBOT · MOBILE</span><h2>{{ eMsg('Panel roboczy','Рабочее пространство','Workspace','Робочий простір') }}</h2><p>{{ eMsg('Twoje narzędzia zawsze pod ręką','Твои инструменты всегда под рукой','Your tools at your fingertips','Твої інструменти завжди поруч') }}</p></div><div class="grid grid-cols-1 md:grid-cols-2 gap-6 mr-mobile-home-grid mr-hub-three-column">
 
@@ -3098,7 +3101,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
    <div class="settings-heading">
     <span class="settings-cog" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m9.5 3-.7 2.4-2 .9-2.2-.7-2.4 4.2 1.6 1.7v2.3L2.2 16l2.4 4.2 2.2-.7 2 .9.7 2.4h4.8l.7-2.4 2-.9 2.2.7 2.4-4.2-1.6-1.7V12l1.6-1.7-2.4-4.2-2.2.7-2-.9L14.3 3z" transform="translate(0 -1) scale(.98)"/><circle cx="12" cy="12" r="3.3"/></svg></span>
     <div><h1>{{ tr('Ustawienia') }}</h1><p>{{ tr('Dostosuj aplikację do swojej pracy') }}</p></div>
-    <span class="settings-version" aria-label="Mr. Robot 3.31.0">v3.31.0</span>
+    <span class="settings-version" aria-label="Mr. Robot 3.32.0">v3.32.0</span>
    </div>
   </header>
   <nav class="settings-nav" :aria-label="tr('Ustawienia')">
@@ -3297,7 +3300,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
      <button type="button" class="settings-tool-action" :aria-expanded="obsadaPlan.state.dataCenterOpen" aria-controls="mr-data-center" @click="obsadaPlan.state.dataCenterOpen=!obsadaPlan.state.dataCenterOpen; obsadaPlan.state.dataCenterOpen && obsadaPlan.state.dataCenterTab==='backups' && obsadaPlan.backupsRefresh()">{{ obsadaPlan.state.dataCenterOpen?eMsg('Zamknij centrum danych','Закрыть центр данных','Close data center','Закрити центр даних'):eMsg('Otwórz centrum danych','Открыть центр данных','Open data center','Відкрити центр даних') }} <span aria-hidden="true">→</span></button>
     </article>
     <article class="settings-tool-card glass-strong">
-     <div class="settings-tool-top"><span class="settings-tool-icon updates" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="settings-tool-meta">v3.31.0</span></div>
+     <div class="settings-tool-top"><span class="settings-tool-icon updates" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="settings-tool-meta">v3.32.0</span></div>
      <h3>{{ tr('Co nowego') }}</h3>
      <p>{{ tr('Historia wersji, poprawki i najważniejsze zmiany w aplikacji.') }}</p>
      <button type="button" class="settings-tool-action" @click="goFromSettings('changelog')">{{ tr('Zobacz historię zmian') }} <span aria-hidden="true">→</span></button>
@@ -3953,7 +3956,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=3.31.0-refined"></script>
+<script src="js/changelog.js?v=3.32.0-signature"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>
@@ -3974,7 +3977,8 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>
 <script src="js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1"></script>
-<script src="js/app.js?v=3.31.0-intelligence"></script>
+<script src="js/hub-signature.js?v=3.32.0-signature"></script>
+<script src="js/app.js?v=3.32.0-signature"></script>
 <script src="js/pwa-register.js?v=3.27.0-update-card-20261215-1"></script>
 <script src="js/mrbot-knowledge.js?v=3.31.0-refined"></script>
 <script src="js/mrbot-dialogue-data.js"></script>
