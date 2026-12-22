@@ -17,13 +17,14 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.33.0-holiday-20261222-fix7';
+const CACHE_REVISION = 'v3.33.0-holiday-20261222-fix8';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
 const PRECACHE_URLS = [
   'js/holiday.js?v=3.33.0-holiday-fix7',
   'assets/holiday/evergreen-tree-hq.webp',
+  'assets/holiday/evergreen-tree.webp',
   'assets/holiday/snow-0.webp',
   'assets/holiday/snow-1.webp',
   'assets/holiday/snow-2.webp',
@@ -64,7 +65,7 @@ const PRECACHE_URLS = [
   'js/obsada-controls.js?v=3.26.1-source-help-1',
   'js/app.js?v=3.33.0-holiday',
   'js/hub-signature.js?v=3.33.0-holiday',
-  'css/hub-signature.css?v=3.33.0-holiday-fix7',
+  'css/hub-signature.css?v=3.33.0-holiday-fix8',
   'js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3',
   'js/mrbot-dialogue-data.js',
   'js/mrbot.js?v=3.29.1-kpi',
@@ -109,10 +110,13 @@ const PRECACHE_URLS = [
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    const requests = PRECACHE_URLS.map(
-      (path) => new Request(new URL(path, self.location.href), { cache: 'reload' })
-    );
-    await cache.addAll(requests); // atomic: any failure aborts the release
+    const requestFor = (path) => new Request(new URL(path, self.location.href), { cache: 'reload' });
+    // The application shell remains atomic. Decorative artwork is best-effort:
+    // a missing festive image must not block an otherwise valid update.
+    const required = PRECACHE_URLS.filter(path => !path.startsWith('assets/holiday/'));
+    const decorations = PRECACHE_URLS.filter(path => path.startsWith('assets/holiday/'));
+    await cache.addAll(required.map(requestFor));
+    await Promise.allSettled(decorations.map(path => cache.add(requestFor(path))));
   })());
 });
 

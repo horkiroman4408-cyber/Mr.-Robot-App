@@ -153,7 +153,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  #app .mr-home-desktop-hero p.mr-hub-editorial-description{font-size:12px;max-width:370px;margin-top:11px}
 }
 
-/* 3.33.0 Holiday FIX7: seasonal decoration only. */
+/* 3.33.0 Holiday FIX8: seasonal decoration only. */
 .mr-holiday-decor,.mr-winter-cap,.mr-winter-hat,.mr-holiday-tree{display:none;pointer-events:none}
 html[data-theme="evergreen"] .mr-holiday-decor{display:block;position:fixed;inset:0;overflow:hidden;z-index:11}
 .mr-holiday-scene{position:absolute;inset:0}
@@ -242,3 +242,10 @@ html[data-theme="evergreen"] #app .app-card[data-app="obsada"] .mr-winter-cap::a
  .mr-release-tree.mr-release-scroll-active .mr-release-tree-window{height:min(100%,calc(100dvh - 24px),calc(var(--mr-tree-width) * 1.85));will-change:transform}
  .mr-release-tree.mr-release-scroll-active .mr-release-tree-image{will-change:transform}
 }
+
+/* Do not show a broken image placeholder or free-floating lights if a deployment omitted its art. */
+.mr-release-tree-image{aspect-ratio:793/1983}
+.mr-release-tree-image>img{aspect-ratio:793/1983;object-fit:contain}
+.mr-release-tree-image[data-tree-image="loading"],
+.mr-release-tree-image[data-tree-image="missing"]{visibility:hidden}
+html[data-theme="evergreen"] .mr-holiday-changelog:has(.mr-release-tree-image[data-tree-image="missing"]){max-width:56rem;padding-right:1.5rem}
