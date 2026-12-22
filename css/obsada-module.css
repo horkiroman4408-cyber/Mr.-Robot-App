@@ -1703,19 +1703,19 @@ html[data-theme="evergreen"] .mr-obs-control-layer.obsada-module{
 
 html[data-theme="cashmere"] #app .app-card[data-app="obsada"],html[data-theme="cashmere"] #app[data-active-module="obsada"]{--module-accent:#9e4351;--module-accent-dark:#843444;--module-icon:linear-gradient(140deg,#c47b78,#98454b);--module-button:linear-gradient(180deg,#b95e63,#94414b);--module-soft:rgba(171,72,82,.10);--module-border:rgba(171,75,84,.24);--module-shadow:rgba(142,54,66,.20)}
 
-html[data-theme="cashmere"] #app .obsada-module{--obs-surface:var(--mr-c106,#faf8f4);--obs-text:var(--mr-c11,#473d32);--obs-border:var(--mr-control-border,#e0d5c8)}
+html[data-theme="cashmere"] #app .obsada-module{--obs-surface:var(--mr-c106,#fbf8fa);--obs-text:var(--mr-c11,#403642);--obs-border:var(--mr-control-border,#d5c9d2)}
 
 html[data-theme="cashmere"] #app .obsada-module .obs-interval.active{background:rgba(180,83,94,.14)}
 
-html[data-theme="cashmere"] #app .obsada-module {--obs-muted:#75695d;}
+html[data-theme="cashmere"] #app .obsada-module {--obs-muted:#715e6e;}
 
-html[data-theme="cashmere"] #app .app-card[data-app="obsada"]{--obs-hub-caption:#6d5557;}
+html[data-theme="cashmere"] #app .app-card[data-app="obsada"]{--obs-hub-caption:#76576a;}
 
 html[data-theme="cashmere"] .mr-obs-control-layer.obsada-module{
-  --obs-surface:#faf8f4;
-  --obs-text:#443a31;
-  --obs-muted:#706356;
-  --obs-border:#ddd0c0;
+  --obs-surface:#fbf8fa;
+  --obs-text:#403642;
+  --obs-muted:#665762;
+  --obs-border:#d5c9d2;
 }
 
 html[data-theme="titan"] .mr-obs-control-layer.obsada-module{
@@ -1786,7 +1786,7 @@ html:is([data-theme="dark"],[data-theme="evergreen"],[data-theme="titan"]) #app 
 html[data-theme="titan"] #app .obsada-module {--obs-muted:#a0aec0;--obs-surface:#212a36;--obs-border:#394455;--obs-text:#ecf0f7}
 html[data-theme="titan"] #app .app-card[data-app="obsada"],html[data-theme="titan"] #app[data-active-module="obsada"]{--module-accent:#eba0ae;--module-accent-dark:#b9576e}
 html[data-theme="evergreen"] #app .obsada-module {--obs-muted:#b1c2b9;--obs-surface:#23352f;--obs-border:#455b51;--obs-text:#f4f4e9}
-html[data-theme="cashmere"] #app .obsada-module {--obs-muted:#796b5e;--obs-surface:#faf8f4;--obs-border:#d8cfc6;--obs-text:#49423b}
+html[data-theme="cashmere"] #app .obsada-module {--obs-muted:#715e6e;--obs-surface:#fbf8fa;--obs-border:#d5c9d2;--obs-text:#403642}
 
 /* Focused Intelligence: staffing settings are visible in Smart plan. */
 #app .obs-smart-overview{grid-template-columns:repeat(4,minmax(0,1fr))}

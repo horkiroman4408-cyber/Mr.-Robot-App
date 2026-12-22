@@ -90,7 +90,19 @@ function makeSlots(day,code,extraHours=0){
   return {index:i,start:from.getTime(),end:to.getTime(),from:fmt(from),to:fmt(to),label:fmt(from)+'–'+fmt(to)};
  });
 }
-function recordSlot(r){return makeSlots(r.day,r.shift,MAX_EXTENSION)[Number(r.slot)];}
+// Assignment slots do not depend on assignments or rosters. Reuse the identical
+// timestamp calculation per day/shift instead of allocating 14+ dates per row.
+const recordSlotsCache=new Map();
+function recordSlot(r){
+ const key=shiftKey(r.day,r.shift);
+ let slots=recordSlotsCache.get(key);
+ if(!slots){
+  slots=makeSlots(r.day,r.shift,MAX_EXTENSION).map(Object.freeze);
+  if(recordSlotsCache.size>=4096)recordSlotsCache.delete(recordSlotsCache.keys().next().value);
+  recordSlotsCache.set(key,slots);
+ }
+ return slots[Number(r.slot)];
+}
 function extensionHours(statuses,records,day,shift,login){
  const base=makeSlots(day,shift).length;if(!base)return 0;
  let n=0;
@@ -123,7 +135,7 @@ function scheduleChangePlan(day,oldCode,newCode,records,now=Date.now()){
 function db(){return new Promise((res,rej)=>{const r=indexedDB.open(STORAGE,1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function get(key){const d=await db();try{return await new Promise((res,rej)=>{const t=d.transaction('data','readonly');const r=t.objectStore('data').get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}finally{d.close();}}
 async function put(key,value){const d=await db();try{await new Promise((res,rej)=>{const t=d.transaction('data','readwrite');t.objectStore('data').put(value,key);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);});}finally{d.close();}}
-function validRecord(r){return r&&/^\d{4}-\d{2}-\d{2}$/.test(r.day)&&SHIFT_OPTIONS.some(s=>s[0]===r.shift)&&/^\d+$/.test(String(r.slot))&&Number(r.slot)<makeSlots(r.day,r.shift,MAX_EXTENSION).length&&!!norm(r.login)&&!!norm(r.process);}
+function validRecord(r){return r&&/^\d{4}-\d{2}-\d{2}$/.test(r.day)&&SHIFT_OPTIONS.some(s=>s[0]===r.shift)&&/^\d+$/.test(String(r.slot))&&!!recordSlot(r)&&!!norm(r.login)&&!!norm(r.process);}
 function applyAssignment(records,{day,shift,from,to,login,process,extraHours=0}){
  const length=makeSlots(day,shift,extraHours).length;
  if(!norm(login)||!norm(process)||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<=from||to>length)throw Error('INVALID_ASSIGNMENT');
@@ -221,11 +233,11 @@ function combinedTimeline(day,shift,teams={},records=[],statuses=[]){
  }
  for(const r of records||[])if(r.day===day&&SHIFT_OPTIONS.some(s=>s[0]===r.shift))candidates.add(r.shift);
  const byTime=new Map();
- for(const code of candidates)for(const slot of makeSlots(day,code,extensionHours(statuses,records,day,code))){
+ for(const code of candidates){const baseLength=makeSlots(day,code).length;for(const slot of makeSlots(day,code,extensionHours(statuses,records,day,code))){
   if(!byTime.has(slot.start))byTime.set(slot.start,{start:slot.start,end:slot.end,from:slot.from,to:slot.to,shifts:[]});
   byTime.get(slot.start).shifts.push(code);
-  if(slot.index>=makeSlots(day,code).length)byTime.get(slot.start).overtime=true;
- }
+  if(slot.index>=baseLength)byTime.get(slot.start).overtime=true;
+ }}
  return [...byTime.values()].sort((a,b)=>a.start-b.start);
 }
 // A read-only view across simultaneous rosters. Do not add, remove, or
@@ -386,7 +398,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
  // Team instance identity is independent from working hours. Legacy ZESPOLY remains
  // the union of memberships per day/schedule for backwards-compatible assignments.
  function groupsForDay(day){
-  const groups=state.teamGroups.map(g=>({...g,members:[...(g.members||[])]})).filter(g=>g.day===day);
+  const groups=state.teamGroups.filter(g=>g.day===day).map(g=>({...g,members:[...(g.members||[])]}));
   for(const [key,roster] of Object.entries(state.shiftTeams)){
    const sep=key.lastIndexOf('|');if(sep<0||key.slice(0,sep)!==day)continue;
    const shift=key.slice(sep+1),covered=new Set(groups.filter(g=>g.shift===shift).flatMap(g=>g.members));

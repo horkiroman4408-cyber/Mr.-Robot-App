@@ -9,9 +9,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.31.0-intelligence"><link rel="stylesheet" href="css/obsada-module.css?v=3.31.0-refined">
-<link rel="stylesheet" href="css/mrbot.css?v=3.31.0-intelligence">
-<link rel="stylesheet" href="css/hub-signature.css?v=3.32.0-signature">
+<link rel="stylesheet" href="css/styles.css?v=3.32.0-signature-fix1"><link rel="stylesheet" href="css/obsada-module.css?v=3.32.0-signature-fix1">
+<link rel="stylesheet" href="css/mrbot.css?v=3.32.0-signature-fix1">
+<link rel="stylesheet" href="css/hub-signature.css?v=3.32.0-signature-fix1">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
 <script>
@@ -162,7 +162,7 @@
 <style>
 .obs-tomorrow-grid.has-absent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:12px;align-items:start}
 .obs-tomorrow-grid.has-absent.is-one{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}
-/* Absence preview header colors are theme-aware in css/obsada-module.css?v=3.31.0-refined. */
+/* Absence preview header colors are theme-aware in css/obsada-module.css?v=3.32.0-signature-fix1 */
 @media(max-width:850px){.obs-tomorrow-grid.has-absent,.obs-tomorrow-grid.has-absent.is-one{grid-template-columns:1fr}}
 </style>
 <style>
@@ -302,7 +302,8 @@
 @media(prefers-reduced-motion:reduce){#app .obsada-module .mr-obs-db-button{transition:none}}
 </style><style>
 #app .obs-plan-person-menu-wrap .obs-plan-process-popup{--mr-menu-bg:rgba(255,255,255,.92);background:var(--mr-menu-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);position:absolute;top:100%;margin-top:0;min-width:190px;animation:mrProcessMenuIn .16s ease-out both;transform-origin:top right;box-shadow:0 12px 30px rgba(0,0,0,.17)}
-html:is([data-theme="ivory"],[data-theme="cashmere"]) #app .obs-plan-person-menu-wrap .obs-plan-process-popup{--mr-menu-bg:rgba(255,250,242,.92)}
+html[data-theme="ivory"] #app .obs-plan-person-menu-wrap .obs-plan-process-popup{--mr-menu-bg:rgba(255,250,242,.92)}
+html[data-theme="cashmere"] #app .obs-plan-person-menu-wrap .obs-plan-process-popup{--mr-menu-bg:var(--mr-floating-surface)}
 html:is([data-theme="dark"],[data-theme="titan"]) #app .obs-plan-person-menu-wrap .obs-plan-process-popup{--mr-menu-bg:rgba(25,34,50,.92)}
 html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-popup{--mr-menu-bg:rgba(37,40,47,.92)}
 #app .obs-plan-person-menu-wrap .obs-plan-process-popup button{display:flex;align-items:center;gap:9px;min-height:34px}
@@ -594,7 +595,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <button class="launch-btn" style="background:linear-gradient(180deg,#c084fc 0%,#9333ea 100%);box-shadow:0 1px 0 var(--mr-c10,rgba(255,255,255,.4)) inset,0 8px 20px rgba(147,51,234,.35);">{{ tr(96) }} <span class="arrow">→</span></button>
 </div>
 </div>
-<div class="app-card float-up obsada-wide mr-hub-featured" data-app="obsada" style="--accent-soft:rgba(186,65,87,.13);animation-delay:.52s" @click="view = 'obsada'">
+<div class="app-card float-up obsada-wide mr-hub-featured" data-app="obsada" style="--accent-soft:rgba(186,65,87,.13);animation-delay:.52s" @click="obsada.state.tab='planning';view='obsada'">
   <div class="obsada-wide-intro">
     <div class="flex items-center gap-4">
       <div class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11M15 9v11M6 13h1M12 13h1M18 13h1"/></svg></div>
@@ -3143,7 +3144,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
      <button type="button" data-theme-choice="cashmere" class="theme-choice" :class="{selected:currentTheme==='cashmere'}" :aria-pressed="String(currentTheme==='cashmere')" @click="setTheme('cashmere')">
       <span class="theme-mini theme-mini-cashmere" aria-hidden="true"><span class="mini-sidebar"></span><span class="mini-main"><i></i><i></i><i></i></span></span>
       <span class="choice-heading">Cashmere<span class="choice-check" v-if="currentTheme==='cashmere'" aria-hidden="true">✓</span></span>
-      <span class="choice-description">{{ eMsg('Ciepła szarość, kaszmir i szampan.','Тёплый серый, кашемир и шампанское.','Warm grey, cashmere and champagne.','Теплий сірий, кашемір і шампанське.') }}</span>
+      <span class="choice-description">{{ eMsg('Kaszmirowa szarość i subtelny róż.','Кашемировый серый и приглушённый розовый.','Cashmere grey and muted rose.','Кашеміровий сірий і приглушений рожевий.') }}</span>
      </button>
     </div>
    </section>
@@ -3956,7 +3957,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=3.32.0-signature"></script>
+<script src="js/changelog.js?v=3.32.0-signature-fix1"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>
@@ -3970,15 +3971,15 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/mrbot-intelligence.js?v=3.29.1-kpi"></script>
 <script src="js/stock-intelligence.js"></script>
 <script src="js/obsada.js?v=3.24.0-obsada-roster-20261113"></script>
-<script src="js/obsada-module.js?v=3.24.0-obsada-contract-repair-20261113"></script>
+<script src="js/obsada-module.js?v=3.32.0-signature-fix1"></script>
 <script src="js/obsada-merge.js?v=3.30.1-competencies-2"></script>
-<script src="js/obsada-planner.js?v=3.31.0-refined"></script>
+<script src="js/obsada-planner.js?v=3.32.0-signature-fix1"></script>
 <script src="js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1"></script>
 <script src="js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>
 <script src="js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1"></script>
-<script src="js/hub-signature.js?v=3.32.0-signature"></script>
-<script src="js/app.js?v=3.32.0-signature"></script>
+<script src="js/hub-signature.js?v=3.32.0-signature-fix1"></script>
+<script src="js/app.js?v=3.32.0-signature-fix1"></script>
 <script src="js/pwa-register.js?v=3.27.0-update-card-20261215-1"></script>
 <script src="js/mrbot-knowledge.js?v=3.31.0-refined"></script>
 <script src="js/mrbot-dialogue-data.js"></script>

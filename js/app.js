@@ -100,7 +100,7 @@ function restoreObsadaViewSelection(){
  else if(obsadaPlan.state.from>=length)obsadaPlan.state.from=0;
  obsadaPlan.state.to=obsadaPlan.state.from+1;
 }
-restoreObsadaViewSelection();
+if(obsada.state.tab==='today')restoreObsadaViewSelection();
 Vue.watch(()=>obsada.state.tab,tab=>{
  if(tab==='today')restoreObsadaViewSelection();
 },{flush:'sync'});

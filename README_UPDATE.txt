@@ -7,4 +7,7 @@ Zachowaj pozostałe pliki repozytorium i dane przeglądarki. Nie usuwaj bazy lok
 - Typografia podpisu, wszystkie sześć motywów, tryb ograniczonego ruchu, zasoby offline.
 - Zawiera również poprawki Obsada Intelligence z ostatniego wydania 3.31.0-refined.
 - Co nowego, wersje README, aktualizacja cache PWA.
+- Poprawka: płynne nakładanie podpisów, jeden język azjatycki na każdą część cyklu, angielski na końcu.
+- Obsada otwiera Planowanie, optymalizacja obliczeń godzin (bez zmian danych).
+- Cashmere ma odrębną szaro-różową paletę, kolory procesów pozostają.
 Brak automatycznego commit/push.

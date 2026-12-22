@@ -66,6 +66,7 @@ s.view.value='hub';s.obsada.state.tab='today';v=render(ctx.Vue.proxyRefs(s),[]);
 let hubObsada,skillsTile;
 walk(v,n=>{if(n.props?.['data-app']==='obsada')hubObsada=n;if(n.type==='details'&&String(n.props?.class||'').includes('obsada-wide-feature-skills'))skillsTile=n;});
 assert(hubObsada);assert(skillsTile);
+hubObsada.props.onClick({});assert.equal(s.view.value,'obsada');assert.equal(s.obsada.state.tab,'planning');s.view.value='hub';
 let tiles=0,shortcut;walk(hubObsada,n=>{if(n.type==='details'&&String(n.props?.class||'').includes('obsada-wide-feature'))tiles++;});assert.equal(tiles,6);
 walk(skillsTile,n=>{if(n.type==='summary')shortcut=n;});assert(shortcut);
 shortcut.props.onClick({stopPropagation:noop,preventDefault:noop});

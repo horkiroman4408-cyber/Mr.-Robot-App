@@ -102,15 +102,21 @@
 
  const penStyle={en:'signature',pl:'marker',ru:'fine',uk:'blueprint',de:'blueprint',fr:'fine',es:'marker',it:'signature',pt:'marker',nl:'blueprint',ja:'japan',zh:'china',ko:'korea'};
  const signatures=Object.keys(penStyle).map(l=>[l,penStyle[l]]);
+ // One Asian signature per third, never adjacent; English closes the cycle.
  function shuffled(previous=null,random=Math.random){
-  function solve(remaining,last){
-   if(!remaining.length)return [];
-   const candidates=remaining.map((v,i)=>({v,i})).filter(({v})=>!last||v[0]!==last[0]&&v[1]!==last[1]);
+  const eastern=new Set(['ja','zh','ko']);
+  const slots=[1+Math.floor(random()*3),5+Math.floor(random()*3),9+Math.floor(random()*2)];
+  const end=signatures.find(v=>v[0]==='en');
+  function solve(remaining,last,pos){
+   if(!remaining.length)return last?.[1]===end[1]?null:[end];
+   const candidates=remaining.map((v,i)=>({v,i})).filter(({v})=>
+    eastern.has(v[0])===slots.includes(pos)&&(!last||v[0]!==last[0]&&v[1]!==last[1]));
    for(let i=candidates.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
-   for(const {v,i} of candidates){const rest=solve(remaining.filter((_,k)=>k!==i),v);if(rest)return [v,...rest];}
+   for(const {v,i} of candidates){const rest=solve(remaining.filter((_,k)=>k!==i),v,pos+1);if(rest)return [v,...rest];}
    return null;
   }
-  return solve(signatures,previous)||signatures.slice();
+  return solve(signatures.filter(v=>v[0]!=='en'),previous,0)||
+   ['pl','ja','de','ru','it','ko','es','uk','fr','zh','pt','nl','en'].map(l=>[l,penStyle[l]]);
  }
  function node(tag,attrs){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el;}
  function ink(stage,text,lang,style,animate,anim){
@@ -138,8 +144,9 @@
   svg.setAttribute('viewBox','-8 -10 '+Math.ceil(x*profile.scale+43)+' 113');svg.append(body);
   // Keep the visual cap height steady across short and long localised names.
   svg.style.width='min(100%, '+Math.round((x*profile.scale+43)*1.48)+'px)';
-  stage.replaceChildren(svg);
-  if(!animate||paths.some(p=>typeof p.getTotalLength!=='function'||typeof p.animate!=='function'))return 0;
+  if(animate&&stage.firstElementChild)stage.append(svg);
+  else stage.replaceChildren(svg);
+  if(!animate||paths.some(p=>typeof p.getTotalLength!=='function'||typeof p.animate!=='function'))return {svg,paths,duration:0};
   let lengths=paths.map(p=>Math.max(1,p.getTotalLength())),sum=lengths.reduce((a,b)=>a+b,0),delay=0;
   const drawTime=Math.min(3600,Math.max(1800,paths.length*68));
   paths.forEach((p,i)=>{
@@ -147,16 +154,20 @@
    p.style.strokeDasharray=String(len+1);p.style.strokeDashoffset=String(len+1);
    const a=p.animate([{strokeDashoffset:len+1},{strokeDashoffset:0}],{duration,delay,fill:'forwards',easing:'linear'});anim.push(a);delay+=duration;
   });
-  return delay;
+  return {svg,paths,duration:delay};
  }
 
  function mount(stage){
   const reduced=global.matchMedia?.('(prefers-reduced-motion: reduce)');
-  let stopped=false,finished=false,index=0,run=0,timeout,anim=[];
-  let order=shuffled();
+  let stopped=false,finished=false,index=0,run=0,timeout,overlapTimer,anim=[],current=null;
+  const order=shuffled();
   function cancel(){
-   run++;clearTimeout(timeout);timeout=undefined;
+   run++;clearTimeout(timeout);clearTimeout(overlapTimer);timeout=overlapTimer=undefined;
    anim.forEach(a=>a.cancel());anim=[];
+  }
+  function finishInk(){
+   // Commit completed strokes before cancelling WAAPI; otherwise they flash back to hidden.
+   current?.paths.forEach(p=>{p.style.strokeDashoffset='0';});
   }
   function draw(lang,style,motion){
    stage.dataset.language=lang;stage.dataset.style=style;
@@ -164,33 +175,47 @@
    catch(error){
     cancel();
     stage.textContent='Mr. Robot';stage.dataset.language='en';stage.dataset.style='signature';
-    return 0;
+    return null;
    }
   }
   function settle(){
-   cancel();finished=true;draw('en',penStyle.en,false);
+   finishInk();cancel();finished=true;
+   // English is drawn as the final frame; keep that same SVG instead of replacing it.
+   if(current&&stage.dataset.language==='en'){
+    if(stage.children.length!==1||stage.firstElementChild!==current.svg)stage.replaceChildren(current.svg);
+   }else current=draw('en',penStyle.en,false);
   }
   function frame(){
    if(stopped)return;
-   cancel();
+   finishInk();cancel();
    if(document.hidden||reduced?.matches||!stage.getClientRects().length){settle();return;}
    if(index>=order.length){settle();return;}
+   const old=current?.svg;
    const [lang,style]=order[index],token=run;
-   const duration=draw(lang,style,true);
-   if(!duration){settle();return;}
+   current=draw(lang,style,true);
+   if(!current?.duration){settle();return;}
+   if(old&&old!==current.svg){
+    // Leave the completed outgoing signature visible while new strokes begin.
+    // Forward fill prevents the former one-frame opacity rebound.
+    anim.push(old.animate([{opacity:1},{opacity:0}],{duration:620,easing:'ease-in-out',fill:'forwards'}));
+    anim.push(current.svg.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out',fill:'forwards'}));
+    overlapTimer=setTimeout(()=>{
+     if(stopped||token!==run)return;
+     if(old.parentNode===stage)stage.removeChild(old);
+    },640);
+   }
    timeout=setTimeout(()=>{
     if(stopped||token!==run)return;
     if(index===order.length-1){settle();return;}
-    if(typeof stage.animate==='function')anim.push(stage.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-in',fill:'none'}));
-    timeout=setTimeout(()=>{if(!stopped&&token===run){index++;frame();}},270);
-   },duration+1450);
+    index++;frame();
+   },current.duration+1450);
   }
   function onVisibility(){if(document.hidden&&!finished)settle();}
   function onMotion(){if(reduced?.matches&&!finished)settle();}
   document.addEventListener('visibilitychange',onVisibility);
   reduced?.addEventListener?.('change',onMotion);
   frame();
-  return {destroy(){if(stopped)return;stopped=true;cancel();document.removeEventListener('visibilitychange',onVisibility);reduced?.removeEventListener?.('change',onMotion);}};
+  return {destroy(){if(stopped)return;stopped=true;finishInk();cancel();document.removeEventListener('visibilitychange',onVisibility);reduced?.removeEventListener?.('change',onMotion);}};
  }
  const component={
   setup(){

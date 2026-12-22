@@ -17,22 +17,22 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.32.0-signature-20261222';
+const CACHE_REVISION = 'v3.32.0-signature-fix1-20261222';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
 const PRECACHE_URLS = [
-  'css/obsada-module.css?v=3.31.0-refined',
+  'css/obsada-module.css?v=3.32.0-signature-fix1',
   'js/obsada.js?v=3.24.0-obsada-roster-20261113',
-  'js/obsada-module.js?v=3.26.0-local-sync-conflict-ui-1',
+  'js/obsada-module.js?v=3.32.0-signature-fix1',
   'js/obsada-merge.js?v=3.30.1-competencies-2',
-  'js/obsada-planner.js?v=3.31.0-refined',
+  'js/obsada-planner.js?v=3.32.0-signature-fix1',
   'js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1',
   'js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1',
   './',
   'index.html',
-  'css/styles.css?v=3.31.0-intelligence',
-  'css/mrbot.css?v=3.31.0-intelligence',
+  'css/styles.css?v=3.32.0-signature-fix1',
+  'css/mrbot.css?v=3.32.0-signature-fix1',
   'js/i18n.js',
   'js/theme.js?v=3.31.0-intelligence',
   'js/vendor-tailwind.js',
@@ -40,7 +40,7 @@ const PRECACHE_URLS = [
   'js/xlsx.js',
   'js/vue.global.js',
   'js/data/shifts.js',
-  'js/changelog.js?v=3.32.0-signature',
+  'js/changelog.js?v=3.32.0-signature-fix1',
   'js/workers/kpi.js?v=3.29.1-kpi',
   'js/workers/tote.js',
   'js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108',
@@ -55,9 +55,9 @@ const PRECACHE_URLS = [
   'js/stock-intelligence.js',
   'js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1',
   'js/obsada-controls.js?v=3.26.1-source-help-1',
-  'js/app.js?v=3.32.0-signature',
-  'js/hub-signature.js?v=3.32.0-signature',
-  'css/hub-signature.css?v=3.32.0-signature',
+  'js/app.js?v=3.32.0-signature-fix1',
+  'js/hub-signature.js?v=3.32.0-signature-fix1',
+  'css/hub-signature.css?v=3.32.0-signature-fix1',
   'js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3',
   'js/mrbot-dialogue-data.js',
   'js/mrbot.js?v=3.29.1-kpi',

@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 root.createMrObsada=function({reactive,computed,markRaw}){
- const state=reactive({fileName:'',loadedAt:'',savedAt:'',loading:false,error:'',model:null,tab:'today',interval:'',source:'main',month:'',employee:'',process:''});
+ const state=reactive({fileName:'',loadedAt:'',savedAt:'',loading:false,error:'',model:null,tab:'planning',interval:'',source:'main',month:'',employee:'',process:''});
  const intervals=computed(()=>state.model?.intervals||[]);
  const selected=computed(()=>intervals.value.find(x=>x.key===state.interval)||intervals.value[0]||null);
  // Non-production assignments in STAN are kept separate from operational processes.
@@ -63,7 +63,7 @@ root.createMrObsada=function({reactive,computed,markRaw}){
      state.loadedAt=restore&&savedAt?new Date(savedAt).getTime():Date.now();state.savedAt=restore?savedAt:new Date(state.loadedAt).toISOString();
      const current=parsed.intervals.find(x=>root.ObsadaParser.inInterval(x,new Date()));
      state.interval=keepSelection&&parsed.intervals.some(x=>x.key===previous.interval)?previous.interval:(current?.key||parsed.intervals[0]?.key||'');
-     state.month=keepSelection?previous.month:'';state.employee=keepSelection?previous.employee:'';state.process=keepSelection?previous.process:'';state.source=keepSelection?previous.source:'main';state.tab=keepSelection?previous.tab:'today';
+     state.month=keepSelection?previous.month:'';state.employee=keepSelection?previous.employee:'';state.process=keepSelection?previous.process:'';state.source=keepSelection?previous.source:'main';state.tab=keepSelection?previous.tab:'planning';
      if(!restore&&persist)await persist(file);
      return true;
    }catch(err){state.error=err?.message||String(err);return false;}
