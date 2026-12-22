@@ -71,3 +71,24 @@ walk(skillsTile,n=>{if(n.type==='summary')shortcut=n;});assert(shortcut);
 shortcut.props.onClick({stopPropagation:noop,preventDefault:noop});
 assert.equal(s.view.value,'obsada');assert.equal(s.obsada.state.tab,'competencies');
 console.log('PASS Hub Obsada six feature tiles and direct Skills shortcut');
+// v3.31.0: render the real planning dashboard in the Vue harness with an actual
+// future rotation proposal, preview chips and full employee review.
+s.view.value='obsada';s.obsada.state.tab='planning';
+const day='2099-01-02',shift='06-16',stamp='2026-12-01T10:00:00Z';
+s.obsadaPlan.state.day=day;s.obsadaPlan.state.shift=shift;s.obsadaPlan.state.from=0;s.obsadaPlan.state.to=1;
+s.obsadaPlan.state.teamGroups=[{id:'intel',day,shift,name:'A',members:['PD1','PD2']}];
+s.obsadaPlan.state.activeTeamId='intel';s.obsadaPlan.state.shiftTeams={[day+'|'+shift]:['PD1','PD2']};
+s.obsadaPlan.state.competencies=[{login:'PD1',process:'VAS',level:'independent',updated:stamp},{login:'PD2',process:'METKI',level:'independent',updated:stamp}];
+s.obsadaPlan.state.importedHistory=['2026-11-10','2026-11-11','2026-11-12'].flatMap(date=>[{login:'PD1',process:'METKI',date,hours:4,source:'Listopad',raw:'METKI'},{login:'PD2',process:'VAS',date,hours:4,source:'Listopad',raw:'VAS'}]);
+s.obsadaPlan.state.records=Array.from({length:10},(_,slot)=>[{day,shift,slot,login:'PD1',process:'METKI',updated:stamp},{day,shift,slot,login:'PD2',process:'VAS',updated:stamp}]).flat();
+s.obsadaPlan.state.smartGoal='rotation';s.obsadaPlan.toggleSmart();
+assert.equal(s.obsadaPlan.smartGroups.length,1);
+v=render(ctx.Vue.proxyRefs(s),[]);
+let panel=false,incoming=0;walk(v,n=>{if(n.props?.class==='obs-smart-panel')panel=true;if(n.props?.class==='obs-smart-incoming')incoming++});
+assert(panel);assert.equal(incoming,2);
+s.obsadaPlan.smartReviewMove('PD1');v=render(ctx.Vue.proxyRefs(s),[]);
+let review=false;walk(v,n=>{if(n.props?.class==='obs-smart-review')review=true});assert(review);
+s.view.value='settings';v=render(ctx.Vue.proxyRefs(s),[]);
+let themeChoices=[];walk(v,n=>{if(n.props?.['data-theme-choice'])themeChoices.push(n.props['data-theme-choice'])});
+assert.deepEqual(themeChoices,['light','dark','evergreen','ivory','titan','cashmere']);
+console.log('PASS Vue Intelligence preview, incoming cards, employee review and all six theme choices');

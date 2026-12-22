@@ -3,11 +3,13 @@
  const root=document.documentElement;
  const system=window.matchMedia('(prefers-color-scheme: dark)');
  let explicit=false,db=null,pending=null;
+ const themes=['light','dark','evergreen','ivory','titan','cashmere'];
+ const normalize=theme=>theme==='graphite'?'evergreen':theme;
  function render(theme){
    root.dataset.theme=theme;
    const button=document.getElementById('theme-toggle');
    if(button){
-     const dark=theme==='dark'||theme==='graphite';
+     const dark=['dark','evergreen','titan'].includes(theme);
      button.setAttribute('aria-pressed',String(dark));
      button.setAttribute('aria-label',window.MRI18N.t(dark?'Włącz jasny motyw':'Włącz ciemny motyw'));
      button.title=window.MRI18N.t(dark?'Włącz jasny motyw':'Włącz ciemny motyw');
@@ -19,7 +21,7 @@
    if(!db)return;
    try{const tx=db.transaction('settings','readwrite');tx.objectStore('settings').put(theme,'theme');tx.oncomplete=()=>{if(pending===theme)pending=null;};}catch(e){}
  }
- window.MRTheme={set:function(theme){if(theme!=='light'&&theme!=='dark'&&theme!=='graphite'&&theme!=='ivory')return;explicit=true;render(theme);save(theme);}};
+ window.MRTheme={set:function(theme){theme=normalize(theme);if(!themes.includes(theme))return;explicit=true;render(theme);save(theme);}};
  render(system.matches?'dark':'light');
  try{
    const request=indexedDB.open('mrrobot-preferences',1);
@@ -29,7 +31,7 @@
      db.onversionchange=()=>{db.close();db=null;};
      if(pending){save(pending);return;}
      const read=db.transaction('settings').objectStore('settings').get('theme');
-     read.onsuccess=()=>{if(!explicit&&(read.result==='light'||read.result==='dark'||read.result==='graphite'||read.result==='ivory')){explicit=true;render(read.result);}};
+     read.onsuccess=()=>{const preferred=normalize(read.result);if(!explicit&&themes.includes(preferred)){explicit=true;render(preferred);if(preferred!==read.result)save(preferred);}};
    };
    request.onerror=()=>{};
  }catch(e){}
@@ -38,7 +40,7 @@
  document.addEventListener('click',e=>{
    if(!e.target.closest('#theme-toggle'))return;
    explicit=true;
-   const theme=root.dataset.theme==='light'?'dark':'light';
+   const theme=['dark','evergreen','titan'].includes(root.dataset.theme)?'light':'dark';
    render(theme);save(theme);
  });
  document.addEventListener('DOMContentLoaded',()=>render(root.dataset.theme));

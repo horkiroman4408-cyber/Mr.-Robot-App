@@ -9,7 +9,7 @@
 <p align="center"><b>English</b> · <a href="./README.pl.md">Polski</a> · <a href="./README.ru.md">Русский</a></p>
 
 <p align="center">
-  <img alt="Version 3.30.3" src="https://img.shields.io/badge/Version-3.30.3-365F89?style=flat-square">
+  <img alt="Version 3.31.0" src="https://img.shields.io/badge/Version-3.31.0-365F89?style=flat-square">
   <img alt="Installable PWA" src="https://img.shields.io/badge/PWA-installable-526981?style=flat-square">
   <img alt="Local-first" src="https://img.shields.io/badge/Data-local--first-287C70?style=flat-square">
   <img alt="Four interface languages" src="https://img.shields.io/badge/PL%20%2F%20RU%20%2F%20EN%20%2F%20UK-interface-526981?style=flat-square">
@@ -57,7 +57,7 @@ The goal is not to replace the WMS or HR system, but to make the data that is al
     </td>
     <td width="50%" valign="top">
       <h3>Obsada · Workforce planning</h3>
-      <p>Hourly assignments, overlapping teams, competency matrix, process recommendations, tomorrow’s plan and controlled local database exchange.</p>
+      <p>Hourly assignments, overlapping teams, competency matrix, smart rotation and hourly staffing recommendations, tomorrow’s plan and controlled local database exchange.</p>
       <p><b>Planowanie · Rozstawienie · Umiejętności · Historia · Intelligence</b></p>
       <a href="./docs/WORKFLOWS.md#mr-obsada">Explore Obsada →</a>
     </td>

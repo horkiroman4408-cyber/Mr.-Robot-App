@@ -46,7 +46,7 @@
  --mb-input:#ffffff;--mb-accent:#198bfa;--mb-shadow:0 14px 42px rgba(39,59,99,.18);
  color:var(--mb-text);
 }
-html:is([data-theme="dark"],[data-theme="graphite"]) #mrbot-root{
+html:is([data-theme="dark"],[data-theme="evergreen"],[data-theme="titan"]) #mrbot-root{
  --mb-surface:#22232a;--mb-panel:#25262e;--mb-head:#2c2d36;
  --mb-text:#f0f2f7;--mb-muted:#adb4c3;--mb-line:#454754;
  --mb-bubble:#343643;--mb-chip:#323744;--mb-chip-border:#515a6b;
@@ -298,7 +298,7 @@ html:is([data-theme="dark"],[data-theme="graphite"]) #mrbot-root{
 @media(max-width:550px){#mrbot-root #mrbot-messages .mrbot-nav-item{padding:11px 10px}}
 
 /* Match MR. BOT surfaces to the Graphite theme; no animation or dialogue changes. */
-html[data-theme="graphite"] #mrbot-root{--mb-surface:#25352e;--mb-panel:#25342e;--mb-head:#30483d;--mb-text:#edf7f2;--mb-muted:#b5d0c4;--mb-line:#466154;--mb-bubble:#32493d;--mb-chip:#304e42;--mb-chip-border:#4a7060;--mb-input:#253b31;--mb-accent:#287e70;--mb-shadow:0 16px 44px rgba(0,0,0,.36)}
+html[data-theme="evergreen"] #mrbot-root{--mb-surface:#25352e;--mb-panel:#25342e;--mb-head:#30483d;--mb-text:#edf7f2;--mb-muted:#b5d0c4;--mb-line:#466154;--mb-bubble:#32493d;--mb-chip:#304e42;--mb-chip-border:#4a7060;--mb-input:#253b31;--mb-accent:#287e70;--mb-shadow:0 16px 44px rgba(0,0,0,.36)}
 
 
 /* Ivory palette: appearance only; preserves MR. BOT behavior and motion. */
@@ -366,7 +366,20 @@ html[data-theme="ivory"] #mrbot-suggestions button:hover{background:#e0ede2;colo
    The five original video states, transitions and theme-independent artwork stay intact. */
 #mrbot-root .mrbot-mascot .chupapi-avatar{transform:none!important;filter:none!important;}
 #mrbot-root .mrbot-mascot :is(.chupapi-video,.chupapi-poster){object-fit:contain!important;object-position:center;image-rendering:auto;filter:none!important;transform:none!important;}
-/* MR. BOT avatar on iOS Safari: canvas chromakey (no alpha WebM there);
-   the videos keep playing hidden as the frame source. */
-#mrbot-root .mrbot-mascot .chupapi-canvas-key .chupapi-video{opacity:0!important}
-#mrbot-root .mrbot-mascot .chupapi-key-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+
+/* 3.31.0 – dedicated Titan and Cashmere theme overrides. */
+
+
+
+/* Ivory palette: appearance only; preserves MR. BOT behavior and motion. */
+html[data-theme="cashmere"] #mrbot-root{
+ --mb-surface:#faf8f4;--mb-panel:#fffcf8;--mb-head:#f1e9dc;
+ --mb-text:#29382f;--mb-muted:#5b695e;--mb-line:#d8cdbd;
+ --mb-bubble:#f0e9de;--mb-chip:#ecf3eb;--mb-chip-border:#c6d9ca;
+ --mb-input:#faf9f7;--mb-accent:#796450;--mb-shadow:0 16px 44px rgba(83,69,49,.19);
+}
+
+html[data-theme="cashmere"] #mrbot-suggestions button:hover{background:#e0ede2;color:#205b46}/* Approved permanent themes, same original robot assets and animations. */
+html[data-theme="titan"] #mrbot-root{--mb-surface:#212a36;--mb-panel:#212a36;--mb-head:#19212d;--mb-text:#ecf0f7;--mb-muted:#a0aec0;--mb-line:#394455;--mb-bubble:#283544;--mb-chip:#283544;--mb-chip-border:#394455;--mb-input:#19212d;--mb-accent:#78b9ff;--mb-shadow:0 16px 44px #0006}
+html[data-theme="evergreen"] #mrbot-root{--mb-surface:#23352f;--mb-panel:#23352f;--mb-head:#1a2a25;--mb-text:#f4f4e9;--mb-muted:#b1c2b9;--mb-line:#455b51;--mb-bubble:#2d4138;--mb-chip:#2d4138;--mb-chip-border:#455b51;--mb-input:#1a2a25;--mb-accent:#e7cc92;--mb-shadow:0 16px 44px #0006}
+html[data-theme="cashmere"] #mrbot-root{--mb-surface:#faf8f4;--mb-panel:#faf8f4;--mb-head:#eeeae5;--mb-text:#49423b;--mb-muted:#796b5e;--mb-line:#d8cfc6;--mb-bubble:#eeeae5;--mb-chip:#eeeae5;--mb-chip-border:#d8cfc6;--mb-input:#faf8f4;--mb-accent:#796450}
