@@ -21,14 +21,14 @@ const wait=()=>new Promise(r=>setTimeout(r,25));
  app.state.day=day;app.state.shift=shift;app.state.from=2;app.state.to=3;app.state.combinedView=true;
  app.state.teamGroups=[{id:'g',day,shift,name:'A',members},{id:'other',day,shift:'16-02',name:'B',members:['OTHER']}];app.state.activeTeamId='g';app.state.shiftTeams={[day+'|'+shift]:members,[day+'|16-02']:['OTHER']};
  const stamp='2026-12-01T10:00:00Z',h=(login,process,date)=>({login,process,date,hours:4,source:'Listopad',sourceType:'main',raw:process});
- app.state.importedHistory=[...['2026-11-10','2026-11-11','2026-11-12'].flatMap(d=>[h('PD15','METKI',d),h('PD16','VAS',d)]),h('PD99','METKI','2026-11-11')];
+ app.state.importedHistory=[...['2026-11-10','2026-11-11','2026-11-12'].map(d=>h('PD15','METKI',d)),h('PD16','VAS','2026-11-12'),h('PD99','METKI','2026-11-11')];
  app.state.competencies=[['PD15','VAS'],['PD16','METKI'],['FREE','AUDYT'],['PD99','AUDYT'],['PD88','AUDYT'],['LOCKED','METKI'],['MIXED','VAS']].map(([login,process])=>({login,process,level:'independent',updated:stamp}));
  const row=(login,process,slot,shift=app.state.shift)=>({day,shift,slot,login,process,updated:stamp});
  app.state.records=[...Array.from({length:10},(_,i)=>[row('PD15','METKI',i),row('PD16','VAS',i),row('PD99','METKI',i),row('PD88','METKI',i),row('LOCKED','VAS',i),row('MIXED',i<4?'METKI':'VAS',i)]).flat(),row('OTHER','AUDYT',0,'16-02')];
  app.state.importedStatuses=[{date:day,login:'PD88',status:'WOLNY',source:'Planowanie'}];
  app.state.smartPinned=['LOCKED'];app.state.smartGoal='rotation';app.toggleSmart();
  const prior=json(app.state.records),gs=app.smartGroups.value;
- assert.equal(gs.length,1);assert.deepEqual(gs[0].moves.map(x=>x.login).sort(),['PD15','PD16']);assert.equal(gs[0].moves[0].hours.length,8);
+ assert.equal(gs.length,1);assert.equal(app.smartDiagnostics.value.candidates,1);assert.deepEqual(gs[0].moves.map(x=>x.login).sort(),['PD15','PD16']);assert.equal(gs[0].moves[0].hours.length,8);
  assert.deepEqual(json(app.state.records),prior,'preview cannot write');
  app.smartToggle('smartExcluded',gs[0].id);assert.equal(app.smartChosen.value.length,0);app.smartToggle('smartExcluded',gs[0].id);assert.equal(app.smartChosen.value.length,1);
  app.smartReviewMove('PD15');assert.equal(app.smartReviewPerson.value.login,'PD15');assert(app.smartReviewPerson.value.knownSkills.includes('METKI'));
@@ -50,13 +50,24 @@ const wait=()=>new Promise(r=>setTimeout(r,25));
 {
  const w=(login,from,to,hours=[0,1],locked=false)=>({login,from,skills:[to],hours,streak:3,locked});
  const idx=(p,h)=>JSON.stringify([p,h]);
- const workers=[w('A','A','B'),w('B','B','C'),w('C','C','A')],counts=new Map(workers.flatMap(w=>w.hours.map(h=>[idx(w.from,h),1])));
+ const workers=[w('A','A','B'),{...w('B','B','C'),streak:0},{...w('C','C','A'),streak:1}],counts=new Map(workers.flatMap(w=>w.hours.map(h=>[idx(w.from,h),1])));
  const input={workers,counts,targets:{},hours:[0,1],goal:'rotation',threshold:2,three:true};
- const g=p.buildSmartPlan(input);assert.equal(g.length,1);assert.equal(g[0].moves.length,3);assert.equal(p.smartImpact(input,g).people,3);
+ const g=p.buildSmartPlan(input);assert.equal(g.length,1);assert.equal(g[0].moves.length,3);assert.equal(p.smartImpact(input,g).people,3);assert.equal(p.smartImpact(input,g).remaining,0);assert.equal(p.smartDiagnosis(input).candidates,1);
  assert.equal(p.buildSmartPlan({...input,three:false}).length,0);
- assert.equal(p.buildSmartPlan({...input,workers:[workers[0],workers[1],w('C','C','A',[0])]}).length,0);
- assert.equal(p.buildSmartPlan({...input,workers:[workers[0],workers[1],w('C','C','A',[0,1],true)]}).length,0);
+ assert.equal(p.buildSmartPlan({...input,workers:[workers[0],workers[1],{...w('C','C','A',[0]),streak:1}]}).length,0);
+ assert.equal(p.buildSmartPlan({...input,workers:[workers[0],workers[1],{...w('C','C','A',[0,1],true),streak:1}]}).length,0);
  const d={workers:[w('A','A','B')],counts:new Map([[idx('A',0),1],[idx('A',1),1]]),targets:{B:1},hours:[0,1],goal:'balance',threshold:2};
  assert.equal(p.buildSmartPlan(d).length,0,'donor minimum default one');
  console.log('PASS algorithm: 3-cycle with identical hours, disabled cycles, unequal windows, locks, donor minimum');
+}
+{
+ const a={login:'A',from:'METKI',skills:['VAS'],hours:[0,1],streak:3,locked:false};
+ const b={login:'B',from:'VAS',skills:['AUDYT'],hours:[0,1],streak:0,locked:false};
+ const input={workers:[a,b],counts:new Map(),targets:{},hours:[0,1],goal:'rotation',threshold:2,three:true};
+ assert.equal(p.buildSmartPlan(input).length,0);
+ assert.deepEqual(p.smartDiagnosis(input),{candidates:1,partners:2,windows:1,forward:1,targets:0});
+ assert.equal(p.smartDiagnosis({...input,workers:[a,{...b,hours:[1]}]}).windows,0);
+ assert.equal(p.smartDiagnosis({...input,workers:[a,{...b,locked:true}]}).partners,1);
+ assert.equal(p.smartDiagnosis({...input,workers:[{...a,skills:[]},b]}).forward,0);
+ console.log('PASS empty result diagnostics, no unqualified swap');
 }
