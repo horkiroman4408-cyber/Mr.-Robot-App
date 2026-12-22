@@ -178,8 +178,3 @@ Local-first приложение с опциональным получение�
 <div align="center">
   <sub>© 2026 Raman Horki</sub>
 </div>
-
-
-### 3.33.0 · Holiday Edition
-
-Evergreen Holiday Edition: праздничное оформление Hub и отдельные переключатели эффектов. Dark теперь Midnight.

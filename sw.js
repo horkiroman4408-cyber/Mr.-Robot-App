@@ -17,14 +17,13 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.33.0-holiday-20261222-fix5';
+const CACHE_REVISION = 'v3.33.0-holiday-20261222-fix7';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
 const PRECACHE_URLS = [
-  'js/holiday.js?v=3.33.0-holiday-fix5',
-  'assets/holiday/evergreen-tree.webp',
-  'assets/holiday/evergreen-tree-deluxe.webp',
+  'js/holiday.js?v=3.33.0-holiday-fix7',
+  'assets/holiday/evergreen-tree-hq.webp',
   'assets/holiday/snow-0.webp',
   'assets/holiday/snow-1.webp',
   'assets/holiday/snow-2.webp',
@@ -39,7 +38,7 @@ const PRECACHE_URLS = [
   'js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1',
   './',
   'index.html',
-  'css/styles.css?v=3.33.0-holiday',
+  'css/styles.css?v=3.33.0-holiday-fix7',
   'css/mrbot.css?v=3.33.0-holiday',
   'js/i18n.js',
   'js/theme.js?v=3.31.0-intelligence',
@@ -48,7 +47,7 @@ const PRECACHE_URLS = [
   'js/xlsx.js',
   'js/vue.global.js',
   'js/data/shifts.js',
-  'js/changelog.js?v=3.33.0-holiday-fix5',
+  'js/changelog.js?v=3.33.0-holiday-fix7',
   'js/workers/kpi.js?v=3.29.1-kpi',
   'js/workers/tote.js',
   'js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108',
@@ -65,7 +64,7 @@ const PRECACHE_URLS = [
   'js/obsada-controls.js?v=3.26.1-source-help-1',
   'js/app.js?v=3.33.0-holiday',
   'js/hub-signature.js?v=3.33.0-holiday',
-  'css/hub-signature.css?v=3.33.0-holiday-fix5',
+  'css/hub-signature.css?v=3.33.0-holiday-fix7',
   'js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3',
   'js/mrbot-dialogue-data.js',
   'js/mrbot.js?v=3.29.1-kpi',

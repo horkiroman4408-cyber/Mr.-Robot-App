@@ -178,8 +178,3 @@ Created and maintained by **Raman Horki**. Contributions, feedback and reproduci
 <div align="center">
   <sub>© 2026 Raman Horki</sub>
 </div>
-
-
-### 3.33.0 · Holiday Edition
-
-Evergreen Holiday Edition: seasonal Hub decorations and independent effect controls. Dark is now Midnight.

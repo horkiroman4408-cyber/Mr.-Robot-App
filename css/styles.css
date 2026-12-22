@@ -3755,3 +3755,39 @@ html[data-theme="evergreen"] .choice-heading,html[data-theme="titan"] .choice-he
 .theme-mini-cashmere{background:#e8e2e7}.theme-mini-cashmere .mini-sidebar{background:#c7b6c6}.theme-mini-cashmere .mini-main i{background:#fbf8fa}.theme-mini-cashmere .mini-main i:first-child{background:#97778e}
 .theme-choices .theme-choice[data-theme-choice="evergreen"]{grid-column:auto}
 @media(min-width:721px){.theme-choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Data center: explicit surface/ink pairs in dark themes (no light fallback). */
+html[data-theme="dark"] #mr-data-center{
+ --dc-tile:#252b36;--dc-rail:#222832;--dc-active:#354056;--dc-active-ink:#f3f6ff;--dc-accent:#9bc6fa;--dc-accent-ink:#142139;--dc-muted:#b7c3d2;--dc-line:#475467;
+}
+html[data-theme="titan"] #mr-data-center{
+ --dc-tile:#232e3b;--dc-rail:#1b2530;--dc-active:#34465b;--dc-active-ink:#eff5ff;--dc-accent:#90c7ff;--dc-accent-ink:#122236;--dc-muted:#c0ccda;--dc-line:#4c6074;
+}
+html[data-theme="evergreen"] #mr-data-center{
+ --dc-tile:#243c34;--dc-rail:#1b3029;--dc-active:#385447;--dc-active-ink:#fff1cd;--dc-accent:#e7cc92;--dc-accent-ink:#26342a;--dc-muted:#b9ccc0;--dc-line:#4c6759;
+}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app #mr-data-center{
+ color:var(--ios-text);
+ --text-secondary:var(--dc-muted);
+}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app #mr-data-center :is(.mr-data-overview-card,.mr-data-excel-list .mr-mgr-file,.mr-data-backup-row,.mr-data-preview){
+ background:var(--dc-tile);border-color:var(--dc-line);
+}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app #mr-data-center :is(.mr-data-overview-icon,.mr-data-stats span,.mr-data-tabs){
+ background:var(--dc-rail);color:var(--ios-text);
+}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app #mr-data-center :is(.mr-data-center-head p,.mr-data-inner p,.mr-data-overview-card small,.mr-data-overview-card span:not(.mr-data-overview-icon),.mr-data-files-intro small,.mr-data-files-note,.mr-data-backup-info small,.mr-data-muted,.mr-data-empty,.mr-mgr-meta,.mr-mgr-filename){
+ color:var(--dc-muted);
+}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app #mr-data-center .mr-data-tabs button{color:var(--dc-muted);opacity:1}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app #mr-data-center .mr-data-tabs button.is-active{
+ background:var(--dc-active);color:var(--dc-active-ink);box-shadow:inset 0 0 0 1px var(--dc-line),0 2px 6px #0002;opacity:1;
+}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app #mr-data-center .mr-data-primary{
+ background:var(--dc-accent);color:var(--dc-accent-ink);border-color:transparent;
+}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app #mr-data-center .mr-data-primary:not(:disabled):hover{filter:brightness(1.08)}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app #mr-data-center :is(.mr-data-quiet-btn,.mr-data-backup-actions button){background:var(--dc-tile);color:var(--ios-text);border-color:var(--dc-line)}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app #mr-data-center :is(.mr-data-quiet-btn,.mr-data-backup-actions button):not(:disabled):hover{background:var(--dc-active)}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app #mr-data-center :is(.mr-data-danger,.mr-data-delete-all,.mr-data-error){color:#ffacb0}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app #mr-data-center :is(button):focus-visible{outline:2px solid var(--dc-accent);outline-offset:3px}

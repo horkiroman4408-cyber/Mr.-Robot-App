@@ -178,8 +178,3 @@ Autorem projektu jest **Raman Horki**. Pomysły, informacje zwrotne i odtwarzaln
 <div align="center">
   <sub>© 2026 Raman Horki</sub>
 </div>
-
-
-### 3.33.0 · Holiday Edition
-
-Evergreen Holiday Edition: dekoracje sezonowe Hub i osobne przełączniki efektów. Dark to teraz Midnight.
