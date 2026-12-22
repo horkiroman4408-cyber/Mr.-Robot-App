@@ -153,7 +153,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  #app .mr-home-desktop-hero p.mr-hub-editorial-description{font-size:12px;max-width:370px;margin-top:11px}
 }
 
-/* 3.33.0 Holiday FIX3: seasonal decoration only. */
+/* 3.33.0 Holiday FIX4: seasonal decoration only. */
 .mr-holiday-decor,.mr-winter-cap,.mr-winter-hat,.mr-holiday-tree{display:none;pointer-events:none}
 html[data-theme="evergreen"] .mr-holiday-decor{display:block;position:fixed;inset:0;overflow:hidden;z-index:11}
 .mr-holiday-scene{position:absolute;inset:0}
@@ -171,7 +171,7 @@ html[data-theme="evergreen"] #app .mr-home-desktop-hero #wordmark-stage{color:#e
 html[data-theme="evergreen"] #app .mr-home-desktop-hero .wordmark-ink{filter:drop-shadow(0 0 10px #e8c98044)}
 html[data-theme="evergreen"] #app :is(.app-card,.subcard,.module-context-badge,.mr-kpi-mark){position:relative}
 .mr-winter-cap,.mr-winter-hat{position:absolute;z-index:3;background-repeat:no-repeat;background-size:100% 100%}
-html[data-theme="evergreen"] .mr-winter-cap{display:block;top:-11px;left:2%;width:75%;height:28px;filter:drop-shadow(0 3px 4px #071b1766)}
+html[data-theme="evergreen"] .mr-winter-cap{display:block;top:auto;bottom:calc(100% - var(--snow-seat,5px));left:var(--snow-inset,18px);width:calc(100% - 2 * var(--snow-inset,18px));height:var(--snow-depth,30px);filter:drop-shadow(0 1px 1.5px #071b1766)}
 html[data-theme="evergreen"] .mr-winter-hat{display:block;width:40px;height:31px;top:-15px;right:-8px;filter:drop-shadow(0 2px 2px #10201866);background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2076%2058%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22r%22%20x1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f47367%22%2F%3E%3Cstop%20offset%3D%22.38%22%20stop-color%3D%22%23c9403d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23711e2b%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22w%22%20x2%3D%22.2%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fffefa%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c7d2d3%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M10%2040Q13%2019%2029%2010Q42%202%2056%2013Q64%2021%2065%2037L53%2040Q48%2024%2040%2025L40%2040Z%22%20fill%3D%22url%28%23r%29%22%20stroke%3D%22%238f282e%22%20stroke-width%3D%221%22%2F%3E%3Cpath%20d%3D%22M18%2029Q27%2014%2039%2015%22%20fill%3D%22none%22%20stroke%3D%22%23ff9e86%22%20stroke-width%3D%222.4%22%20opacity%3D%22.63%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M40%2023Q49%2021%2054%2029L59%2038%22%20fill%3D%22none%22%20stroke%3D%22%2384232c%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M7%2039Q8%2034%2015%2034L40%2033Q46%2033%2047%2039L46%2044Q45%2048%2039%2048L13%2049Q8%2049%207%2044Z%22%20fill%3D%22url%28%23w%29%22%20stroke%3D%22%23d0dbd9%22%20stroke-width%3D%22.65%22%2F%3E%3Cpath%20d%3D%22M10%2039Q26%2036%2042%2038%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2243%22%20r%3D%228.5%22%20fill%3D%22url%28%23w%29%22%2F%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%2240%22%20r%3D%223%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%2F%3E%3C%2Fsvg%3E")}
 html[data-theme="evergreen"] .mr-holiday-in-module .mr-holiday-garland{width:clamp(75px,12vw,165px);opacity:.85}
 html[data-theme="evergreen"] .mr-holiday-in-module .mr-holiday-snow{opacity:.32}
@@ -180,8 +180,9 @@ html[data-theme="evergreen"] .mr-holiday-tree{display:block}
 .mr-holiday-tree svg{display:block;width:100%;height:auto}
 
 .mr-release-tree{position:absolute;top:-8px;right:calc(-1 * max(0px,(100vw - 1180px)/2));width:var(--mr-tree-edge);overflow:hidden;pointer-events:none;z-index:0}
-html[data-theme="evergreen"]:not([data-holidaylights="off"]) .mr-holiday-changelog{--mr-tree-width:clamp(460px,40vw,760px);--mr-tree-edge:calc(var(--mr-tree-width)/2 + 28px);position:relative;max-width:1180px;padding-right:max(24px,calc(var(--mr-tree-edge) - max(0px,(100vw - 1180px)/2) + 32px))}
+html[data-theme="evergreen"]:not([data-holidaylights="off"]) .mr-holiday-changelog{--mr-tree-width:clamp(460px,44vw,850px);--mr-tree-edge:calc(var(--mr-tree-width)/2 + 28px);position:relative;max-width:1180px;padding-right:max(24px,calc(var(--mr-tree-edge) - max(0px,(100vw - 1180px)/2) + 32px))}
 html[data-theme="evergreen"]:has(.mr-release-tree){overflow-x:clip}
+.mr-release-tree-window{width:100%;position:relative;overflow:hidden}
 .mr-release-tree-image{width:var(--mr-tree-width);position:relative;max-width:none}
 .mr-release-tree-image img{display:block;width:100%;height:auto;max-width:none}
 .mr-release-tree-glints{position:absolute;inset:0;pointer-events:none}
@@ -204,28 +205,40 @@ html[data-theme="evergreen"] .mr-season-label{color:#e8cf93;opacity:1;font-weigh
 /* Textured, alpha-cutout snow rests on the top edge of each card. */
 html[data-theme="evergreen"]:not([data-holidaycaps="off"]) #app :is(.app-card,.subcard){overflow:visible}
 html[data-theme="evergreen"]:not([data-holidaycaps="off"]) #app :is(.app-card,.subcard)::before{border-radius:inherit}
-html[data-theme="evergreen"] .mr-snow-0{left:2%;width:77%;height:32px;background-image:url("../assets/holiday/snow-0.webp")}
-html[data-theme="evergreen"] .mr-snow-1{left:15%;width:82%;height:29px;background-image:url("../assets/holiday/snow-1.webp")}
-html[data-theme="evergreen"] .mr-snow-2{left:24%;width:75%;height:31px;background-image:url("../assets/holiday/snow-2.webp")}
-html[data-theme="evergreen"] .mr-snow-3{left:3%;width:69%;height:34px;background-image:url("../assets/holiday/snow-4.webp")}
-html[data-theme="evergreen"] .mr-snow-4{left:12%;width:85%;height:30px;background-image:url("../assets/holiday/snow-3.webp")}
-html[data-theme="evergreen"] .mr-snow-5{left:1%;width:70%;height:26px;background-image:url("../assets/holiday/snow-0.webp")}
-html[data-theme="evergreen"] .mr-snow-6{left:23%;width:76%;height:27px;background-image:url("../assets/holiday/snow-2.webp")}
-html[data-theme="evergreen"] .mr-snow-7{left:8%;width:86%;height:26px;background-image:url("../assets/holiday/snow-3.webp")}
-html[data-theme="evergreen"] .mr-snow-8{left:3%;width:82%;height:27px;background-image:url("../assets/holiday/snow-4.webp")}
-html[data-theme="evergreen"] .mr-snow-9{left:17%;width:80%;height:28px;background-image:url("../assets/holiday/snow-1.webp")}
-html[data-theme="evergreen"] .mr-snow-10{left:3%;width:70%;height:27px;background-image:url("../assets/holiday/snow-0.webp")}
+html[data-theme="evergreen"] .mr-snow-0{--snow-inset:17px;--snow-seat:5px;--snow-depth:29px;background-image:url("../assets/holiday/snow-0.webp")}
+html[data-theme="evergreen"] .mr-snow-1{--snow-inset:18px;--snow-seat:5px;--snow-depth:27px;background-image:url("../assets/holiday/snow-1.webp")}
+html[data-theme="evergreen"] .mr-snow-2{--snow-inset:17px;--snow-seat:5px;--snow-depth:30px;background-image:url("../assets/holiday/snow-2.webp")}
+html[data-theme="evergreen"] .mr-snow-3{--snow-inset:25px;--snow-seat:5px;--snow-depth:33px;background-image:url("../assets/holiday/snow-4.webp")}
+html[data-theme="evergreen"] .mr-snow-4{--snow-inset:18px;--snow-seat:5px;--snow-depth:29px;background-image:url("../assets/holiday/snow-3.webp")}
+html[data-theme="evergreen"] .mr-snow-5{--snow-inset:14px;--snow-seat:4px;--snow-depth:24px;background-image:url("../assets/holiday/snow-0.webp")}
+html[data-theme="evergreen"] .mr-snow-6{--snow-inset:14px;--snow-seat:4px;--snow-depth:25px;background-image:url("../assets/holiday/snow-2.webp")}
+html[data-theme="evergreen"] .mr-snow-7{--snow-inset:15px;--snow-seat:4px;--snow-depth:25px;background-image:url("../assets/holiday/snow-3.webp")}
+html[data-theme="evergreen"] .mr-snow-8{--snow-inset:14px;--snow-seat:4px;--snow-depth:25px;background-image:url("../assets/holiday/snow-4.webp")}
+html[data-theme="evergreen"] .mr-snow-9{--snow-inset:15px;--snow-seat:4px;--snow-depth:24px;background-image:url("../assets/holiday/snow-1.webp")}
+html[data-theme="evergreen"] .mr-snow-10{--snow-inset:14px;--snow-seat:4px;--snow-depth:25px;background-image:url("../assets/holiday/snow-0.webp")}
 /* Only exterior decoration on the bot launcher; no bot code or avatar changes. */
 html[data-theme="evergreen"]:not([data-holidaycaps="off"]) #mrbot-root #mrbot-toggle{position:relative}
 html[data-theme="evergreen"]:not([data-holidaycaps="off"]) :is(#mrbot-toggle,.changelog-pill,.mr-holiday-changelog .changelog-entry)::after{
- content:"";position:absolute;pointer-events:none;z-index:3;top:-10px;left:10%;width:80%;height:19px;
+ content:"";position:absolute;pointer-events:none;z-index:3;top:auto;bottom:calc(100% - 3px);left:10%;width:80%;height:19px;
  background:url("../assets/holiday/snow-4.webp") center/100% 100% no-repeat;
- filter:drop-shadow(0 2px 3px #0e201888)
+ filter:drop-shadow(0 1px 1.5px #0e201888)
 }
-html[data-theme="evergreen"]:not([data-holidaycaps="off"]) .changelog-pill::after{top:-9px;left:7%;width:85%;height:16px;background-image:url("../assets/holiday/snow-1.webp")}
+html[data-theme="evergreen"]:not([data-holidaycaps="off"]) .changelog-pill::after{left:9%;width:82%;height:16px;background-image:url("../assets/holiday/snow-1.webp")}
 html[data-theme="evergreen"]:not([data-holidaycaps="off"]) .mr-holiday-changelog .changelog-entry{position:relative}
-html[data-theme="evergreen"]:not([data-holidaycaps="off"]) .mr-holiday-changelog .changelog-entry::after{top:-11px;left:3%;width:68%;height:25px;background-image:url("../assets/holiday/snow-0.webp")}
-html[data-theme="evergreen"]:not([data-holidaycaps="off"]) .mr-holiday-changelog .changelog-entry:nth-of-type(even)::after{left:25%;width:72%;height:27px;background-image:url("../assets/holiday/snow-2.webp")}
-html[data-theme="evergreen"]:not([data-holidaycaps="off"]) .mr-holiday-changelog .changelog-entry:nth-of-type(3n)::after{left:8%;width:84%;height:25px;background-image:url("../assets/holiday/snow-3.webp")}
-@media(max-width:720px){html[data-theme="evergreen"] .mr-winter-cap{height:23px;top:-9px}html[data-theme="evergreen"]:not([data-holidaycaps="off"]) .mr-holiday-changelog .changelog-entry::after{height:18px;top:-8px}}
+html[data-theme="evergreen"]:not([data-holidaycaps="off"]) .mr-holiday-changelog .changelog-entry::after{top:auto;bottom:calc(100% - 4px);left:20px;width:calc(100% - 40px);height:25px;background-image:url("../assets/holiday/snow-0.webp")}
+html[data-theme="evergreen"]:not([data-holidaycaps="off"]) .mr-holiday-changelog .changelog-entry:nth-of-type(even)::after{left:19px;width:calc(100% - 38px);height:27px;background-image:url("../assets/holiday/snow-2.webp")}
+html[data-theme="evergreen"]:not([data-holidaycaps="off"]) .mr-holiday-changelog .changelog-entry:nth-of-type(3n)::after{left:22px;width:calc(100% - 44px);height:25px;background-image:url("../assets/holiday/snow-3.webp")}
+@media(max-width:720px){html[data-theme="evergreen"] .mr-winter-cap{--snow-depth:23px;--snow-seat:4px;--snow-inset:14px;top:auto}html[data-theme="evergreen"]:not([data-holidaycaps="off"]) .mr-holiday-changelog .changelog-entry::after{height:18px;top:auto;bottom:calc(100% - 3px)}}
 @media print{html[data-theme="evergreen"] :is(#mrbot-toggle,.changelog-pill,.mr-holiday-changelog .changelog-entry)::after{display:none!important}}
+
+/* Seat the drift's lower edge onto the card's upper rim. Keep the title area clear. */
+html[data-theme="evergreen"] #app .app-card[data-app="obsada"] .mr-winter-cap{width:calc(52% - 24px);left:20px;right:auto}
+html[data-theme="evergreen"] #app .app-card[data-app="obsada"] .mr-winter-cap::after{content:"";position:absolute;left:calc(100% + 24px);width:calc(86% + 8px);height:100%;top:0;background:url("../assets/holiday/snow-2.webp") center/100% 100% no-repeat;pointer-events:none}
+@media(max-width:720px){html[data-theme="evergreen"] #app .app-card[data-app="obsada"] .mr-winter-cap{width:calc(100% - 30px);left:15px}html[data-theme="evergreen"] #app .app-card[data-app="obsada"] .mr-winter-cap::after{display:none}}
+
+/* The rail is as long as the release list; image progress follows the scroll. */
+@media(min-width:721px) and (prefers-reduced-motion:no-preference){
+ .mr-release-tree.mr-release-scroll-active{bottom:0;overflow:clip}
+ .mr-release-tree.mr-release-scroll-active .mr-release-tree-window{height:min(100%,calc(100dvh - 24px));will-change:transform}
+ .mr-release-tree.mr-release-scroll-active .mr-release-tree-image{will-change:transform}
+}

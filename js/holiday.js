@@ -3,3 +3,52 @@
 function sync(){for(const el of document.querySelectorAll('[data-holiday-toggle]'))el.checked=prefs[el.dataset.holidayToggle]}
 document.addEventListener('change',e=>{const k=e.target.dataset?.holidayToggle;if(!keys.includes(k))return;prefs[k]=e.target.checked;root.dataset['holiday'+k]=prefs[k]?'on':'off';try{localStorage.setItem('mr.holiday.'+k,prefs[k]?'on':'off')}catch{}});
 const observer=new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('[data-holiday-toggle],.mr-holiday-settings')||n.querySelector?.('[data-holiday-toggle]')))))sync()});observer.observe(document.body,{childList:true,subtree:true});sync();document.addEventListener('visibilitychange',()=>root.classList.toggle('mr-holiday-paused',document.hidden));})();
+
+/* Evergreen: travel from the tree crown to its base over the complete release history.
+   Decorative only; no application state or Vue mutations. */
+(()=>{
+ 'use strict';
+ const root=document.documentElement;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const desktop=window.matchMedia('(min-width: 721px)');
+ let rail=null,frame=null,art=null,resize=null,raf=0;
+ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+ function clear(){
+  if(rail)rail.classList.remove('mr-release-scroll-active');
+  if(frame)frame.style.transform='';
+  if(art)art.style.transform='';
+  if(resize)resize.disconnect();
+  rail=frame=art=resize=null;
+ }
+ function draw(){
+  raf=0;
+  if(!rail?.isConnected||root.dataset.holidaylights==='off'||reduced.matches||!desktop.matches||document.hidden)return;
+  const box=rail.getBoundingClientRect();
+  const travel=Math.max(0,box.height-frame.clientHeight);
+  const position=clamp(12-box.top,0,travel);
+  const progress=travel>0?position/travel:0;
+  const imageTravel=Math.max(0,art.offsetHeight-frame.clientHeight);
+  frame.style.transform='translate3d(0,'+position+'px,0)';
+  art.style.transform='translate3d(0,'+(-progress*imageTravel)+'px,0)';
+ }
+ function schedule(){if(rail&&!raf)raf=requestAnimationFrame(draw)}
+ function scan(){
+  const target=root.dataset.theme==='evergreen'&&root.dataset.holidaylights!=='off'&&!reduced.matches&&desktop.matches?document.querySelector('.mr-release-tree'):null;
+  if(target===rail){schedule();return}
+  clear();
+  if(!target)return;
+  rail=target;frame=rail.querySelector('.mr-release-tree-window');art=rail.querySelector('.mr-release-tree-image');
+  if(!frame||!art){clear();return}
+  rail.classList.add('mr-release-scroll-active');
+  if(typeof ResizeObserver==='function'){resize=new ResizeObserver(schedule);resize.observe(rail);resize.observe(art)}
+  schedule();
+ }
+ const relevant=node=>node.nodeType===1&&(node.matches?.('.mr-release-tree')||node.querySelector?.('.mr-release-tree'));
+ new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(relevant)))scan()}).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(scan).observe(root,{attributes:true,attributeFilter:['data-theme','data-holidaylights']});
+ window.addEventListener('scroll',schedule,{passive:true,capture:true});
+ window.addEventListener('resize',schedule,{passive:true});
+ document.addEventListener('visibilitychange',schedule);
+ reduced.addEventListener('change',scan);desktop.addEventListener('change',scan);
+ scan();
+})();
