@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.33.0-holiday-20261222';
+const CACHE_REVISION = 'v3.33.0-holiday-20261222-fix1';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -58,7 +58,7 @@ const PRECACHE_URLS = [
   'js/obsada-controls.js?v=3.26.1-source-help-1',
   'js/app.js?v=3.33.0-holiday',
   'js/hub-signature.js?v=3.33.0-holiday',
-  'css/hub-signature.css?v=3.33.0-holiday',
+  'css/hub-signature.css?v=3.33.0-holiday-fix1',
   'js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3',
   'js/mrbot-dialogue-data.js',
   'js/mrbot.js?v=3.29.1-kpi',

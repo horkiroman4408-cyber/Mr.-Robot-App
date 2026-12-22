@@ -166,10 +166,22 @@ html[data-theme="evergreen"] .mr-holiday-decor{display:block}
 html[data-theme="evergreen"] #app .mr-home-desktop-hero #wordmark-stage{color:#ead29a}
 html[data-theme="evergreen"] #app .mr-home-desktop-hero .wordmark-ink{filter:drop-shadow(0 0 10px #e8c98044)}
 html[data-theme="evergreen"] #app .mr-hub-main .app-card{position:relative}
-html[data-theme="evergreen"] #app .mr-hub-main .app-card::after{content:"";position:absolute;pointer-events:none;z-index:2;top:0;left:2%;width:96%;height:13px;background:linear-gradient(180deg,#f1f8f5,#b9d1c9);clip-path:polygon(0 42%,5% 15%,12% 4%,22% 12%,30% 0,43% 13%,56% 4%,68% 12%,80% 0,91% 15%,98% 35%,100% 65%,93% 48%,85% 80%,76% 45%,66% 70%,57% 50%,47% 85%,38% 50%,28% 75%,17% 48%,8% 82%,0 60%)}
-html[data-holidaysnow="off"] .mr-holiday-snow,html[data-holidaylights="off"] .mr-holiday-garland,html[data-holidaycaps="off"] #app .mr-hub-main .app-card::after{display:none!important}
+
+html[data-holidaysnow="off"] .mr-holiday-snow,html[data-holidaylights="off"] .mr-holiday-garland{display:none!important}
 .mr-holiday-paused .mr-holiday-bulb,.mr-holiday-paused .mr-holiday-snow i{animation-play-state:paused}
 .mr-season-label{font-size:10px;color:inherit;opacity:.85;display:block;margin-top:3px}
 .mr-holiday-settings{display:grid;gap:12px;margin-top:16px;padding:14px;border:1px solid #ffffff24;border-radius:14px}.mr-holiday-settings label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px}.mr-holiday-settings input{accent-color:#cdb47c;width:18px;height:18px}
 @media(prefers-reduced-motion:reduce){.mr-holiday-snow{display:none}.mr-holiday-bulb{animation:none}}
-@media print{.mr-holiday-decor,#app .mr-hub-main .app-card::after{display:none!important}}
+@media print{.mr-holiday-decor{display:none!important}}
+
+/* Holiday refinement: isolated decorative nodes, all views. */
+.mr-winter-cap,.mr-winter-hat{display:none;pointer-events:none;position:absolute;z-index:3;background-repeat:no-repeat;background-size:100% 100%}
+html[data-theme="evergreen"] .mr-season-label{display:inline-flex;align-items:center;gap:5px;color:#e8cf93;opacity:1;font-weight:650}
+html[data-theme="evergreen"] #app :is(.app-card,.subcard,.module-context-badge,.mr-kpi-mark,.settings-cog,.mr-intel-head-icon){position:relative}
+html[data-theme="evergreen"] .mr-winter-cap{display:block;top:0;left:2%;width:96%;height:23px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%2030%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b9d8d5%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url%28%23s%29%22%20d%3D%22M0%2013Q7%203%2020%204T42%205Q54%200%2068%204T94%204Q109%200%20126%205T151%204Q165%200%20183%205T211%204Q232%202%20240%2013L240%2018Q231%2015%20225%2021T208%2017Q197%2027%20185%2019T161%2020Q149%2029%20136%2019T112%2020Q101%2027%2089%2018T65%2020Q53%2028%2040%2019T17%2021Q7%2024%200%2018Z%22%2F%3E%3C%2Fsvg%3E");filter:drop-shadow(0 3px 4px #a5d5d34d)}
+html[data-theme="evergreen"] .mr-winter-hat{display:block;width:34px;height:26px;top:-8px;right:-5px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2048%22%3E%3Cpath%20d%3D%22M8%2032Q13%208%2033%205Q49%204%2054%2022L45%2023Q40%2013%2034%2017L49%2034Z%22%20fill%3D%22%23b83243%22%20stroke%3D%22%23e46b72%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M11%2030Q28%2025%2048%2030Q54%2032%2052%2039Q50%2044%2043%2042L12%2042Q4%2041%205%2035Q6%2031%2011%2030Z%22%20fill%3D%22%23f7f5eb%22%2F%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2224%22%20r%3D%227%22%20fill%3D%22%23fff9e9%22%2F%3E%3C%2Fsvg%3E");transform:rotate(15deg);filter:drop-shadow(0 2px 2px #0005)}
+html[data-theme="evergreen"] .mr-holiday-in-module .mr-holiday-garland{width:clamp(75px,13vw,155px);opacity:.85}
+html[data-theme="evergreen"] .mr-holiday-in-module .mr-holiday-snow{opacity:.42}
+html[data-theme="evergreen"] .mr-holiday-in-module .mr-holiday-snow i:nth-child(even){display:none}
+html[data-holidaycaps="off"] :is(.mr-winter-cap,.mr-winter-hat){display:none!important}
+@media print{.mr-winter-cap,.mr-winter-hat{display:none!important}}
