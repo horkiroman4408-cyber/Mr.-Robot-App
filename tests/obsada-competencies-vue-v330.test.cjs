@@ -86,6 +86,9 @@ assert.equal(s.obsadaPlan.smartGroups.length,1);
 v=render(ctx.Vue.proxyRefs(s),[]);
 let panel=false,incoming=0;walk(v,n=>{if(n.props?.class==='obs-smart-panel')panel=true;if(n.props?.class==='obs-smart-incoming')incoming++});
 assert(panel);assert.equal(incoming,2);
+s.obsadaPlan.state.selectedLogin='PD1';s.obsadaPlan.state.smartGoal='smart';v=render(ctx.Vue.proxyRefs(s),[]);
+let config=false,quickVisible=false,goals=0;walk(v,n=>{if(n.props?.class==='obs-smart-config')config=true;if(n.props?.class==='obs-plan-competence-recommend')quickVisible=true;if(n.props?.class==='obs-smart-goals')walk(n,k=>{if(k.type==='button')goals++})});assert(config);assert(!quickVisible);assert.equal(goals,2);
+
 s.obsadaPlan.smartReviewMove('PD1');v=render(ctx.Vue.proxyRefs(s),[]);
 let review=false;walk(v,n=>{if(n.props?.class==='obs-smart-review')review=true});assert(review);
 s.view.value='settings';v=render(ctx.Vue.proxyRefs(s),[]);

@@ -1787,3 +1787,33 @@ html[data-theme="titan"] #app .obsada-module {--obs-muted:#a0aec0;--obs-surface:
 html[data-theme="titan"] #app .app-card[data-app="obsada"],html[data-theme="titan"] #app[data-active-module="obsada"]{--module-accent:#eba0ae;--module-accent-dark:#b9576e}
 html[data-theme="evergreen"] #app .obsada-module {--obs-muted:#b1c2b9;--obs-surface:#23352f;--obs-border:#455b51;--obs-text:#f4f4e9}
 html[data-theme="cashmere"] #app .obsada-module {--obs-muted:#796b5e;--obs-surface:#faf8f4;--obs-border:#d8cfc6;--obs-text:#49423b}
+
+/* Focused Intelligence: staffing settings are visible in Smart plan. */
+#app .obs-smart-overview{grid-template-columns:repeat(4,minmax(0,1fr))}
+#app .obs-smart-overview .obs-smart-staffing-value{font-size:12px;line-height:1.4;letter-spacing:0}
+#app .obs-smart-config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+#app .obs-smart-config>section{min-width:0;border:1px solid var(--obs-border);background:var(--obs-surface);border-radius:11px;padding:10px}
+#app .obs-smart-config>section>strong{display:block;font-size:12px;margin-bottom:3px}
+#app .obs-smart-config>section>small{display:block}
+#app .obs-smart-target-header,#app .obs-smart-target-list label{display:grid;grid-template-columns:minmax(0,1fr) 40px 49px;align-items:center;gap:4px}
+#app .obs-smart-target-header{font-size:10px;color:var(--mr-control-text);margin-top:9px;padding:0 5px}
+#app .obs-smart-target-list{margin-top:4px;margin-bottom:7px}
+#app .obs-smart-target-list label strong{font-size:10px;overflow-wrap:anywhere}
+#app .obs-smart-target-list label span{text-align:center;font-variant-numeric:tabular-nums}
+#app .obs-smart-target-list input[type=number]{width:100%;min-width:0;text-align:center;box-sizing:border-box}
+#app .obs-smart-config .obs-smart-scroll{max-height:215px}
+#app .obs-smart-lock-count{font-size:10px;background:var(--mr-control-bg);padding:2px 6px;border-radius:6px;color:var(--obs-accent)}
+#app .obs-smart-lock-list label{padding:5px 7px;border:1px solid transparent;cursor:pointer}
+#app .obs-smart-lock-list label.is-pinned{border-color:var(--obs-accent)}
+#app .obs-smart-lock-list label span{min-width:0}
+#app .obs-smart-lock-list label small{display:block;overflow-wrap:anywhere}
+#app .obs-smart-target-list .is-protected{opacity:.55}
+#app .obs-smart-skill-heading{display:block;margin-top:12px;font-size:11px}
+#app .obs-smart-skills .obs-smart-skill{display:flex;flex-direction:column;gap:2px;border:1px solid;border-radius:8px;padding:5px 8px;max-width:100%;font-size:10px}
+#app .obs-smart-skill small{color:inherit;opacity:.85;font-size:9px}
+#app .obs-smart-skill.is-target{outline:2px solid var(--smart-good);outline-offset:1px}
+#app .obs-smart-review-actions{gap:6px}
+@media(max-width:700px){#app .obs-smart-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){#app .obs-smart-config{grid-template-columns:1fr}}
+#app .obs-smart-incoming button{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+#app .obs-smart-incoming button small{color:inherit;font-size:9px;opacity:.85}

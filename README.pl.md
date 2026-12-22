@@ -58,7 +58,7 @@ Celem nie jest zastąpienie WMS ani HR, lecz wygodniejsze wykorzystanie już dos
     <td width="50%" valign="top">
       <h3>Obsada · Planowanie</h3>
       <p>Przydziały godzinowe, równoległe zespoły, matryca kompetencji, propozycje procesów, plan na jutro i wymiana baz lokalnych.</p>
-      <p><b>Planowanie · Rozstawienie · Umiejętności · Historia · Intelligence (rotacja i bilans)</b></p>
+      <p><b>Planowanie · Rozstawienie · Umiejętności · Historia · Intelligence (rotacja i inteligentny plan)</b></p>
       <a href="./docs/WORKFLOWS.pl.md#mr-obsada">Poznaj Obsada →</a>
     </td>
   </tr>

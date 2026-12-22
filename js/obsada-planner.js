@@ -302,7 +302,7 @@ function buildSmartPlan({workers,counts,targets,goal='smart',threshold=2,three=t
  const used=new Set(),groups=[], list=workers.filter(w=>w.hours.length&&!w.locked);
  const can=(w,p)=>p&&key(w.from)!==key(p)&&w.skills.some(s=>key(s)===key(p));
  const same=(a,b)=>a.hours.join(',')===b.hours.join(',');
- const proposal=(kind,items,gain=0)=>({kind,gain,moves:items.map(([w,to])=>({...w,to})),id:JSON.stringify(items.map(([w,to])=>[w.login,key(w.from),key(to),w.hours]))});
+ const proposal=(kind,items,gain=0)=>({kind,gain,moves:items.map(([w,to])=>({...w,to})),id:JSON.stringify(items.map(([w,to])=>[w.login,w.day||'',w.shift||'',key(w.from),key(to),w.hours]))});
  const add=g=>{groups.push(g);for(const w of g.moves){used.add(w.login);for(const h of w.hours){if(w.from)base.set(at(w.from,h),count(w.from,h)-1);base.set(at(w.to,h),count(w.to,h)+1);}}};
  // Only the initiator must reach the rotation threshold. A qualified exchange
  // partner may have any streak (including zero). Prefer partners that also need rotation.
@@ -339,6 +339,15 @@ function buildSmartPlan({workers,counts,targets,goal='smart',threshold=2,three=t
    if(!best)break;add(best.g);
   }
  }
+ // If an exchange is impossible, offer a standalone rotation to a staffed
+ // process (or an explicit target), without reducing a donor below its minimum.
+ if(goal!=='balance'){
+  for(const w of candidates){
+   if(used.has(w.login)||w.hours.some(h=>count(w.from,h)-1<min(w.from)))continue;
+   const dest=w.skills.filter(to=>can(w,to)&&w.hours.every(h=>count(to,h)>0||targets[key(to)]>0)&&w.hours.every(h=>count(to,h)<count(w.from,h))&&(!targets[key(to)]||w.hours.some(h=>count(to,h)<targets[key(to)]))).sort((a,b)=>w.hours.reduce((n,h)=>n+count(a,h)-count(b,h),0)||a.localeCompare(b))[0];
+   if(dest)add(proposal('single',[[w,dest]]));
+  }
+ }
  return groups;
 }
 function smartDiagnosis(input){
@@ -353,9 +362,9 @@ function smartImpact(input,groups){
  const after=new Map(input.counts),i=(p,h)=>JSON.stringify([processKey(p),h]);
  for(const g of groups)for(const m of g.moves)for(const h of m.hours){if(m.from){const k=i(m.from,h);after.set(k,(after.get(k)||0)-1);}const k=i(m.to,h);after.set(k,(after.get(k)||0)+1);}
  const shortage=counts=>Object.entries(input.targets).reduce((sum,[p,min])=>sum+input.hours.reduce((s,h)=>s+Math.max(0,min-(counts.get(i(p,h))||0)),0),0);
- const stuck=input.workers.filter(w=>w.from&&w.streak>=input.threshold).length;
+ const stuck=input.workers.filter(w=>!w.locked&&w.from&&w.streak>=input.threshold).length;
  const moved=groups.flatMap(g=>g.moves);
- return {before:shortage(input.counts),after:shortage(after),stuck,remaining:stuck-moved.filter(w=>w.from&&w.streak>=input.threshold).length,people:moved.length};
+ return {before:shortage(input.counts),after:shortage(after),stuck,remaining:stuck-moved.filter(w=>w.from&&w.streak>=input.threshold).length,people:moved.length,available:input.workers.filter(w=>!w.locked&&w.hours.length).length,staffingPreserved:[...new Set([...input.counts.keys(),...after.keys()])].every(k=>(input.counts.get(k)||0)===(after.get(k)||0))};
 }
 
 function create({reactive,computed,roster,source,sourceName,language}){
@@ -918,7 +927,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   if(!state.active){planningEntryPending=true;return false;}
   planningEntryPending=false;
   const hours=sharedTimeline.value;
-  if(!hours.length){state.activeTeamId='';state.from=0;state.to=1;state.selectedLogin='';return false;}
+  if(!hours.length){state.activeTeamId='';state.from=0;state.to=1;state.selectedLogin='';syncSmartContext();return false;}
   const current=hours.find(h=>h.start<=now&&now<h.end);
   const today=localDate(new Date(now))===state.day;
   const hour=current||(today?(hours.find(h=>h.start>now)||hours[hours.length-1]):hours[0]);
@@ -931,7 +940,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   const time=Date.now(),items=slots.value;
   const idx=items.findIndex(h=>h.start===previous);
   const current=items.findIndex(h=>h.start<=time&&time<h.end);
-  state.from=idx>=0?idx:current>=0?current:0;state.to=state.from+1;
+  state.from=idx>=0?idx:current>=0?current:0;state.to=state.from+1;syncSmartContext();
   return true;
  }
  function chooseSharedHour(timestamp){
@@ -948,7 +957,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   const groups=groupsForDay(state.day).filter(g=>g.shift===code);
   const id=groups.find(g=>g.id===state.activeTeamId)?.id||groups[0]?.id||'';
   if(code!==state.shift||id!==state.activeTeamId){state.shift=code;state.activeTeamId=id;state.selectedLogin='';state.staffFilter='all';state.visibleWorkers=45;}
-  state.from=index;state.to=index+1;return true;
+  state.from=index;state.to=index+1;syncSmartContext();return true;
  }
  const selectedSlot=computed(()=>slots.value[state.from]||slots.value[0]||null);
  const current=computed(()=>state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&r.slot===state.from&&(
@@ -1007,7 +1016,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   const groups=groupsForDay(state.day).filter(g=>g.shift===state.shift);
   const group=groups.find(g=>g.id===state.activeTeamId&&g.members.includes(person.login))||groups.find(g=>g.members.includes(person.login))||groups[0];
   state.activeTeamId=group?.id||'';
-  state.selectedLogin=person.login;return true;
+  state.selectedLogin=person.login;syncSmartContext();return true;
  }
 
  const clock=reactive({now:Date.now()});
@@ -1078,7 +1087,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   const groups=groupsForDay(state.day).filter(g=>g.shift===state.shift);
   const group=groups.find(g=>g.id===state.activeTeamId&&g.members.includes(person.login))||groups.find(g=>g.members.includes(person.login))||groups[0];
   state.activeTeamId=group?.id||'';
-  state.selectedLogin=person.login;return true;
+  state.selectedLogin=person.login;syncSmartContext();return true;
  }
  function dragStaffEntry(event,person){if(!canAssignPerson(person)||!focusStaffEntry(person)){event?.preventDefault?.();return false;}startDrag(event,person.login);return true;}
  function staffProcess(person){return displayedAssignments.value.find(r=>r.login===person.login)?.process||'';}
@@ -2272,19 +2281,32 @@ function create({reactive,computed,roster,source,sourceName,language}){
  // Intelligence is a preview only; it uses the active team, not the combined
  // roster, and never modifies a started or elapsed hour.
  Object.assign(state,{smartOpen:false,smartGoal:'smart',smartThreshold:2,smartThree:true,smartMins:{},smartProtected:[],smartPinned:[],smartExcluded:[],smartReview:'',smartContext:'',smartNotice:'',smartApplying:false});
- const smartKey=()=>JSON.stringify([state.day,state.shift,getActiveGroup()?.id||'',state.from]);
+ const smartKey=()=>JSON.stringify([state.day,selectedSlot.value?.start||0]);
  const smartProcessOptions=computed(()=>competenceProcesses.value.filter(p=>!isFunctionalProcess(p)&&!isOtherDepartmentProcess(p)&&!state.hiddenProcesses.includes(processKey(p))&&!['ADMIN','ASYSTENT','BRYGADZISTA'].includes(processKey(p))));
- const smartTeamName=computed(()=>getActiveGroup()?.name||state.shift);
+ const smartTeamCount=computed(()=>groupsForDay(state.day).filter(g=>g.members.length).length);
+ const smartMembers=computed(()=>[...new Set(groupsForDay(state.day).flatMap(g=>g.members))].sort((a,b)=>a.localeCompare(b)));
  function smartMin(p){return Number(state.smartMins[processKey(p)]||0);}
  function setSmartMin(p,value){const next={...state.smartMins},n=Math.max(0,Math.min(999,Math.floor(Number(value)||0)));if(n)next[processKey(p)]=n;else delete next[processKey(p)];state.smartMins=next;state.smartExcluded=[];state.smartReview='';}
  function smartToggle(field,value){const set=new Set(state[field]);if(set.has(value))set.delete(value);else set.add(value);state[field]=[...set];if(field!=='smartExcluded')state.smartExcluded=[];state.smartReview='';}
  function resetSmartPreview(){state.smartExcluded=[];state.smartReview='';state.smartNotice='';}
- function toggleSmart(){if(state.smartOpen&&state.smartContext===smartKey()){state.smartOpen=false;return;}state.smartOpen=true;state.smartContext=smartKey();resetSmartPreview();}
+ const smartDaySettings=new Map();
+ function smartSettingsKey(context){try{return JSON.parse(context)[0];}catch(_){return '';}}
+ function syncSmartContext(){
+  if(!state.smartOpen)return;
+  const next=smartKey(),previous=state.smartContext;if(previous===next)return;
+  const oldDay=smartSettingsKey(previous),newDay=smartSettingsKey(next);
+  if(oldDay&&oldDay!==newDay){
+   smartDaySettings.set(oldDay,{mins:{...state.smartMins},pinned:[...state.smartPinned],protected:[...state.smartProtected]});
+   const saved=smartDaySettings.get(newDay);state.smartMins={...(saved?.mins||{})};state.smartPinned=[...(saved?.pinned||[])];state.smartProtected=[...(saved?.protected||[])];
+  }
+  state.smartContext=next;resetSmartPreview();
+ }
+ function toggleSmart(){if(state.smartOpen&&state.smartContext===smartKey()){state.smartOpen=false;return;}state.smartOpen=true;syncSmartContext();resetSmartPreview();}
  const smartActive=computed(()=>state.smartOpen&&state.smartContext===smartKey());
  // A day with more than one process does not count as a consecutive shift on
  // a single process. Imported work superseded by completed local work is ignored.
  const smartHistory=computed(()=>{
-  const by=new Map(),local=new Set(),today=localDate(new Date(clock.now)),excluded=new Set(state.excludedHistory),members=new Set(getActiveGroup()?.members||[]),absence=new Map();
+  const by=new Map(),local=new Set(),today=localDate(new Date(clock.now)),excluded=new Set(state.excludedHistory),members=new Set(smartMembers.value),absence=new Map();
   const dayKey=(login,day)=>JSON.stringify([login,day]);
   for(const row of state.importedStatuses)if(row.source===ABSENCE_SOURCE&&members.has(row.login)){const key=dayKey(row.login,row.date),values=absence.get(key)||[];values.push(row.status);absence.set(key,values);}
   function add(login,day,p){if(!isCompetenceProcess(p)||day>=state.day)return;const b=by.get(login)||new Map(),s=b.get(day)||new Set();s.add(processKey(p));b.set(day,s);by.set(login,b);}
@@ -2293,27 +2315,39 @@ function create({reactive,computed,roster,source,sourceName,language}){
   return by;
  });
  const smartInput=computed(()=>{
-  const now=Math.max(clock.now,Date.now()), day=state.day,shift=state.shift,group=getActiveGroup();
-  const teamEnd=(group?.members||[]).reduce((max,login)=>Math.max(max,workerSlots(login,day,shift).length),0);
-  const hours=slots.value.filter(h=>h.index>=state.from&&h.index<teamEnd&&h.start>=now).map(h=>h.index);
-  const memberSet=new Set(group?.members||[]),records=new Map(),other=new Map(),counts=new Map(),workers=[],dayGroups=groupsForDay(day);
-  const hset=new Set(hours), protectedKeys=new Set([...state.smartProtected,...state.functionalProcesses,...state.otherDepartmentProcesses,...state.hiddenProcesses,...['ADMIN','ASYSTENT','BRYGADZISTA'].map(processKey)]);
+  const now=Math.max(clock.now,Date.now()),day=state.day,start=Math.max(now,selectedSlot.value?.start||0),dayGroups=groupsForDay(day);
+  const memberSet=new Set(smartMembers.value),records=new Map(),assignmentsByTime=new Map(),counts=new Map(),workers=[],hoursSet=new Set(),groupsByLogin=new Map();
+  const protectedKeys=new Set([...state.smartProtected,...state.functionalProcesses,...state.otherDepartmentProcesses,...state.hiddenProcesses,...['ADMIN','ASYSTENT','BRYGADZISTA'].map(processKey)]);
   const activeOptions=smartProcessOptions.value.filter(p=>!protectedKeys.has(processKey(p)));
   const targets=Object.fromEntries(activeOptions.filter(p=>smartMin(p)>0).map(p=>[processKey(p),smartMin(p)]));
   const names=new Map((roster()||[]).map(r=>[r.id,r.name||'']));const idx=(p,h)=>JSON.stringify([processKey(p),h]);
+  const assignmentKey=(d,shift,login,slot)=>JSON.stringify([d,shift,login,Number(slot)]);
+  for(const g of dayGroups)for(const login of g.members){const list=groupsByLogin.get(login)||[];list.push(g);groupsByLogin.set(login,list);for(const h of workerSlots(login,day,g.shift))if(h.start>=start)hoursSet.add(h.start);}
+  const hours=[...hoursSet].sort((a,b)=>a-b);
   for(const r of state.records){if(!memberSet.has(r.login))continue;
-   if(r.day===day&&r.shift===shift){if(!hset.has(Number(r.slot)))continue;const k=JSON.stringify([r.login,Number(r.slot)]),list=records.get(k)||[];list.push(r);records.set(k,list);}
-   else{const slot=recordSlot(r);if(slot){const a=other.get(r.login)||new Set();a.add(slot.start);other.set(r.login,a);}}
+   const slot=recordSlot(r);if(!slot||!hoursSet.has(slot.start))continue;
+   const k=assignmentKey(r.day,r.shift,r.login,r.slot),list=records.get(k)||[];list.push(r);records.set(k,list);
+   const t=JSON.stringify([r.login,slot.start]),rows=assignmentsByTime.get(t)||[];rows.push(r);assignmentsByTime.set(t,rows);
   }
-  for(const login of memberSet){
-   const all=workerSlots(login),available=all.filter(h=>hset.has(h.index)&&!isWorkerAbsentAt(login,day,shift,h.start));
+  // Aggregate each real person/hour once across scheduled teams. Conflicting
+  // assignments do not contribute a potentially unsafe donor count.
+  const counted=new Set();
+  for(const g of dayGroups)for(const login of g.members)for(const h of workerSlots(login,day,g.shift)){
+   if(!hoursSet.has(h.start)||isWorkerAbsentAt(login,day,g.shift,h.start))continue;
+   const timeKey=JSON.stringify([login,h.start]),rows=assignmentsByTime.get(timeKey)||[];
+   if(counted.has(timeKey)||rows.length!==1||rows[0].day!==day||rows[0].shift!==g.shift)continue;
+   counted.add(timeKey);const k=idx(rows[0].process,h.start);counts.set(k,(counts.get(k)||0)+1);
+  }
+  for(const [login,groups] of groupsByLogin){
+   // Ambiguous multi-team memberships are counted once, but not reassigned.
+   if(groups.length!==1)continue;
+   const group=groups[0],shift=group.shift;
+   const available=workerSlots(login,day,shift).filter(h=>hoursSet.has(h.start)&&!isWorkerAbsentAt(login,day,shift,h.start));
    if(!available.length)continue;
    const occupied=new Set(available.map(h=>h.start));
-   if(available.some(h=>other.get(login)?.has(h.start)))continue;
+   if(available.some(h=>(assignmentsByTime.get(JSON.stringify([login,h.start]))||[]).some(r=>r.day!==day||r.shift!==shift)))continue;
    if(Object.entries(state.shiftTeams).some(([k,people])=>{if(k===shiftKey(day,shift)||!people.includes(login))return false;const [d,c]=k.split('|');return workerSlots(login,d,c).some(h=>occupied.has(h.start));}))continue;
-   if(dayGroups.some(g=>g.id!==group?.id&&g.shift===shift&&g.members.includes(login)))continue;
-   const filled=available.map(h=>records.get(JSON.stringify([login,h.index]))||[]);
-   for(let i=0;i<available.length;i++){const rows=filled[i];if(rows.length===1){const k=idx(rows[0].process,available[i].index);counts.set(k,(counts.get(k)||0)+1);}}
+   const filled=available.map(h=>records.get(assignmentKey(day,shift,login,h.index))||[]);
    const from=filled[0]?.[0]?.process||'';
    // Mixed or intermittent assignments are never overwritten by the assistant.
    if(filled.some(rows=>rows.length>1||processKey(rows[0]?.process||'')!==processKey(from)))continue;
@@ -2322,25 +2356,31 @@ function create({reactive,computed,roster,source,sourceName,language}){
    const hist=[...(smartHistory.value.get(login)||new Map())].sort((a,b)=>b[0].localeCompare(a[0]));
    let streak=0;for(const [,p] of hist){if(p.size!==1||!p.has(processKey(from)))break;streak++;}
    const knownSkills=competenceProcesses.value.filter(p=>competenceLevel(login,p)==='independent');const keys=new Set(knownSkills.map(processKey));const skills=activeOptions.filter(p=>keys.has(processKey(p)));
-   workers.push({login,name:names.get(login)||'',from,skills,knownSkills,streak,latest:hist[0]?.[0]||'',lastProcesses:hist[0]?[...hist[0][1]]:[],hours:available.map(h=>h.index),time:available[0].from+'–'+available[available.length-1].to,locked:state.smartPinned.includes(login)});
+   const skillDates=Object.fromEntries(knownSkills.map(p=>[p,hist.find(([,keys])=>keys.has(processKey(p)))?.[0]||'']));
+   workers.push({login,day,shift,teamName:group.name||shift,skillDates,name:names.get(login)||'',from,skills,knownSkills,streak,latest:hist[0]?.[0]||'',lastProcesses:hist[0]?[...hist[0][1]]:[],hours:available.map(h=>h.start),time:available[0].from+'–'+available[available.length-1].to,locked:state.smartPinned.includes(login)});
   }
   return {workers,counts,targets,hours,goal:state.smartGoal,threshold:Math.max(1,Number(state.smartThreshold)||2),three:state.smartThree};
+ });
+ const smartStaffingRows=computed(()=>{
+  const {counts,hours}=smartInput.value;
+  return smartProcessOptions.value.map(p=>{const values=hours.map(h=>counts.get(JSON.stringify([processKey(p),h]))||0);const low=values.length?Math.min(...values):0,high=values.length?Math.max(...values):0;return {p,low,high,current:!values.length?'—':low===high?String(low):low+'–'+high,protected:state.smartProtected.includes(processKey(p))};}).sort((a,b)=>Number(!!(b.high||smartMin(b.p)))-Number(!!(a.high||smartMin(a.p)))||a.p.localeCompare(b.p,'pl'));
  });
  const smartGroups=computed(()=>smartActive.value?buildSmartPlan(smartInput.value):[]);
  const smartChosen=computed(()=>smartGroups.value.filter(g=>!state.smartExcluded.includes(g.id)));
  const smartSummary=computed(()=>smartImpact(smartInput.value,smartChosen.value));
  const smartDiagnostics=computed(()=>smartDiagnosis(smartInput.value));
- const smartRange=computed(()=>{const hrs=smartInput.value.hours;return hrs.length?slots.value[hrs[0]].from+'–'+slots.value[hrs.at(-1)].to:'';});
+ const smartRange=computed(()=>{const hrs=smartInput.value.hours;const fmt=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes());};return hrs.length?fmt(hrs[0])+'–'+fmt(hrs.at(-1)+3600000):'';});
  function smartReviewTab(event){const nodes=[...(event.currentTarget?.querySelectorAll('button:not(:disabled),input:not(:disabled),select,[tabindex="0"]')||[])];if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1],active=root.document?.activeElement;if(event.shiftKey&&active===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&active===last){event.preventDefault();first.focus();}}
  function smartReviewMove(login){const group=smartChosen.value.find(g=>g.moves.some(m=>m.login===login));if(group)state.smartReview=login;}
  const smartReviewGroup=computed(()=>smartChosen.value.find(g=>g.moves.some(m=>m.login===state.smartReview))||null);
  const smartReviewPerson=computed(()=>smartReviewGroup.value?.moves.find(m=>m.login===state.smartReview)||null);
- function smartMark(person){return smartActive.value&&person.day===state.day&&person.shift===state.shift?smartChosen.value.flatMap(g=>g.moves).find(m=>m.login===person.login&&m.hours.includes(state.from)):null;}
- function smartIncoming(process){return smartActive.value?smartChosen.value.flatMap(g=>g.moves).filter(m=>processKey(m.to)===processKey(process)&&m.hours.includes(state.from)):[];}
+ function smartMark(person){return smartActive.value?smartChosen.value.flatMap(g=>g.moves).find(m=>m.login===person.login&&m.day===person.day&&m.shift===person.shift&&processKey(m.from)===processKey(person.process)&&m.hours.includes(selectedSlot.value?.start)):null;}
+ function smartIncoming(process){return smartActive.value?smartChosen.value.flatMap(g=>g.moves).filter(m=>processKey(m.to)===processKey(process)):[];}
+ function smartOutgoing(process){return smartActive.value?smartChosen.value.flatMap(g=>g.moves).filter(m=>m.from&&processKey(m.from)===processKey(process)&&(!m.hours.includes(selectedSlot.value?.start)||!displayedAssignments.value.some(r=>r.login===m.login&&r.day===m.day&&r.shift===m.shift&&processKey(r.process)===processKey(m.from)))):[];}
  const smartCards=computed(()=>{
   const visible=processCards.value;if(!smartActive.value)return visible;
   const names=new Set(visible.map(x=>processKey(x.name))),extra=[];
-  for(const g of smartChosen.value)for(const m of g.moves)if(m.hours.includes(state.from)&&!names.has(processKey(m.to))){names.add(processKey(m.to));extra.push({name:m.to,people:[]});}
+  for(const g of smartChosen.value)for(const m of g.moves)for(const p of [m.from,m.to])if(p&&!names.has(processKey(p))){names.add(processKey(p));extra.push({name:p,people:[]});}
   return [...visible,...extra];
  });
  // Revalidate against live data and check selected subsets: a balance move may
@@ -2348,32 +2388,35 @@ function create({reactive,computed,roster,source,sourceName,language}){
  function smartSubsetSafe(input,groups){
   const counts=new Map(input.counts),i=(p,h)=>JSON.stringify([processKey(p),h]),read=(p,h)=>counts.get(i(p,h))||0;
   for(const g of groups){
-   if(g.kind==='balance'){const m=g.moves[0],min=Object.hasOwn(input.targets,processKey(m.from))?input.targets[processKey(m.from)]:1;if(m.from&&m.hours.some(h=>read(m.from,h)-1<min))return false;if(!m.hours.some(h=>read(m.to,h)<(input.targets[processKey(m.to)]||0)))return false;}
+   if(g.kind==='balance'||g.kind==='single'){const m=g.moves[0],min=Object.hasOwn(input.targets,processKey(m.from))?input.targets[processKey(m.from)]:1;if(m.from&&m.hours.some(h=>read(m.from,h)-1<min))return false;if(g.kind==='balance'&&!m.hours.some(h=>read(m.to,h)<(input.targets[processKey(m.to)]||0)))return false;}
    for(const m of g.moves)for(const h of m.hours){if(m.from)counts.set(i(m.from,h),read(m.from,h)-1);counts.set(i(m.to,h),read(m.to,h)+1);}
   }return true;
  }
  const smartSelectionSafe=computed(()=>smartSubsetSafe(smartInput.value,smartChosen.value));
  const smartReviewSafe=computed(()=>!!smartReviewGroup.value&&smartSubsetSafe(smartInput.value,[smartReviewGroup.value]));
- async function applySmart(ids){
+ const smartReviewSingleSafe=computed(()=>!!smartReviewPerson.value&&smartSubsetSafe(smartInput.value,[{kind:'single',moves:[smartReviewPerson.value]}]));
+ async function applySmart(ids,login=''){
   if(!smartActive.value||state.smartApplying||state.busy||state.mergeBusy||state.status==='LOCAL_SAVING')return false;
-  const input=smartInput.value,latest=buildSmartPlan(input),selected=latest.filter(g=>ids.includes(g.id));
+  const input=smartInput.value,latest=buildSmartPlan(input);let selected=latest.filter(g=>ids.includes(g.id));
+  if(login){const m=selected.length===1&&ids.length===1?selected[0].moves.find(m=>m.login===login):null;if(!m){state.smartNotice='changed';return false;}selected=[{kind:'single',moves:[m]}];}
   if(!selected.length||selected.length!==ids.length||!smartSubsetSafe(input,selected)){state.smartNotice='changed';return false;}
-  const day=state.day,shift=state.shift,now=Date.now(),changes=new Map(),existing=new Map();
-  for(const r of state.records){if(r.day!==day||r.shift!==shift)continue;const k=JSON.stringify([r.login,Number(r.slot)]),rows=existing.get(k)||[];rows.push(r);existing.set(k,rows);}
+  const now=Date.now(),changes=new Map(),existing=new Map(),recordKey=r=>JSON.stringify([r.day,r.shift,r.login,Number(r.slot)]);
+  for(const r of state.records){const k=recordKey(r),rows=existing.get(k)||[];rows.push(r);existing.set(k,rows);}
   for(const g of selected)for(const m of g.moves)for(const h of m.hours){
-   const slot=workerSlots(m.login)[h];if(!slot||slot.start<now||isWorkerAbsentAt(m.login,day,shift,slot.start)){state.smartNotice='changed';return false;}
-   const k=JSON.stringify([m.login,h]),rows=existing.get(k)||[];
-   if(rows.length>1||processKey(rows[0]?.process||'')!==processKey(m.from)||changes.has(k)||competenceLevel(m.login,m.to)!=='independent'){state.smartNotice='changed';return false;}
-   changes.set(k,{day,shift,slot:h,login:m.login,process:m.to,updated:new Date().toISOString()});
+   const {day,shift,login}=m,slot=workerSlots(login,day,shift).find(s=>s.start===h);
+   if(!slot||slot.start<now||isWorkerAbsentAt(login,day,shift,slot.start)||state.smartPinned.includes(login)){state.smartNotice='changed';return false;}
+   const row={day,shift,slot:slot.index,login,process:m.to,updated:new Date().toISOString()},k=recordKey(row),rows=existing.get(k)||[];
+   if(rows.length>1||processKey(rows[0]?.process||'')!==processKey(m.from)||changes.has(k)||competenceLevel(login,m.to)!=='independent'){state.smartNotice='changed';return false;}
+   changes.set(k,row);
   }
   state.smartApplying=true;state.error='';snapshot('smart-plan');
-  try{state.records=[...state.records.filter(r=>r.day!==day||r.shift!==shift||!changes.has(JSON.stringify([r.login,Number(r.slot)]))),...changes.values()];await save();state.smartNotice=state.status==='BROWSER_SAVE_FAILED'?'save':'applied';state.smartReview='';state.smartExcluded=[];return state.status!=='BROWSER_SAVE_FAILED';}
+  try{state.records=[...state.records.filter(r=>!changes.has(recordKey(r))),...changes.values()];await save();state.smartNotice=state.status==='BROWSER_SAVE_FAILED'?'save':'applied';state.smartReview='';state.smartExcluded=[];return state.status!=='BROWSER_SAVE_FAILED';}
   finally{state.smartApplying=false;}
  }
  function undoSmart(){if(state.undoLabel!=='smart-plan'||state.smartApplying)return false;const ok=restoreUndo();if(ok){resetSmartPreview();state.smartNotice='undo';}return ok;}
 
  init().then(()=>{if(planningEntryPending)enterPlanning();});
- return {workerExt,smartKey,smartProcessOptions,smartTeamName,smartMin,setSmartMin,smartToggle,resetSmartPreview,toggleSmart,smartActive,smartGroups,smartChosen,smartSummary,smartDiagnostics,smartRange,smartReviewTab,smartReviewMove,smartReviewGroup,smartReviewPerson,smartMark,smartIncoming,smartCards,smartSelectionSafe,smartReviewSafe,applySmart,undoSmart,competenceProcesses,competencePeople,competenceScopePeople,competenceRosterTotal,competenceProcessChoices,isCompetenceProcessSelected,toggleCompetenceProcess,selectAllCompetenceProcesses,clearCompetenceProcesses,removeCompetenceProcess,competenceVisibleProcesses,competencePages,competencePage,competencePagePeople,competenceCoverage,competenceLevel,competenceOrigin,isCompetenceProcess,competenceRecommendations,assignCompetenceRecommendation,competenceToday,competenceTodayTeams,competenceTeams,competenceTeamTotal,competenceScope,selectCompetenceTeam,setCompetence,toggleCompetence,mergeCompetenceLevel,exportCompetences,extensionEnd,extensionOptions,extensionProcess,actionSlots,openExtension,applyExtension,tomorrowPlan,tomorrowPlanAvailableShifts,saveTomorrowDisplayPrefs,printTomorrowPlan,openTomorrowPrint,exportTomorrowExcel,exportCandidates,exportVisiblePeople,exportVisibleAbsent,exportSelectedCount,exportWorkerChecked,exportPartChecked,setExportWorker,setExportPart,toggleVisibleExport,openTomorrowExport,closeTomorrowExport,confirmTomorrowExport,openProcessMenu,openProcessActions,removeProcessPerson,staffStatus,staffWorkingCount,isWorkerAbsentAt,canAssignPerson,state,templateNames,templateDraftCandidates,newTeamTemplate,addTemplateDraftMember,removeTemplateDraftMember,saveTemplateDraft,sharedTimeline,activeTeamShifts,dayTeams,chooseTemplateForManagement,selectDayShift,enterPlanning,leavePlanning,selectPlanningTeam,openDayTeamRoster,openDayTeamSchedule,closeDayTeamEditor,dayTeamSchedulePreview,changeDayTeamSchedule,setupDayTeam,removeDayTeam,chooseSharedHour,combinedAtHour,displayedAssignments,combinedScheduled,staffEntries,listedStaffEntries,visibleStaffEntries,staffTotal,staffAssignedCount,staffFreeCount,focusStaffEntry,dragStaffEntry,staffProcess,openStaffActions,removeStaffMember,combinedConflicts,foreignCount,assignmentContext,focusAssignment,addParallelTeam,confirmParallelTeamConflicts,cancelTeamConflicts,selectedWorkerProcess,saveTeamTemplate,loadTeamTemplate,deleteTeamTemplate,renameTeamTemplate,historyExclusionKey,isExcluded,toggleHistoryExclusion,removeHistoryPlan,manageHistoryRows,shifts,slots,teamKey,isConfirmed,finishedHours,futureHours,clockNow:computed(()=>clock.now),shiftHasEnded,shiftStatus,selectedSlot,current,readonlyRoster,readonlyDepartments,readonlyProcessChoices,isOtherDepartmentProcess,isFunctionalProcess,setOtherDepartmentProcess,setProcessDisplayGroup,restoreOtherDepartmentDefaults,startDepartmentDrag,endDepartmentDrag,leaveDepartmentDrop,dropDepartmentCard,readonlyTimeline,readonlyDisplayShifts,readonlySelectedHour,readonlyActiveShifts,chooseReadonlyHour,syncFromSharePoint,team,teamFree,teamCandidates,initialWorkers,listedWorkers,visibleWorkerList,unassigned,processes,processCatalog,existingProcess,processFilterExisting,processSuggestions,selectProcessSuggestion,processCards,currentPeopleCount,days,historyRows,importPreview,importFromCurrent,importHistoryFile,selectLogin,assign,remove,removeRange,chooseRemoval,confirmRemoval,openWorkerActions,toggleActionWorker,closeWorkerActions,applyDayStatus,markEarlyExit,markLateArrival,clearLateArrival,lateArrival,clearWorkerStatus,resumeWorker,removeFromSelectedHour,localAbsence,earlyExit,addTeamMember,removeTeamMember,restoreUndo,syncKind,canClose,syncTimeText,startDrag,drop,addProcess,hideProcess,seedFromSource,compareStanPlan,stanSelectedCount,selectStanReview,applyStanReview,dismissStanReview,chooseFolder,syncIfAllowed,resolveConflictWithBackup,download,importFile,getSharePointFolder,mergeKindLabel,previewColleagueFile,checkMergeFolderAccess,reconnectMergeFolder,applyColleagueMerge,cancelColleagueMerge,backupsRefresh,backupsPreview,backupsDownload,backupsRemove,backupsRestore};
+ return {workerExt,smartKey,smartProcessOptions,smartStaffingRows,smartTeamCount,smartMembers,smartMin,setSmartMin,smartToggle,resetSmartPreview,toggleSmart,smartActive,smartGroups,smartChosen,smartSummary,smartDiagnostics,smartRange,smartReviewTab,smartReviewMove,smartReviewGroup,smartReviewPerson,smartMark,smartIncoming,smartOutgoing,smartCards,smartSelectionSafe,smartReviewSafe,smartReviewSingleSafe,applySmart,undoSmart,competenceProcesses,competencePeople,competenceScopePeople,competenceRosterTotal,competenceProcessChoices,isCompetenceProcessSelected,toggleCompetenceProcess,selectAllCompetenceProcesses,clearCompetenceProcesses,removeCompetenceProcess,competenceVisibleProcesses,competencePages,competencePage,competencePagePeople,competenceCoverage,competenceLevel,competenceOrigin,isCompetenceProcess,competenceRecommendations,assignCompetenceRecommendation,competenceToday,competenceTodayTeams,competenceTeams,competenceTeamTotal,competenceScope,selectCompetenceTeam,setCompetence,toggleCompetence,mergeCompetenceLevel,exportCompetences,extensionEnd,extensionOptions,extensionProcess,actionSlots,openExtension,applyExtension,tomorrowPlan,tomorrowPlanAvailableShifts,saveTomorrowDisplayPrefs,printTomorrowPlan,openTomorrowPrint,exportTomorrowExcel,exportCandidates,exportVisiblePeople,exportVisibleAbsent,exportSelectedCount,exportWorkerChecked,exportPartChecked,setExportWorker,setExportPart,toggleVisibleExport,openTomorrowExport,closeTomorrowExport,confirmTomorrowExport,openProcessMenu,openProcessActions,removeProcessPerson,staffStatus,staffWorkingCount,isWorkerAbsentAt,canAssignPerson,state,templateNames,templateDraftCandidates,newTeamTemplate,addTemplateDraftMember,removeTemplateDraftMember,saveTemplateDraft,sharedTimeline,activeTeamShifts,dayTeams,chooseTemplateForManagement,selectDayShift,enterPlanning,leavePlanning,selectPlanningTeam,openDayTeamRoster,openDayTeamSchedule,closeDayTeamEditor,dayTeamSchedulePreview,changeDayTeamSchedule,setupDayTeam,removeDayTeam,chooseSharedHour,combinedAtHour,displayedAssignments,combinedScheduled,staffEntries,listedStaffEntries,visibleStaffEntries,staffTotal,staffAssignedCount,staffFreeCount,focusStaffEntry,dragStaffEntry,staffProcess,openStaffActions,removeStaffMember,combinedConflicts,foreignCount,assignmentContext,focusAssignment,addParallelTeam,confirmParallelTeamConflicts,cancelTeamConflicts,selectedWorkerProcess,saveTeamTemplate,loadTeamTemplate,deleteTeamTemplate,renameTeamTemplate,historyExclusionKey,isExcluded,toggleHistoryExclusion,removeHistoryPlan,manageHistoryRows,shifts,slots,teamKey,isConfirmed,finishedHours,futureHours,clockNow:computed(()=>clock.now),shiftHasEnded,shiftStatus,selectedSlot,current,readonlyRoster,readonlyDepartments,readonlyProcessChoices,isOtherDepartmentProcess,isFunctionalProcess,setOtherDepartmentProcess,setProcessDisplayGroup,restoreOtherDepartmentDefaults,startDepartmentDrag,endDepartmentDrag,leaveDepartmentDrop,dropDepartmentCard,readonlyTimeline,readonlyDisplayShifts,readonlySelectedHour,readonlyActiveShifts,chooseReadonlyHour,syncFromSharePoint,team,teamFree,teamCandidates,initialWorkers,listedWorkers,visibleWorkerList,unassigned,processes,processCatalog,existingProcess,processFilterExisting,processSuggestions,selectProcessSuggestion,processCards,currentPeopleCount,days,historyRows,importPreview,importFromCurrent,importHistoryFile,selectLogin,assign,remove,removeRange,chooseRemoval,confirmRemoval,openWorkerActions,toggleActionWorker,closeWorkerActions,applyDayStatus,markEarlyExit,markLateArrival,clearLateArrival,lateArrival,clearWorkerStatus,resumeWorker,removeFromSelectedHour,localAbsence,earlyExit,addTeamMember,removeTeamMember,restoreUndo,syncKind,canClose,syncTimeText,startDrag,drop,addProcess,hideProcess,seedFromSource,compareStanPlan,stanSelectedCount,selectStanReview,applyStanReview,dismissStanReview,chooseFolder,syncIfAllowed,resolveConflictWithBackup,download,importFile,getSharePointFolder,mergeKindLabel,previewColleagueFile,checkMergeFolderAccess,reconnectMergeFolder,applyColleagueMerge,cancelColleagueMerge,backupsRefresh,backupsPreview,backupsDownload,backupsRemove,backupsRestore};
 }
 root.MRObsadaPlanner={create,buildSmartPlan,smartImpact,smartDiagnosis,isCompetenceProcess,normalizeCompetencies,competenceKey,scheduleChangePlan,assignFromHour,autoHourConfirmed,finishedHourCount,historyExclusionKey,processKey,findProcessMatch,makeSlots,recordSlot,extensionHours,sheetRows,readWorkbook,readDatabase,buildWorkbook,validRecord,applyAssignment,dropAssignments,localDate,replaceImported,absenceDates,updateLocalAbsences,cutAfterHour,simultaneousAssignments,shiftHourForTimestamp,combinedTimeline,rosterAtTimestamp,splitRosterDepartments};
 if(typeof module==='object'&&module.exports)module.exports=root.MRObsadaPlanner;

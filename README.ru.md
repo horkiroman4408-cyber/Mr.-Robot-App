@@ -58,7 +58,7 @@
     <td width="50%" valign="top">
       <h3>Obsada · Планирование</h3>
       <p>Почасовые назначения, параллельные команды, матрица компетенций, рекомендации процессов, план на завтра и обмен локальными базами.</p>
-      <p><b>Planowanie · Rozstawienie · Umiejętności · Historia · Intelligence (ротация и баланс)</b></p>
+      <p><b>Planowanie · Rozstawienie · Umiejętności · Historia · Intelligence (ротация и умный план)</b></p>
       <a href="./docs/WORKFLOWS.ru.md#mr-obsada">Подробнее про Obsada →</a>
     </td>
   </tr>
