@@ -9,7 +9,7 @@
 <p align="center"><a href="./README.md">English</a> · <a href="./README.pl.md">Polski</a> · <b>Русский</b></p>
 
 <p align="center">
-  <img alt="Version 3.32.0" src="https://img.shields.io/badge/Version-3.32.0-365F89?style=flat-square">
+  <img alt="Version 3.33.0" src="https://img.shields.io/badge/Version-3.33.0-365F89?style=flat-square">
   <img alt="Installable PWA" src="https://img.shields.io/badge/PWA-installable-526981?style=flat-square">
   <img alt="Local-first" src="https://img.shields.io/badge/Data-local--first-287C70?style=flat-square">
   <img alt="Four interface languages" src="https://img.shields.io/badge/PL%20%2F%20RU%20%2F%20EN%20%2F%20UK-interface-526981?style=flat-square">
@@ -178,3 +178,8 @@ Local-first приложение с опциональным получение�
 <div align="center">
   <sub>© 2026 Raman Horki</sub>
 </div>
+
+
+### 3.33.0 · Holiday Edition
+
+Evergreen Holiday Edition: праздничное оформление Hub и отдельные переключатели эффектов. Dark теперь Midnight.

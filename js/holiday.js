@@ -1,0 +1,5 @@
+/* Seasonal preferences: independent of Vue and existing theme storage. */
+(()=>{'use strict';const root=document.documentElement;const keys=['snow','lights','caps'];const prefs={};for(const k of keys){try{prefs[k]=localStorage.getItem('mr.holiday.'+k)!=='off'}catch{prefs[k]=true}root.dataset['holiday'+k]=prefs[k]?'on':'off'}
+function sync(){for(const el of document.querySelectorAll('[data-holiday-toggle]'))el.checked=prefs[el.dataset.holidayToggle]}
+document.addEventListener('change',e=>{const k=e.target.dataset?.holidayToggle;if(!keys.includes(k))return;prefs[k]=e.target.checked;root.dataset['holiday'+k]=prefs[k]?'on':'off';try{localStorage.setItem('mr.holiday.'+k,prefs[k]?'on':'off')}catch{}});
+const observer=new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('[data-holiday-toggle],.mr-holiday-settings')||n.querySelector?.('[data-holiday-toggle]')))))sync()});observer.observe(document.body,{childList:true,subtree:true});sync();document.addEventListener('visibilitychange',()=>root.classList.toggle('mr-holiday-paused',document.hidden));})();
