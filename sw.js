@@ -17,14 +17,16 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.33.0-eclipse-perf-20261223';
+const CACHE_REVISION = 'v3.33.0-eclipse-prism-20261223';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
 const PRECACHE_URLS = [
   'js/holiday.js?v=3.33.0-holiday-fix7',
   'js/eclipse.js?v=3.33.0-eclipse-perf',
-  'css/eclipse.css?v=3.33.0-eclipse-perf',
+  'css/eclipse.css?v=3.33.0-eclipse-prism',
+  'assets/eclipse/aurora-blue.webp',
+  'assets/eclipse/aurora-prism.webp',
   'assets/holiday/evergreen-tree-hq.webp',
   'assets/holiday/evergreen-tree.webp',
   'assets/holiday/snow-0.webp',
@@ -66,7 +68,7 @@ const PRECACHE_URLS = [
   'js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1',
   'js/obsada-controls.js?v=3.26.1-source-help-1',
   'js/app.js?v=3.33.0-holiday',
-  'js/hub-signature.js?v=3.33.0-eclipse-perf',
+  'js/hub-signature.js?v=3.33.0-eclipse-prism',
   'css/hub-signature.css?v=3.33.0-holiday-fix8',
   'js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3',
   'js/mrbot-dialogue-data.js',
