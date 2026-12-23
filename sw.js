@@ -17,14 +17,14 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.33.0-eclipse-reference-20261223';
+const CACHE_REVISION = 'v3.33.0-kpi-perf-20261223';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
 const PRECACHE_URLS = [
-  'js/holiday.js?v=3.33.0-holiday-fix7',
+  'js/holiday.js?v=3.33.0-kpi-perf',
   'js/eclipse.js?v=3.33.0-eclipse-reference',
-  'css/eclipse.css?v=3.33.0-eclipse-reference',
+  'css/eclipse.css?v=3.33.0-kpi-perf',
   'assets/eclipse/aurora-blue.webp',
   'assets/eclipse/aurora-prism.webp',
   'assets/holiday/evergreen-tree-hq.webp',
@@ -43,7 +43,7 @@ const PRECACHE_URLS = [
   'js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1',
   './',
   'index.html',
-  'css/styles.css?v=3.33.0-holiday-fix7',
+  'css/styles.css?v=3.33.0-kpi-perf',
   'css/mrbot.css?v=3.33.0-holiday',
   'js/i18n.js',
   'js/theme.js?v=3.31.0-intelligence',
@@ -67,7 +67,7 @@ const PRECACHE_URLS = [
   'js/stock-intelligence.js',
   'js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1',
   'js/obsada-controls.js?v=3.26.1-source-help-1',
-  'js/app.js?v=3.33.0-holiday',
+  'js/app.js?v=3.33.0-kpi-perf',
   'js/hub-signature.js?v=3.33.0-eclipse-reference',
   'css/hub-signature.css?v=3.33.0-holiday-fix8',
   'js/bridge-setup.js?v=v3.27.0-bridge-status-vue-fix-20261215-3',

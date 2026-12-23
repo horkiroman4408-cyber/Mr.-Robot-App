@@ -10,7 +10,7 @@
 /* A static fallback is shown only if canvas rendering is unavailable. */
 .mr-eclipse-aurora:not(.mr-waves-ready)::before,.mr-eclipse-aurora:not(.mr-waves-ready)::after{content:"";position:absolute;left:0;top:0;width:100%;height:min(380px,52vh);background:url('../assets/eclipse/aurora-blue.webp') center/100% 100% no-repeat;opacity:.8}
 .mr-eclipse-aurora:not(.mr-waves-ready)::after{background-image:url('../assets/eclipse/aurora-prism.webp')}
-.mr-eclipse-cursor{position:absolute;left:-125px;top:-125px;width:250px;height:250px;background:radial-gradient(circle,#91afff1e 0%,#8b9cfb0a 40%,transparent 70%);opacity:0;transition:opacity .2s;will-change:transform,opacity}
+.mr-eclipse-cursor{position:absolute;left:-260px;top:-200px;width:520px;height:400px;background:radial-gradient(ellipse at center,#91afff0b 0%,#8b9cfb05 30%,#8b9cfb02 49%,transparent 72%);opacity:0;transition:opacity .2s;will-change:transform,opacity}
 .mr-eclipse-cursor.is-visible{opacity:1}
 /* Exact color palette and individual neon bloom from the supplied prototype.
    Restricted to the small Hub wordmark, never the application root. */
@@ -25,7 +25,7 @@ html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app="obsada"]{-
 html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app="inne"]{--eclipse-accent:#e5bc70}
 html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app]{border-color:color-mix(in srgb,var(--eclipse-accent) 32%,transparent)}
 html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app]::before{background:none;opacity:0}
-html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app].mr-eclipse-spot-active::before{inset:auto;left:-180px;top:-145px;width:360px;height:290px;border-radius:50%;background:radial-gradient(ellipse,#ffffff1d 0%,color-mix(in srgb,var(--eclipse-accent) 20%,#bda7f914) 29%,transparent 72%);transform:translate3d(var(--eclipse-local-x,0px),var(--eclipse-local-y,0px),0);opacity:.85;pointer-events:none;transition:opacity .28s ease}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app].mr-eclipse-spot-active::before{inset:auto;left:-290px;top:-220px;width:580px;height:440px;border-radius:0;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--eclipse-accent) 12%,transparent) 0%,color-mix(in srgb,var(--eclipse-accent) 7%,transparent) 25%,color-mix(in srgb,var(--eclipse-accent) 3%,transparent) 48%,transparent 72%);transform:translate3d(var(--eclipse-local-x,0px),var(--eclipse-local-y,0px),0);opacity:.67;pointer-events:none;transition:opacity .28s ease}
 html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app].mr-eclipse-spot-active .app-icon{box-shadow:inset 0 1px 1px #ffffff5c,0 0 14px color-mix(in srgb,var(--eclipse-accent) 46%,transparent),0 0 32px color-mix(in srgb,var(--eclipse-accent) 20%,transparent)!important}
 html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app] .app-icon{box-shadow:inset 0 1px 1px #ffffff38,0 0 14px color-mix(in srgb,var(--eclipse-accent) 30%,transparent)!important}
 @media(hover:hover) and (pointer:fine){
@@ -40,7 +40,16 @@ html[data-theme="dark"] #app .mr-hub-three-column>.app-card .launch-btn:active{t
 }
 /* Work mode: expensive existing glass filters are unnecessary on Eclipse's
    static background. Preserve all module colors, controls and data. */
-html[data-theme="dark"]:has(#app[data-active-module]:not([data-active-module="hub"]):not([data-active-module="settings"]):not([data-active-module="changelog"])) body{background-image:none!important;background-attachment:scroll;background-color:var(--mr-page,#0d1421)}
+/* All Eclipse screens retain the aurora palette. The work background is
+   a static raster, scrolls with the page, and never starts a canvas loop. */
+html[data-theme="dark"]:has(#app[data-active-module]:not([data-active-module="hub"])) body{
+ background-color:#10141e;
+ background-image:linear-gradient(180deg,#10141e38 0%,#10141e05 25%,#10141e 100%),url('../assets/eclipse/aurora-prism.webp'),url('../assets/eclipse/aurora-blue.webp'),radial-gradient(ellipse 75% 300px at 19% 0%,#315e9c35,transparent 83%),radial-gradient(ellipse 70% 300px at 69% 0%,#713e9330,transparent 79%);
+ background-repeat:no-repeat;
+ background-size:100% 420px,100% 360px,100% 360px,100% 620px,100% 620px;
+ background-position:top center;
+ background-attachment:scroll;
+}
 html[data-theme="dark"] #app[data-active-module]:not([data-active-module="hub"]):not([data-active-module="settings"]):not([data-active-module="changelog"]) :is(.glass,.glass-strong,.chip,.mr-saved-bar,thead th,.obs-comp-person-col,.theme-toggle,.obs-plan-process-popup,.employee-overlay,.obs-export-overlay,.obs-intel-modal-backdrop,.obs-smart-review-overlay){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html[data-theme="dark"] #app[data-active-module]:not([data-active-module="hub"]):not([data-active-module="settings"]):not([data-active-module="changelog"]) :is(thead th,.obs-comp-person-col){background-color:var(--mr-c0,#192232)}
 html[data-theme="dark"] #app[data-active-module]:not([data-active-module="hub"]):not([data-active-module="settings"]):not([data-active-module="changelog"]) .float-up{animation:none!important;opacity:1;transform:none}
