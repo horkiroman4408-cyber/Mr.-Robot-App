@@ -119,7 +119,6 @@
    ['pl','ja','de','ru','it','ko','es','uk','fr','zh','pt','nl','en'].map(l=>[l,penStyle[l]]);
  }
  function node(tag,attrs){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el;}
- let prismSerial=0;
  const prismPalette=['#65ddff','#89b1ff','#bb9cff','#f99bdf','#ffad9e','#ffe09a','#7ff5cf'];
  function ink(stage,text,lang,style,animate,anim){
   const paths=[];let x=10;
@@ -134,23 +133,14 @@
   const alphabet=style==='blueprint'?p:['japan','china','korea'].includes(style)?east:g;
   if(style==='blueprint')text=text.toLocaleUpperCase(lang);
   const body=node('g',{transform:'translate(13 0) skewX('+profile.slant+') scale('+profile.scale+' 1)',fill:'none',stroke:'currentColor','stroke-width':profile.weight,'stroke-linecap':profile.cap||'round','stroke-linejoin':style==='blueprint'?'miter':'round'});
-  if(prism){
-   const id='mr-prism-bloom-'+(++prismSerial);
-   const defs=node('defs',{}),filter=node('filter',{id,x:'-18%',y:'-45%',width:'136%',height:'190%','color-interpolation-filters':'sRGB'});
-   filter.append(node('feGaussianBlur',{in:'SourceGraphic',stdDeviation:'4.6',result:'glow'}));
-   const merge=node('feMerge',{});
-   merge.append(node('feMergeNode',{in:'glow'}));merge.append(node('feMergeNode',{in:'glow'}));merge.append(node('feMergeNode',{in:'glow'}));merge.append(node('feMergeNode',{in:'SourceGraphic'}));
-   filter.append(merge);defs.append(filter);svg.append(defs);body.setAttribute('filter','url(#'+id+')');
-  }
   for(const char of text){
    const glyph=alphabet[char];if(!glyph)throw Error('Missing pen glyph: '+char);
    const [advance,...strokes]=glyph;
    const letter=node('g',{transform:'translate('+x+' 0)'});
    if(prism){
     const c=prismPalette[prismIndex++%prismPalette.length];
-    // Near-white neon core, with the original hue carried by the shared bloom.
-    const rgb=[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.80+255*.20));
-    letter.setAttribute('stroke','rgb('+rgb.join(',')+')');
+    letter.setAttribute('class','mr-eclipse-neon-letter');
+    letter.setAttribute('style','--letter-light:'+c);
    }
    for(const d of strokes){
     // Separate pen lifts (M) so that each real stroke is drawn in order.

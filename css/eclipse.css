@@ -1,23 +1,23 @@
-/* Eclipse: the Prism prototype's wave geometry is pre-rendered.
-   Only two small raster layers move; no live canvas or full-screen filter. */
-.mr-eclipse-scene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;contain:strict}
+/* Eclipse uses the supplied Midnight Atmosphere prototype's actual ribbon
+   geometry, rendered only in the Hub header with capped canvas resolution. */
+.mr-eclipse-scene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;contain:strict;background:#10141e}
 .mr-eclipse-aurora{position:absolute;inset:0;pointer-events:none;background:
- radial-gradient(ellipse 66% 26% at 19% 8%,rgba(45,99,160,.25),transparent 82%),
- radial-gradient(ellipse 60% 28% at 75% 9%,rgba(128,75,193,.22),transparent 84%),
- radial-gradient(ellipse 45% 28% at 92% 78%,rgba(34,104,144,.12),transparent 85%),
- radial-gradient(ellipse 48% 29% at 16% 90%,rgba(91,62,165,.13),transparent 85%)}
-.mr-eclipse-aurora::before,.mr-eclipse-aurora::after{content:"";position:absolute;left:-9%;width:118%;height:clamp(200px,28vw,370px);pointer-events:none;background-repeat:no-repeat;background-size:100% 100%;will-change:opacity,transform}
-.mr-eclipse-aurora::before{top:-12px;background-image:url('../assets/eclipse/aurora-blue.webp');opacity:.9;animation:mr-eclipse-wave-blue 24s ease-in-out infinite alternate}
-.mr-eclipse-aurora::after{top:12px;background-image:url('../assets/eclipse/aurora-prism.webp');opacity:.85;animation:mr-eclipse-wave-prism 28s ease-in-out infinite alternate}
-@keyframes mr-eclipse-wave-blue{0%{opacity:.68;transform:translate3d(-3%,0,0) scaleY(.94)}100%{opacity:1;transform:translate3d(3%,18px,0) scaleY(1.13)}}
-@keyframes mr-eclipse-wave-prism{0%{opacity:.7;transform:translate3d(3%,8px,0) scaleY(1.12)}100%{opacity:1;transform:translate3d(-3%,-13px,0) scaleY(.90)}}
+ radial-gradient(ellipse 75% 23% at 19% 13%,#315e9c35,transparent 83%),
+ radial-gradient(ellipse 70% 22% at 69% 5%,#713e9330,transparent 79%),
+ radial-gradient(ellipse 69% 16% at 93% 26%,#147f8225,transparent 82%),
+ radial-gradient(ellipse 80% 25% at 30% 98%,#422d7720,transparent 90%)}
+#mr-eclipse-waves{display:block;position:absolute;left:0;top:0;width:100%;height:min(380px,52vh);opacity:.82;pointer-events:none}
+/* A static fallback is shown only if canvas rendering is unavailable. */
+.mr-eclipse-aurora:not(.mr-waves-ready)::before,.mr-eclipse-aurora:not(.mr-waves-ready)::after{content:"";position:absolute;left:0;top:0;width:100%;height:min(380px,52vh);background:url('../assets/eclipse/aurora-blue.webp') center/100% 100% no-repeat;opacity:.8}
+.mr-eclipse-aurora:not(.mr-waves-ready)::after{background-image:url('../assets/eclipse/aurora-prism.webp')}
 .mr-eclipse-cursor{position:absolute;left:-125px;top:-125px;width:250px;height:250px;background:radial-gradient(circle,#91afff1e 0%,#8b9cfb0a 40%,transparent 70%);opacity:0;transition:opacity .2s;will-change:transform,opacity}
 .mr-eclipse-cursor.is-visible{opacity:1}
-/* Prism's original per-letter spectrum with one shared colored SVG bloom.
-   Hue cycling is isolated to the visible logo, not the background or app. */
-html[data-theme="dark"] #app .mr-home-desktop-hero #wordmark-stage{color:#d7e5ff}
-html[data-theme="dark"] #app .mr-home-desktop-hero .wordmark-ink.mr-eclipse-prism-ink{filter:none;animation:mr-eclipse-prism-spectrum 20s linear infinite}
-@keyframes mr-eclipse-prism-spectrum{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+/* Exact color palette and individual neon bloom from the supplied prototype.
+   Restricted to the small Hub wordmark, never the application root. */
+html[data-theme="dark"] #app[data-active-module="hub"] .mr-home-desktop-hero #wordmark-stage{color:#d7e5ff;animation:mr-eclipse-spectrum 12s linear infinite}
+html[data-theme="dark"] #app .mr-home-desktop-hero .wordmark-ink.mr-eclipse-prism-ink{filter:none}
+html[data-theme="dark"] #app .mr-home-desktop-hero .mr-eclipse-neon-letter{stroke:color-mix(in srgb,var(--letter-light) 70%,#fff);filter:drop-shadow(0 0 2px var(--letter-light)) drop-shadow(0 0 7px var(--letter-light)) drop-shadow(0 0 14px color-mix(in srgb,var(--letter-light) 50%,transparent))}
+@keyframes mr-eclipse-spectrum{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
 html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app]{--eclipse-accent:#83baff}
 html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app="tote"]{--eclipse-accent:#65d9ad}
 html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app="audyt"]{--eclipse-accent:#b9a2f6}
@@ -25,6 +25,8 @@ html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app="obsada"]{-
 html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app="inne"]{--eclipse-accent:#e5bc70}
 html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app]{border-color:color-mix(in srgb,var(--eclipse-accent) 32%,transparent)}
 html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app]::before{background:none;opacity:0}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app].mr-eclipse-spot-active::before{inset:auto;left:-180px;top:-145px;width:360px;height:290px;border-radius:50%;background:radial-gradient(ellipse,#ffffff1d 0%,color-mix(in srgb,var(--eclipse-accent) 20%,#bda7f914) 29%,transparent 72%);transform:translate3d(var(--eclipse-local-x,0px),var(--eclipse-local-y,0px),0);opacity:.85;pointer-events:none;transition:opacity .28s ease}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app].mr-eclipse-spot-active .app-icon{box-shadow:inset 0 1px 1px #ffffff5c,0 0 14px color-mix(in srgb,var(--eclipse-accent) 46%,transparent),0 0 32px color-mix(in srgb,var(--eclipse-accent) 20%,transparent)!important}
 html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app] .app-icon{box-shadow:inset 0 1px 1px #ffffff38,0 0 14px color-mix(in srgb,var(--eclipse-accent) 30%,transparent)!important}
 @media(hover:hover) and (pointer:fine){
  html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app]:hover{border-color:color-mix(in srgb,var(--eclipse-accent) 67%,transparent)}
@@ -32,10 +34,16 @@ html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app] .app-icon{
 }
 html[data-theme="dark"] #app .mr-hub-three-column>.app-card .launch-btn:active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce),(pointer:coarse){
- .mr-eclipse-aurora::before,.mr-eclipse-aurora::after{animation:none!important;will-change:auto}
- html[data-theme="dark"] #app .mr-home-desktop-hero .wordmark-ink.mr-eclipse-prism-ink{animation:none!important;filter:none}
+ html[data-theme="dark"] #app[data-active-module="hub"] .mr-home-desktop-hero #wordmark-stage{animation:none!important;filter:none}
  .mr-eclipse-cursor{display:none!important}
+ #app .mr-hub-three-column>.app-card.mr-eclipse-spot-active::before{opacity:0!important}
 }
+/* Work mode: expensive existing glass filters are unnecessary on Eclipse's
+   static background. Preserve all module colors, controls and data. */
+html[data-theme="dark"]:has(#app[data-active-module]:not([data-active-module="hub"]):not([data-active-module="settings"]):not([data-active-module="changelog"])) body{background-image:none!important;background-attachment:scroll;background-color:var(--mr-page,#0d1421)}
+html[data-theme="dark"] #app[data-active-module]:not([data-active-module="hub"]):not([data-active-module="settings"]):not([data-active-module="changelog"]) :is(.glass,.glass-strong,.chip,.mr-saved-bar,thead th,.obs-comp-person-col,.theme-toggle,.obs-plan-process-popup,.employee-overlay,.obs-export-overlay,.obs-intel-modal-backdrop,.obs-smart-review-overlay){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-theme="dark"] #app[data-active-module]:not([data-active-module="hub"]):not([data-active-module="settings"]):not([data-active-module="changelog"]) :is(thead th,.obs-comp-person-col){background-color:var(--mr-c0,#192232)}
+html[data-theme="dark"] #app[data-active-module]:not([data-active-module="hub"]):not([data-active-module="settings"]):not([data-active-module="changelog"]) .float-up{animation:none!important;opacity:1;transform:none}
 /* Previews: actual visual signature, regardless of selected theme. */
 .theme-mini.theme-mini-dark{position:relative;background:radial-gradient(ellipse 87% 90% at 90% 4%,#7755a76e,transparent 78%),radial-gradient(ellipse 86% 76% at 2% 100%,#24799466,transparent 85%),#101322;border-color:#94a2cd55}
 .theme-mini-dark .mini-sidebar{background:linear-gradient(145deg,#343a53,#23263d);border:1px solid #a7b3e344}
