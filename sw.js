@@ -17,14 +17,14 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.33.0-eclipse-ambient-settings-20261223';
+const CACHE_REVISION = 'v3.33.0-eclipse-signature-card-20261223';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
 const PRECACHE_URLS = [
   'js/holiday.js?v=3.33.0-entrance-tree-fix',
   'js/eclipse.js?v=3.33.0-eclipse-ambient-settings',
-  'css/eclipse.css?v=3.33.0-eclipse-ambient-settings',
+  'css/eclipse.css?v=3.33.0-eclipse-signature-card',
   'assets/eclipse/aurora-blue.webp',
   'assets/eclipse/aurora-prism.webp',
   'assets/holiday/evergreen-tree-hq.webp',

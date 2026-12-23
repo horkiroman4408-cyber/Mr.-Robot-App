@@ -85,10 +85,8 @@ html.mr-eclipse-paused .mr-eclipse-work-scene .mr-eclipse-aurora::after{animatio
 html[data-theme="dark"] #app[data-active-module]:not([data-active-module="hub"]):not([data-active-module="settings"]):not([data-active-module="changelog"]) :is(.glass,.glass-strong,.chip,.mr-saved-bar,thead th,.obs-comp-person-col,.theme-toggle,.obs-plan-process-popup,.employee-overlay,.obs-export-overlay,.obs-intel-modal-backdrop,.obs-smart-review-overlay){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html[data-theme="dark"] #app[data-active-module]:not([data-active-module="hub"]):not([data-active-module="settings"]):not([data-active-module="changelog"]) :is(thead th,.obs-comp-person-col){background-color:var(--mr-c0,#192232)}
 /* Previews: actual visual signature, regardless of selected theme. */
-.theme-mini.theme-mini-dark{position:relative;background:radial-gradient(ellipse 87% 90% at 90% 4%,#7755a76e,transparent 78%),radial-gradient(ellipse 86% 76% at 2% 100%,#24799466,transparent 85%),#101322;border-color:#94a2cd55}
-.theme-mini-dark .mini-sidebar{background:linear-gradient(145deg,#343a53,#23263d);border:1px solid #a7b3e344}
-.theme-mini-dark .mini-main i{background:linear-gradient(100deg,#34374f,#292e47);border:1px solid #a4a8d75e}
-.theme-mini-dark .mini-main i:first-child{background:linear-gradient(100deg,#7ebcf9,#b6a1f3,#e7a5d6);border:0;box-shadow:0 0 7px #b1a2fb50}
+.theme-mini.theme-mini-dark{position:relative;display:block;padding:0;overflow:hidden;background:#101322;border-color:#94a2cd55}
+.theme-mini-dark .mr-eclipse-preview{display:block;width:100%;height:100%}
 .mr-eclipse-label{font-size:10px;font-weight:650;display:inline-flex;align-items:center;gap:5px;margin-top:3px;color:#675296;line-height:1.3}
 .mr-eclipse-label svg{flex:none;color:inherit}
 html:is([data-theme="dark"],[data-theme="evergreen"],[data-theme="titan"]) .mr-eclipse-label{color:#c8b7f5}
