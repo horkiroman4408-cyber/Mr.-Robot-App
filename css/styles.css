@@ -3805,3 +3805,13 @@ html[data-theme="dark"] #app[data-active-module="kpi"] .mr-kpi-main :is(.mr-kpi-
 #app[data-active-module="changelog"] .changelog-entry{animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #app[data-active-module="changelog"] .changelog-entry :is(.changelog-change,.module-chip,.changelog-version){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html:has(#app[data-active-module="changelog"]) body{background-attachment:scroll}
+
+/* Entrance motion only: working views appear immediately rather than moving
+   large panels, tables and glass surfaces. Hub and seasonal animations retain
+   their existing rules. */
+#app[data-active-module]:not([data-active-module="hub"]) .float-up,
+#app[data-active-module]:not([data-active-module="hub"]) .employee-page.float-up > :is(.employee-period-control,.employee-training-bar),
+#app[data-active-module]:not([data-active-module="hub"]) .rs-scalanie-geek-page > .rs-scalanie-geek-panel,
+#app[data-active-module="kpi"] .mr-kpi-main :is(.mr-kpi-upload,.mr-kpi-filters,.mr-kpi-norms,.mr-kpi-results,.mr-kpi-stats-picker,.mr-kpi-stat-empty,.mr-kpi-stat-overview,.mr-kpi-stat-detail){
+ animation:none!important;
+}

@@ -14,13 +14,12 @@ settingsScope();document.addEventListener('visibilitychange',()=>root.classList.
    Decorative only; no application state or Vue mutations. */
 (()=>{
  'use strict';
- const root=document.documentElement,app=document.getElementById('app');
+ const root=document.documentElement;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const desktop=window.matchMedia('(min-width: 721px)');
  let rail=null,frame=null,art=null,resize=null,raf=0;
  const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
  function clear(){
-  if(raf){cancelAnimationFrame(raf);raf=0;}
   if(rail)rail.classList.remove('mr-release-scroll-active');
   if(frame)frame.style.transform='';
   if(art)art.style.transform='';
@@ -34,7 +33,9 @@ settingsScope();document.addEventListener('visibilitychange',()=>root.classList.
   const travel=Math.max(0,box.height-frame.clientHeight);
   const position=clamp(12-box.top,0,travel);
   // The actual rail height covers every release, irrespective of entry count or language.
-  const progress=travel>0?clamp(position/travel,0,1):0;
+  const scrolling=document.scrollingElement;
+  const pageAtEnd=scrolling&&scrolling.scrollHeight-scrolling.clientHeight>2&&scrolling.scrollHeight-scrolling.clientHeight-scrolling.scrollTop<=2;
+  const progress=pageAtEnd?1:(travel>0?clamp(position/travel,0,1):0);
   const imageTravel=Math.max(0,art.offsetHeight-frame.clientHeight);
   // Keep the gifts below the visible window until the last tenth of the history.
   // The first part starts slightly faster, then continues without stopping or resetting.
@@ -45,12 +46,12 @@ settingsScope();document.addEventListener('visibilitychange',()=>root.classList.
   const offset=progress<=gate
    ?beforeGifts*(.65*q+.35*(1-Math.pow(1-q,2)))
    :beforeGifts+(imageTravel-beforeGifts)*((progress-gate)/(1-gate));
-  frame.style.transform='translate3d(0,'+position+'px,0)';
+  frame.style.transform='translate3d(0,'+(pageAtEnd?travel:position)+'px,0)';
   art.style.transform='translate3d(0,'+(-offset)+'px,0)';
  }
  function schedule(){if(rail&&!raf)raf=requestAnimationFrame(draw)}
  function scan(){
-  const target=app?.dataset.activeModule==='changelog'&&root.dataset.theme==='evergreen'&&root.dataset.holidaylights!=='off'&&!reduced.matches&&desktop.matches?document.querySelector('.mr-release-tree'):null;
+  const target=root.dataset.theme==='evergreen'&&root.dataset.holidaylights!=='off'&&!reduced.matches&&desktop.matches?document.querySelector('.mr-release-tree'):null;
   if(target===rail){schedule();return}
   clear();
   if(!target)return;
@@ -61,20 +62,11 @@ settingsScope();document.addEventListener('visibilitychange',()=>root.classList.
   schedule();
  }
  const relevant=node=>node.nodeType===1&&(node.matches?.('.mr-release-tree')||node.querySelector?.('.mr-release-tree'));
- // The release tree may change while rendering history, but working tables
- // must never trigger subtree scans.
- const treeObserver=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(relevant)))scan()});
- let observing=false;
- function scope(){
-  const active=app?.dataset.activeModule==='changelog'&&root.dataset.theme==='evergreen';
-  if(active!==observing){observing=active;treeObserver.disconnect();if(active)treeObserver.observe(app,{childList:true,subtree:true});}
-  scan();
- }
- if(app)new MutationObserver(scope).observe(app,{attributes:true,attributeFilter:['data-active-module']});
- new MutationObserver(scope).observe(root,{attributes:true,attributeFilter:['data-theme','data-holidaylights']});
+ new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(relevant)))scan()}).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(scan).observe(root,{attributes:true,attributeFilter:['data-theme','data-holidaylights']});
  window.addEventListener('scroll',schedule,{passive:true,capture:true});
  window.addEventListener('resize',schedule,{passive:true});
  document.addEventListener('visibilitychange',schedule);
  reduced.addEventListener('change',scan);desktop.addEventListener('change',scan);
- scope();
+ scan();
 })();
