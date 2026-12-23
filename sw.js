@@ -17,14 +17,14 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.33.0-entrance-tree-fix-20261223';
+const CACHE_REVISION = 'v3.33.0-tile-perf-20261223';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
 const PRECACHE_URLS = [
   'js/holiday.js?v=3.33.0-entrance-tree-fix',
   'js/eclipse.js?v=3.33.0-eclipse-reference',
-  'css/eclipse.css?v=3.33.0-kpi-perf',
+  'css/eclipse.css?v=3.33.0-tile-motion-restore',
   'assets/eclipse/aurora-blue.webp',
   'assets/eclipse/aurora-prism.webp',
   'assets/holiday/evergreen-tree-hq.webp',
@@ -43,7 +43,7 @@ const PRECACHE_URLS = [
   'js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1',
   './',
   'index.html',
-  'css/styles.css?v=3.33.0-entrance-tree-fix',
+  'css/styles.css?v=3.33.0-tile-perf',
   'css/mrbot.css?v=3.33.0-holiday',
   'js/i18n.js',
   'js/theme.js?v=3.31.0-intelligence',

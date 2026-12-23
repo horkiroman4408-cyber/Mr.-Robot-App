@@ -3795,23 +3795,34 @@ html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app 
 /* KPI: table labels are solid-color badges; per-cell backdrop blurs are expensive
    when a long report is scrolled. The existing badge colors remain unchanged. */
 #app .mr-kpi-main .mr-kpi-results,#app .mr-kpi-main .mr-kpi-results :is(.chip,.grp-badge,.shift-badge),#app .mr-kpi-main .mr-kpi-results .mr-table-card th{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-/* Animate small controls, never entire long tables or statistics lists. */
-#app .mr-kpi-main .mr-kpi-page :is(.mr-kpi-results,.mr-kpi-stat-detail){animation:none!important}
-html[data-theme="dark"] #app[data-active-module="kpi"] .mr-kpi-main :is(.mr-kpi-upload,.mr-kpi-filters,.mr-kpi-norms,.mr-kpi-results,.mr-kpi-stat-overview,.mr-kpi-stat-detail,.mr-kpi-stats-picker,.mr-kpi-stat-empty){animation:none!important}
-
-/* Long history: no hundreds of animated or backdrop-filtered surfaces.
-   The cards retain their original height so Evergreen can map the full
-   scroll range to its tree without changing the position of the gifts. */
-#app[data-active-module="changelog"] .changelog-entry{animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Long history: avoid per-entry backdrop filtering while retaining entrance motion. */
+#app[data-active-module="changelog"] .changelog-entry{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #app[data-active-module="changelog"] .changelog-entry :is(.changelog-change,.module-chip,.changelog-version){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html:has(#app[data-active-module="changelog"]) body{background-attachment:scroll}
 
-/* Entrance motion only: working views appear immediately rather than moving
-   large panels, tables and glass surfaces. Hub and seasonal animations retain
-   their existing rules. */
+/* Float-up: preserve the original 16 px motion, opacity, easing and timing.
+   A moving translucent card must not re-sample a 30–40 px backdrop each frame.
+   The regular glass filter returns automatically at the end of the animation.
+   Backwards fill also releases the animation-created stacking context. */
+@keyframes mrFloatUpGlass{
+ from{opacity:0;transform:translateY(16px);backdrop-filter:none;-webkit-backdrop-filter:none}
+ to{opacity:1;transform:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+}
 #app[data-active-module]:not([data-active-module="hub"]) .float-up,
 #app[data-active-module]:not([data-active-module="hub"]) .employee-page.float-up > :is(.employee-period-control,.employee-training-bar),
+#app[data-active-module]:not([data-active-module="hub"]) .rs-scalanie-geek-page > .rs-scalanie-geek-panel{
+ animation-fill-mode:backwards;
+}
+#app[data-active-module]:not([data-active-module="hub"]) :is(.glass,.glass-strong).float-up,
+#app[data-active-module]:not([data-active-module="hub"]) .employee-page.float-up > :is(.employee-period-control,.employee-training-bar),
 #app[data-active-module]:not([data-active-module="hub"]) .rs-scalanie-geek-page > .rs-scalanie-geek-panel,
-#app[data-active-module="kpi"] .mr-kpi-main :is(.mr-kpi-upload,.mr-kpi-filters,.mr-kpi-norms,.mr-kpi-results,.mr-kpi-stats-picker,.mr-kpi-stat-empty,.mr-kpi-stat-overview,.mr-kpi-stat-detail){
- animation:none!important;
+#app .mr-kpi-main .mr-kpi-page .mr-kpi-upload,
+#app .mr-kpi-main .mr-kpi-upload.mr-kpi-shared-entrance,
+#app .mr-kpi-main .mr-kpi-page > :is(.mr-kpi-filters,.mr-kpi-norms,.mr-kpi-results,.glass-strong.float-up,.mr-kpi-stats-picker,.mr-kpi-stat-empty),
+#app .mr-kpi-main .mr-kpi-page > .mr-kpi-stat-dashboard > :is(.mr-kpi-stat-overview,.mr-kpi-stat-detail){
+ animation-name:mrFloatUpGlass;
+ animation-fill-mode:backwards;
+}
+@media (prefers-reduced-motion:reduce){
+ #app[data-active-module]:not([data-active-module="hub"]) .float-up,
+ #app .mr-kpi-main :is(.mr-kpi-upload,.mr-kpi-filters,.mr-kpi-norms,.mr-kpi-results,.mr-kpi-stats-picker,.mr-kpi-stat-empty,.mr-kpi-stat-overview,.mr-kpi-stat-detail){animation:none!important}
 }
