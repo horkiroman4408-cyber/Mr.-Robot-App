@@ -1,0 +1,76 @@
+/* Eclipse (existing dark theme). Effects are decorative, never intercept input.
+   The two theme previews are deliberately static and independent of the active theme. */
+.mr-eclipse-scene{display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;isolation:isolate}
+html[data-theme="dark"] .mr-eclipse-scene{display:block;opacity:.56}
+html[data-theme="dark"]:has(#app .mr-hub-main) .mr-eclipse-scene{opacity:.95}
+.mr-eclipse-aurora{position:absolute;inset:-12%;pointer-events:none;background:
+ radial-gradient(ellipse 52% 30% at 19% 10%,rgba(45,133,173,.25),transparent 80%),
+ radial-gradient(ellipse 50% 32% at 73% 12%,rgba(128,75,193,.27),transparent 82%),
+ radial-gradient(ellipse 48% 32% at 92% 78%,rgba(34,104,144,.18),transparent 85%),
+ radial-gradient(ellipse 48% 29% at 16% 90%,rgba(91,62,165,.18),transparent 85%);
+ transform:translate3d(0,0,0)}
+html[data-theme="dark"] .mr-eclipse-aurora{animation:mr-eclipse-aurora 28s ease-in-out infinite alternate,mr-eclipse-ambient-spectrum 24s linear infinite}
+.mr-eclipse-aurora::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 58% 22% at 40% 14%,#5587cb20,transparent 85%),radial-gradient(ellipse 42% 25% at 85% 87%,#8d67ba1e,transparent 87%);transform:rotate(-8deg)}
+@keyframes mr-eclipse-aurora{0%{transform:translate3d(-2%,0,0) scale(1)}50%{transform:translate3d(3%,2%,0) scale(1.05)}100%{transform:translate3d(0,-2%,0) scale(1.025)}}
+@keyframes mr-eclipse-ambient-spectrum{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+.mr-eclipse-cursor{position:absolute;left:0;top:0;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,#91afff15 0%,#8b9cfb08 35%,transparent 69%);transform:translate3d(calc(var(--mr-eclipse-x,-600px) - 220px),calc(var(--mr-eclipse-y,-600px) - 220px),0);opacity:0;transition:opacity .28s}
+html[data-theme="dark"][data-eclipse-pointer="on"] .mr-eclipse-cursor{opacity:1}
+html[data-theme="dark"][data-eclipse-paused="on"] .mr-eclipse-aurora,
+html[data-theme="dark"][data-eclipse-paused="on"] #app .mr-home-desktop-hero .wordmark-ink{animation-play-state:paused!important}
+/* The existing multilingual signature retains its stroke animation and lifecycle. */
+html[data-theme="dark"] #app .mr-home-desktop-hero #wordmark-stage{color:#d7e5ff;text-shadow:0 0 12px #a0b7ff55}
+html[data-theme="dark"] #app .mr-home-desktop-hero .wordmark-ink{filter:drop-shadow(0 0 3px #8daeff66) drop-shadow(0 0 11px #a384df55);animation:mr-eclipse-spectrum 24s linear infinite}
+html[data-theme="dark"] #app .mr-home-desktop-hero .wordmark-ink>g>g{stroke:#b7d8ff}
+html[data-theme="dark"] #app .mr-home-desktop-hero .wordmark-ink>g>g:nth-child(6n+2){stroke:#a8daef}
+html[data-theme="dark"] #app .mr-home-desktop-hero .wordmark-ink>g>g:nth-child(6n+3){stroke:#b4a9fc}
+html[data-theme="dark"] #app .mr-home-desktop-hero .wordmark-ink>g>g:nth-child(6n+4){stroke:#dec1fb}
+html[data-theme="dark"] #app .mr-home-desktop-hero .wordmark-ink>g>g:nth-child(6n+5){stroke:#efb5df}
+html[data-theme="dark"] #app .mr-home-desktop-hero .wordmark-ink>g>g:nth-child(6n){stroke:#b9cef9}
+.mr-eclipse-pen-tip{display:none;pointer-events:none}
+html[data-theme="dark"] #app .mr-home-desktop-hero .mr-eclipse-pen-tip{display:inline;stroke:#f5fbff!important;stroke-linecap:round;filter:drop-shadow(0 0 2px #fff)}
+@keyframes mr-eclipse-spectrum{0%{filter:drop-shadow(0 0 3px #8daeff66) drop-shadow(0 0 11px #a384df55) hue-rotate(0deg)}100%{filter:drop-shadow(0 0 3px #8daeff66) drop-shadow(0 0 11px #a384df55) hue-rotate(360deg)}}
+/* Only Hub cards receive local cursor light, chromatic rim and ambient icons.
+   No sweep, moving reflection or layout/clipping changes. */
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app]{--eclipse-accent:#83baff;--eclipse-card-x:50%;--eclipse-card-y:35%}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app="tote"]{--eclipse-accent:#65d9ad}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app="audyt"]{--eclipse-accent:#b9a2f6}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app="obsada"]{--eclipse-accent:#e79bae}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app="inne"]{--eclipse-accent:#e5bc70}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app]::before{background:radial-gradient(ellipse 240px 190px at var(--eclipse-card-x) var(--eclipse-card-y),color-mix(in srgb,var(--eclipse-accent) 15%,transparent),transparent 78%);border-radius:inherit;opacity:0;transition:opacity .25s}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app].mr-eclipse-active::before{opacity:1}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app]::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;opacity:0;transition:opacity .28s;background:radial-gradient(270px circle at var(--eclipse-card-x) var(--eclipse-card-y),#dce5ffcf 0%,#9fb5f99c 20%,#c09cf378 38%,#77d5d84b 55%,transparent 85%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@supports not ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
+ html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app]::after{background:none;border:1px solid #aeb8e65c}
+}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app].mr-eclipse-active::after{opacity:.78}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app] .app-icon{transition:filter .35s ease,box-shadow .35s ease}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app]:is(.mr-eclipse-active,:focus-within,:active) .app-icon{filter:brightness(1.12) saturate(1.04);box-shadow:inset 0 1px 1px #ffffff38,0 0 15px color-mix(in srgb,var(--eclipse-accent) 40%,transparent),0 0 30px color-mix(in srgb,var(--eclipse-accent) 16%,transparent)!important}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card .launch-btn{position:relative;overflow:hidden;transition:filter .22s ease,transform .15s ease,box-shadow .22s ease}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card .launch-btn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(80px circle at var(--eclipse-button-x,50%) var(--eclipse-button-y,50%),#ffffff26,transparent 78%);opacity:0;transition:opacity .2s}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card .launch-btn.mr-eclipse-button-active::after{opacity:1}
+.mr-eclipse-ripple{display:none;position:absolute;pointer-events:none;width:24px;height:24px;border-radius:50%;background:#ffffff45;transform:translate(-50%,-50%) scale(0)}
+html[data-theme="dark"] .mr-eclipse-ripple{display:block}
+@media(hover:hover) and (pointer:fine){
+ html[data-theme="dark"] #app .mr-hub-three-column>.app-card .launch-btn:hover{filter:brightness(1.11)}
+}
+html[data-theme="dark"] #app .mr-hub-three-column>.app-card .launch-btn:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){
+ html[data-theme="dark"] .mr-eclipse-aurora,html[data-theme="dark"] #app .mr-home-desktop-hero .wordmark-ink{animation:none!important}
+ .mr-eclipse-cursor,.mr-eclipse-ripple,.mr-eclipse-pen-tip{display:none!important}
+ html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app]::before,html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app]::after,html[data-theme="dark"] #app .mr-hub-three-column>.app-card[data-app] .app-icon,html[data-theme="dark"] #app .mr-hub-three-column>.app-card .launch-btn{transition:none!important}
+}
+/* Previews: actual visual signature, regardless of selected theme. */
+.theme-mini.theme-mini-dark{position:relative;background:radial-gradient(ellipse 87% 90% at 90% 4%,#7755a76e,transparent 78%),radial-gradient(ellipse 86% 76% at 2% 100%,#24799466,transparent 85%),#101322;border-color:#94a2cd55}
+.theme-mini-dark .mini-sidebar{background:linear-gradient(145deg,#343a53,#23263d);border:1px solid #a7b3e344}
+.theme-mini-dark .mini-main i{background:linear-gradient(100deg,#34374f,#292e47);border:1px solid #a4a8d75e}
+.theme-mini-dark .mini-main i:first-child{background:linear-gradient(100deg,#7ebcf9,#b6a1f3,#e7a5d6);border:0;box-shadow:0 0 7px #b1a2fb50}
+.mr-eclipse-label{font-size:10px;font-weight:650;display:inline-flex;align-items:center;gap:5px;margin-top:3px;color:#675296;line-height:1.3}
+.mr-eclipse-label svg{flex:none;color:inherit}
+html:is([data-theme="dark"],[data-theme="evergreen"],[data-theme="titan"]) .mr-eclipse-label{color:#c8b7f5}
+.theme-mini.theme-mini-evergreen{position:relative;background:radial-gradient(ellipse 90% 90% at 65% 0%,#315d4275,transparent 85%),linear-gradient(145deg,#203e30,#111f19);border-color:#9bb49a55}
+.theme-mini-evergreen .mini-sidebar{background:linear-gradient(135deg,#3b5848,#2c4439)}
+.theme-mini-evergreen .mini-main i{position:relative;background:#405c4c}
+.theme-mini-evergreen .mini-main i:first-child{background:linear-gradient(90deg,#d9bc79,#f1dea5)}
+.theme-mini-evergreen .mini-main i:nth-child(2)::before,.theme-mini-evergreen .mini-main i:nth-child(3)::before{content:"";position:absolute;left:0;top:-2px;width:50%;height:4px;border-radius:60% 55% 40% 45%;background:#e8f1ec;box-shadow:0 1px 2px #b5c8c0}
+.theme-mini-evergreen .mini-main i:nth-child(3)::before{left:35%;width:57%;border-radius:55% 65% 50% 30%}
+.mr-mini-holiday-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}

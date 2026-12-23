@@ -152,7 +152,16 @@
   paths.forEach((p,i)=>{
    const len=lengths[i],duration=Math.max(45,drawTime*len/sum);
    p.style.strokeDasharray=String(len+1);p.style.strokeDashoffset=String(len+1);
-   const a=p.animate([{strokeDashoffset:len+1},{strokeDashoffset:0}],{duration,delay,fill:'forwards',easing:'linear'});anim.push(a);delay+=duration;
+   const a=p.animate([{strokeDashoffset:len+1},{strokeDashoffset:0}],{duration,delay,fill:'forwards',easing:'linear'});anim.push(a);
+   // Eclipse only: a tiny luminous pen tip follows the existing stroke.
+   // Static inline opacity keeps it invisible after the animation is cancelled.
+   if(document.documentElement?.dataset.theme==='dark'&&typeof p.cloneNode==='function'&&typeof p.after==='function'){
+    const tip=p.cloneNode(false),seg=Math.min(11,Math.max(3,len*.18));
+    tip.setAttribute('class','mr-eclipse-pen-tip');
+    tip.style.strokeDasharray=seg+' '+(len+seg+5);tip.style.strokeDashoffset=String(seg);tip.style.opacity='0';p.after(tip);
+    const trail=tip.animate([{strokeDashoffset:seg,opacity:0},{strokeDashoffset:0,opacity:.8,offset:.12},{strokeDashoffset:-len,opacity:0}],{duration,delay,fill:'both',easing:'linear'});anim.push(trail);
+   }
+   delay+=duration;
   });
   return {svg,paths,duration:delay};
  }

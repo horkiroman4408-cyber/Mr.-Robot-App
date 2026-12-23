@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/styles.css?v=3.33.0-holiday-fix7"><link rel="stylesheet" href="css/obsada-module.css?v=3.33.0-smart-modes-fix">
 <link rel="stylesheet" href="css/mrbot.css?v=3.33.0-holiday">
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
+<link rel="stylesheet" href="css/eclipse.css?v=3.33.0-eclipse">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
 <script>
@@ -341,7 +342,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 #app .obs-plan-staffside .obs-plan-filters button{min-width:0;padding:5px 2px;font-size:10px;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){#app .obs-plan-person-menu-wrap .obs-plan-process-popup{transition:none!important}}
 </style>
-</head><body><div id="app" v-cloak class="relative min-h-full flex flex-col" style="z-index:10;">
+</head><body><div class="mr-eclipse-scene" aria-hidden="true"><div class="mr-eclipse-aurora"></div><div class="mr-eclipse-cursor"></div></div><div id="app" v-cloak class="relative min-h-full flex flex-col" style="z-index:10;">
 <div v-if="view!=='settings'" class="theme-toolbar"><button type="button" class="settings-entry" @click="openSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.7 2.2-2 .9L4 5.5 1.7 9.7 3.4 11v2l-1.7 1.3L4 18.5l2.3-.6 2 .9L9 21h6l.7-2.2 2-.9 2.3.6 2.3-4.2-1.7-1.3v-2l1.7-1.3L20 5.5l-2.3.6-2-.9L15 3z"/><circle cx="12" cy="12" r="3.1"/></svg><span>{{ tr('Ustawienia') }}</span></button></div>
 <button v-if="view === 'hub'" class="changelog-pill" @click="view = 'changelog'" :title="tr(hasUnreadChangelog ? 'Dostępne są nowe wpisy!' : 'Co nowego')"><span class="ico-wrap">✨</span><span>{{ tr(3) }}</span><span v-if="hasUnreadChangelog" class="badge" style="padding: 0 8px; font-size: 0.65rem; letter-spacing: 0.5px;">{{ tr(4) }}</span></button>
 <div v-if="currentTheme==='evergreen'" class="mr-holiday-decor" :class="{'mr-holiday-in-module':view!=='hub' && view!=='changelog'}" aria-hidden="true">
@@ -3125,8 +3126,9 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
      </button>
 <button type="button" data-theme-choice="dark" class="theme-choice" :class="{selected:currentTheme==='dark'}" :aria-pressed="String(currentTheme==='dark')" @click="setTheme('dark')">
       <span class="theme-mini theme-mini-dark" aria-hidden="true"><span class="mini-sidebar"></span><span class="mini-main"><i></i><i></i><i></i></span></span>
-      <span class="choice-heading">Midnight<span class="choice-check" v-if="currentTheme==='dark'" aria-hidden="true">✓</span></span>
-      <span class="choice-description">{{ tr('Przyciemniony interfejs we wszystkich modułach.') }}</span>
+      <span class="choice-heading">Eclipse<span class="choice-check" v-if="currentTheme==='dark'" aria-hidden="true">✓</span></span>
+      <span class="mr-eclipse-label"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M5 8a8.5 8.5 0 0 1 11-3.5" stroke-width="2.6"/><path d="M12 1v1M23 12h-1M12 23v-1M1 12h1" opacity=".65"/></svg>{{ eMsg('Dynamiczny','Динамическая','Dynamic','Динамічна') }}</span>
+      <span class="choice-description">{{ eMsg('Głęboki mrok, żywa poświata i szklane refleksy kolorów.','Глубокая тёмная тема с живым сиянием и цветным стеклом.','Deep dark with ambient light and chromatic glass.','Глибока темна тема з живим сяйвом і кольоровим склом.') }}</span>
      </button>
 <button type="button" data-theme-choice="titan" class="theme-choice" :class="{selected:currentTheme==='titan'}" :aria-pressed="String(currentTheme==='titan')" @click="setTheme('titan')">
       <span class="theme-mini theme-mini-titan" aria-hidden="true"><span class="mini-sidebar"></span><span class="mini-main"><i></i><i></i><i></i></span></span>
@@ -3134,7 +3136,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
       <span class="choice-description">{{ eMsg('Chłodny grafit i metaliczne powierzchnie.','Холодный графит и металлические поверхности.','Cool graphite and metallic surfaces.','Холодний графіт і металеві поверхні.') }}</span>
      </button>
 <button type="button" data-theme-choice="evergreen" class="theme-choice" :class="{selected:currentTheme==='evergreen'}" :aria-pressed="String(currentTheme==='evergreen')" @click="setTheme('evergreen')">
-      <span class="theme-mini theme-mini-evergreen" aria-hidden="true"><span class="mini-sidebar"></span><span class="mini-main"><i></i><i></i><i></i></span></span>
+      <span class="theme-mini theme-mini-evergreen" aria-hidden="true"><span class="mini-sidebar"></span><span class="mini-main"><i></i><i></i><i></i></span><svg class="mr-mini-holiday-art" viewBox="0 0 160 66" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1Q38 16 80 2Q121 16 160 1" stroke="#79987d" stroke-width="1.15" fill="none"/><g fill="#eacb83"><circle cx="14" cy="6" r="1.8"/><circle cx="35" cy="9" r="1.8"/><circle cx="56" cy="7" r="1.8"/><circle cx="80" cy="3" r="1.8"/><circle cx="104" cy="7" r="1.8"/><circle cx="125" cy="9" r="1.8"/><circle cx="147" cy="6" r="1.8"/></g><g fill="#eff8f3" opacity=".8"><circle cx="5" cy="27" r="1.1"/><circle cx="22" cy="18" r=".8"/><circle cx="40" cy="53" r="1.2"/><circle cx="59" cy="25" r=".7"/><circle cx="78" cy="57" r="1.1"/><circle cx="99" cy="18" r=".8"/><circle cx="120" cy="48" r="1.2"/><circle cx="149" cy="26" r="1"/><circle cx="154" cy="59" r=".8"/><circle cx="15" cy="58" r=".9"/></g></svg></span>
       <span class="choice-heading">Evergreen<span class="choice-check" v-if="currentTheme==='evergreen'" aria-hidden="true">✓</span></span>
       <span class="mr-season-label"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M3.5 10l4-1-1-4M20.5 14l-4 1 1 4M3.5 14l4 1-1 4M20.5 10l-4-1 1-4"/></svg>{{ eMsg('Sezonowy','Сезонная','Seasonal','Сезонна') }}</span><span class="choice-description">{{ eMsg('Głęboka zieleń i złote akcenty.','Хвойная зелень и золотые акценты.','Deep evergreen and gold accents.','Хвойна зелень і золоті акценти.') }}</span>
      </button>
@@ -3950,7 +3952,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=3.33.0-holiday-fix7"></script>
+<script src="js/changelog.js?v=3.33.0-eclipse"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>
@@ -3971,8 +3973,9 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>
 <script src="js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1"></script>
-<script src="js/hub-signature.js?v=3.33.0-holiday"></script>
+<script src="js/hub-signature.js?v=3.33.0-eclipse"></script>
 <script src="js/holiday.js?v=3.33.0-holiday-fix7"></script>
+<script src="js/eclipse.js?v=3.33.0-eclipse"></script>
 <script src="js/app.js?v=3.33.0-holiday"></script>
 <script src="js/pwa-register.js?v=3.27.0-update-card-20261215-1"></script>
 <script src="js/mrbot-knowledge.js?v=3.31.0-refined"></script>
