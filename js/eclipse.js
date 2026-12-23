@@ -138,9 +138,10 @@
  if(app)new MutationObserver(sync).observe(app,{childList:true,attributes:true,attributeFilter:['data-active-module']});
  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme']});
  window.addEventListener('resize',()=>{if(allowed())resize();},{passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else sync();});
- window.addEventListener('pagehide',stop);
- window.addEventListener('pageshow',sync);
+ function visibility(){root.classList.toggle('mr-eclipse-paused',document.hidden);if(document.hidden)stop();else sync();}
+ document.addEventListener('visibilitychange',visibility);
+ window.addEventListener('pagehide',()=>{root.classList.add('mr-eclipse-paused');stop();});
+ window.addEventListener('pageshow',visibility);
  reduced.addEventListener?.('change',()=>{stop();if(allowed()){if(reduced.matches)draw(epoch);else start();}});
  sync();
 })();

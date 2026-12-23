@@ -31,7 +31,14 @@
     info.download===`downloads/OpenReports-Bridge-v${info.version}.zip`&&info.changelog==='extension/openreports-bridge/history.json';}
   const BROWSER_URLS=Object.freeze({edge:'edge://extensions',chrome:'chrome://extensions',brave:'brave://extensions',vivaldi:'vivaldi://extensions',opera:'opera://extensions'});
   function browserUrl(){return BROWSER_URLS[state.browser]||BROWSER_URLS.edge;}
+  const historyRendered=new WeakMap();
   function appendHistory(list){
+    // Closed release history has no visual work to do. Reuse an already
+    // rendered list until either its data or its language actually changes.
+    if(!state.historyExpanded)return;
+    const language=lang(),prior=historyRendered.get(list);
+    if(prior?.data===state.history&&prior?.language===language)return;
+    historyRendered.set(list,{data:state.history,language});
     list.replaceChildren();
     const versions=Array.isArray(state.history?.releases)?state.history.releases:[];
     if(!versions.length){const msg=document.createElement('p');msg.textContent=tr('noHistory');list.append(msg);return;}
@@ -46,6 +53,7 @@
     }
   }
   function newerState(){return !!(state.version&&state.latest&&state.check==='ok'&&compare(state.latest.version,state.version)>0);}
+  function setText(el,text){if(el&&el.textContent!==text)el.textContent=text;}
   function draw(){
     const present=!!state.version;
     const status=present?tr('connected',{v:state.version}):tr('missing');
@@ -59,14 +67,14 @@
     document.querySelectorAll('[data-mr-bridge-status]').forEach(el=>{
       const label=displayLabels[lang()][displayState];
       el.dataset.state=displayState;
-      const text=el.querySelector('.mr-bridge-status-label');if(text)text.textContent=label;
+      const text=el.querySelector('.mr-bridge-status-label');setText(text,label);
       el.title=label+' · '+tr('history');
       el.setAttribute('aria-label',label+' · Mr. Robot Bridge');
     });
     const dot=get('mr-bridge-indicator-dot');if(dot)dot.dataset.connected=String(present);
     const trigger=get('mr-bridge-indicator');if(trigger)trigger.title='Mr. Robot Bridge · '+status;
     const panel=get('settings-openreports');if(!panel)return;
-    const put=(id,text)=>{const el=get(id);if(el)el.textContent=text;};
+    const put=(id,text)=>setText(get(id),text);
     put('mr-bridge-status',newerState()?tr('update'):status);const mainDot=get('mr-bridge-dot');if(mainDot)mainDot.dataset.connected=String(present);
     const installedRow=get('mr-bridge-installed-version');
     if(installedRow)installedRow.hidden=!present;
@@ -78,11 +86,11 @@
     if(health){
       const verified=present&&state.check==='ok'&&!newer;
       health.hidden=!verified;
-      if(verified)health.textContent='✓ '+tr('upToDate');
+      if(verified)setText(health,'✓ '+tr('upToDate'));
     }
     put('mr-bridge-warning',tr('warning'));
     panel.querySelectorAll('[data-bridge-browser]').forEach(b=>{const active=b.dataset.bridgeBrowser===state.browser;b.setAttribute('aria-pressed',String(active));b.classList.toggle('is-selected',active);});
-    panel.querySelectorAll('[data-bridge-url]').forEach(el=>{el.textContent=browserUrl();});
+    panel.querySelectorAll('[data-bridge-url]').forEach(el=>{setText(el,browserUrl());});
     panel.querySelectorAll('[data-bridge-compat-note]').forEach(el=>{el.hidden=!['brave','vivaldi','opera'].includes(state.browser);});
     panel.querySelectorAll('[data-bridge-help]').forEach(b=>{const active=b.dataset.bridgeHelp===state.helpMode;b.classList.toggle('is-selected',active);b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});
     ['install','openreports'].forEach(mode=>{const content=get('mr-bridge-help-'+mode);if(content)content.hidden=mode!==state.helpMode;});
@@ -90,13 +98,13 @@
     const installSteps=get('mr-bridge-guide-install'),updateSteps=get('mr-bridge-guide-update');if(installSteps)installSteps.hidden=state.guideMode!=='install';if(updateSteps)updateSteps.hidden=state.guideMode!=='update';
     const install=get('mr-bridge-install-toggle'),installBody=get('mr-bridge-install-body');
     if(install)install.setAttribute('aria-expanded',String(state.expanded));if(installBody)installBody.hidden=!state.expanded;
-    panel.querySelectorAll('[data-bridge-copy-label]').forEach(el=>{el.textContent=state.copyNotice?tr('copied'):tr('copy');});
+    panel.querySelectorAll('[data-bridge-copy-label]').forEach(el=>{setText(el,state.copyNotice?tr('copied'):tr('copy'));});
     const version=state.latest?.version||FALLBACK_VERSION;
     const orDot=get('mr-bp-or-dot'),orState=get('mr-bp-or-state');
     if(orDot)orDot.dataset.ready=String(!!present);
-    if(orState)orState.textContent=present?tr('connected'):tr('missing');
+    setText(orState,present?tr('connected'):tr('missing'));
     const download=get('mr-bridge-download');
-    if(download){download.textContent=tr(!present?'plainInstall':newer?'plainUpdate':'plainDownload');download.href=state.latest?.download||`downloads/OpenReports-Bridge-v${FALLBACK_VERSION}.zip`;download.download=`OpenReports-Bridge-v${version}.zip`;}
+    if(download){setText(download,tr(!present?'plainInstall':newer?'plainUpdate':'plainDownload'));download.href=state.latest?.download||`downloads/OpenReports-Bridge-v${FALLBACK_VERSION}.zip`;download.download=`OpenReports-Bridge-v${version}.zip`;}
     const update=get('mr-bridge-update');
     if(update){
       // Show a comparison only when the installed version is outdated.
@@ -185,10 +193,10 @@
     const slot=get('mr-bp-or-folder');if(!slot)return;
     const t=folderLabels[lang()]||folderLabels.pl;
     const d=folderStatus.detail||{};
-    slot.textContent=folderStatus.phase==='checking'?t.checking:
+    setText(slot,folderStatus.phase==='checking'?t.checking:
       folderStatus.phase==='unavailable'||folderStatus.phase==='idle'?t.unavailable:
       d.name?(d.permission==='granted'?t.ok:t.expired)+': '+d.name:
-      t.missing+' · Downloads/MrRobot/OpenReports';
+      t.missing+' · Downloads/MrRobot/OpenReports');
     slot.title=folderStatus.phase==='unavailable'?t.unavailable:slot.textContent;
   }
   function requestFolderStatus(){
