@@ -2375,7 +2375,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
  });
  const smartStaffingRows=computed(()=>{
   const {counts,hours}=smartInput.value;
-  return smartProcessOptions.value.map(p=>{const values=hours.map(h=>counts.get(JSON.stringify([processKey(p),h]))||0);const low=values.length?Math.min(...values):0,high=values.length?Math.max(...values):0;return {p,low,high,current:!values.length?'—':low===high?String(low):low+'–'+high,protected:state.smartProtected.includes(processKey(p))};}).sort((a,b)=>Number(!!(b.high||smartMin(b.p)))-Number(!!(a.high||smartMin(a.p)))||a.p.localeCompare(b.p,'pl'));
+  return smartProcessOptions.value.map(p=>{const values=hours.map(h=>counts.get(JSON.stringify([processKey(p),h]))||0);const low=values.length?Math.min(...values):0,high=values.length?Math.max(...values):0;return {p,key:processKey(p),low,high,current:!values.length?'—':low===high?String(low):low+'–'+high,protected:state.smartProtected.includes(processKey(p))};}).sort((a,b)=>Number(!!b.high)-Number(!!a.high)||a.p.localeCompare(b.p,'pl'));
  });
  const smartGroups=computed(()=>smartActive.value?buildSmartPlan(smartInput.value):[]);
  const smartChosen=computed(()=>smartGroups.value.filter(g=>!state.smartExcluded.includes(g.id)));

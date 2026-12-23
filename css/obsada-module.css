@@ -1788,18 +1788,18 @@ html[data-theme="titan"] #app .app-card[data-app="obsada"],html[data-theme="tita
 html[data-theme="evergreen"] #app .obsada-module {--obs-muted:#b1c2b9;--obs-surface:#23352f;--obs-border:#455b51;--obs-text:#f4f4e9}
 html[data-theme="cashmere"] #app .obsada-module {--obs-muted:#715e6e;--obs-surface:#fbf8fa;--obs-border:#d5c9d2;--obs-text:#403642}
 
-/* Focused Intelligence: staffing settings are visible in Smart plan. */
-#app .obs-smart-overview{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* Intelligence: contextual staffing and locks. */
+#app .obs-smart-overview{grid-template-columns:repeat(3,minmax(0,1fr))}
 #app .obs-smart-overview .obs-smart-staffing-value{font-size:12px;line-height:1.4;letter-spacing:0}
 #app .obs-smart-config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
 #app .obs-smart-config>section{min-width:0;border:1px solid var(--obs-border);background:var(--obs-surface);border-radius:11px;padding:10px}
 #app .obs-smart-config>section>strong{display:block;font-size:12px;margin-bottom:3px}
 #app .obs-smart-config>section>small{display:block}
-#app .obs-smart-target-header,#app .obs-smart-target-list label{display:grid;grid-template-columns:minmax(0,1fr) 40px 49px;align-items:center;gap:4px}
+#app .obs-smart-target-header,#app .obs-smart-target-list>div{display:grid;grid-template-columns:minmax(0,1fr) 36px 49px 28px;align-items:center;gap:4px}
 #app .obs-smart-target-header{font-size:10px;color:var(--mr-control-text);margin-top:9px;padding:0 5px}
 #app .obs-smart-target-list{margin-top:4px;margin-bottom:7px}
-#app .obs-smart-target-list label strong{font-size:10px;overflow-wrap:anywhere}
-#app .obs-smart-target-list label span{text-align:center;font-variant-numeric:tabular-nums}
+#app .obs-smart-target-list>div strong{font-size:10px;overflow-wrap:anywhere}
+#app .obs-smart-target-list>div span{text-align:center;font-variant-numeric:tabular-nums}
 #app .obs-smart-target-list input[type=number]{width:100%;min-width:0;text-align:center;box-sizing:border-box}
 #app .obs-smart-config .obs-smart-scroll{max-height:215px}
 #app .obs-smart-lock-count{font-size:10px;background:var(--mr-control-bg);padding:2px 6px;border-radius:6px;color:var(--obs-accent)}
@@ -1807,7 +1807,16 @@ html[data-theme="cashmere"] #app .obsada-module {--obs-muted:#715e6e;--obs-surfa
 #app .obs-smart-lock-list label.is-pinned{border-color:var(--obs-accent)}
 #app .obs-smart-lock-list label span{min-width:0}
 #app .obs-smart-lock-list label small{display:block;overflow-wrap:anywhere}
-#app .obs-smart-target-list .is-protected{opacity:.55}
+#app .obs-smart-target-list>div{padding:4px 5px;background:var(--mr-control-bg);border-radius:6px;font-size:11px;min-width:0}
+#app .obs-smart-target-list .is-protected input{opacity:.5}
+#app .obs-smart-lock-header{display:flex;justify-content:center}
+#app .obs-smart-lock-header svg,#app .obs-smart-process-lock svg{width:15px;height:15px;display:block}
+#app .obs-smart-panel .obs-smart-process-lock{display:grid;place-items:center;min-height:27px;padding:3px;width:28px;background:transparent;color:var(--mr-control-text);border-color:transparent}
+#app .obs-smart-panel .obs-smart-process-lock[aria-pressed="true"]{color:var(--obs-accent);background:var(--obs-surface);border-color:var(--obs-accent)}
+#app .obs-smart-panel .obs-smart-setting{margin:8px 0 0;padding:7px 9px;border:1px solid var(--obs-border);border-radius:9px;background:var(--mr-control-bg)}
+#app .obs-smart-restore{display:flex;justify-content:flex-end;margin:6px 0}
+#app .obs-smart-target-list{scrollbar-gutter:stable;overflow-anchor:none}
+
 #app .obs-smart-skill-heading{display:block;margin-top:12px;font-size:11px}
 #app .obs-smart-skills .obs-smart-skill{display:flex;flex-direction:column;gap:2px;border:1px solid;border-radius:8px;padding:5px 8px;max-width:100%;font-size:10px}
 #app .obs-smart-skill small{color:inherit;opacity:.85;font-size:9px}
@@ -1817,3 +1826,9 @@ html[data-theme="cashmere"] #app .obsada-module {--obs-muted:#715e6e;--obs-surfa
 @media(max-width:500px){#app .obs-smart-config{grid-template-columns:1fr}}
 #app .obs-smart-incoming button{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 #app .obs-smart-incoming button small{color:inherit;font-size:9px;opacity:.85}
+
+/* Compact manual assignment, shown only for a selected employee. */
+#app .obs-plan-card-actions{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
+#app .obs-plan-processgrid .obs-plan-place.obs-plan-place-icon{display:grid;place-items:center;width:25px;height:25px;min-height:25px;padding:0;margin:0;border-style:solid;border-radius:8px;color:var(--obs-accent);background:var(--mr-control-bg)}
+#app .obs-plan-place-icon svg{width:15px;height:15px}
+#app .obs-plan-place-icon:hover,#app .obs-plan-place-icon:focus-visible{border-color:var(--obs-accent)}
