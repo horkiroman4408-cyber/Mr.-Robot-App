@@ -1832,3 +1832,8 @@ html[data-theme="cashmere"] #app .obsada-module {--obs-muted:#715e6e;--obs-surfa
 #app .obs-plan-processgrid .obs-plan-place.obs-plan-place-icon{display:grid;place-items:center;width:25px;height:25px;min-height:25px;padding:0;margin:0;border-style:solid;border-radius:8px;color:var(--obs-accent);background:var(--mr-control-bg)}
 #app .obs-plan-place-icon svg{width:15px;height:15px}
 #app .obs-plan-place-icon:hover,#app .obs-plan-place-icon:focus-visible{border-color:var(--obs-accent)}
+
+/* Rotation uses its own compact lock list. Staffing controls appear only in Smart plan. */
+#app .obs-smart-rotation-locks .obs-smart-lock-list label{min-height:32px;box-sizing:border-box}
+#app .obs-smart-target-header{box-sizing:border-box;overflow-y:hidden;scrollbar-gutter:stable}
+#app .obs-smart-target-header>span:nth-child(2),#app .obs-smart-target-header>span:nth-child(3){text-align:center}
