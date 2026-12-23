@@ -2079,7 +2079,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
  }
  function download(){const workbook=buildWorkbook(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups,state.competencies);root.XLSX.writeFile(workbook,FILE);}
  function mergeKindLabel(kind){
-  const labels={assignment:['Przydział','Назначение','Assignment','Призначення'],history:['Historia','История','History','Історія'],statuses:['Status','Статус','Status','Статус'],shiftTeams:['Zmiana','Смена','Shift','Зміна'],teamTemplates:['Zespół','Команда','Team','Команда'],stan:['STAN','STAN','STAN','STAN'],competencies:['Kompetencja','Компетенция','Competency','Компетенція']};
+  const labels={assignment:['Przydział','Назначение','Assignment','Призначення'],history:['Historia','История','History','Історія'],statuses:['Status','Статус','Status','Статус'],shiftTeams:['Zmiana','Смена','Shift','Зміна'],teamTemplates:['Zespół','Команда','Team','Команда'],teamGroups:['Skład zespołu','Состав команды','Team roster','Склад команди'],teamMembership:['Pracownik w dwóch zespołach','Сотрудник в двух командах','Employee in two teams','Працівник у двох командах'],stan:['STAN','STAN','STAN','STAN'],competencies:['Kompetencja','Компетенция','Competency','Компетенція']};
   const index=({pl:0,ru:1,en:2,uk:3})[language?.()]??0;
   return (labels[kind]||[kind])[index]||kind;
  }
@@ -2135,6 +2135,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
    if(await folderHandle.requestPermission({mode:'readwrite'})!=='granted')throw Error('FOLDER_PERMISSION_REQUIRED');
    // Backup contains the complete current browser state, including pending unsynced edits.
    const local=currentDatabase();
+   const result=receivedFile.preview.apply({...state.mergeChoices});
    const backup=root.XLSX.write(buildWorkbook(root.XLSX,local.records,local.history,local.statuses,local.shiftTeams,local.stan,local.hiddenProcesses,local.confirmations,local.excludedHistory,local.teamTemplates,local.tombstones,local.teamGroups,local.competencies),{type:'array',bookType:'xlsx'});
    const baseRoot=await get('storageRoot')||folderHandle;
    if(await baseRoot.queryPermission({mode:'readwrite'})!=='granted')throw Error('STORAGE_PERMISSION_REQUIRED');
@@ -2145,7 +2146,6 @@ function create({reactive,computed,roster,source,sourceName,language}){
    const id=stamp+'_'+Math.random().toString(36).slice(2,7);
    await writeSafely(await backupDir.getFileHandle('Obsada_before_merge_'+id+'.xlsx',{create:true}),backup);
    await writeSafely(await importDir.getFileHandle('received_'+id+'_'+safeName,{create:true}),receivedFile.bytes);
-   const result=receivedFile.preview.apply({...state.mergeChoices});
    state.records=result.records;state.importedHistory=result.history;state.importedStatuses=result.statuses;
    state.shiftTeams=result.shiftTeams;state.teamGroups=result.teamGroups||[];state.teamTemplates=result.teamTemplates;state.stanSnapshot=result.stan;
    state.hiddenProcesses=result.hiddenProcesses;state.confirmations=result.confirmations;state.excludedHistory=result.excludedHistory;state.tombstones=result.tombstones;state.competencies=result.competencies||[];

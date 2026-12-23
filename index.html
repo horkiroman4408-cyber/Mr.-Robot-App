@@ -830,12 +830,13 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
        <strong>{{ obsadaPlan.state.mergeFileName }}</strong>
        <div class="obs-merge-stats"><span>{{ eMsg('Nowe godziny','Новые часы','New hours','Нові години') }}: {{ obsadaPlan.state.mergePreview.counts.newAssignments }}</span><span>{{ eMsg('Historia','История','History','Історія') }}: {{ obsadaPlan.state.mergePreview.counts.newHistory }}</span><span>{{ eMsg("Umiejętności","Навыки","Skills","Навички") }}: {{ obsadaPlan.state.mergePreview.counts.newCompetencies || 0 }}</span><span>{{ eMsg('Konflikty','Конфликты','Conflicts','Конфлікти') }}: {{ obsadaPlan.state.mergePreview.conflicts.length }}</span></div>
        <p v-if="obsadaPlan.state.mergePreview.conflicts.length" class="obs-quiet">{{ eMsg('Sprawdź konflikty. Domyślnie pozostają Twoje dane.','Проверь конфликты. По умолчанию остаются твои данные.','Review conflicts. Your data is kept by default.','Перевір конфлікти. Типово залишаються ваші дані.') }}</p>
+       <p v-if="obsadaPlan.state.mergePreview.conflicts.some(c=>c.kind==='teamMembership')" class="obs-quiet">{{ eMsg('Jeśli pracownik występuje w dwóch zespołach tej samej zmiany, wybierz jego zespół. Godziny i historia nie są usuwane.','Если сотрудник оказался в двух командах одной смены, выбери его команду. Часы и история не удаляются.','If an employee appears in two teams on the same shift, choose their team. Hours and history are not deleted.','Якщо працівник опинився у двох командах однієї зміни, обери його команду. Години та історія не видаляються.') }}</p>
        <div v-if="obsadaPlan.state.mergePreview.conflicts.length" class="obs-plan-tools obs-merge-bulk-actions">
         <button type="button" :disabled="obsadaPlan.state.mergeBusy" @click="obsadaPlan.state.mergePreview.conflicts.forEach(conflict => obsadaPlan.state.mergeChoices[conflict.id] = 'theirs')">{{ eMsg('Wybierz dane kolegi dla wszystkich','Выбрать данные коллеги для всех','Use colleague data for all','Обрати дані колеги для всіх') }}</button>
        </div>
        <div v-if="obsadaPlan.state.mergePreview.conflicts.length" class="obs-merge-conflicts">
         <div v-for="conflict in obsadaPlan.state.mergePreview.conflicts" :key="conflict.id" class="obs-merge-conflict"><span :title="conflict.label">{{ obsadaPlan.mergeKindLabel(conflict.kind) }} · {{ conflict.label }}</span>
-         <mr-obsada-select :lang="uiLanguage" v-model="obsadaPlan.state.mergeChoices[conflict.id]" :aria-label="conflict.label"><option value="mine">{{ eMsg('Moje dane','Мои данные','My data','Мої дані') }}{{ conflict.kind==='competencies'?' · '+obsadaPlan.mergeCompetenceLevel(conflict,'mine'):'' }}</option><option value="theirs">{{ eMsg('Dane kolegi','Данные коллеги','Colleague data','Дані колеги') }}{{ conflict.kind==='competencies'?' · '+obsadaPlan.mergeCompetenceLevel(conflict,'theirs'):'' }}</option></mr-obsada-select></div>
+         <mr-obsada-select :lang="uiLanguage" v-model="obsadaPlan.state.mergeChoices[conflict.id]" :aria-label="conflict.label"><option value="mine">{{ eMsg('Moje dane','Мои данные','My data','Мої дані') }}{{ conflict.kind==='teamMembership'?' · '+conflict.mineTeam:conflict.kind==='competencies'?' · '+obsadaPlan.mergeCompetenceLevel(conflict,'mine'):'' }}</option><option value="theirs">{{ eMsg('Dane kolegi','Данные коллеги','Colleague data','Дані колеги') }}{{ conflict.kind==='teamMembership'?' · '+conflict.theirsTeam:conflict.kind==='competencies'?' · '+obsadaPlan.mergeCompetenceLevel(conflict,'theirs'):'' }}</option></mr-obsada-select></div>
        </div>
        <div v-if="obsadaPlan.state.mergeFolderAccess!=='granted'" class="obs-warning" role="alert">
         <strong>{{ eMsg('Brak dostępu do folderu bazy','Нет доступа к папке базы','Database folder access required','Немає доступу до папки бази') }}</strong>
@@ -3985,8 +3986,8 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/stock-intelligence.js"></script>
 <script src="js/obsada.js?v=3.24.0-obsada-roster-20261113"></script>
 <script src="js/obsada-module.js?v=3.33.0-holiday"></script>
-<script src="js/obsada-merge.js?v=3.30.1-competencies-2"></script>
-<script src="js/obsada-planner.js?v=3.33.0-holiday"></script>
+<script src="js/obsada-merge.js?v=3.33.0-team-merge-fix"></script>
+<script src="js/obsada-planner.js?v=3.33.0-team-merge-fix"></script>
 <script src="js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1"></script>
 <script src="js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>

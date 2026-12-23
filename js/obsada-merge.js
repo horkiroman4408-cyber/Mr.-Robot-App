@@ -36,11 +36,11 @@ function plan(local,remote){
   else if(a)rows.push(a);else if(b){rows.push(b);counts.newAssignments++;}
   if(record)tombstones.delete(k);
  }
- function mergeGroups(field,fn,countField){
+ function mergeGroups(field,fn,countField,describe){
   const A=byGroup(local[field],fn), B=byGroup(remote[field],fn), output=[];
   for(const k of new Set([...A.keys(),...B.keys()])){
    const a=A.get(k),b=B.get(k);
-   if(a&&b){if(equal(sortedGroup(a),sortedGroup(b))){output.push(...a);counts.duplicates+=a.length;}else output.push({__conflict:decision(field,k,a,b,k),mine:a,theirs:b});}
+   if(a&&b){if(equal(sortedGroup(a),sortedGroup(b))){output.push(...a);counts.duplicates+=a.length;}else output.push({__conflict:decision(field,k,a,b,describe?describe(a,b,k):k),mine:a,theirs:b});}
    else if(a)output.push(...a);else {output.push(...b);counts[countField]+=b.length;}
   }
   return output;
@@ -57,7 +57,33 @@ function plan(local,remote){
  }
  const shiftTeams=mergeObject('shiftTeams','newTeams');
  const teamTemplates=mergeObject('teamTemplates','newTemplates');
- const teamGroups=mergeGroups('teamGroups',x=>x.id,'newTeams');
+ // The same employee can be in different independently created teams in two
+ // otherwise valid workbooks. Team identity and membership are distinct conflicts.
+ const teamName=g=>String(g.name||g.id||'');
+ const teamGroups=mergeGroups('teamGroups',x=>x.id,'newTeams',(a,b,k)=>{
+  const mine=a[0],theirs=b[0];return [mine.day+' '+mine.shift,teamName(mine),...(mine.day!==theirs.day||mine.shift!==theirs.shift?[theirs.day+' '+theirs.shift]:[]),...(teamName(mine)!==teamName(theirs)?[teamName(theirs)]:[])].join(' · ');
+ });
+ const memberKey=(group,login)=>JSON.stringify([group.day,group.shift,login]);
+ function rosterOwners(groups){
+  const owners=new Map();
+  for(const g of safeArray(groups))for(const login of unique(g.members)){
+   const k=memberKey(g,login),prev=owners.get(k);
+   // A corrupt input with two owners on the same side is not safe to guess.
+   if(prev&&prev.id!==g.id)throw Error('TEAM_INSTANCE_DUPLICATE_MEMBER: '+g.day+' · '+g.shift+' · '+login);
+   owners.set(k,g);
+  }
+  return owners;
+ }
+ const localOwners=rosterOwners(local.teamGroups),remoteOwners=rosterOwners(remote.teamGroups),membershipDecisions=new Map();
+ for(const [k,a] of localOwners){
+  const b=remoteOwners.get(k);if(!b||a.id===b.id)continue;
+  const [day,shift,login]=JSON.parse(k);
+  let mineTeam=teamName(a),theirsTeam=teamName(b);
+  if(mineTeam===theirsTeam){mineTeam+=' ('+String(a.id).slice(-6)+')';theirsTeam+=' ('+String(b.id).slice(-6)+')';}
+  const cid=decision('teamMembership',k,{id:a.id,name:mineTeam},{id:b.id,name:theirsTeam},day+' · '+shift+' · '+login+' · '+mineTeam+' / '+theirsTeam);
+  Object.assign(conflicts[conflicts.length-1],{mineTeam,theirsTeam});
+  membershipDecisions.set(k,{cid,mineId:a.id,theirsId:b.id});
+ }
  // Unknown is an explicit reset, not a deletion: an older workbook with no
  // competence entry must never silently undo a newer confirmed assessment.
  const compKey=x=>JSON.stringify([String(x.login||'').trim().toUpperCase(),String(x.process||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleUpperCase('pl-PL')]);
@@ -85,17 +111,30 @@ function plan(local,remote){
    const v=draft[k];if(Array.isArray(v))out[k]=resolve(v);else if(v&&typeof v==='object'&&!v.__conflict)out[k]=Object.fromEntries(Object.entries(v).map(([a,b])=>[a,resolve(b)]));else out[k]=resolve(v);
   }
   out.records=out.records.filter(Boolean);
-  // New team identities and the legacy combined shift roster must agree.
-  for(const g of out.teamGroups||[]){
+  // The chosen team definitions are authoritative. If both selected teams
+  // contain the employee, explicitly use the membership decision (mine by
+  // default). Never delete an assignment, history record, or entire team.
+  out.teamGroups=out.teamGroups.map(g=>({...g,members:unique(g.members)}));
+  const mergedOwners=new Map();
+  for(const g of out.teamGroups)for(const login of g.members){
+   const k=memberKey(g,login);
+   if(!mergedOwners.has(k))mergedOwners.set(k,[]);
+   mergedOwners.get(k).push(g);
+  }
+  for(const [k,groups] of mergedOwners){
+   if(groups.length<2)continue;
+   const d=membershipDecisions.get(k),[day,shift,login]=JSON.parse(k);
+   const id=d&&(choices[d.cid]==='theirs'?d.theirsId:d.mineId);
+   if(!id||groups.length!==2||!groups.some(g=>g.id===id))throw Error('TEAM_INSTANCE_DUPLICATE_MEMBER: '+day+' · '+shift+' · '+login);
+   for(const g of groups)if(g.id!==id)g.members=g.members.filter(x=>x!==login);
+  }
+  // The combined shift roster keeps all unique workers, including legacy
+  // rosters with no named groups. Membership changes do not discard hours.
+  for(const g of out.teamGroups){
    const k=g.day+'|'+g.shift;
-   out.shiftTeams[k]=unique([...(out.shiftTeams[k]||[]),...(g.members||[])]);
+   out.shiftTeams[k]=unique([...(out.shiftTeams[k]||[]),...g.members]);
   }
-  // No person may belong to two separate rosters on the same day and shift.
-  const seen=new Set();for(const g of out.teamGroups||[])for(const login of g.members||[]){
-   const k=[g.day,g.shift,login].join('|');
-   if(seen.has(k))throw Error('TEAM_INSTANCE_DUPLICATE_MEMBER');
-   seen.add(k);
-  }
+  rosterOwners(out.teamGroups);
 
   return out;
  }
