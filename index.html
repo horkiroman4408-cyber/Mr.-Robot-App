@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/mrbot.css?v=3.33.0-holiday">
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
 <link rel="stylesheet" href="css/eclipse.css?v=3.33.0-eclipse-signature-card">
-<link rel="stylesheet" href="css/personal.css?v=3.33.1-personal">
+<link rel="stylesheet" href="css/personal.css?v=3.33.1-personal-fix1">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
 <script>
@@ -360,6 +360,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
    <div class="mr-personal-body">
     <div v-if="personal.gate==='loading'" class="mr-personal-loading" role="status">{{personal.t('loading')}}</div>
     <template v-else-if="personal.gate==='welcome'||personal.gate==='choose'">
+     <div class="mr-personal-entry-language"><span>{{personal.t('language')}}</span><mr-personal-picker :options="personal.languages" :model-value="personal.entryLanguage" @update:model-value="personal.selectEntryLanguage($event)" :label="personal.t('language')"></mr-personal-picker></div>
      <h2>{{personal.t(personal.profiles.length?'choose':'welcome')}}</h2><p class="mr-personal-sub">{{personal.t(personal.profiles.length?'chooseSub':'welcomeSub')}}</p>
      <div v-if="personal.profiles.length" class="mr-personal-list">
       <button v-for="p in personal.profiles" :key="p.id" type="button" class="mr-personal-list-row" @click="personal.enter(p.id)" :disabled="personal.busy"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(p)" :src="personal.avatarSrc(p)" alt=""><span v-else>{{personal.emoji(p)||personal.initials(p)||'•'}}</span></span><span class="mr-personal-list-copy"><strong>{{personal.fullName(p)}}</strong><small>{{personal.roleLabel(p)}}</small></span><span aria-hidden="true">›</span></button>
@@ -4054,7 +4055,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/hub-signature.js?v=3.33.0-eclipse-reference"></script>
 <script src="js/holiday.js?v=3.33.0-entrance-tree-fix"></script>
 <script src="js/eclipse.js?v=3.33.0-eclipse-ambient-settings"></script>
-<script src="js/personal.js?v=3.33.1-personal"></script>
+<script src="js/personal.js?v=3.33.1-personal-fix1"></script>
 <script src="js/app.js?v=3.33.1-personal"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
 <script src="js/mrbot-knowledge.js?v=3.31.0-refined"></script>
