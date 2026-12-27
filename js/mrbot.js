@@ -303,7 +303,9 @@ function renderNavigator(){
  const t=navT(),view=navView(),list=docNode('div','mrbot-doc-list');
  const home=()=>navStart('home');
  if(navSection==='home'){
-  docHeader(view,'MR. BOT',t.welcome,t.subtitle);
+  const activeName=window.MRPersonal?.activeName?.();
+  const greeting=activeName?({pl:'Cześć',ru:'Привет',en:'Hello',uk:'Привіт'}[chatLocale()]||'Cześć')+', '+activeName+'! '+t.welcome:t.welcome;
+  docHeader(view,'MR. BOT',greeting,t.subtitle);
   smartHints(view);
   navRow(list,'📚',t.docs,t.docsSub,()=>{navSection='docs';docEnter();});
   navRow(list,'🧭',t.guide,t.guideSub,()=>navStart('guide'));
@@ -505,7 +507,7 @@ function refreshLiveContext(){
 
 function resolve(q){const s=q.toLocaleLowerCase().normalize('NFKD');const match=(...parts)=>parts.some(x=>s.includes(x));if(match('kresecz','barcode','code 128','штрих','штрихкод','штрихкод','штрихкод'))return'barcode';if(match('nadwe','vas'))return'nadwe';if(match('kpi','норм','norm','wydajno'))return'kpi';if(match('tote','geek','ret','rs1',' rs','ean'))return'rs';if(match('scalanie','konsolid','formatka','stock','mdt',' mp','локац','lokac'))return'mp';if(match('artltt','przestoj','просто','downtime','inne'))return'inne';if(match('excel','grafik','plik','file','файл','завантаж','загруз'))return'files';if(match('filtr','фильтр','фільтр','target','смен','zmian'))return'filters';if(match('csv','export','eksport','выгруз','експорт','pobier','скача','копир'))return'export';if(match('błąd','error','ошиб','пуст','empty','brak wynik','не работа','не працю'))return'error';if(match('start','zaczą','нача','почат','jak','как','how'))return context()==='hub'?'steps':context();return null;}
 
-function answer(q,selectedKey){const l=locale();msg('user',q);root.classList.remove('mrbot-happy','mrbot-curious');root.classList.add('mrbot-thinking');petMood('think');setTimeout(()=>{root.classList.remove('mrbot-thinking');const key=selectedKey||resolve(q);const lang=window.MRI18N?.language||'pl';const detail=(DETAIL[lang]||FALLBACK_DETAIL[lang]||DETAIL.pl)[key];root.classList.add(key?'mrbot-happy':'mrbot-curious');petMood(key?'success':'confused',1600);msg('bot',detail||(key?l[key]:l.unknown));setTimeout(()=>root.classList.remove('mrbot-happy','mrbot-curious'),1800);},240);}
+function answer(q,selectedKey){const profileAtStart=window.MRPersonal?.activeId?.();const l=locale();msg('user',q);root.classList.remove('mrbot-happy','mrbot-curious');root.classList.add('mrbot-thinking');petMood('think');setTimeout(()=>{root.classList.remove('mrbot-thinking');if(profileAtStart!==window.MRPersonal?.activeId?.())return;const key=selectedKey||resolve(q);const lang=window.MRI18N?.language||'pl';const detail=(DETAIL[lang]||FALLBACK_DETAIL[lang]||DETAIL.pl)[key];root.classList.add(key?'mrbot-happy':'mrbot-curious');petMood(key?'success':'confused',1600);msg('bot',detail||(key?l[key]:l.unknown));setTimeout(()=>root.classList.remove('mrbot-happy','mrbot-curious'),1800);},240);}
 const mascot=toggle.querySelector('.mrbot-mascot');const headerHome=$('mrbot-header-home');const toggleLabel=toggle.querySelector('.mrbot-toggle-label');
 const petImage=$('mrbot-pet-image');
 /* Chupapi video avatar (feature/chupapi-avatar).
@@ -703,6 +705,7 @@ root.addEventListener('pointermove',e=>{const r=mascot.getBoundingClientRect();c
 toggle.addEventListener('click',()=>setOpen(!open));$('mrbot-close').addEventListener('click',()=>setOpen(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)setOpen(false);});
 window.MRI18N?.subscribe?.(()=>refresh());
 window.addEventListener('mrbot-view-change',refreshLiveContext);
+window.addEventListener('mrrobot-profile-change',()=>{history=[];docHistory=[];readmeMode=false;docCategory=null;docTopic=null;docReturnStack=[];if(chatTimer)clearTimeout(chatTimer);chatTimer=null;chatRecent=[];chatLast=-1;navStart('home');});
 // app.js dispatches this for *all* nested views (MP Audit tabs, Scalanie,
 // KPI, RS). The former listener only observed top-level view changes.
 window.addEventListener('mrbot:context',refreshLiveContext);
