@@ -47,7 +47,12 @@ function fixture(snapshot=new Map()){
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage\{[^}]*grid-template:minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage>svg\{[^}]*grid-area:1 \/ 1/);
  assert.match(html,/personal\.gate==='welcome'\|\|personal\.gate==='choose'[\s\S]*?class="mr-personal-entry-language"[^]*?personal\.selectEntryLanguage\(\$event\)/);
- for(const url of ['css/personal.css?v=3.33.1-personal-fix1','js/personal.js?v=3.33.1-personal-fix2','js/changelog.js?v=3.33.1-personal-fix2']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ for(const url of ['css/personal.css?v=3.33.1-personal-ui-fix3','js/personal.js?v=3.33.1-personal-fix2','js/changelog.js?v=3.33.1-personal-ui-fix3']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ assert.match(css,/\.mr-personal-settings-layout\{[^}]*align-items:stretch/);
+ assert.match(css,/\.mr-personal-settings-side\{[^}]*align-self:stretch/);
+ assert.match(css,/\.settings-page::before\{[^}]*position:fixed[^}]*pointer-events:none/);
+ assert.match(html,/class="mr-personal-side-content"[\s\S]*?class="mr-personal-nav-icon"[\s\S]*?<svg/);
+ assert.match(html,/class="mr-personal-settings-main"[\s\S]*?class="mr-settings-titlebar"/);
  const changelog=fs.readFileSync(path.join(__dirname,'../js/changelog.js'),'utf8');
  const releases=vm.runInNewContext(changelog+';CHANGELOG_ALL');
  assert.equal(releases[0].version,'3.33.1');assert.equal(releases[0].changes.length,13);

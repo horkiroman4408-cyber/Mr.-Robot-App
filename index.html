@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/mrbot.css?v=3.33.0-holiday">
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
 <link rel="stylesheet" href="css/eclipse.css?v=3.33.0-eclipse-signature-card">
-<link rel="stylesheet" href="css/personal.css?v=3.33.1-personal-fix1">
+<link rel="stylesheet" href="css/personal.css?v=3.33.1-personal-ui-fix3">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
 <script>
@@ -3155,23 +3155,35 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 
 <template v-else-if="view === 'settings'">
  <section class="settings-page">
-  <header class="settings-header">
-   <button type="button" class="ios-btn ios-btn-blue text-sm" @click="closeSettings" :aria-label="tr('Wróć do poprzedniego ekranu')">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11"/></svg>
-    {{ tr('Wróć') }}
-   </button>
-   <div class="settings-heading">
-    <span class="settings-cog" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m9.5 3-.7 2.4-2 .9-2.2-.7-2.4 4.2 1.6 1.7v2.3L2.2 16l2.4 4.2 2.2-.7 2 .9.7 2.4h4.8l.7-2.4 2-.9 2.2.7 2.4-4.2-1.6-1.7V12l1.6-1.7-2.4-4.2-2.2.7-2-.9L14.3 3z" transform="translate(0 -1) scale(.98)"/><circle cx="12" cy="12" r="3.3"/></svg></span>
-    <div><h1>{{ tr('Ustawienia') }}</h1><p>{{ tr('Dostosuj aplikację do swojej pracy') }}</p></div>
-    <span class="settings-version" aria-label="Mr. Robot 3.33.1">v3.33.1</span>
-   </div>
-  </header>
   <div class="mr-personal-settings-layout">
    <aside class="mr-personal-settings-side">
-    <div class="mr-account-head"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><strong>{{personal.fullName(personal.active)||personal.t('guestName')}}</strong><small>{{personal.t('localShort')}}</small></div></div>
-    <nav :aria-label="personal.t('settings')"><button v-for="k in personal.sections" :key="k" type="button" :aria-current="settingsSection===k?'page':null" @click="selectSettingsSection(k)"><span class="mr-personal-nav-icon" :data-section="k" aria-hidden="true">{{{profile:'♙',appearance:'◐',language:'◎',bridge:'↔',data:'▣',updates:'◷',about:'ⓘ',privacy:'◇'}[k]}}</span><span>{{personal.t(k)}}</span></button></nav>
+    <div class="mr-personal-side-content">
+     <button type="button" class="mr-settings-back" @click="closeSettings" :aria-label="tr('Wróć do poprzedniego ekranu')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 18-6-6 6-6M8 12h12"/></svg>{{ tr('Wróć') }}</button>
+     <div class="mr-account-head"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><strong>{{personal.fullName(personal.active)||personal.t('guestName')}}</strong><small>{{personal.roleLabel(personal.active)||personal.t('localShort')}}</small></div></div>
+     <nav :aria-label="personal.t('settings')">
+      <button v-for="k in personal.sections" :key="k" type="button" :aria-current="settingsSection===k?'page':null" @click="selectSettingsSection(k)">
+       <span class="mr-personal-nav-icon" :data-section="k" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+         <g v-if="k==='profile'"><circle cx="12" cy="8" r="3.3"/><path d="M5 20v-1.6c0-3 3.1-5.3 7-5.3s7 2.3 7 5.3V20"/></g>
+         <g v-else-if="k==='appearance'"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/></g>
+         <g v-else-if="k==='language'"><circle cx="12" cy="12" r="8.7"/><path d="M3.3 12h17.4M12 3.3c2.4 2.5 3.5 5.5 3.5 8.7S14.4 18.2 12 20.7M12 3.3C9.6 5.8 8.5 8.8 8.5 12s1.1 6.2 3.5 8.7"/></g>
+         <g v-else-if="k==='bridge'"><path d="M10 13.8l4-3.6M8.2 15.8l-1.5 1.5a3.6 3.6 0 0 1-5-5l4.6-4.6a3.6 3.6 0 0 1 5 0M15.8 8.2l1.5-1.5a3.6 3.6 0 0 1 5 5l-4.6 4.6a3.6 3.6 0 0 1-5 0" transform="translate(2 2) scale(.83)"/></g>
+         <g v-else-if="k==='data'"><ellipse cx="12" cy="5.8" rx="8" ry="3.3"/><path d="M4 5.8v12.4c0 1.8 3.6 3.3 8 3.3s8-1.5 8-3.3V5.8M4 12c0 1.8 3.6 3.3 8 3.3s8-1.5 8-3.3"/></g>
+         <g v-else-if="k==='updates'"><path d="M4.6 9a8 8 0 1 1 .6 7.3M4.6 9V3.8M4.6 9h5.2"/><path d="M12 7.5V12l3 2"/></g>
+         <g v-else-if="k==='about'"><circle cx="12" cy="12" r="8.7"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".7" fill="currentColor" stroke="none"/></g>
+         <g v-else-if="k==='privacy'"><path d="M12 3.2 20 6v5.5c0 4.2-3.2 7.5-8 9.3-4.8-1.8-8-5.1-8-9.3V6z"/><path d="m8.6 12 2.3 2.3 4.7-4.7"/></g>
+        </svg>
+       </span><span>{{personal.t(k)}}</span>
+      </button>
+     </nav>
+    </div>
    </aside>
    <div class="mr-personal-settings-main">
+    <header class="mr-settings-titlebar">
+     <h1>{{ tr('Ustawienia') }}</h1>
+     <span class="settings-version" aria-label="Mr. Robot 3.33.1">v3.33.1</span>
+     <button type="button" class="mr-settings-close" @click="closeSettings" :aria-label="tr('Wróć do poprzedniego ekranu')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+    </header>
     <section v-show="settingsSection==='profile'" class="settings-card glass-strong mr-profile-settings">
      <h2>{{personal.t('profile')}}</h2><div class="mr-personal-profile-hero"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><h3>{{personal.fullName(personal.active)||personal.t('guestName')}}</h3><p>{{personal.roleLabel(personal.active)||personal.t('localShort')}}</p></div></div>
      <div class="mr-profile-actions">
@@ -4031,7 +4043,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=3.33.1-personal-fix2"></script>
+<script src="js/changelog.js?v=3.33.1-personal-ui-fix3"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>
