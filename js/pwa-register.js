@@ -7,25 +7,30 @@
   var proto = location.protocol;
   if (proto !== 'https:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
 
-  var PILL_TEXT_KEY = 'Dostępna aktualizacja';
-  var PILL_BTN_KEY = 'Zaktualizuj teraz';
-
-  function tr(key) {
-    try { return window.MRI18N ? window.MRI18N.t(key) : key; } catch (e) { return key; }
-  }
+  var messages = {
+    pl: ['Dostępna aktualizacja', 'Gdy zakończysz pracę.', 'Aktualizuj', 'Zamknij', 'Aktualizowanie…', 'Oczekiwanie na nową wersję.', 'Spróbuj ponownie', 'Aktualizacja jeszcze się nie zakończyła.'],
+    ru: ['Доступно обновление', 'Когда закончишь работу.', 'Обновить', 'Закрыть', 'Обновление…', 'Ожидание новой версии.', 'Повторить', 'Обновление ещё не завершено.'],
+    en: ['Update available', 'When you finish your work.', 'Update', 'Close', 'Updating…', 'Waiting for the new version.', 'Retry', 'The update has not finished yet.'],
+    uk: ['Доступне оновлення', 'Коли завершиш роботу.', 'Оновити', 'Закрити', 'Оновлення…', 'Очікування нової версії.', 'Повторити', 'Оновлення ще не завершено.']
+  };
+  var updateState = 'ready';
+  var updateTimer = null;
 
   // ---- compact update card ----
   var pill = document.createElement('div');
   pill.id = 'mr-update-pill';
-  pill.setAttribute('role', 'status');
-  pill.setAttribute('aria-live', 'polite');
   pill.style.display = 'none';
   var icon = document.createElement('span');
   icon.className = 'mr-update-icon';
   icon.setAttribute('aria-hidden', 'true');
-  icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>';
+  icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2"/></svg>' +
+    '<svg class="mr-update-detail mr-update-spark" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10M3 3l6 6M9 3 3 9"/></svg>' +
+    '<svg class="mr-update-detail mr-update-snow" viewBox="0 0 12 12"><path d="M6 1v10M1.7 3.5l8.6 5M1.7 8.5l8.6-5M4.6 2l1.4 1.4L7.4 2M4.6 10 6 8.6 7.4 10"/></svg>';
   var copy = document.createElement('span');
   copy.className = 'mr-update-copy';
+  copy.setAttribute('role', 'status');
+  copy.setAttribute('aria-live', 'polite');
+  copy.setAttribute('aria-atomic', 'true');
   var label = document.createElement('span');
   label.className = 'mr-update-label';
   var caption = document.createElement('span');
@@ -43,17 +48,28 @@
   pill.appendChild(copy);
   pill.appendChild(btn);
   pill.appendChild(close);
+  var progress = document.createElement('span');
+  progress.className = 'mr-update-progress';
+  progress.setAttribute('aria-hidden', 'true');
+  pill.appendChild(progress);
   document.body.appendChild(pill);
 
   function refreshTexts() {
-    label.textContent = tr(PILL_TEXT_KEY);
-    btn.textContent = tr(PILL_BTN_KEY);
-    btn.title = tr(PILL_BTN_KEY);
     var lang = (window.MRI18N && window.MRI18N.language) || 'pl';
-    var captions = {pl:'Możesz odświeżyć, gdy zakończysz pracę.',ru:'Обнови, когда закончишь работу.',en:'Update when you finish your work.',uk:'Онови після завершення роботи.'};
-    var dismissLabels = {pl:'Zamknij',ru:'Закрыть',en:'Close',uk:'Закрити'};
-    caption.textContent = captions[lang] || captions.pl;
-    close.setAttribute('aria-label', dismissLabels[lang] || dismissLabels.pl);
+    var m = messages[lang] || messages.pl;
+    var busy = updateState === 'updating';
+    label.textContent = busy ? m[4] : m[0];
+    caption.textContent = busy ? m[5] : updateState === 'retry' ? m[7] : m[1];
+    btn.textContent = updateState === 'retry' ? m[6] : m[2];
+    btn.title = btn.textContent;
+    btn.disabled = busy;
+    close.disabled = busy;
+    close.setAttribute('aria-label', m[3]);
+    pill.setAttribute('data-updating', String(busy));
+  }
+  function setUpdateState(state) {
+    updateState = state;
+    refreshTexts();
   }
   refreshTexts();
   if (window.MRI18N && window.MRI18N.subscribe) {
@@ -77,9 +93,20 @@
   }
 
   btn.addEventListener('click', function () {
+    if (updateState === 'updating') return;
     if (reg && reg.waiting) {
       userRequestedUpdate = true;
-      reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      setUpdateState('updating');
+      try {
+        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        // The worker is already downloaded. This is activation, not a byte
+        // progress meter. If activation takes too long, allow a manual retry.
+        updateTimer = setTimeout(function () {
+          setUpdateState('retry');
+        }, 15000);
+      } catch (e) {
+        setUpdateState('retry');
+      }
     } else {
       location.reload();
     }
@@ -90,6 +117,7 @@
   navigator.serviceWorker.addEventListener('controllerchange', function () {
     if (reloading || !userRequestedUpdate) return;
     reloading = true;
+    clearTimeout(updateTimer);
     location.reload();
   });
 
