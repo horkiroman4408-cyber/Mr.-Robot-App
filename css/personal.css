@@ -15,9 +15,14 @@ html.mr-personal-gated #mrbot-root,html.mr-personal-gated .mrbot-root{pointer-ev
 /* Both outgoing and incoming Signature SVGs share one fixed cell during the crossfade. */
 .mr-personal-logo .mr-hub-wordmark-stage>svg{grid-area:1 / 1;display:block;height:100%;max-height:100%;max-width:100%;min-width:0;min-height:0;overflow:visible}
 .mr-personal-body{padding:27px 32px 26px}
-.mr-personal-entry-language{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:-8px 0 18px;color:var(--mr-p-muted);font-size:12px}
-.mr-personal-entry-language .mr-personal-picker{width:148px;max-width:60%}
-.mr-personal-entry-language .mr-personal-field-button{min-height:34px;padding:5px 9px;font-size:12px;border-radius:9px}
+.mr-personal-entry-language{display:flex;justify-content:flex-end;margin:-9px 0 18px;color:var(--mr-p-muted);font-size:12px}
+.mr-personal-entry-language .mr-personal-picker{width:max-content;max-width:100%;min-width:132px}
+.mr-personal-entry-language .mr-personal-field-button{width:100%;min-height:34px;padding:6px 11px;font-size:13px;font-weight:550;gap:8px;border-radius:999px;background:transparent;border-color:var(--mr-p-border)}
+.mr-personal-entry-language .mr-personal-field-button:hover,.mr-personal-entry-language .mr-personal-field-button[aria-expanded=true]{background:var(--mr-p-well);border-color:color-mix(in srgb,var(--mr-p-accent) 32%,var(--mr-p-border))}
+.mr-personal-entry-language .mr-personal-field-button>span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr-personal-entry-language .mr-entry-globe,.mr-personal-entry-language .mr-entry-chevron{width:16px;height:16px;flex:none;color:var(--mr-p-muted)}
+.mr-personal-entry-language .mr-entry-chevron{width:14px;height:14px}
+.mr-personal-entry-language .mr-personal-picker-menu{min-width:155px;left:auto;right:0}
 .mr-personal-body h2{color:var(--mr-p-text);font-size:29px;font-weight:730;line-height:1.15;letter-spacing:-.05em;margin:0 0 8px;text-align:center}
 .mr-personal-sub{color:var(--mr-p-muted);font-size:14px;line-height:1.55;text-align:center;margin:0 0 24px}
 .mr-personal-overlay button,.mr-personal-overlay input,.mr-personal-settings-layout button{font:inherit}
@@ -85,7 +90,6 @@ html[data-theme=dark] #app .settings-page::before,html[data-theme=titan] #app .s
 #app .mr-personal-settings-main{min-width:0;padding:23px 26px 26px;color:var(--mr-p-text)}
 #app .mr-settings-titlebar{display:flex;align-items:center;gap:12px;margin:0 0 21px;padding:0 0 17px;border-bottom:1px solid var(--mr-p-border)}
 #app .mr-settings-titlebar h1{margin:0;flex:1;min-width:0;color:var(--mr-p-text);font-size:24px;line-height:1.2;font-weight:730;letter-spacing:-.04em}
-#app .mr-settings-titlebar .settings-version{margin-left:auto;background:transparent;color:var(--mr-p-muted);border:0;padding:5px 0}
 #app .mr-settings-close{flex:none;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--mr-p-border);border-radius:50%;background:var(--mr-p-well);color:var(--mr-p-muted);cursor:pointer}
 #app .mr-settings-close svg{width:18px;height:18px}
 #app .mr-settings-close:hover{color:var(--mr-p-text);background:color-mix(in srgb,var(--mr-p-text) 8%,var(--mr-p-well))}
@@ -95,7 +99,9 @@ html[data-theme=dark] #app .settings-page::before,html[data-theme=titan] #app .s
 #app .mr-personal-settings-main .settings-card{min-width:0;scroll-margin-top:20px;border-radius:18px}
 #app .mr-personal-settings-main .settings-about{margin:0;grid-template-columns:minmax(0,1fr)}
 #app .mr-personal-settings-main .settings-tool-grid{grid-template-columns:minmax(0,1fr)}
-#app .mr-personal-settings-main .settings-privacy{padding:24px;border-radius:18px}
+#app .mr-data-privacy{margin:18px 0 0;padding:13px 15px;border:1px solid var(--mr-p-border);border-radius:12px;color:var(--mr-p-muted);font-size:12px;line-height:1.55}
+#app .mr-data-privacy summary{cursor:pointer;color:var(--mr-p-text);font-weight:600}
+#app .mr-data-privacy p{margin:10px 0 0}
 #app .mr-profile-settings>h2{font-size:23px;font-weight:730;margin:0 0 20px;color:var(--mr-p-text)}
 .mr-personal-profile-hero{display:flex;align-items:center;gap:18px;margin:6px 0 23px}.mr-personal-profile-hero .mr-personal-avatar{width:80px;height:80px;font-size:30px}.mr-personal-profile-hero h3{margin:0;font-size:23px;font-weight:700}.mr-personal-profile-hero p{margin:5px 0 0;color:var(--mr-p-muted);font-size:13px}
 .mr-profile-actions{display:grid;border:1px solid var(--mr-p-border);border-radius:12px;background:var(--mr-p-well);overflow:hidden}.mr-profile-actions>button,.mr-profile-actions>label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 13px;border:0;border-bottom:1px solid var(--mr-p-border);color:var(--mr-p-text);background:transparent;text-align:left;cursor:pointer;font-size:14px;font-weight:550}.mr-profile-actions>:last-child{border-bottom:0}.mr-profile-actions>button:hover,.mr-profile-actions>label:hover{background:var(--mr-p-surface)}
@@ -103,3 +109,9 @@ html[data-theme=dark] #app .settings-page::before,html[data-theme=titan] #app .s
 @media(max-width:620px){.mr-personal-overlay{padding:16px 11px}.mr-personal-logo{height:70px}.mr-personal-logo .mr-hub-wordmark-stage{height:46px!important;width:210px!important}.mr-personal-body{padding:19px 17px}.mr-personal-body h2{font-size:25px}.mr-personal-form-grid{grid-template-columns:1fr;gap:20px}.mr-personal-avatar-xl{width:87px;height:87px}.mr-personal-avatar-grid{max-width:320px}.mr-personal-footer .mr-personal-primary{min-width:100px}.mr-personal-theme-sample{height:41px}#app .mr-personal-settings-layout{display:block;min-height:0}#app .mr-personal-settings-side{position:relative;top:auto;border:0;border-bottom:1px solid var(--mr-p-border);border-radius:22px 22px 0 0;min-height:0;padding:10px}#app .mr-personal-side-content{position:static}#app .mr-settings-titlebar{margin-bottom:15px;padding-bottom:12px}#app .mr-settings-titlebar h1{font-size:21px}#app .mr-personal-settings-side nav{grid-template-columns:1fr 1fr;margin-top:8px}#app .mr-personal-settings-side nav button{font-size:12px!important;padding:5px;gap:6px}#app .mr-personal-settings-main{padding:12px}#app .mr-personal-settings-main .settings-card{padding:15px}#app .mr-personal-settings-main .theme-choices{gap:6px}#app .mr-personal-settings-main .theme-choice{padding:6px}#app .mr-personal-settings-main .choice-description{font-size:10px}#app .mr-personal-settings-main .theme-mini{height:47px;padding:5px;gap:4px}}
 
 @media print{#app .settings-page::before{display:none}}
+
+/* Titan shares the same calm graphite and dusty rose atmosphere as personal entry.
+   Static background only: no extra animations, filters or cursor layers. */
+html[data-theme=titan] body{background-color:var(--mr-p-bg);background-image:radial-gradient(ellipse at 85% 70%,var(--mr-p-glow),transparent 65%);background-size:100% 100vh;background-repeat:no-repeat;background-attachment:scroll}
+html[data-theme=titan] #app .mr-hub-main .app-card{background:linear-gradient(145deg,#2c3037,#25292f);border-color:var(--mr-p-border)}
+html[data-theme=titan] #app .mr-hub-main .app-card:hover{border-color:color-mix(in srgb,var(--mr-p-accent) 35%,var(--mr-p-border))}

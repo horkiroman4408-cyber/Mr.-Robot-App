@@ -19,6 +19,12 @@ function fixture(snapshot=new Map()){
 (async()=>{
  let f=fixture();await delay();assert.equal(f.p.gate,'welcome');
  assert.equal(f.p.entryLanguage,'pl');
+ assert.equal(f.p.options.length,10);assert.ok(f.p.options.every(x=>x.kind==='character'));
+ assert.equal(f.p.options[8].id,'character-9');assert.equal(f.p.options[9].id,'character-10');
+ for(const id of ['character-9','character-10']) assert.match(f.p.avatarSrc({preset:id}),/^data:image\/webp;base64,/);
+ assert.equal(f.window.MRPersonal.normalize({name:'Legacy',preset:'emoji-cool'}).preset,'character-9');
+ assert.equal(f.window.MRPersonal.normalize({name:'Legacy',preset:'emoji-smile'}).preset,'character-10');
+ assert.equal(f.p.sections.includes('privacy'),false);assert.equal(f.p.sections.includes('data'),true);
  for(const code of ['ru','uk','en','pl']){f.p.selectEntryLanguage(code);assert.equal(f.p.entryLanguage,code);assert.equal(f.window.MRI18N.language,code)}
  f.p.selectEntryLanguage('invalid');assert.equal(f.p.entryLanguage,'pl');
  f.p.selectEntryLanguage('en');f.p.start();assert.equal(f.p.draft.lang,'en');f.p.cancel();assert.equal(f.p.entryLanguage,'en');
@@ -47,15 +53,20 @@ function fixture(snapshot=new Map()){
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage\{[^}]*grid-template:minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage>svg\{[^}]*grid-area:1 \/ 1/);
  assert.match(html,/personal\.gate==='welcome'\|\|personal\.gate==='choose'[\s\S]*?class="mr-personal-entry-language"[^]*?personal\.selectEntryLanguage\(\$event\)/);
- for(const url of ['css/personal.css?v=3.33.1-personal-ui-fix3','js/personal.js?v=3.33.1-personal-fix2','js/changelog.js?v=3.33.1-personal-ui-fix3']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ for(const url of ['css/personal.css?v=3.33.1-personal-fix4','js/personal.js?v=3.33.1-personal-fix4','js/changelog.js?v=3.33.1-personal-fix4']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
  assert.match(css,/\.mr-personal-settings-layout\{[^}]*align-items:stretch/);
  assert.match(css,/\.mr-personal-settings-side\{[^}]*align-self:stretch/);
  assert.match(css,/\.settings-page::before\{[^}]*position:fixed[^}]*pointer-events:none/);
  assert.match(html,/class="mr-personal-side-content"[\s\S]*?class="mr-personal-nav-icon"[\s\S]*?<svg/);
  assert.match(html,/class="mr-personal-settings-main"[\s\S]*?class="mr-settings-titlebar"/);
+ assert.match(html,/class="mr-personal-entry-language"><mr-personal-picker compact/);
+ assert.match(source,/mr-entry-globe/);
+ assert.match(html,/v-show="settingsSection==='data'" class="mr-data-privacy"/);
+ assert.doesNotMatch(html,/class="settings-version" aria-label="Mr\. Robot 3\.33\.1"/);
+ assert.match(css,/html\[data-theme=titan\] body\{[^}]*--mr-p-glow/);
  const changelog=fs.readFileSync(path.join(__dirname,'../js/changelog.js'),'utf8');
  const releases=vm.runInNewContext(changelog+';CHANGELOG_ALL');
- assert.equal(releases[0].version,'3.33.1');assert.equal(releases[0].changes.length,13);
+ assert.equal(releases[0].version,'3.33.1');assert.equal(releases[0].changes.length,14);
  for(const entry of releases[0].changes)for(const locale of ['ru','en','uk'])assert.ok(entry.textI18n[locale]);
  console.log('PASS profile creation, startup language (4 locales), F5 profile and guest restoration, fresh window chooser, sign-out restoration, switching, stale identity, individual preferences, editing, import validation and refresh, storage failure, guest fallback, MR.BOT active identity, logo layer CSS, PWA assets and localized changelog');
 })().catch(e=>{console.error(e);process.exit(1)});

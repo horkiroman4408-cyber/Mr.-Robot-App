@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/mrbot.css?v=3.33.0-holiday">
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
 <link rel="stylesheet" href="css/eclipse.css?v=3.33.0-eclipse-signature-card">
-<link rel="stylesheet" href="css/personal.css?v=3.33.1-personal-ui-fix3">
+<link rel="stylesheet" href="css/personal.css?v=3.33.1-personal-fix4">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
 <script>
@@ -360,7 +360,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
    <div class="mr-personal-body">
     <div v-if="personal.gate==='loading'" class="mr-personal-loading" role="status">{{personal.t('loading')}}</div>
     <template v-else-if="personal.gate==='welcome'||personal.gate==='choose'">
-     <div class="mr-personal-entry-language"><span>{{personal.t('language')}}</span><mr-personal-picker :options="personal.languages" :model-value="personal.entryLanguage" @update:model-value="personal.selectEntryLanguage($event)" :label="personal.t('language')"></mr-personal-picker></div>
+     <div class="mr-personal-entry-language"><mr-personal-picker compact :options="personal.languages" :model-value="personal.entryLanguage" @update:model-value="personal.selectEntryLanguage($event)" :label="personal.t('language')"></mr-personal-picker></div>
      <h2>{{personal.t(personal.profiles.length?'choose':'welcome')}}</h2><p class="mr-personal-sub">{{personal.t(personal.profiles.length?'chooseSub':'welcomeSub')}}</p>
      <div v-if="personal.profiles.length" class="mr-personal-list">
       <button v-for="p in personal.profiles" :key="p.id" type="button" class="mr-personal-list-row" @click="personal.enter(p.id)" :disabled="personal.busy"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(p)" :src="personal.avatarSrc(p)" alt=""><span v-else>{{personal.emoji(p)||personal.initials(p)||'•'}}</span></span><span class="mr-personal-list-copy"><strong>{{personal.fullName(p)}}</strong><small>{{personal.roleLabel(p)}}</small></span><span aria-hidden="true">›</span></button>
@@ -3171,7 +3171,6 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
          <g v-else-if="k==='data'"><ellipse cx="12" cy="5.8" rx="8" ry="3.3"/><path d="M4 5.8v12.4c0 1.8 3.6 3.3 8 3.3s8-1.5 8-3.3V5.8M4 12c0 1.8 3.6 3.3 8 3.3s8-1.5 8-3.3"/></g>
          <g v-else-if="k==='updates'"><path d="M4.6 9a8 8 0 1 1 .6 7.3M4.6 9V3.8M4.6 9h5.2"/><path d="M12 7.5V12l3 2"/></g>
          <g v-else-if="k==='about'"><circle cx="12" cy="12" r="8.7"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".7" fill="currentColor" stroke="none"/></g>
-         <g v-else-if="k==='privacy'"><path d="M12 3.2 20 6v5.5c0 4.2-3.2 7.5-8 9.3-4.8-1.8-8-5.1-8-9.3V6z"/><path d="m8.6 12 2.3 2.3 4.7-4.7"/></g>
         </svg>
        </span><span>{{personal.t(k)}}</span>
       </button>
@@ -3181,7 +3180,6 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
    <div class="mr-personal-settings-main">
     <header class="mr-settings-titlebar">
      <h1>{{ tr('Ustawienia') }}</h1>
-     <span class="settings-version" aria-label="Mr. Robot 3.33.1">v3.33.1</span>
      <button type="button" class="mr-settings-close" @click="closeSettings" :aria-label="tr('Wróć do poprzedniego ekranu')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
     </header>
     <section v-show="settingsSection==='profile'" class="settings-card glass-strong mr-profile-settings">
@@ -3462,7 +3460,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
   <!-- MR-ABOUT-LICENSE-UI-20261126 -->
 <div id="settings-project" v-show="settingsSection==='about'" class="settings-about mr-about-v2">
  <section class="settings-card glass-strong project-card mr-about-card">
-  <div class="settings-card-heading"><span class="settings-eyebrow">{{ tr('O projekcie') }}</span><h2>Mr. Robot</h2></div>
+  <div class="settings-card-heading"><span class="settings-eyebrow">{{ tr('O projekcie') }}</span><h2>Mr. Robot</h2><p v-if="latestChangelog">{{ eMsg('Wersja','Версия','Version','Версія') }} {{ latestChangelog.version }}</p></div>
   <p>{{ eMsg('Zestaw narzędzi do analizy KPI, planowania obsady i automatyzacji pracy magazynowej.','Инструменты для анализа KPI, планирования сотрудников и автоматизации складской работы.','A workspace for KPI analysis, workforce planning and warehouse automation.','Інструменти для аналізу KPI, планування персоналу та автоматизації складу.') }}</p>
   <p>{{ eMsg('Przetwarzanie plików odbywa się lokalnie. Aplikacja może działać offline.','Обработка файлов происходит локально. Приложение может работать офлайн.','Files are processed locally. The app can work offline.','Файли обробляються локально. Застосунок може працювати офлайн.') }}</p>
   <a class="mr-about-github-link" href="https://github.com/horkiroman4408-cyber/Mr.-Robot-App" target="_blank" rel="noopener noreferrer" :title="tr('Otwiera się w nowej karcie')"><svg class="mr-about-github" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.82c.56.1.76-.25.76-.55v-1.92c-3.1.68-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1.01 1.72 2.66 1.22 3.3.93.1-.73.39-1.22.72-1.5-2.48-.28-5.09-1.24-5.09-5.54 0-1.23.44-2.23 1.16-3.02-.12-.28-.51-1.42.11-2.96 0 0 .95-.3 3.08 1.16a10.75 10.75 0 0 1 5.6 0c2.13-1.46 3.07-1.16 3.07-1.16.62 1.54.23 2.68.12 2.96.72.79 1.15 1.79 1.15 3.02 0 4.31-2.61 5.26-5.1 5.53.4.35.76 1.04.76 2.1v3.12c0 .31.2.66.77.55A11.2 11.2 0 0 0 12 .8Z"/></svg><span>{{ eMsg('Repozytorium i dokumentacja','Репозиторий и документация','Repository & documentation','Репозиторій і документація') }}</span><span class="mr-about-external" aria-hidden="true">↗</span></a>
@@ -3496,7 +3494,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
   <div class="mr-about-dialog-actions"><button type="button" class="mr-about-license-open" @click="$refs.mrLicenseDialog.close()">{{ eMsg('Zamknij','Закрыть','Close','Закрити') }}</button></div>
  </dialog>
 </div>
-<aside v-show="settingsSection==='privacy'" class="settings-privacy glass-strong"><strong>{{ tr('Dane i prywatność') }}</strong><p>{{ tr('Zmiana motywu lub języka nie usuwa wczytanych plików. Nazwy techniczne i dane raportów pozostają w oryginale.') }}</p><p>{{personal.t('shared')}}</p></aside>
+<details v-show="settingsSection==='data'" class="mr-data-privacy"><summary>{{ eMsg('Jak są przechowywane dane?','Как хранятся данные?','How is data stored?','Як зберігаються дані?') }}</summary><p>{{ tr('Zmiana motywu lub języka nie usuwa wczytanych plików. Nazwy techniczne i dane raportów pozostają w oryginale.') }}</p><p>{{personal.t('shared')}}</p></details>
    </div>
   </div>
  </section>
@@ -4043,7 +4041,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=3.33.1-personal-ui-fix3"></script>
+<script src="js/changelog.js?v=3.33.1-personal-fix4"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>
@@ -4067,7 +4065,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/hub-signature.js?v=3.33.0-eclipse-reference"></script>
 <script src="js/holiday.js?v=3.33.0-entrance-tree-fix"></script>
 <script src="js/eclipse.js?v=3.33.0-eclipse-ambient-settings"></script>
-<script src="js/personal.js?v=3.33.1-personal-fix2"></script>
+<script src="js/personal.js?v=3.33.1-personal-fix4"></script>
 <script src="js/app.js?v=3.33.1-personal"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
 <script src="js/mrbot-knowledge.js?v=3.31.0-refined"></script>
