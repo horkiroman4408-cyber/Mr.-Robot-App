@@ -84,8 +84,12 @@ test('checkbox is bound only to manual report marker and cache points to updated
  assert.match(html,/:checked="konsolidacjaIsStarted\(e\)" @change="konsolidacjaSetStarted\(e,\$event.target.checked\)"/);
  assert.match(html,/v-model="konsolidacja.sel\[e.ean\]\[sidx\]"/);
  for(const file of ['js/app.js','css/styles.css']){
-  const url=file+'?v=3.33.0-konsolidacja-started';
-  assert.ok(html.includes(url));assert.ok(sw.includes(url));
+  const start=html.indexOf('"'+file+'?v=');
+  assert.ok(start>=0,'Versioned resource is linked: '+file);
+  const url=html.slice(start+1,html.indexOf('"',start+1));
+  assert.ok(sw.includes("'"+url+"'"),'Same resource is precached: '+url);
  }
- assert.match(html,/Mr\. Robot v3\.33\.0/);
+ const changelog=fs.readFileSync(path.join(root,'js/changelog.js'),'utf8');
+ const release=vm.runInNewContext(changelog+'\nCHANGELOG_ALL[0].version;');
+ assert.ok(html.includes('Mr. Robot v'+release));
 });

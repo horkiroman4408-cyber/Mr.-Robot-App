@@ -464,6 +464,8 @@ html[data-theme="evergreen"] #mr-update-pill{
 #mr-update-pill .mr-update-label{display:block;white-space:normal;overflow-wrap:anywhere;font-weight:700;line-height:1.25;color:var(--update-text)}
 #mr-update-pill .mr-update-caption{display:block;font-size:11px;line-height:1.35;color:var(--update-muted)}
 #mr-update-pill .mr-update-btn{flex:0 0 auto;white-space:nowrap;border:1px solid transparent;cursor:pointer;font-weight:700;font-size:12px;line-height:1.2;padding:8px 11px;min-height:36px;border-radius:11px;background:var(--update-button);color:var(--update-text);margin:0;box-shadow:none;transform:none}
+/* Confirmation remains visible above the startup What’s New dialog. */
+#mr-update-pill[data-update-state="success"]{z-index:1001}
 #mr-update-pill[data-update-state="success"] .mr-update-btn{display:none}
 #mr-update-pill .mr-update-btn:hover:not(:disabled){border-color:var(--update-accent)}
 #mr-update-pill .mr-update-close{flex:0 0 24px;display:grid;place-items:center;width:24px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--update-muted);font-size:19px;line-height:1;cursor:pointer;box-shadow:none;transform:none}

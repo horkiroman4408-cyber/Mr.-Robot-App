@@ -1,2 +1,2 @@
-Mr. Robot 3.33.0 Holiday Edition
-Overlay files onto existing repository; do not delete other files. Includes cumulative 3.32.0 fixes. Browser visual test pending.
+Mr. Robot 3.33.1
+Overlay files onto the existing repository; do not delete other files. Includes the 27 December 2026 release notes, version labels and update-confirmation visibility fix.
