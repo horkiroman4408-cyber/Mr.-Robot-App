@@ -93,12 +93,17 @@ function write(db,profiles){return new Promise((resolve,reject)=>{const tx=db.tr
 let state=null;
 function create({reactive,watch,nextTick,language,onEntry,onNotice}){
  let db=null,queue=Promise.resolve(),previous=null,logo=null,logoSerial=0,photoSerial=0;
+ // The profile list is persistent; only the identity of this open window is session-scoped.
+ const sessionKey='mrrobot-personal-entry-v1';
+ function readEntry(){try{return global.sessionStorage.getItem(sessionKey)||''}catch(e){return ''}}
+ function rememberEntry(){try{global.sessionStorage.setItem(sessionKey,p.activeId?'profile:'+p.activeId:'guest')}catch(e){}}
+ function forgetEntry(){try{global.sessionStorage.removeItem(sessionKey)}catch(e){}}
  const currentPrefs=()=>({theme:document.documentElement.dataset.theme||'light',lang:global.MRI18N.language});
  function apply(p){global.MRTheme.set(p.theme);global.MRI18N.set(p.lang)}
  function signal(){global.dispatchEvent(new Event('mrrobot-profile-change'))}
  function notify(k){onNotice?.(p.t(k))}
  function persist(list){const snapshot=JSON.parse(JSON.stringify(list));const task=queue.catch(()=>{}).then(()=>{if(!db)throw Error('storage unavailable');return write(db,snapshot)});queue=task;return task}
- function closeGate(){p.gate='';p.menu=false;p.error='';previous=null;onEntry?.();signal()}
+ function closeGate(){rememberEntry();p.gate='';p.menu=false;p.error='';previous=null;onEntry?.();signal()}
  const p=reactive({
   gate:'loading',menu:false,profiles:[],activeId:'',draft:{},editing:false,busy:false,error:'',options:presets,palettes,languages,roleCodes,
   get active(){return this.profiles.find(x=>x.id===this.activeId)||null},
@@ -124,7 +129,7 @@ function create({reactive,watch,nextTick,language,onEntry,onNotice}){
   },
   enter(id){if(this.busy)return;const person=this.profiles.find(x=>x.id===id);if(!person)return;this.activeId=id;apply(person);closeGate()},
   guest(){if(this.busy)return;photoSerial++;if(previous)apply(previous);this.activeId='';closeGate()},
-  signOut(){if(this.busy)return;this.activeId='';signal();this.choose()},
+  signOut(){if(this.busy)return;forgetEntry();this.activeId='';signal();this.choose()},
   selectPreset(id){photoSerial++;this.draft.preset=id;this.draft.photo='';this.error=''},
   selectTheme(v){if(themeCodes.includes(v)){this.draft.theme=v;global.MRTheme.set(v)}},
   selectLanguage(v){if(languageCodes.includes(v)){this.draft.lang=v;global.MRI18N.set(v)}},
@@ -155,7 +160,7 @@ function create({reactive,watch,nextTick,language,onEntry,onNotice}){
    this.active[key]=v;void persist(this.profiles).catch(()=>notify('storageError'));
   },
   exportProfile(){if(!this.active)return;const blob=new Blob([JSON.stringify({format:'mrrobot-profile-v1',profile:normalize(this.active)},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='MrRobot_Profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)},
-  async importProfile(file){if(!file||this.busy)return;this.busy=true;this.error='';try{if(file.size>500000)throw Error('size');const json=JSON.parse(await file.text());if(json.format!=='mrrobot-profile-v1')throw Error('format');const imported=normalize(json.profile);if(!imported)throw Error('invalid');imported.id=newId();const list=[...this.profiles,imported];try{await persist(list)}catch(e){this.error='storageError';return}this.profiles=list;notify('profileImported');if(this.gate){this.gate='choose';this.error=''}else{this.activeId=imported.id;apply(imported);signal()}}catch(e){this.error='importError'}finally{this.busy=false;if(!this.gate&&this.error)notify(this.error)}},
+  async importProfile(file){if(!file||this.busy)return;this.busy=true;this.error='';try{if(file.size>500000)throw Error('size');const json=JSON.parse(await file.text());if(json.format!=='mrrobot-profile-v1')throw Error('format');const imported=normalize(json.profile);if(!imported)throw Error('invalid');imported.id=newId();const list=[...this.profiles,imported];try{await persist(list)}catch(e){this.error='storageError';return}this.profiles=list;notify('profileImported');if(this.gate){this.gate='choose';this.error=''}else{this.activeId=imported.id;apply(imported);rememberEntry();signal()}}catch(e){this.error='importError'}finally{this.busy=false;if(!this.gate&&this.error)notify(this.error)}},
  });
  state=p;
  watch(()=>p.gate,async gate=>{
@@ -163,13 +168,27 @@ function create({reactive,watch,nextTick,language,onEntry,onNotice}){
   const app=document.getElementById('app');if(app)app.inert=!!gate;
   const serial=++logoSerial;
   if(!gate){logo?.destroy();logo=null;await nextTick();document.getElementById('mr-account-trigger')?.focus({preventScroll:true});return;}
-  await nextTick();if(serial!==logoSerial)return;
+  await nextTick();if(serial!==logoSerial||gate==='loading')return;
   const stage=document.getElementById('mr-personal-signature');if(stage&&!logo&&global.MRHubSignature?.mount){try{logo=global.MRHubSignature.mount(stage)}catch(e){}}
   document.querySelector('#mr-personal-dialog [data-initial-focus]')?.focus({preventScroll:true});
  },{immediate:true,flush:'post'});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){p.menu=false;if(p.gate&&p.editing&&!p.busy)p.cancel()}if(e.key==='Tab'&&p.gate){const all=Array.from(document.querySelectorAll('#mr-personal-dialog button:not(:disabled),#mr-personal-dialog input:not([type=hidden]):not(:disabled),#mr-personal-dialog [tabindex="0"]')).filter(x=>x.getClientRects().length);if(!all.length)return;const first=all[0],last=all.at(-1);if(e.shiftKey&&(document.activeElement===first||!all.includes(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!all.includes(document.activeElement))){e.preventDefault();first.focus()}}});
  document.addEventListener('click',e=>{if(p.menu&&!e.target.closest?.('.mr-account-area'))p.menu=false});
- (async()=>{try{db=await database();p.profiles=(await read(db)).map(normalize).filter(Boolean).filter((x,i,a)=>a.findIndex(v=>v.id===x.id)===i);p.gate=p.profiles.length?'choose':'welcome';}catch(e){p.error='storageError';p.gate='welcome'}})();
+ (async()=>{
+  const entry=readEntry();
+  try{
+   db=await database();
+   p.profiles=(await read(db)).map(normalize).filter(Boolean).filter((x,i,a)=>a.findIndex(v=>v.id===x.id)===i);
+   if(entry==='guest'){p.guest();return}
+   const restored=entry.startsWith('profile:')&&p.profiles.find(x=>x.id===entry.slice(8));
+   if(restored){p.enter(restored.id);return}
+   if(entry)forgetEntry();
+   p.gate=p.profiles.length?'choose':'welcome';
+  }catch(e){
+   if(entry==='guest'){p.guest();return}
+   p.error='storageError';p.gate='welcome';
+  }
+ })();
  return p;
 }
 const picker={props:{options:Array,modelValue:String,label:String},emits:['update:modelValue'],setup(props,{emit}){
