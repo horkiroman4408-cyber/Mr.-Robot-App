@@ -9,10 +9,10 @@
 <p align="center"><a href="./README.md">English</a> · <a href="./README.pl.md">Polski</a> · <b>Русский</b></p>
 
 <p align="center">
-  <img alt="Version 3.33.0" src="https://img.shields.io/badge/Version-3.33.0-365F89?style=flat-square">
-  <img alt="Installable PWA" src="https://img.shields.io/badge/PWA-installable-526981?style=flat-square">
-  <img alt="Local-first" src="https://img.shields.io/badge/Data-local--first-287C70?style=flat-square">
-  <img alt="Four interface languages" src="https://img.shields.io/badge/PL%20%2F%20RU%20%2F%20EN%20%2F%20UK-interface-526981?style=flat-square">
+  <img alt="Version 3.33.0" src="./docs/media/badges/version.svg">
+  <img alt="Installable PWA" src="./docs/media/badges/pwa.svg">
+  <img alt="Local-first" src="./docs/media/badges/local-first.svg">
+  <img alt="Four interface languages" src="./docs/media/badges/languages.svg">
 </p>
 
 <p align="center"><sub>Концептуальная иллюстрация · не фотография реального склада и не скриншот приложения.</sub></p>
