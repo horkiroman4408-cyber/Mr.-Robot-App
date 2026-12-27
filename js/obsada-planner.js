@@ -529,6 +529,12 @@ function create({reactive,computed,roster,source,sourceName,language}){
   for(const r of state.records)if(r.day===state.day)codes.add(r.shift);
   return shifts.filter(s=>codes.has(s.value)).map(s=>({...s,count:new Set([...(state.shiftTeams[shiftKey(state.day,s.value)]||[]),...state.records.filter(r=>r.day===state.day&&r.shift===s.value).map(r=>r.login)]).size}));
  });
+ // Report-only guard for legacy/imported status values stored as assignments.
+ // Match whole status names (and @time payloads), not substrings of actual processes.
+ function isTomorrowProcess(value){
+  const key=processKey(value).replace(/[Łł]/g,'L').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/_/g,' ').replace(/\s+/g,' ').trim();
+  return !!key&&!/^(?:N\s*\/\s*N|NN|NUN|NIEOBECN[YAOSC]*|WOLN[YE]|WOLNE I URLOPY|URLOP(?: .*)?|L4|CHOROBOWE|ZWOLNIENIE|W DOMU|PRZERWA(?: .*)?|SPOZNIENIE(?: .*)?|WCZESNIEJSZE WYJSCIE(?: .*)?|LATE|LATE ARRIVAL|EARLY|EARLY EXIT|EARLY DEPARTURE|ABSENT|ABSENCE|DAY OFF|LEAVE|SICK LEAVE|BREAK|BRAK|BRAK PRZYDZIALU|BEZ PRZYDZIALU|UNASSIGNED|NO ASSIGNMENT|NOT ASSIGNED|PLAN|POTWIERDZONE(?: AUTO)?|CONFIRMED(?: AUTO)?|AUTO CONFIRMED|STATUS|NADGODZINY)(?:$|@)/.test(key);
+ }
  // A read-only, on-demand printable plan. It never changes local records or imported history.
  const tomorrowPlan=computed(()=>{
   const day=state.printDay;
@@ -550,7 +556,8 @@ function create({reactive,computed,roster,source,sourceName,language}){
     const segments=[];
     for(const slot of slots){
      const absent=statusAtHour(statuses,day,shift,slot.start);
-     const process=absent?'':(bySlot.get(slot.index)||'');
+     const assignment=bySlot.get(slot.index)||'';
+     const process=!absent&&isTomorrowProcess(assignment)?assignment:'';
      const label=absent?(absent==='early'?'EARLY_EXIT':absent==='late'?'LATE_ARRIVAL':absent):process;
      if(!label)continue;
      const last=segments[segments.length-1];
@@ -579,13 +586,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   return {day,teams,absentPeople,total:teams.reduce((n,t)=>n+t.people.length,0),assigned:teams.reduce((n,t)=>n+t.assigned,0),missing:teams.reduce((n,t)=>n+t.people.filter(p=>p.unassigned).length,0)};
  });
  // Export-only selection. Does not modify planned hours, database records or PDF.
- const EXPORT_PREF_KEY='mr_obsada_excel_selection_v1';
  const PRINT_PREF_KEY='mr_obsada_print_selection_v1';
- function readExportPrefs(){
-  try{const raw=JSON.parse(root.localStorage?.getItem(EXPORT_PREF_KEY)||'{}');return {excludedWorkers:raw.excludedWorkers&&typeof raw.excludedWorkers==='object'?raw.excludedWorkers:{},excludedProcesses:raw.excludedProcesses&&typeof raw.excludedProcesses==='object'?raw.excludedProcesses:{}};}
-  catch(_){return {excludedWorkers:{},excludedProcesses:{}};}
- }
- const exportPrefs=readExportPrefs();
  function readPrintPrefs(){
   try{const raw=JSON.parse(root.localStorage?.getItem(PRINT_PREF_KEY)||'{}');return {excludedWorkers:raw.excludedWorkers&&typeof raw.excludedWorkers==='object'?raw.excludedWorkers:{},excludedProcesses:raw.excludedProcesses&&typeof raw.excludedProcesses==='object'?raw.excludedProcesses:{}};}
   catch(_){return {excludedWorkers:{},excludedProcesses:{}};}
@@ -597,25 +598,22 @@ function create({reactive,computed,roster,source,sourceName,language}){
  state.exportOpen=false;
  state.exportSearch='';
  state.exportTeam='all';
- state.exportExcludedWorkers=exportPrefs.excludedWorkers;
- state.exportExcludedProcesses=exportPrefs.excludedProcesses;
- function rememberExportPrefs(){
-  try{root.localStorage?.setItem(EXPORT_PREF_KEY,JSON.stringify({excludedWorkers:state.exportExcludedWorkers,excludedProcesses:state.exportExcludedProcesses}));}catch(_){/* private browsing or storage disabled */}
- }
+ // Excel selection belongs to one export dialog, never a previous day or session.
+ state.exportExcludedWorkers={};
+ state.exportExcludedProcesses={};
  function rememberPrintPrefs(){
   try{root.localStorage?.setItem(PRINT_PREF_KEY,JSON.stringify({excludedWorkers:state.printExcludedWorkers,excludedProcesses:state.printExcludedProcesses}));}catch(_){/* private browsing or storage disabled */}
  }
  const selectionWorkers=()=>state.exportMode==='print'?state.printExcludedWorkers:state.exportExcludedWorkers;
  const selectionProcesses=()=>state.exportMode==='print'?state.printExcludedProcesses:state.exportExcludedProcesses;
- const rememberSelection=()=>state.exportMode==='print'?rememberPrintPrefs():rememberExportPrefs();
+ const rememberSelection=()=>{if(state.exportMode==='print')rememberPrintPrefs();};
  const exportCandidates=computed(()=>{
   const report=tomorrowPlan.value, people=new Map();
   for(const team of report.teams)for(const person of team.people){
    let worker=people.get(person.login);
    if(!worker){worker={login:person.login,teams:[],processes:[],absent:false,status:''};people.set(person.login,worker);}
    if(!worker.teams.some(x=>x.id===team.id))worker.teams.push({id:team.id,shift:team.shift,label:team.name});
-   for(const p of person.parts){const name=p.key==='EARLY_EXIT'?'Wcześniejsze wyjście':p.key;if(name&&!worker.processes.includes(name))worker.processes.push(name);}
-   if(state.printShowAbsent)for(const a of person.absences){const name=a.key==='EARLY_EXIT'?'Wcześniejsze wyjście':a.key;if(name&&!worker.processes.includes(name))worker.processes.push(name);}
+   for(const p of person.parts){const name=p.key;if(name&&!worker.processes.includes(name))worker.processes.push(name);}
   }
   const workers=[...people.values()].sort((a,b)=>a.login.localeCompare(b.login,undefined,{numeric:true}));
   const absent=state.printShowAbsent?report.absentPeople.map(p=>({login:p.login,teams:[],processes:[],absent:true,status:p.status})):[];
@@ -631,14 +629,26 @@ function create({reactive,computed,roster,source,sourceName,language}){
  });
  function exportWorkerKey(p){return (p.absent?'absent:':'worker:')+p.login;}
  function exportPartKey(login,process){return JSON.stringify([login,process]);}
- function exportWorkerChecked(p){return selectionWorkers()[exportWorkerKey(p)]!==true;}
+ function exportWorkerChecked(p){
+  if(selectionWorkers()[exportWorkerKey(p)]===true)return false;
+  // Do not show a checked Excel worker if every process has been excluded.
+  return state.exportMode==='print'||p.absent||!p.processes?.length||p.processes.some(name=>exportPartChecked(p,name));
+ }
  function exportPartChecked(p,process){return selectionProcesses()[exportPartKey(p.login,process)]!==true;}
- function setExportWorker(p,checked){const map=selectionWorkers(),key=exportWorkerKey(p);if(checked)delete map[key];else map[key]=true;rememberSelection();}
+ function setExportWorker(p,checked){
+  const map=selectionWorkers(),key=exportWorkerKey(p);
+  if(checked){
+   delete map[key];
+   // Re-selecting a worker (also via Select visible) restores all Excel processes.
+   if(state.exportMode==='excel')for(const name of p.processes||[])delete state.exportExcludedProcesses[exportPartKey(p.login,name)];
+  }else map[key]=true;
+  rememberSelection();
+ }
  function setExportPart(p,process,checked){const map=selectionProcesses(),key=exportPartKey(p.login,process);if(checked)delete map[key];else map[key]=true;rememberSelection();}
  function toggleVisibleExport(checked){for(const p of [...exportVisiblePeople.value,...exportVisibleAbsent.value])setExportWorker(p,checked);}
  function openTomorrowExport(){
   if(!tomorrowPlan.value.teams.length)return false;
-  state.exportMode='excel';state.exportSearch='';state.exportTeam='all';state.exportOpen=true;return true;
+  state.exportMode='excel';state.exportExcludedWorkers={};state.exportExcludedProcesses={};state.exportSearch='';state.exportTeam='all';state.exportOpen=true;return true;
  }
  function openTomorrowPrint(){
   if(!tomorrowPlan.value.teams.length)return false;
@@ -660,21 +670,20 @@ function create({reactive,computed,roster,source,sourceName,language}){
   const original=tomorrowPlan.value;
   const keep=(p)=>state.printExcludedWorkers[exportWorkerKey(p)]!==true;
   const keepProcess=(login,key)=>state.printExcludedProcesses[exportPartKey(login,key)]!==true;
+  const workersWithProcesses=new Set(original.teams.flatMap(t=>t.people.filter(p=>p.parts.length).map(p=>p.login)));
   const report=selectedOnly?{
    ...original,
    teams:original.teams.map(team=>({...team,people:team.people.filter(person=>keep({login:person.login,absent:false})).map(person=>({
     ...person,
-    parts:person.parts.filter(part=>keepProcess(person.login,part.key)),
-    absences:person.absences.filter(part=>keepProcess(person.login,part.key))
-   })).filter(person=>person.parts.length||person.absences.length||(!original.teams.some(t=>t.people.some(p=>p.login===person.login&&(p.parts.length||p.absences.length)))))})).filter(team=>team.people.length),
+    parts:person.parts.filter(part=>keepProcess(person.login,part.key))
+   })).filter(person=>person.parts.length||!workersWithProcesses.has(person.login))})).filter(team=>team.people.length),
    absentPeople:original.absentPeople.filter(person=>keep({login:person.login,absent:true}))
   }:original;
   if(!report.teams.length&&!report.absentPeople.length)return false;
   const lang=language?.()||'pl';
   const translate=(pl,ru,en,uk)=>({pl,ru,en,uk}[lang]||pl);
   const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const label=segment=>segment.key==='EARLY_EXIT'?translate('Wcześniejsze wyjście','Ранний уход','Early departure','Ранній вихід'):segment.key;
-  const fmt=segment=>esc(label(segment));
+  const fmt=segment=>esc(segment.key);
   const noProcess=translate('Bez przydziału','Без назначения','Unassigned','Без призначення');
   const displayDay=report.day.split('-').reverse().join('.');
   const html=`<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><title>INCYDENTY · STAN · ${esc(displayDay)}</title><style>
@@ -709,7 +718,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   @media print{.actions{display:none!important}html,body{width:auto}.grid{gap:8px}.team{box-shadow:none}}
   @media screen{body{max-width:810px;margin:20px auto;padding:0 12px}.actions{position:sticky;top:0;background:white;padding:8px 0 12px;z-index:5}}
   @media screen and (max-width:550px){.grid{grid-template-columns:1fr}}
-  </style></head><body><div class="actions"><button onclick="window.print()">${esc(translate('Drukuj','Печать','Print','Друк'))}</button></div><header class="document-header"><h1>INCYDENTY</h1><div class="subhead">STAN - ${esc(displayDay)}</div></header><main class="grid">${report.teams.map(team=>`<section class="team">${(state.printShowTeamName&&team.name!==team.label)||state.printShowShiftTime||state.printShowTeamCount?`<h2>${state.printShowTeamName&&team.name!==team.label?`<span>${esc(team.name)}</span>`:''}${state.printShowShiftTime?`<small>${esc(team.label)}</small>`:''}${state.printShowTeamCount?`<small class="team-count">${team.people.length} ${esc(translate('osób','чел.','people','осіб'))}</small>`:''}</h2>`:''}<table><tbody>${team.people.map(person=>`<tr><td>${esc(person.login)}</td><td>${person.parts.length?person.parts.map(part=>`<span class="entry">${fmt(part)}</span>`).join(''):'<span class="muted">'+esc(noProcess)+'</span>'}${person.extensionEnd?'<span class="entry muted">'+esc(extensionNote(person.extensionEnd))+'</span>':''}${state.printShowAbsent&&person.absences.length?person.absences.map(part=>`<span class="entry muted">${fmt(part)}</span>`).join(''):''}</td></tr>`).join('')}</tbody></table></section>`).join('')}${report.absentPeople.length?`<section class="team absent"><h2><span>${esc(translate('Nieobecni','Отсутствуют','Absent','Відсутні'))}</span></h2><table><tbody>${report.absentPeople.map(p=>`<tr><td>${esc(p.login)}</td><td>${esc(p.status)}</td></tr>`).join('')}</tbody></table></section>`:''}</main></body></html>`;
+  </style></head><body><div class="actions"><button onclick="window.print()">${esc(translate('Drukuj','Печать','Print','Друк'))}</button></div><header class="document-header"><h1>INCYDENTY</h1><div class="subhead">STAN - ${esc(displayDay)}</div></header><main class="grid">${report.teams.map(team=>`<section class="team">${(state.printShowTeamName&&team.name!==team.label)||state.printShowShiftTime||state.printShowTeamCount?`<h2>${state.printShowTeamName&&team.name!==team.label?`<span>${esc(team.name)}</span>`:''}${state.printShowShiftTime?`<small>${esc(team.label)}</small>`:''}${state.printShowTeamCount?`<small class="team-count">${team.people.length} ${esc(translate('osób','чел.','people','осіб'))}</small>`:''}</h2>`:''}<table><tbody>${team.people.map(person=>`<tr><td>${esc(person.login)}</td><td>${person.parts.length?person.parts.map(part=>`<span class="entry">${fmt(part)}</span>`).join(''):'<span class="muted">'+esc(noProcess)+'</span>'}${person.extensionEnd?'<span class="entry muted">'+esc(extensionNote(person.extensionEnd))+'</span>':''}</td></tr>`).join('')}</tbody></table></section>`).join('')}${report.absentPeople.length?`<section class="team absent"><h2><span>${esc(translate('Nieobecni','Отсутствуют','Absent','Відсутні'))}</span></h2><table><tbody>${report.absentPeople.map(p=>`<tr><td>${esc(p.login)}</td><td>${esc(p.status)}</td></tr>`).join('')}</tbody></table></section>`:''}</main></body></html>`;
   const win=root.open('','_blank');if(!win){state.error='PRINT_POPUP_BLOCKED';return false;}
   win.document.open();win.document.write(html);win.document.close();win.focus();return true;
  }
@@ -730,19 +739,17 @@ function create({reactive,computed,roster,source,sourceName,language}){
    const people=[];
    for(const person of team.people){
     const worker=workerByLogin.get(person.login);
-    if(!worker||!exportWorkerChecked(worker))continue;
-    const teamProcesses=new Set([
-     ...person.parts.map(p=>p.key==='EARLY_EXIT'?'Wcześniejsze wyjście':p.key),
-     ...(state.printShowAbsent?person.absences.map(p=>p.key==='EARLY_EXIT'?'Wcześniejsze wyjście':p.key):[])
-    ]);
-    const parts=worker.processes.filter(name=>teamProcesses.has(name)&&exportPartChecked(worker,name));
-    if(worker.processes.length&&!parts.length)continue;
+    if(!worker||state.exportExcludedWorkers[exportWorkerKey(worker)]===true||
+       (worker.processes.length&&!worker.processes.some(name=>state.exportExcludedProcesses[exportPartKey(worker.login,name)]!==true)))continue;
+    const teamProcesses=new Set(person.parts.map(p=>p.key));
+    const parts=worker.processes.filter(name=>teamProcesses.has(name)&&state.exportExcludedProcesses[exportPartKey(worker.login,name)]!==true);
+    if(teamProcesses.size&&!parts.length)continue;
     people.push([person.login,[parts.join('\n')||noProcess,person.extensionEnd?extensionNote(person.extensionEnd):''].filter(Boolean).join('\n')]);
    }
    people.sort(sortLogin);
    if(people.length)blocks.push({label:team.name||team.label||team.shift||'PRACOWNICY',people});
   }
-  const absent=exportCandidates.value.absent.filter(exportWorkerChecked).map(p=>[p.login,p.status]);
+  const absent=exportCandidates.value.absent.filter(p=>state.exportExcludedWorkers[exportWorkerKey(p)]!==true).map(p=>[p.login,p.status]);
   if(absent.length)blocks.push({label:'WOLNE I URLOPY',people:absent,absent:true});
   if(!blocks.length)return false;
   // Two data columns per block, separated by one narrow gutter: A:B / D:E / G:H.
