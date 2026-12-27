@@ -3834,3 +3834,12 @@ html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app 
  backdrop-filter:none!important;
  -webkit-backdrop-filter:none!important;
 }
+
+/* Konsolidacja: one report-only manual work marker; no layout or hover animation. */
+#app .mr-konsolidacja-card-right{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex-shrink:0}
+#app .mr-konsolidacja-started{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:4px 8px;border:1px solid var(--mr-control-border,rgba(115,135,160,.25));border-radius:8px;font-size:12px;font-weight:600;line-height:1.3;color:var(--mr-c23,#475569);cursor:pointer}
+#app .mr-konsolidacja-started input{width:16px;height:16px;margin:0;accent-color:#27885a;cursor:pointer;flex:none}
+#app .mr-konsolidacja-started input:focus-visible{outline:2px solid #26945f;outline-offset:3px}
+#app [data-konsolidacja-ean].is-started{border-color:rgba(42,143,90,.58)}
+#app .mr-konsolidacja-started.is-checked{background:rgba(38,148,95,.10);border-color:rgba(42,143,90,.38);color:#20764a}
+html:is([data-theme="dark"],[data-theme="evergreen"],[data-theme="titan"]) #app .mr-konsolidacja-started.is-checked{color:#8ed8ac;background:rgba(60,163,111,.10);border-color:rgba(94,187,133,.4)}
