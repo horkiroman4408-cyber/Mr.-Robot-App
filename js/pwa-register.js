@@ -8,13 +8,16 @@
   if (proto !== 'https:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
 
   var messages = {
-    pl: ['Dostępna aktualizacja', 'Gdy zakończysz pracę.', 'Aktualizuj', 'Zamknij', 'Aktualizowanie…', 'Oczekiwanie na nową wersję.', 'Spróbuj ponownie', 'Aktualizacja jeszcze się nie zakończyła.'],
-    ru: ['Доступно обновление', 'Когда закончишь работу.', 'Обновить', 'Закрыть', 'Обновление…', 'Ожидание новой версии.', 'Повторить', 'Обновление ещё не завершено.'],
-    en: ['Update available', 'When you finish your work.', 'Update', 'Close', 'Updating…', 'Waiting for the new version.', 'Retry', 'The update has not finished yet.'],
-    uk: ['Доступне оновлення', 'Коли завершиш роботу.', 'Оновити', 'Закрити', 'Оновлення…', 'Очікування нової версії.', 'Повторити', 'Оновлення ще не завершено.']
+    pl: ['Dostępna aktualizacja', 'Gdy zakończysz pracę.', 'Aktualizuj', 'Zamknij', 'Aktualizowanie…', 'Oczekiwanie na nową wersję.', 'Spróbuj ponownie', 'Aktualizacja jeszcze się nie zakończyła.', 'Aktualizacja zainstalowana', 'Nowa wersja jest gotowa do pracy.'],
+    ru: ['Доступно обновление', 'Когда закончишь работу.', 'Обновить', 'Закрыть', 'Обновление…', 'Ожидание новой версии.', 'Повторить', 'Обновление ещё не завершено.', 'Обновление установлено', 'Новая версия готова к работе.'],
+    en: ['Update available', 'When you finish your work.', 'Update', 'Close', 'Updating…', 'Waiting for the new version.', 'Retry', 'The update has not finished yet.', 'Update installed', 'The new version is ready to use.'],
+    uk: ['Доступне оновлення', 'Коли завершиш роботу.', 'Оновити', 'Закрити', 'Оновлення…', 'Очікування нової версії.', 'Повторити', 'Оновлення ще не завершено.', 'Оновлення встановлено', 'Нова версія готова до роботи.']
   };
   var updateState = 'ready';
   var updateTimer = null;
+  var successTimer = null;
+  var SUCCESS_KEY = 'mr-pwa-update-confirmed';
+  var SUCCESS_TTL_MS = 120000;
 
   // ---- compact update card ----
   var pill = document.createElement('div');
@@ -23,9 +26,9 @@
   var icon = document.createElement('span');
   icon.className = 'mr-update-icon';
   icon.setAttribute('aria-hidden', 'true');
-  icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2"/></svg>' +
-    '<svg class="mr-update-detail mr-update-spark" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10M3 3l6 6M9 3 3 9"/></svg>' +
-    '<svg class="mr-update-detail mr-update-snow" viewBox="0 0 12 12"><path d="M6 1v10M1.7 3.5l8.6 5M1.7 8.5l8.6-5M4.6 2l1.4 1.4L7.4 2M4.6 10 6 8.6 7.4 10"/></svg>';
+  var downloadIcon = '<svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2"/></svg>';
+  var successIcon = '<svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg>';
+  icon.innerHTML = downloadIcon;
   var copy = document.createElement('span');
   copy.className = 'mr-update-copy';
   copy.setAttribute('role', 'status');
@@ -58,14 +61,18 @@
     var lang = (window.MRI18N && window.MRI18N.language) || 'pl';
     var m = messages[lang] || messages.pl;
     var busy = updateState === 'updating';
-    label.textContent = busy ? m[4] : m[0];
-    caption.textContent = busy ? m[5] : updateState === 'retry' ? m[7] : m[1];
+    var success = updateState === 'success';
+    label.textContent = success ? m[8] : busy ? m[4] : m[0];
+    caption.textContent = success ? m[9] : busy ? m[5] : updateState === 'retry' ? m[7] : m[1];
     btn.textContent = updateState === 'retry' ? m[6] : m[2];
     btn.title = btn.textContent;
-    btn.disabled = busy;
+    btn.disabled = busy || success;
+    btn.hidden = success;
+    icon.innerHTML = success ? successIcon : downloadIcon;
     close.disabled = busy;
     close.setAttribute('aria-label', m[3]);
     pill.setAttribute('data-updating', String(busy));
+    pill.setAttribute('data-update-state', updateState);
   }
   function setUpdateState(state) {
     updateState = state;
@@ -78,6 +85,10 @@
 
   var dismissed = false;
   close.addEventListener('click', function () {
+    if (updateState === 'success') {
+      finishSuccess();
+      return;
+    }
     dismissed = true;
     pill.style.display = 'none';
   });
@@ -87,13 +98,13 @@
   var userRequestedUpdate = false; // only reload the page if THIS page asked for it
 
   function showPill() {
-    if (dismissed) return;
+    if (dismissed || updateState === 'success') return;
     refreshTexts();
     pill.style.display = 'flex';
   }
 
   btn.addEventListener('click', function () {
-    if (updateState === 'updating') return;
+    if (updateState === 'updating' || updateState === 'success') return;
     if (reg && reg.waiting) {
       userRequestedUpdate = true;
       setUpdateState('updating');
@@ -105,6 +116,7 @@
           setUpdateState('retry');
         }, 15000);
       } catch (e) {
+        userRequestedUpdate = false;
         setUpdateState('retry');
       }
     } else {
@@ -118,8 +130,52 @@
     if (reloading || !userRequestedUpdate) return;
     reloading = true;
     clearTimeout(updateTimer);
+    // Only a controller change following an explicit user request is a
+    // confirmed activation. Carry the acknowledgement to the next page.
+    try {
+      sessionStorage.setItem(SUCCESS_KEY, String(Date.now()));
+    } catch (e) {
+      // Storage may be blocked. Show the confirmation briefly before reload.
+      showSuccess(false);
+      return;
+    }
     location.reload();
   });
+
+  function finishSuccess() {
+    clearTimeout(successTimer);
+    if (reloading) {
+      location.reload();
+      return;
+    }
+    pill.style.display = 'none';
+    setUpdateState('ready');
+    watchWaiting();
+  }
+
+  function showSuccess(afterReload) {
+    setUpdateState('success');
+    pill.style.display = 'flex';
+    successTimer = setTimeout(finishSuccess, afterReload ? 5000 : 1600);
+  }
+
+  function consumeSuccess() {
+    try {
+      var value = sessionStorage.getItem(SUCCESS_KEY);
+      if (value === null) return false;
+      sessionStorage.removeItem(SUCCESS_KEY);
+      var age = Date.now() - Number(value);
+      return Number.isFinite(age) && age >= 0 && age < SUCCESS_TTL_MS &&
+        !!navigator.serviceWorker.controller;
+    } catch (e) { return false; }
+  }
+
+  if (consumeSuccess()) {
+    // Start the full display duration after the reloaded page has loaded.
+    setUpdateState('success');
+    if (document.readyState === 'complete') showSuccess(true);
+    else window.addEventListener('load', function () { showSuccess(true); }, { once: true });
+  }
 
   function watchWaiting() {
     if (reg && reg.waiting && navigator.serviceWorker.controller) showPill();

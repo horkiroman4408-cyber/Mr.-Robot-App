@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.33.0-themed-update-card-fix2-20261227';
+const CACHE_REVISION = 'v3.33.0-themed-update-card-fix3-20261227';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -43,7 +43,7 @@ const PRECACHE_URLS = [
   'js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1',
   './',
   'index.html',
-  'css/styles.css?v=3.33.0-themed-update-card-fix2',
+  'css/styles.css?v=3.33.0-themed-update-card-fix3',
   'css/mrbot.css?v=3.33.0-holiday',
   'js/i18n.js',
   'js/theme.js?v=3.31.0-intelligence',
@@ -100,7 +100,7 @@ const PRECACHE_URLS = [
   'assets/chupapi/success.webm',
   'assets/chupapi/waking.webm',
   'assets/chupapi/poster.webp',
-  'js/pwa-register.js?v=3.33.0-themed-update-card-fix2',
+  'js/pwa-register.js?v=3.33.0-themed-update-card-fix3',
   'manifest.webmanifest',
   'icons/favicon.svg',
   'icons/favicon-32.png',
