@@ -129,7 +129,11 @@ Cloud authentication and synchronization require a network connection. Local too
 A local-first application with optional cloud profile synchronization and report acquisition. Manual import works independently of Bridge.
 
 <p align="center">
-  <img src="./docs/media/architecture-en.png" width="740" alt="Architecture: authorized reports, local processing, Obsada and supported exports" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/media/architecture-en-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/media/architecture-en.png">
+    <img src="./docs/media/architecture-en.png" width="1000" alt="Mr. Robot architecture: WMS and manual imports, local processing, Obsada, browser storage, exports, and separate optional Supabase account services.">
+  </picture>
 </p>
 
 [Editable architecture diagram (Mermaid)](./docs/WORKFLOWS.md#mr-architecture-reference)
@@ -145,7 +149,7 @@ A local-first application with optional cloud profile synchronization and report
 
 [Developer guide (RU)](./DEVELOPMENT.md) · [Processing workers](./js/workers/) · [Bridge source](./extension/openreports-bridge/) · [Regression tests](./tests/)
 
-The diagram shows the operational data paths; optional Supabase profile synchronization is separate. Supported exports depend on the module.
+The diagram separates operational data flows from optional Supabase account synchronization. It does not imply live WMS synchronization; operational data remains local and exports depend on the module.
 
 ## Optional integrations
 

@@ -129,7 +129,11 @@ Logowanie i synchronizacja w chmurze wymagają internetu. Narzędzia lokalne nad
 Aplikacja local-first z opcjonalną synchronizacją profilu i pobieraniem raportów. Ręczny import działa niezależnie od Bridge.
 
 <p align="center">
-  <img src="./docs/media/architecture-pl.png" width="740" alt="Architektura: dozwolone raporty, lokalne przetwarzanie, Obsada i dostępny eksport" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/media/architecture-pl-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/media/architecture-pl.png">
+    <img src="./docs/media/architecture-pl.png" width="1000" alt="Architektura Mr. Robot: WMS, import ręczny, lokalne przetwarzanie, Obsada, pamięć przeglądarki, eksport i oddzielne opcjonalne usługi kont Supabase.">
+  </picture>
 </p>
 
 [Edytowalny schemat architektury (Mermaid)](./docs/WORKFLOWS.pl.md#mr-architecture-reference)
@@ -145,7 +149,7 @@ Aplikacja local-first z opcjonalną synchronizacją profilu i pobieraniem raport
 
 [Przewodnik deweloperski (RU)](./DEVELOPMENT.md) · [Workery](./js/workers/) · [Kod Bridge](./extension/openreports-bridge/) · [Testy regresji](./tests/)
 
-Schemat pokazuje operacyjne ścieżki danych; opcjonalna synchronizacja profilu Supabase działa osobno. Formaty eksportu zależą od modułu.
+Schemat rozdziela ścieżki danych operacyjnych i opcjonalną synchronizację konta Supabase. Nie oznacza synchronizacji WMS na żywo; dane operacyjne pozostają lokalne, a eksport zależy od modułu.
 
 ## Opcjonalne integracje
 

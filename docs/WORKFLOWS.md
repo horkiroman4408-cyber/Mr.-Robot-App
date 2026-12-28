@@ -132,27 +132,44 @@ Bridge is an **optional Edge / Chrome extension**, currently **v0.3.29** in this
 <a name="mr-architecture-reference"></a>
 
 ```mermaid
-flowchart LR
-    reports["Authorized OpenReports / WMS"] --> bridge["Optional Mr. Robot Bridge"]
-    manual["Manual XLSX / CSV"] --> processing
-    bridge --> processing
-    database["Local Obsada XLSX database"] <--> planning
-    subgraph browser["Mr. Robot · browser"]
-        processing["Local report processing"] --> results["KPI / RS / MP / Inne results"]
-        planning["Obsada planning & history"] <--> storage[("Local browser storage")]
-        processing <--> storage
+flowchart TB
+    hosting["GitHub Pages"]
+    subgraph source["OPERATIONAL DATA SOURCES"]
+        reports["Authorized WMS reports<br/>OpenReports"] --> bridge["Optional Bridge"]
+        manual["Manual import<br/>XLSX / CSV"]
+        database[("Folder MrRobot<br/>Local Obsada XLSX database")]
     end
-    results --> exports["Supported exports & printing"]
+    subgraph browser["Browser / PWA · Vue 3 / JavaScript · Service Worker"]
+        subgraph work["LOCAL WORKSPACE"]
+            processing["Report processing<br/>SheetJS · Web Workers"] --> results["Operational modules<br/>KPI · RS · MP · Inne"]
+            planning["Obsada<br/>Planning · staffing · history"]
+            storage[("Browser storage<br/>IndexedDB · local data")]
+            processing <--> storage
+            planning <--> storage
+            bot["MR. BOT<br/>Offline guides · explanations"]
+        end
+        subgraph profiles["BROWSER / PWA · PROFILE CHOICE"]
+            localprofile["Local / guest<br/>No cloud account"]
+            cloudprofile["Cloud account<br/>Optional sign-in"] --> client["Cloud account client<br/>Name / role · standard avatar · theme · language<br/>Session management · synchronization"]
+        end
+    end
+    hosting --> browser
+    bridge --> processing
+    manual --> processing
+    database <--> planning
+    results --> exports["Supported exports<br/>Excel / CSV / printing · depending on module"]
     planning --> exports
-    classDef source fill:#263546,stroke:#647A90,color:#F1F5F9,stroke-width:1.2px;
-    classDef process fill:#153858,stroke:#5FA8EA,color:#EFF7FF,stroke-width:1.5px;
-    classDef output fill:#18453D,stroke:#61C2A6,color:#EEFBF6,stroke-width:1.2px;
-    class reports,manual,database,bridge source;
-    class processing,results,planning,storage process;
-    class exports output;
+    subgraph supabase["SUPABASE · CLOUD SERVICES · Account data only"]
+        auth["Supabase Auth<br/>Email / password · signup code<br/>Recovery · account security"]
+        postgres[("PostgreSQL via API<br/>Profile data · preferences<br/>Device sessions · last activity")]
+    end
+    client <-->|"HTTPS · Supabase JS"| auth
+    client <-->|"HTTPS · Supabase JS"| postgres
+    classDef cloud fill:#DDF5E7,stroke:#49966B,color:#163C29,stroke-width:1.5px;
+    class cloudprofile,client,auth,postgres cloud;
 ```
 
-**How to read the diagram:** It describes possible data paths, not an automatic live synchronization. Exports depend on the module.
+**How to read the diagram:** The application is local-first. The left branch handles authorized WMS reports, manual imports, Obsada databases, local processing and exports. The right branch handles optional cloud authentication, profile preferences and device-session metadata via Supabase; it does not upload operational reports, employee records, photos or backups. Local profiles and guest mode do not require a cloud account. The diagram does not imply live WMS synchronization; exports depend on the module.
 
 **Set up the extension**
 

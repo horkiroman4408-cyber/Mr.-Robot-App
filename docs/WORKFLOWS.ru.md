@@ -132,27 +132,44 @@ Bridge — **необязательное расширение Edge / Chrome**, 
 <a name="mr-architecture-reference"></a>
 
 ```mermaid
-flowchart LR
-    reports["Разрешённые отчёты OpenReports / WMS"] --> bridge["Опциональный Mr. Robot Bridge"]
-    manual["Ручной XLSX / CSV"] --> processing
-    bridge --> processing
-    database["Локальная XLSX-база Obsada"] <--> planning
-    subgraph browser["Mr. Robot · браузер"]
-        processing["Локальная обработка отчётов"] --> results["Результаты KPI / RS / MP / Inne"]
-        planning["Планирование и история Obsada"] <--> storage[("Локальные данные браузера")]
-        processing <--> storage
+flowchart TB
+    hosting["GitHub Pages"]
+    subgraph source["ИСТОЧНИКИ РАБОЧИХ ДАННЫХ"]
+        reports["Отчёты WMS<br/>OpenReports · разрешённые"] --> bridge["Опциональный Bridge"]
+        manual["Ручной импорт<br/>XLSX / CSV"]
+        database[("Folder MrRobot<br/>Локальная XLSX-база Obsada")]
     end
-    results --> exports["Доступный экспорт и печать"]
+    subgraph browser["Браузер / PWA · Vue 3 / JavaScript · Service Worker"]
+        subgraph work["ЛОКАЛЬНАЯ СРЕДА"]
+            processing["Обработка отчётов<br/>SheetJS · Web Workers"] --> results["Рабочие модули<br/>KPI · RS · MP · Inne"]
+            planning["Obsada<br/>Планирование · расстановка · история"]
+            storage[("Хранилище браузера<br/>IndexedDB · локальные данные")]
+            processing <--> storage
+            planning <--> storage
+            bot["MR. BOT<br/>Офлайн-справка · расчёты"]
+        end
+        subgraph profiles["БРАУЗЕР / PWA · ВЫБОР ПРОФИЛЯ"]
+            localprofile["Локальный / гость<br/>Без регистрации"]
+            cloudprofile["Облачный аккаунт<br/>Опциональный вход"] --> client["Клиент облачного аккаунта<br/>Профиль · стандартный аватар · тема · язык<br/>Управление сеансами · синхронизация"]
+        end
+    end
+    hosting --> browser
+    bridge --> processing
+    manual --> processing
+    database <--> planning
+    results --> exports["Доступный экспорт<br/>Excel / CSV / печать · зависит от модуля"]
     planning --> exports
-    classDef source fill:#263546,stroke:#647A90,color:#F1F5F9,stroke-width:1.2px;
-    classDef process fill:#153858,stroke:#5FA8EA,color:#EFF7FF,stroke-width:1.5px;
-    classDef output fill:#18453D,stroke:#61C2A6,color:#EEFBF6,stroke-width:1.2px;
-    class reports,manual,database,bridge source;
-    class processing,results,planning,storage process;
-    class exports output;
+    subgraph supabase["SUPABASE · ОБЛАЧНЫЕ СЕРВИСЫ · Только данные аккаунта"]
+        auth["Supabase Auth<br/>Почта / пароль · код регистрации<br/>Восстановление · безопасность аккаунта"]
+        postgres[("PostgreSQL через API<br/>Данные профиля · настройки<br/>Сеансы устройств · последняя активность")]
+    end
+    client <-->|"HTTPS · Supabase JS"| auth
+    client <-->|"HTTPS · Supabase JS"| postgres
+    classDef cloud fill:#DDF5E7,stroke:#49966B,color:#163C29,stroke-width:1.5px;
+    class cloudprofile,client,auth,postgres cloud;
 ```
 
-**Как читать схему:** Она показывает возможные пути данных, а не автоматическую синхронизацию в реальном времени. Форматы экспорта зависят от модуля.
+**Как читать схему:** Приложение работает по принципу local-first. Левая ветвь — разрешённые отчёты WMS, ручной импорт, базы Obsada, локальная обработка и экспорт. Правая ветвь — опциональная облачная авторизация, настройки профиля и метаданные сеансов устройств в Supabase; рабочие отчёты, данные сотрудников, пользовательские фото и резервные копии не отправляются. Локальный профиль и гостевой режим не требуют облачного аккаунта. Схема не означает синхронизацию WMS в реальном времени; экспорт зависит от модуля.
 
 **Настройка расширения**
 

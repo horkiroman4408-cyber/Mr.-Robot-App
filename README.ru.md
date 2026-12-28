@@ -129,7 +129,11 @@ Mr. Robot поддерживает опциональную систему ак�
 Local-first приложение с опциональной синхронизацией профиля и получением отчётов. Ручной импорт работает независимо от Bridge.
 
 <p align="center">
-  <img src="./docs/media/architecture-ru.png" width="740" alt="Архитектура: разрешённые отчёты, локальная обработка, Obsada и доступный экспорт" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/media/architecture-ru-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/media/architecture-ru.png">
+    <img src="./docs/media/architecture-ru.png" width="1000" alt="Архитектура Mr. Robot: WMS, ручной импорт, локальная обработка, Obsada, хранилище браузера, экспорт и отдельные опциональные сервисы аккаунта Supabase.">
+  </picture>
 </p>
 
 [Редактируемая схема архитектуры (Mermaid)](./docs/WORKFLOWS.ru.md#mr-architecture-reference)
@@ -145,7 +149,7 @@ Local-first приложение с опциональной синхрониз�
 
 [Руководство разработчика](./DEVELOPMENT.md) · [Обработчики отчётов](./js/workers/) · [Код Bridge](./extension/openreports-bridge/) · [Регрессионные тесты](./tests/)
 
-Схема отражает рабочие пути данных; опциональная синхронизация профиля Supabase работает отдельно. Форматы экспорта зависят от модуля.
+Схема разделяет рабочие потоки данных и опциональную синхронизацию аккаунта Supabase. Она не означает синхронизацию WMS в реальном времени; рабочие данные остаются локальными, а экспорт зависит от модуля.
 
 ## Опциональные интеграции
 

@@ -132,27 +132,44 @@ Bridge to **opcjonalne rozszerzenie Edge / Chrome**, aktualnie w wersji **0.3.29
 <a name="mr-architecture-reference"></a>
 
 ```mermaid
-flowchart LR
-    reports["Dozwolone raporty OpenReports / WMS"] --> bridge["Opcjonalny Mr. Robot Bridge"]
-    manual["Ręczny XLSX / CSV"] --> processing
-    bridge --> processing
-    database["Lokalna baza XLSX Obsada"] <--> planning
-    subgraph browser["Mr. Robot · przeglądarka"]
-        processing["Lokalne przetwarzanie raportów"] --> results["Wyniki KPI / RS / MP / Inne"]
-        planning["Planowanie i historia Obsada"] <--> storage[("Lokalne dane przeglądarki")]
-        processing <--> storage
+flowchart TB
+    hosting["GitHub Pages"]
+    subgraph source["ŹRÓDŁA DANYCH OPERACYJNYCH"]
+        reports["Dozwolone raporty WMS<br/>OpenReports"] --> bridge["Opcjonalny Bridge"]
+        manual["Import ręczny<br/>XLSX / CSV"]
+        database[("Folder MrRobot<br/>Lokalna baza XLSX Obsada")]
     end
-    results --> exports["Dostępny eksport i druk"]
+    subgraph browser["Przeglądarka / PWA · Vue 3 / JavaScript · Service Worker"]
+        subgraph work["ŚRODOWISKO LOKALNE"]
+            processing["Przetwarzanie raportów<br/>SheetJS · Web Workers"] --> results["Moduły operacyjne<br/>KPI · RS · MP · Inne"]
+            planning["Obsada<br/>Planowanie · rozstawienie · historia"]
+            storage[("Pamięć przeglądarki<br/>IndexedDB · dane lokalne")]
+            processing <--> storage
+            planning <--> storage
+            bot["MR. BOT<br/>Instrukcje offline · obliczenia"]
+        end
+        subgraph profiles["PRZEGLĄDARKA / PWA · WYBÓR PROFILU"]
+            localprofile["Lokalny / gość<br/>Bez konta w chmurze"]
+            cloudprofile["Konto w chmurze<br/>Opcjonalne logowanie"] --> client["Klient konta w chmurze<br/>Profil · standardowy awatar · motyw · język<br/>Zarządzanie sesjami · synchronizacja"]
+        end
+    end
+    hosting --> browser
+    bridge --> processing
+    manual --> processing
+    database <--> planning
+    results --> exports["Obsługiwany eksport<br/>Excel / CSV / druk · zależnie od modułu"]
     planning --> exports
-    classDef source fill:#263546,stroke:#647A90,color:#F1F5F9,stroke-width:1.2px;
-    classDef process fill:#153858,stroke:#5FA8EA,color:#EFF7FF,stroke-width:1.5px;
-    classDef output fill:#18453D,stroke:#61C2A6,color:#EEFBF6,stroke-width:1.2px;
-    class reports,manual,database,bridge source;
-    class processing,results,planning,storage process;
-    class exports output;
+    subgraph supabase["SUPABASE · USŁUGI CHMUROWE · Tylko dane konta"]
+        auth["Supabase Auth<br/>E-mail / hasło · kod rejestracji<br/>Odzyskiwanie · bezpieczeństwo konta"]
+        postgres[("PostgreSQL przez API<br/>Dane profilu · preferencje<br/>Sesje urządzeń · ostatnia aktywność")]
+    end
+    client <-->|"HTTPS · Supabase JS"| auth
+    client <-->|"HTTPS · Supabase JS"| postgres
+    classDef cloud fill:#DDF5E7,stroke:#49966B,color:#163C29,stroke-width:1.5px;
+    class cloudprofile,client,auth,postgres cloud;
 ```
 
-**Jak czytać schemat:** Przedstawia możliwe ścieżki danych, nie automatyczną synchronizację na żywo. Formaty eksportu zależą od modułu.
+**Jak czytać schemat:** Aplikacja działa zgodnie z zasadą local-first. Lewa część to dozwolone raporty WMS, import ręczny, bazy Obsada, lokalne przetwarzanie i eksport. Prawa część to opcjonalne logowanie w chmurze, preferencje profilu i metadane sesji urządzeń w Supabase; raporty operacyjne, dane pracowników, zdjęcia i kopie zapasowe nie są wysyłane. Profile lokalne i tryb gościa nie wymagają konta w chmurze. Schemat nie oznacza synchronizacji WMS na żywo; eksport zależy od modułu.
 
 **Konfiguracja rozszerzenia**
 
