@@ -112,6 +112,10 @@ html[data-theme=dark] #app .settings-page::before,html[data-theme=titan] #app .s
 
 /* Titan shares the same calm graphite and dusty rose atmosphere as personal entry.
    Static background only: no extra animations, filters or cursor layers. */
-html[data-theme=titan] body{background-color:var(--mr-p-bg);background-image:radial-gradient(ellipse at 85% 70%,var(--mr-p-glow),transparent 65%);background-size:100% 100vh;background-repeat:no-repeat;background-attachment:scroll}
+/* The viewport-sized gradient is independent of page height/scroll, so no abrupt edge at 100vh.
+   A static, noninteractive layer behind #app (z-index 10); no filter or animation. */
+html[data-theme=titan] body{background:var(--mr-p-bg)}
+html[data-theme=titan] body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 85% 70%,var(--mr-p-glow),transparent 65%)}
+@media print{html[data-theme=titan] body::before{display:none}}
 html[data-theme=titan] #app .mr-hub-main .app-card{background:linear-gradient(145deg,#2c3037,#25292f);border-color:var(--mr-p-border)}
 html[data-theme=titan] #app .mr-hub-main .app-card:hover{border-color:color-mix(in srgb,var(--mr-p-accent) 35%,var(--mr-p-border))}
