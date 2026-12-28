@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/mrbot.css?v=3.33.0-holiday">
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
 <link rel="stylesheet" href="css/eclipse.css?v=3.33.0-eclipse-signature-card">
-<link rel="stylesheet" href="css/personal.css?v=3.33.1-personal-fix11">
+<link rel="stylesheet" href="css/personal.css?v=3.33.1-personal-fix13">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
 <script>
@@ -344,13 +344,15 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 @media(prefers-reduced-motion:reduce){#app .obs-plan-person-menu-wrap .obs-plan-process-popup{transition:none!important}}
 </style>
 </head><body><div id="app" v-cloak class="relative min-h-full flex flex-col" style="z-index:10;">
-<div v-if="view!=='settings'&&!personal.gate" class="theme-toolbar mr-account-area">
+<div v-if="view!=='settings'&&!personal.gate" class="theme-toolbar mr-account-area" :class="{'mr-account-open':personal.menu}">
+ <div class="mr-account-anchor">
  <button id="mr-account-trigger" type="button" class="settings-entry mr-account-trigger" @click="personal.menu=!personal.menu" :aria-expanded="personal.menu" :aria-label="personal.t('profile')"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><span>{{personal.active?.name||personal.t('guestName')}}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
  <div v-if="personal.menu" class="mr-account-menu"><div class="mr-account-head"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><strong>{{personal.fullName(personal.active)||personal.t('guestName')}}</strong><small>{{personal.roleLabel(personal.active)||personal.t('localShort')}}</small></div></div>
  <button type="button" @click="personal.menu=false;openSettings()">⚙ <span>{{personal.t('settings')}}</span> ›</button>
  <button type="button" @click="personal.start(!!personal.active)">♙ <span>{{personal.t(personal.active?'edit':'create')}}</span> ›</button>
  <button type="button" @click="personal.choose()">⇄ <span>{{personal.t('switch')}}</span> ›</button>
  <button v-if="personal.active" type="button" @click="personal.signOut()">↪ <span>{{personal.t('logout')}}</span> ›</button>
+ </div>
  </div>
 </div>
 <teleport to="body">
@@ -4049,7 +4051,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=3.33.1-personal-fix12"></script>
+<script src="js/changelog.js?v=3.33.1-personal-fix13"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>

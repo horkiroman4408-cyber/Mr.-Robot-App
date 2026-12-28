@@ -55,8 +55,13 @@ function fixture(snapshot=new Map()){
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage\{[^}]*grid-template:minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage>svg\{[^}]*grid-area:1 \/ 1/);
  assert.match(html,/personal\.gate==='welcome'\|\|personal\.gate==='choose'[\s\S]*?class="mr-personal-entry-language"[^]*?personal\.selectEntryLanguage\(\$event\)/);
- for(const url of ['css/personal.css?v=3.33.1-personal-fix11','js/personal.js?v=3.33.1-personal-fix6','js/changelog.js?v=3.33.1-personal-fix12','js/app.js?v=3.33.1-personal-fix11']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ for(const url of ['css/personal.css?v=3.33.1-personal-fix13','js/personal.js?v=3.33.1-personal-fix6','js/changelog.js?v=3.33.1-personal-fix13','js/app.js?v=3.33.1-personal-fix11']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
  assert.match(css,/\.mr-personal-settings-layout\{[^}]*align-items:stretch/);
+ assert.match(html,/class="theme-toolbar mr-account-area" :class="\{'mr-account-open':personal\.menu\}"/);
+ assert.match(html,/class="mr-account-anchor"[\s\S]*?id="mr-account-trigger"[\s\S]*?class="mr-account-menu"/);
+ assert.match(css,/#app>\.mr-account-area\.mr-account-open\{z-index:110\}/);
+ assert.match(css,/\.mr-account-anchor\{position:relative/);
+ assert.match(css,/\.mr-account-menu\{position:absolute;top:calc\(100% \+ 8px\);right:0/);
  assert.match(css,/\.mr-personal-settings-side\{[^}]*align-self:stretch/);
  assert.match(css,/\.settings-page::before\{[^}]*position:fixed[^}]*z-index:0[^}]*pointer-events:none/);
  assert.match(css,/\.mr-personal-settings-layout\{[^}]*position:relative[^}]*z-index:1/);
@@ -78,7 +83,7 @@ function fixture(snapshot=new Map()){
  assert.doesNotMatch(css,/background-size:100% 100vh/);
  const changelog=fs.readFileSync(path.join(__dirname,'../js/changelog.js'),'utf8');
  const releases=vm.runInNewContext(changelog+';CHANGELOG_ALL');
- assert.equal(releases[0].version,'3.33.1');assert.equal(releases[0].changes.length,20);
+ assert.equal(releases[0].version,'3.33.1');assert.equal(releases[0].changes.length,21);
  const app=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
  const start=app.indexOf('function settingsReleaseHighlights(entry){'),end=app.indexOf('\nfunction introChangeLabel',start);
  assert.ok(start>=0&&end>start);
