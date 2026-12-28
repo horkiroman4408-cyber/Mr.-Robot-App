@@ -55,13 +55,17 @@ function fixture(snapshot=new Map()){
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage\{[^}]*grid-template:minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage>svg\{[^}]*grid-area:1 \/ 1/);
  assert.match(html,/personal\.gate==='welcome'\|\|personal\.gate==='choose'[\s\S]*?class="mr-personal-entry-language"[^]*?personal\.selectEntryLanguage\(\$event\)/);
- for(const url of ['css/personal.css?v=3.33.1-personal-fix7','js/personal.js?v=3.33.1-personal-fix6','js/changelog.js?v=3.33.1-personal-fix6']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ for(const url of ['css/personal.css?v=3.33.1-personal-fix8','js/personal.js?v=3.33.1-personal-fix6','js/changelog.js?v=3.33.1-personal-fix6']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
  assert.match(css,/\.mr-personal-settings-layout\{[^}]*align-items:stretch/);
  assert.match(css,/\.mr-personal-settings-side\{[^}]*align-self:stretch/);
  assert.match(css,/\.settings-page::before\{[^}]*position:fixed[^}]*z-index:0[^}]*pointer-events:none/);
  assert.match(css,/\.mr-personal-settings-layout\{[^}]*position:relative[^}]*z-index:1/);
  assert.match(css,/html\[data-theme=dark\][^\n]*html\[data-theme=titan\][^\n]*html\[data-theme=evergreen\][^\n]*rgba\(0,0,0,\.68\)/);
- assert.match(html,/class="mr-settings-action-list"[\s\S]*?aria-controls="mr-data-center"[\s\S]*?goFromSettings\('changelog'\)/);
+ assert.match(html,/v-if="settingsSection==='updates'" class="mr-settings-action-list"[\s\S]*?goFromSettings\('changelog'\)/);
+ assert.match(html,/id="mr-data-center" v-if="settingsSection==='data'" class="mr-data-center mr-data-center-inline"/);
+ assert.doesNotMatch(html,/aria-controls="mr-data-center"|class="mr-data-center-head"|obsadaPlan\.state\.dataCenterOpen/);
+ assert.match(css,/#mr-data-center\.mr-data-center-inline\{[^}]*padding:0[^}]*border:0[^}]*box-shadow:none/);
+ assert.match(html,/k==='data' && obsadaPlan\.state\.dataCenterTab==='backups' && obsadaPlan\.backupsRefresh\(\)/);
  assert.doesNotMatch(html,/class="settings-section-title"><span class="settings-eyebrow">\{\{ tr\('Narzędzia'\)/);
  assert.match(html,/class="mr-personal-side-content"[\s\S]*?class="mr-personal-nav-icon"[\s\S]*?<svg/);
  assert.match(html,/class="mr-personal-settings-main"[\s\S]*?class="mr-settings-titlebar"/);

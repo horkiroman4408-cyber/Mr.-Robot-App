@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/mrbot.css?v=3.33.0-holiday">
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
 <link rel="stylesheet" href="css/eclipse.css?v=3.33.0-eclipse-signature-card">
-<link rel="stylesheet" href="css/personal.css?v=3.33.1-personal-fix7">
+<link rel="stylesheet" href="css/personal.css?v=3.33.1-personal-fix8">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
 <script>
@@ -3161,7 +3161,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
      <button type="button" class="mr-settings-back" @click="closeSettings" :aria-label="tr('Wróć do poprzedniego ekranu')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 18-6-6 6-6M8 12h12"/></svg>{{ tr('Wróć') }}</button>
      <div class="mr-account-head"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><strong>{{personal.fullName(personal.active)||personal.t('guestName')}}</strong><small>{{personal.roleLabel(personal.active)||personal.t('localShort')}}</small></div></div>
      <nav :aria-label="personal.t('settings')">
-      <button v-for="k in personal.sections" :key="k" type="button" :aria-current="settingsSection===k?'page':null" @click="selectSettingsSection(k)">
+      <button v-for="k in personal.sections" :key="k" type="button" :aria-current="settingsSection===k?'page':null" @click="selectSettingsSection(k); k==='data' && obsadaPlan.state.dataCenterTab==='backups' && obsadaPlan.backupsRefresh()">
        <span class="mr-personal-nav-icon" :data-section="k" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
          <g v-if="k==='profile'"><circle cx="12" cy="8" r="3.3"/><path d="M5 20v-1.6c0-3 3.1-5.3 7-5.3s7 2.3 7 5.3V20"/></g>
@@ -3378,19 +3378,13 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
     <p v-if="settingsSection==='data'">{{ eMsg('Pliki Excel, lokalna baza Obsada i kopie bezpieczeństwa w jednym miejscu.','Файлы Excel, локальная база Obsada и резервные копии в одном месте.','Excel files, the local Obsada database and backups in one place.','Файли Excel, локальна база Obsada й резервні копії в одному місці.') }}</p>
     <p v-else>{{ tr('Historia wersji, poprawki i najważniejsze zmiany w aplikacji.') }}</p>
    </div>
-   <div class="mr-settings-action-list">
-    <button v-show="settingsSection==='data'" type="button" class="mr-settings-action-row" :aria-expanded="obsadaPlan.state.dataCenterOpen" aria-controls="mr-data-center" @click="obsadaPlan.state.dataCenterOpen=!obsadaPlan.state.dataCenterOpen; obsadaPlan.state.dataCenterOpen && obsadaPlan.state.dataCenterTab==='backups' && obsadaPlan.backupsRefresh()">
-     <span class="mr-settings-action-name">{{ obsadaPlan.state.dataCenterOpen?eMsg('Zamknij centrum danych','Закрыть центр данных','Close data center','Закрити центр даних'):eMsg('Otwórz centrum danych','Открыть центр данных','Open data center','Відкрити центр даних') }}</span>
-     <span class="mr-settings-action-meta">{{ mrMemoryItems.length }} {{ tr('plików') }}<template v-if="mrMemoryBytes"> · {{ mrMemorySize(mrMemoryBytes) }}</template></span>
-     <span class="mr-settings-action-chevron" aria-hidden="true">{{ obsadaPlan.state.dataCenterOpen?'⌄':'›' }}</span>
-    </button>
-    <button v-show="settingsSection==='updates'" type="button" class="mr-settings-action-row" @click="goFromSettings('changelog')">
+   <div v-if="settingsSection==='updates'" class="mr-settings-action-list">
+    <button type="button" class="mr-settings-action-row" @click="goFromSettings('changelog')">
      <span class="mr-settings-action-name">{{ tr('Zobacz historię zmian') }}</span><span class="mr-settings-action-meta">{{ latestChangelog ? latestChangelog.version : '3.33.1' }}</span>
      <span class="mr-settings-action-chevron" aria-hidden="true">›</span>
     </button>
    </div>
-   <section id="mr-data-center" v-if="obsadaPlan.state.dataCenterOpen" v-show="settingsSection==='data'" class="mr-data-center glass-strong" :aria-label="eMsg('Dane i kopie zapasowe','Данные и резервные копии','Data and backups','Дані й резервні копії')">
-    <div class="mr-data-center-head"><div><h3>{{ eMsg('Dane i kopie zapasowe','Данные и резервные копии','Data and backups','Дані й резервні копії') }}</h3><p>{{ eMsg('Pliki w przeglądarce i kopie XLSX na dysku są przechowywane oddzielnie.','Файлы браузера и резервные XLSX на диске хранятся отдельно.','Browser files and disk backups are stored separately.','Файли браузера та резервні XLSX на диску зберігаються окремо.') }}</p></div><button type="button" class="mr-data-quiet-btn" @click="obsadaPlan.state.dataCenterOpen=false" :aria-label="eMsg('Zamknij','Закрыть','Close','Закрити')">×</button></div>
+   <section id="mr-data-center" v-if="settingsSection==='data'" class="mr-data-center mr-data-center-inline" :aria-label="eMsg('Dane i kopie zapasowe','Данные и резервные копии','Data and backups','Дані й резервні копії')">
     <div class="mr-data-overview" :aria-label="eMsg('Podsumowanie danych','Сводка данных','Data overview','Огляд даних')">
      <div class="mr-data-overview-card"><span class="mr-data-overview-icon" aria-hidden="true">▤</span><div><small>{{ eMsg('Pliki Excel','Файлы Excel','Excel files','Файли Excel') }}</small><strong>{{ mrMemoryItems.length }}</strong><span>{{ mrMemoryBytes?mrMemorySize(mrMemoryBytes):eMsg('W przeglądarce','В браузере','In this browser','У браузері') }}</span></div></div>
      <div class="mr-data-overview-card"><span class="mr-data-overview-icon" aria-hidden="true">▦</span><div><small>{{ eMsg('Baza Obsada','База Obsada','Obsada database','База Obsada') }}</small><strong>{{ obsadaPlan.state.records.length.toLocaleString(uiLanguage==='pl'?'pl-PL':uiLanguage==='ru'?'ru-RU':uiLanguage==='uk'?'uk-UA':'en-GB') }}</strong><span>{{ eMsg('Przydziały godzinowe','Почасовые назначения','Hourly assignments','Погодинні призначення') }}</span></div></div>
@@ -3457,7 +3451,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
      </div>
     </div>
    </section>
-   <details v-show="settingsSection==='data'" class="mr-data-privacy"><summary>{{ eMsg('Jak są przechowywane dane?','Как хранятся данные?','How is data stored?','Як зберігаються дані?') }}</summary><p>{{ tr('Zmiana motywu lub języka nie usuwa wczytanych plików. Nazwy techniczne i dane raportów pozostają w oryginale.') }}</p><p>{{personal.t('shared')}}</p></details>
+   <details v-show="settingsSection==='data'" class="mr-data-privacy"><summary>{{ eMsg('Jak są przechowywane dane?','Как хранятся данные?','How is data stored?','Як зберігаються дані?') }}</summary><p>{{ eMsg('Pliki w przeglądarce i kopie XLSX na dysku są przechowywane oddzielnie.','Файлы браузера и резервные XLSX на диске хранятся отдельно.','Browser files and disk backups are stored separately.','Файли браузера та резервні XLSX на диску зберігаються окремо.') }}</p><p>{{ tr('Zmiana motywu lub języka nie usuwa wczytanych plików. Nazwy techniczne i dane raportów pozostają w oryginale.') }}</p><p>{{personal.t('shared')}}</p></details>
   </section>
   <!-- MR-ABOUT-LICENSE-UI-20261126 -->
 <div id="settings-project" v-show="settingsSection==='about'" class="settings-about mr-about-v2">

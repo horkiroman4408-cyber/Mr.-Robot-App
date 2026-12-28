@@ -105,6 +105,9 @@ html:is([data-theme=dark],[data-theme=titan],[data-theme=evergreen]) #app .mr-pe
 #app .mr-personal-settings-main .mr-bp-heading-row{margin-bottom:0}
 #app #settings-openreports .mr-bp-dashboard{margin:0 0 12px}
 #app .mr-personal-settings-main .settings-tools{margin:0}
+/* Data center is the content of its settings card, not another collapsible card. */
+#app .mr-personal-settings-main #mr-data-center.mr-data-center-inline{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+
 #app .mr-settings-action-list{display:grid;border:1px solid var(--mr-p-border);border-radius:12px;background:var(--mr-p-well);overflow:hidden}
 #app .mr-settings-action-row{width:100%;display:flex;align-items:center;gap:14px;text-align:left;min-height:56px;padding:12px 15px;border:0;background:transparent;color:var(--mr-p-text);font-size:14px;font-weight:550;cursor:pointer}
 #app .mr-settings-action-row:hover{background:color-mix(in srgb,var(--mr-p-accent) 7%,var(--mr-p-well))}
