@@ -104,17 +104,18 @@ function create({reactive,language,personal,activate,deactivate}){
   get statusKey(){return this.online?'cloudOnline':this.connectionLost?'cloudOffline':'cloudSaved'},
   setAutoLogin(v){this.autoLogin=!!v;put(autoKey,this.autoLogin?'1':'0')},
   async resumeRemembered(){
-   if(this.busy||!this.remembered)return;
+   if(this.busy||!this.remembered)return;const gen=generation;
    this.open=false;this.deviceNotice='';
    if(this.selected&&this.online){activate(this.profile);return}
    const saved=this.remembered;
    if(global.navigator?.onLine===false&&cachedSessionMatches(saved.id)){this.profile=saved;this.online=false;this.connectionLost=true;put(selection,saved.id);activate(saved);return}
    this.nav('login');
    await run(async()=>{const session=requireOK(await sdk().auth.getSession()).session;
-    if(!session||session.user.id!==saved.id){clear();this.open=true;this.nav('login');this.error='expired';return}
+    if(gen!==generation)return;if(!session||session.user.id!==saved.id){clear();this.open=true;this.nav('login');this.error='expired';return}
     user=session.user;await load(false);
     if(this.selected){this.open=false;this.screen='account'}
    });
+   if(gen!==generation)return;
    if(this.error==='offline'&&cachedSessionMatches(saved.id)){this.profile=saved;this.connectionLost=true;put(selection,saved.id);activate(saved);this.open=false}
    else if(this.error&&!this.selected)this.open=true;
   },
@@ -143,6 +144,8 @@ function create({reactive,language,personal,activate,deactivate}){
     clear();this.open=false;this.deviceNotice=confirmed?'removedDevice':'removedOffline';
    })},
   preference(key,v){if(!this.selected)return;const column=key==='lang'?'language':'theme';if(this.profile[key]===v)return;this.profile[key]=v;this.remembered={...this.profile};put(cacheKey,JSON.stringify(this.profile));pending[column]=v;if(!user){this.online=false;this.connectionLost=global.navigator?.onLine===false;this.error='pending';return}const id=user.id,gen=generation;prefQueue=prefQueue.catch(()=>{}).then(async()=>{if(gen!==generation||user?.id!==id)return;const patch={...pending};if(!Object.keys(patch).length)return;const res=await sdk().from('mr_profiles').update(patch).eq('id',id).select('id').single();if(res.error)throw res.error;for(const k in patch)if(pending[k]===patch[k])delete pending[k];this.online=true;this.connectionLost=false;this.notice='synced'}).catch(()=>{if(gen===generation){this.online=false;this.error='pending'}})},
+  // A chooser is not an authenticated workspace. Cancel pending activation and its timer.
+  pauseForChooser(){generation++;stopPulse();this.open=false;this.password=this.current=this.repeat=''},
   // Selecting a local profile detaches cloud identity without changing local records.
   detach(){generation++;pending={};this.profile=null;this.devices=[];this.online=false;remove(selection);stopPulse()},
   async restore(){if(!callback.active&&!read(selection))return false;
@@ -151,32 +154,33 @@ function create({reactive,language,personal,activate,deactivate}){
     const s=requireOK(result).session;if(!s)throw Object.assign(Error('link'),{link:true});user=s.user;if(callback.recovery){put(recoveryKey,sessionId(s));this.nav('recovery')}else await load()});if(this.error&&callback.recovery){this.screen='forgot';this.error='badLink';remove(recoveryKey)}return this.selected}
    if(!this.autoLogin)return false;
    const selected=read(selection);
-   if(this.remembered?.id===selected&&cachedSessionMatches(selected)){this.profile=this.remembered;activate(this.profile)}
+   const cached=!!(this.remembered?.id===selected&&cachedSessionMatches(selected));
+   if(cached){this.profile=this.remembered;activate(this.profile)}
    if(global.navigator?.onLine===false){this.connectionLost=true;return this.selected}
    // Never hold the local application waiting for a network request.
-   const gen=generation;const resume=run(async()=>{const s=requireOK(await sdk().auth.getSession()).session;if(gen!==generation)return;if(!s||s.user.id!==selected){clear();return}user=s.user;if(read(recoveryKey)&&read(recoveryKey)===sessionId(s)){deactivate();this.open=true;this.nav('recovery');return}await load(false)});
+   const gen=generation;const resume=run(async()=>{const s=requireOK(await sdk().auth.getSession()).session;if(gen!==generation)return;if(!s||s.user.id!==selected){clear();return}user=s.user;if(read(recoveryKey)&&read(recoveryKey)===sessionId(s)){deactivate();this.open=true;this.nav('recovery');return}await load(false,!cached)},!cached);
    if(!this.selected)await resume;
    return this.selected
   }
  });
  function sessionId(s){try{return JSON.parse(atob(s.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).session_id||''}catch{return ''}}
  function stopPulse(){if(pulseTimer)clearInterval(pulseTimer);pulseTimer=null}
- function startPulse(){if(pulseTimer)return;pulseTimer=setInterval(()=>{if(c.selected&&!c.busy&&!document.hidden)void run(async()=>{await prefQueue.catch(()=>{});if(!Object.keys(pending).length)await load(c.screen==='account'&&c.open);else await verify()})},30000)}
+ function startPulse(){if(pulseTimer||personal.gate||!c.selected)return;pulseTimer=setInterval(()=>{if(c.selected&&!c.busy&&!document.hidden&&!personal.gate){const gen=generation;void run(async()=>{await prefQueue.catch(()=>{});if(gen!==generation||personal.gate)return;if(!Object.keys(pending).length)await load(false,false);else await verify(false)},false)}},30000)}
  function clear(){generation++;pending={};user=null;c.profile=null;c.remembered=null;c.devices=[];c.online=false;remove(selection);remove(cacheKey);remove(recoveryKey);stopPulse();deactivate()}
  function errorKey(e){const msg=e?.message||'';if(e?.link||/otp_expired|expired.*link/i.test(msg))return 'badLink';if(e?.status===429||/rate limit/i.test(msg))return 'rate';if(/invalid login|incorrect password|current.password|invalid password/i.test(msg))return 'invalid';if(/email not confirmed/i.test(msg))return 'unconfirmed';if(e?.status===401||/permission denied|JWT expired/i.test(msg))return 'expired';if(!global.navigator.onLine||/fetch|network|timeout/i.test(msg))return 'offline';return 'failed'}
- async function run(fn){if(c.busy)return;c.busy=true;c.error='';try{await fn()}catch(e){c.error=errorKey(e);c.online=false;c.connectionLost=c.error==='offline';if(c.error==='expired'){try{await sdk().auth.signOut({scope:'local'})}catch{}clear();c.open=true;c.nav('login');c.error='expired'}}finally{c.busy=false}}
- async function verify(){const s=requireOK(await sdk().auth.getSession()).session;if(!s||!user||s.user.id!==user.id){clear();c.open=true;c.nav('login');c.error='expired';return false}const r=await sdk().rpc('mr_session_active');if(r.error)throw r.error;if(r.data!==true){try{await sdk().auth.signOut({scope:'local'})}catch{}clear();c.open=true;c.nav('login');c.error='expired';return false}return true}
+ async function run(fn,interactive=true){if(c.busy)return;const gen=generation;c.busy=true;c.error='';try{await fn()}catch(e){if(gen!==generation)return;c.error=errorKey(e);c.online=false;c.connectionLost=c.error==='offline';if(c.error==='expired'){try{await sdk().auth.signOut({scope:'local'})}catch{}if(gen!==generation)return;clear();if(interactive){c.open=true;c.nav('login')}c.error='expired'}}finally{c.busy=false}}
+ async function verify(interactive=true){const gen=generation;const s=requireOK(await sdk().auth.getSession()).session;if(gen!==generation)return false;if(!s||!user||s.user.id!==user.id){clear();if(interactive){c.open=true;c.nav('login')}c.error='expired';return false}const r=await sdk().rpc('mr_session_active');if(gen!==generation)return false;if(r.error)throw r.error;if(r.data!==true){try{await sdk().auth.signOut({scope:'local'})}catch{}if(gen!==generation)return false;clear();if(interactive){c.open=true;c.nav('login')}c.error='expired';return false}return true}
  async function touch(signed=true){if(!user)return;requireOK(await sdk().from('mr_devices').upsert({user_id:user.id,device_id:deviceId,device_name:device.name,os_name:device.os,browser_name:device.browser,device_kind:device.kind,signed_in:signed},{onConflict:'user_id,device_id'}))}
- async function load(showAccount=true){const gen=generation;if(!await verify()||gen!==generation)return;const id=user.id;const row=requireOK(await sdk().from('mr_profiles').select('id,first_name,last_name,job_role,avatar,theme,language').eq('id',id).maybeSingle());
- if(gen!==generation)return;if(read(recoveryKey)){const s=requireOK(await sdk().auth.getSession()).session;if(s&&sessionId(s)===read(recoveryKey)){c.open=true;c.nav('recovery');return}remove(recoveryKey)}
- if(!row){c.draft={id,name:'',surname:'',role:'',preset:'character-1',theme:document.documentElement.dataset.theme||'light',lang:language.value};c.nav('edit');c.open=true;return}
- if(Object.keys(pending).length){row.theme=pending.theme??row.theme;row.language=pending.language??row.language}const p=decode(row);if(!p)throw Error('profile');c.profile=p;c.remembered={...p};c.email=user.email||'';put(selection,id);put(cacheKey,JSON.stringify(p));activate(p);c.online=true;c.connectionLost=false;startPulse();
+ async function load(showAccount=true,enter=true){const gen=generation;if(!await verify(enter)||gen!==generation)return;const id=user.id;const row=requireOK(await sdk().from('mr_profiles').select('id,first_name,last_name,job_role,avatar,theme,language').eq('id',id).maybeSingle());
+ if(gen!==generation)return;if(read(recoveryKey)){const s=requireOK(await sdk().auth.getSession()).session;if(gen!==generation)return;if(s&&sessionId(s)===read(recoveryKey)){if(enter){c.open=true;c.nav('recovery')}return}remove(recoveryKey)}
+ if(!row){if(!enter){c.online=false;return}c.draft={id,name:'',surname:'',role:'',preset:'character-1',theme:document.documentElement.dataset.theme||'light',lang:language.value};c.nav('edit');c.open=true;return}
+ if(Object.keys(pending).length){row.theme=pending.theme??row.theme;row.language=pending.language??row.language}const p=decode(row);if(!p)throw Error('profile');c.profile=p;c.remembered={...p};c.email=user.email||'';if(enter||c.selected)put(selection,id);put(cacheKey,JSON.stringify(p));activate(p,enter);c.online=true;c.connectionLost=false;startPulse();
  await touch();if(gen!==generation)return;c.devices=requireOK(await sdk().from('mr_devices').select('device_id,device_name,os_name,browser_name,device_kind,last_seen').eq('user_id',id).eq('signed_in',true).not('auth_session_id','is',null).order('last_seen',{ascending:false}));
- if(showAccount&&gen===generation)c.nav('account')
+ if(enter&&showAccount&&gen===generation)c.nav('account')
  }
  global.addEventListener('storage',e=>{if(e.key===authKey&&e.newValue===null){memory.delete(authKey);try{global.sessionStorage.removeItem(authKey)}catch{}if(c.remembered||c.selected){clear();c.error='expired'}}});
  global.addEventListener('offline',()=>{c.online=false;c.connectionLost=true});
- global.addEventListener('online',()=>{c.connectionLost=false;if(c.selected&&!c.busy)void run(async()=>{if(!user){const session=requireOK(await sdk().auth.getSession()).session;if(session)user=session.user}await load(false)})});
+ global.addEventListener('online',()=>{c.connectionLost=false;if(c.selected&&!c.busy&&!personal.gate){const gen=generation;void run(async()=>{if(!user){const session=requireOK(await sdk().auth.getSession()).session;if(gen!==generation)return;if(session)user=session.user}if(gen!==generation||personal.gate)return;await load(false,false)},false)}});
  return c;
 }
 global.MRCloudAccount={create,detectDevice,encode};

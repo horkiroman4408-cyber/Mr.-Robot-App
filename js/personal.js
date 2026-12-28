@@ -135,7 +135,7 @@ function create({reactive,watch,nextTick,language,onEntry,onNotice}){
    if(this.busy||edit&&!this.active)return;if(edit&&this.cloud?.selected){this.cloud.show('edit');return;}
    previous={...currentPrefs()};this.editing=edit;this.draft=edit?{...this.active}:{id:newId(),name:'',surname:'',role:'',preset:'',photo:'',...previous};this.error='';this.gate='form';this.menu=false;
   },
-  choose(){if(this.busy)return;photoSerial++;previous={...currentPrefs()};this.error='';this.gate=this.hasProfiles?'choose':'welcome';this.menu=false},
+  choose(){if(this.busy)return;photoSerial++;this.cloud?.pauseForChooser();if(this.activeId.startsWith('cloud:')){this.activeId='';forgetEntry();signal()}previous={...currentPrefs()};this.error='';this.gate=this.hasProfiles?'choose':'welcome';this.menu=false},
   cancel(){
    if(this.busy)return;photoSerial++;
    if(this.gate==='appearance'){this.gate='form';return;}
@@ -178,7 +178,7 @@ function create({reactive,watch,nextTick,language,onEntry,onNotice}){
   async importProfile(file){if(!file||this.busy)return;this.busy=true;this.error='';try{if(file.size>500000)throw Error('size');const json=JSON.parse(await file.text());if(json.format!=='mrrobot-profile-v1')throw Error('format');const imported=normalize(json.profile);if(!imported)throw Error('invalid');imported.id=newId();const list=[...this.profiles,imported];try{await persist(list)}catch(e){this.error='storageError';return}this.profiles=list;notify('profileImported');if(this.gate){this.gate='choose';this.error=''}else{this.cloud?.detach();this.activeId=imported.id;apply(imported);rememberEntry();signal()}}catch(e){this.error='importError'}finally{this.busy=false;if(!this.gate&&this.error)notify(this.error)}},
  });
  if(global.MRCloudAccount)p.cloud=global.MRCloudAccount.create({reactive,language,personal:p,
- activate(person){const id='cloud:'+person.id,changed=p.activeId!==id;p.activeId=id;if(changed||currentPrefs().theme!==person.theme||currentPrefs().lang!==person.lang)apply(person);if(changed||p.gate)closeGate()},
+ activate(person,enter=true){const id='cloud:'+person.id;if(!enter){if(p.gate||p.activeId!==id)return;if(currentPrefs().theme!==person.theme||currentPrefs().lang!==person.lang)apply(person);return}const changed=p.activeId!==id;p.activeId=id;if(changed||currentPrefs().theme!==person.theme||currentPrefs().lang!==person.lang)apply(person);if(changed||p.gate)closeGate()},
  deactivate(){if(p.activeId.startsWith('cloud:')){forgetEntry();p.activeId='';signal();p.choose()}}});
  state=p;
  watch(()=>p.gate,async gate=>{
