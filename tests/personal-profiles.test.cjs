@@ -55,14 +55,14 @@ function fixture(snapshot=new Map()){
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage\{[^}]*grid-template:minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage>svg\{[^}]*grid-area:1 \/ 1/);
  assert.match(html,/personal\.gate==='welcome'\|\|personal\.gate==='choose'[\s\S]*?class="mr-personal-entry-language"[^]*?personal\.selectEntryLanguage\(\$event\)/);
- for(const url of ['css/personal.css?v=3.33.1-personal-fix9','js/personal.js?v=3.33.1-personal-fix6','js/changelog.js?v=3.33.1-personal-fix6','js/app.js?v=3.33.1-personal-fix10']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ for(const url of ['css/personal.css?v=3.33.1-personal-fix11','js/personal.js?v=3.33.1-personal-fix6','js/changelog.js?v=3.33.1-personal-fix11','js/app.js?v=3.33.1-personal-fix11']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
  assert.match(css,/\.mr-personal-settings-layout\{[^}]*align-items:stretch/);
  assert.match(css,/\.mr-personal-settings-side\{[^}]*align-self:stretch/);
  assert.match(css,/\.settings-page::before\{[^}]*position:fixed[^}]*z-index:0[^}]*pointer-events:none/);
  assert.match(css,/\.mr-personal-settings-layout\{[^}]*position:relative[^}]*z-index:1/);
  assert.match(css,/html\[data-theme=dark\] #app \.settings-page::before\{background:rgba\(0,0,0,\.22\)\}/);
  assert.match(css,/html\[data-theme=titan\][^\n]*html\[data-theme=evergreen\][^\n]*rgba\(0,0,0,\.28\)/);
- assert.match(html,/v-if="settingsSection==='updates'" class="mr-settings-action-list"[\s\S]*?goFromSettings\('changelog'\)/);
+ assert.match(html,/v-if="settingsSection==='updates'" class="mr-settings-release-preview"[\s\S]*?goFromSettings\('changelog'\)/);
  assert.match(html,/id="mr-data-center" v-if="settingsSection==='data'" class="mr-data-center mr-data-center-inline"/);
  assert.doesNotMatch(html,/aria-controls="mr-data-center"|class="mr-data-center-head"|obsadaPlan\.state\.dataCenterOpen/);
  assert.match(css,/#mr-data-center\.mr-data-center-inline\{[^}]*padding:0[^}]*border:0[^}]*box-shadow:none/);
@@ -78,7 +78,19 @@ function fixture(snapshot=new Map()){
  assert.doesNotMatch(css,/background-size:100% 100vh/);
  const changelog=fs.readFileSync(path.join(__dirname,'../js/changelog.js'),'utf8');
  const releases=vm.runInNewContext(changelog+';CHANGELOG_ALL');
- assert.equal(releases[0].version,'3.33.1');assert.equal(releases[0].changes.length,14);
+ assert.equal(releases[0].version,'3.33.1');assert.equal(releases[0].changes.length,15);
+ const app=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
+ const start=app.indexOf('function settingsReleaseHighlights(entry){'),end=app.indexOf('\nfunction introChangeLabel',start);
+ assert.ok(start>=0&&end>start);
+ const highlights=vm.runInNewContext(app.slice(start,end)+';settingsReleaseHighlights');
+ assert.deepEqual(Array.from(highlights(releases[0]),item=>item.module),['mp','hub','obsada']);
+ assert.equal(highlights(null).length,0);
+ assert.equal(highlights({changes:[{module:'ui',type:'upd'}]}).length,1);
+ assert.equal(highlights({changes:[{module:'ui',type:'new'},{module:'ui',type:'new'},{module:'ui',type:'new'}]}).length,3);
+ assert.match(html,/settingsReleaseHighlights\(latestChangelog\)/);
+ assert.match(html,/latestChangelog\.titleI18n\[uiLanguage\]/);
+ assert.match(html,/introChangeSummary\(change\)/);
+ assert.match(html,/latestChangelog\.changes\.length/);
  for(const entry of releases[0].changes)for(const locale of ['ru','en','uk'])assert.ok(entry.textI18n[locale]);
  console.log('PASS profile creation, startup language (4 locales), F5 profile and guest restoration, fresh window chooser, sign-out restoration, switching, stale identity, individual preferences, editing, import validation and refresh, storage failure, guest fallback, MR.BOT active identity, logo layer CSS, PWA assets and localized changelog');
 })().catch(e=>{console.error(e);process.exit(1)});

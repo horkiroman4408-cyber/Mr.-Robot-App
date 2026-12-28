@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/mrbot.css?v=3.33.0-holiday">
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
 <link rel="stylesheet" href="css/eclipse.css?v=3.33.0-eclipse-signature-card">
-<link rel="stylesheet" href="css/personal.css?v=3.33.1-personal-fix9">
+<link rel="stylesheet" href="css/personal.css?v=3.33.1-personal-fix11">
 <script>window.MR_MOBILE_LITE=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||(matchMedia('(max-width: 600px) and (pointer: coarse)').matches);if(window.MR_MOBILE_LITE)document.documentElement.classList.add('mr-mobile-lite');</script>
 <!-- Homepage feature hints: deliberate mouse hover, native touch and keyboard. -->
 <script>
@@ -3376,13 +3376,25 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
    <div class="settings-card-heading">
     <h2>{{ personal.t(settingsSection) }}</h2>
     <p v-if="settingsSection==='data'">{{ eMsg('Pliki Excel, lokalna baza Obsada i kopie bezpieczeństwa w jednym miejscu.','Файлы Excel, локальная база Obsada и резервные копии в одном месте.','Excel files, the local Obsada database and backups in one place.','Файли Excel, локальна база Obsada й резервні копії в одному місці.') }}</p>
-    <p v-else>{{ tr('Historia wersji, poprawki i najważniejsze zmiany w aplikacji.') }}</p>
    </div>
-   <div v-if="settingsSection==='updates'" class="mr-settings-action-list">
-    <button type="button" class="mr-settings-action-row" @click="goFromSettings('changelog')">
-     <span class="mr-settings-action-name">{{ tr('Zobacz historię zmian') }}</span><span class="mr-settings-action-meta">{{ latestChangelog ? latestChangelog.version : '3.33.1' }}</span>
-     <span class="mr-settings-action-chevron" aria-hidden="true">›</span>
-    </button>
+   <div v-if="settingsSection==='updates'" class="mr-settings-release-preview">
+    <article v-if="latestChangelog" class="mr-settings-release" :lang="uiLanguage">
+     <div class="mr-settings-release-meta"><span class="mr-settings-release-version">v{{ latestChangelog.version }}</span><time :datetime="latestChangelog.date">{{ latestChangelog.date }}</time></div>
+     <h3>{{ (latestChangelog.titleI18n && latestChangelog.titleI18n[uiLanguage]) || tr(latestChangelog.title) }}</h3>
+     <ul v-if="settingsReleaseHighlights(latestChangelog).length" class="mr-settings-release-changes">
+      <li v-for="(change,i) in settingsReleaseHighlights(latestChangelog)" :key="i">
+       <span class="mr-settings-release-label">{{ introChangeLabel(change) }}</span>
+       <p>{{ introChangeSummary(change) }}</p>
+      </li>
+     </ul>
+    </article>
+    <div class="mr-settings-action-list">
+     <button type="button" class="mr-settings-action-row" @click="goFromSettings('changelog')">
+      <span class="mr-settings-action-name">{{ eMsg('Przeczytaj więcej w Co nowego','Читать дальше в «Что нового»','Read more in What’s new','Читати далі в «Що нового»') }}</span>
+      <span v-if="latestChangelog" class="mr-settings-action-meta">{{ latestChangelog.changes.length }} {{ tr(686) }}</span>
+      <span class="mr-settings-action-chevron" aria-hidden="true">›</span>
+     </button>
+    </div>
    </div>
    <section id="mr-data-center" v-if="settingsSection==='data'" class="mr-data-center mr-data-center-inline" :aria-label="eMsg('Dane i kopie zapasowe','Данные и резервные копии','Data and backups','Дані й резервні копії')">
     <div class="mr-data-overview" :aria-label="eMsg('Podsumowanie danych','Сводка данных','Data overview','Огляд даних')">
@@ -4037,7 +4049,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=3.33.1-personal-fix6"></script>
+<script src="js/changelog.js?v=3.33.1-personal-fix11"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>
@@ -4062,7 +4074,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/holiday.js?v=3.33.0-entrance-tree-fix"></script>
 <script src="js/eclipse.js?v=3.33.0-eclipse-ambient-settings"></script>
 <script src="js/personal.js?v=3.33.1-personal-fix6"></script>
-<script src="js/app.js?v=3.33.1-personal-fix10"></script>
+<script src="js/app.js?v=3.33.1-personal-fix11"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
 <script src="js/mrbot-knowledge.js?v=3.31.0-refined"></script>
 <script src="js/mrbot-dialogue-data.js"></script>

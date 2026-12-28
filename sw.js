@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v3.33.1-personal-fix10-20261228';
+const CACHE_REVISION = 'v3.33.1-personal-fix11-20261228';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -52,7 +52,7 @@ const PRECACHE_URLS = [
   'js/xlsx.js',
   'js/vue.global.js',
   'js/data/shifts.js',
-  'js/changelog.js?v=3.33.1-personal-fix6',
+  'js/changelog.js?v=3.33.1-personal-fix11',
   'js/workers/kpi.js?v=3.29.1-kpi',
   'js/workers/tote.js',
   'js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108',
@@ -67,9 +67,9 @@ const PRECACHE_URLS = [
   'js/stock-intelligence.js',
   'js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1',
   'js/obsada-controls.js?v=3.26.1-source-help-1',
-  'js/app.js?v=3.33.1-personal-fix10',
+  'js/app.js?v=3.33.1-personal-fix11',
   'js/personal.js?v=3.33.1-personal-fix6',
-  'css/personal.css?v=3.33.1-personal-fix9',
+  'css/personal.css?v=3.33.1-personal-fix11',
   'js/hub-signature.js?v=3.33.0-eclipse-reference',
   'css/hub-signature.css?v=3.33.0-holiday-fix8',
   'js/bridge-setup.js?v=3.33.0-eclipse-ambient-settings',
