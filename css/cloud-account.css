@@ -38,3 +38,19 @@
 .mr-cloud-autologin strong{font-size:13px}.mr-cloud-autologin small{font-size:11px;font-weight:400;color:var(--mr-p-muted);margin-top:3px}
 #app .mr-profile-actions .mr-profile-danger{color:#d86d73}
 @media(max-width:390px){.mr-profile-identity-list .mr-personal-list-row{gap:7px;padding:8px}.mr-profile-remove{padding:7px;min-width:54px}.mr-profile-kind{font-size:10px}.mr-profile-identity-list .mr-personal-avatar{width:39px;height:39px}}
+
+/* Compact chooser preference; keep the larger explanation in account settings. */
+.mr-entry-autologin{padding:3px 2px;min-height:30px;margin:0 0 8px;border:0;background:transparent;gap:8px;font-size:12px;color:var(--mr-p-muted);width:max-content;max-width:100%;cursor:pointer}
+.mr-entry-autologin input{width:15px;height:15px}
+
+/* Create-profile step: two explicit choices, compact on desktop and phone. */
+.mr-profile-type-grid{display:grid;gap:9px}
+.mr-profile-type-card{display:flex;align-items:center;gap:12px;width:100%;min-width:0;text-align:left;border:1px solid var(--mr-p-border);border-radius:12px;padding:14px 12px;background:var(--mr-p-well);color:var(--mr-p-text);cursor:pointer;transition:background .15s,border-color .15s}
+.mr-profile-type-card:hover,.mr-profile-type-card:focus-visible{border-color:var(--mr-p-accent);background:color-mix(in srgb,var(--mr-p-accent) 8%,var(--mr-p-well))}
+.mr-profile-type-icon{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--mr-p-accent) 12%,var(--mr-p-well));color:var(--mr-p-accent);font-size:23px}
+.mr-profile-type-copy{flex:1;min-width:0}
+.mr-profile-type-copy strong,.mr-profile-type-copy small{display:block;white-space:normal;overflow-wrap:anywhere}
+.mr-profile-type-copy strong{font-size:15px;font-weight:650;margin-bottom:4px}
+.mr-profile-type-copy small{font-size:12px;font-weight:400;line-height:1.45;color:var(--mr-p-muted)}
+.mr-profile-type-arrow{flex:none;color:var(--mr-p-accent);font-size:19px}
+@media(max-width:390px){.mr-profile-type-card{gap:9px;padding:12px 9px}.mr-profile-type-icon{flex-basis:34px;width:34px;height:34px;font-size:20px}}
