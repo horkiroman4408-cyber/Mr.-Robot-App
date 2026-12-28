@@ -68,11 +68,12 @@ html.mr-personal-gated #mrbot-root,html.mr-personal-gated .mrbot-root{pointer-ev
 .mr-account-menu{position:absolute;top:calc(100% + 8px);right:0;width:min(280px,calc(100vw - 28px));z-index:1050;padding:10px;background:var(--mr-p-surface);border:1px solid var(--mr-p-border);border-radius:17px;color:var(--mr-p-text);box-shadow:0 16px 42px var(--mr-p-shadow)}
 .mr-account-head{display:flex;align-items:center;gap:11px;padding:8px 5px 12px;margin-bottom:5px;border-bottom:1px solid var(--mr-p-border);text-align:left;min-width:0}.mr-account-head>div{min-width:0}.mr-account-head strong,.mr-account-head small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr-account-head strong{font-size:14px}.mr-account-head small{font-size:11px;color:var(--mr-p-muted);margin-top:3px}
 .mr-account-menu button{display:flex;align-items:center;gap:10px;width:100%;border:none;border-radius:9px;background:none;color:var(--mr-p-text);min-height:39px;padding:8px 10px;font:600 13px/1.4 inherit;cursor:pointer;text-align:left}.mr-account-menu button span{flex:1}.mr-account-menu button:hover{background:var(--mr-p-well)}
-/* A single settings window above a lightweight dimmed scene. No backdrop-filter. */
-#app .settings-page{position:relative;z-index:12;isolation:isolate;padding-top:clamp(22px,5vh,50px)}
-#app .settings-page::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:rgba(22,25,36,.19)}
-html[data-theme=dark] #app .settings-page::before,html[data-theme=titan] #app .settings-page::before,html[data-theme=evergreen] #app .settings-page::before{background:rgba(3,7,14,.48)}
-#app .mr-personal-settings-layout{display:grid;grid-template-columns:254px minmax(0,1fr);align-items:stretch;gap:0;border:1px solid var(--mr-p-border);border-radius:23px;background:var(--mr-p-surface);box-shadow:0 24px 70px var(--mr-p-shadow),0 0 0 1px color-mix(in srgb,var(--mr-p-border) 26%,transparent);overflow:visible;min-height:580px}
+/* Settings alone: a fixed dim layer below the window, with no backdrop filter. */
+#app .settings-page{position:relative;z-index:12;isolation:isolate;padding-top:clamp(42px,8vh,82px);padding-bottom:48px}
+#app .settings-page::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:rgba(22,25,36,.19)}
+html[data-theme=dark] #app .settings-page::before,html[data-theme=titan] #app .settings-page::before,html[data-theme=evergreen] #app .settings-page::before{background:rgba(0,0,0,.68)}
+#app .mr-personal-settings-layout{position:relative;z-index:1;display:grid;grid-template-columns:254px minmax(0,1fr);align-items:stretch;gap:0;border:1px solid var(--mr-p-border);border-radius:23px;background:var(--mr-p-surface);box-shadow:0 24px 70px var(--mr-p-shadow),0 0 0 1px color-mix(in srgb,var(--mr-p-border) 26%,transparent);overflow:visible;min-height:580px}
+html:is([data-theme=dark],[data-theme=titan],[data-theme=evergreen]) #app .mr-personal-settings-layout{border-color:color-mix(in srgb,var(--mr-p-text) 18%,var(--mr-p-border));box-shadow:0 22px 65px #0008,0 1px 0 #ffffff0b inset}
 #app .mr-personal-settings-side{position:relative;align-self:stretch;min-width:0;padding:16px 13px;border-right:1px solid var(--mr-p-border);background:color-mix(in srgb,var(--mr-p-well) 78%,var(--mr-p-surface));border-radius:22px 0 0 22px;color:var(--mr-p-text)}
 #app .mr-personal-side-content{position:sticky;top:18px;min-width:0}
 #app .mr-settings-back{display:flex;align-items:center;gap:7px;min-height:32px;padding:5px 8px;border:0;border-radius:8px;background:transparent;color:var(--mr-p-muted);font-size:13px;font-weight:600;cursor:pointer}
@@ -81,9 +82,9 @@ html[data-theme=dark] #app .settings-page::before,html[data-theme=titan] #app .s
 #app .mr-personal-settings-side .mr-account-head{padding:17px 6px 19px;margin:6px 0 0}
 #app .mr-personal-settings-side .mr-account-head small{white-space:normal;line-height:1.35}
 .mr-personal-settings-side nav{display:grid;gap:4px;margin-top:12px}
-.mr-personal-settings-side nav button{display:flex;align-items:center;gap:11px;text-align:left;font-size:13px!important;font-weight:550;min-height:40px;padding:8px 10px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--mr-p-text);cursor:pointer;line-height:1.3}
+.mr-personal-settings-side nav button{display:flex;align-items:center;gap:11px;text-align:left;font-size:13px!important;font-weight:600;min-height:44px;padding:8px 10px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--mr-p-text);cursor:pointer;line-height:1.3}
 .mr-personal-settings-side nav button:hover{background:color-mix(in srgb,var(--mr-p-text) 5%,transparent)}
-.mr-personal-settings-side nav button[aria-current=page]{background:color-mix(in srgb,var(--mr-p-accent) 15%,var(--mr-p-well));border-color:color-mix(in srgb,var(--mr-p-accent) 24%,transparent);font-weight:680}
+.mr-personal-settings-side nav button[aria-current=page]{background:color-mix(in srgb,var(--mr-p-accent) 15%,var(--mr-p-well));border-color:color-mix(in srgb,var(--mr-p-accent) 24%,transparent);font-weight:600}
 .mr-personal-nav-icon{flex:none;width:22px;height:22px;display:grid;place-items:center;color:var(--mr-p-muted)}
 .mr-personal-nav-icon svg{width:20px;height:20px;display:block}
 .mr-personal-settings-side nav button[aria-current=page] .mr-personal-nav-icon{color:var(--mr-p-accent)}
@@ -96,17 +97,36 @@ html[data-theme=dark] #app .settings-page::before,html[data-theme=titan] #app .s
 #app .mr-personal-settings-main .settings-preferences{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 #app .mr-personal-settings-main .theme-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
 #app .mr-personal-settings-main .theme-choice{padding:9px}
-#app .mr-personal-settings-main .settings-card{min-width:0;scroll-margin-top:20px;border-radius:18px}
+#app .mr-personal-settings-main .settings-card{min-width:0;scroll-margin-top:20px;border-radius:18px;padding:20px 22px}
+#app .mr-personal-settings-main .settings-card-heading{margin:0 0 16px}
+#app .mr-personal-settings-main .settings-card-heading h2,#app .mr-profile-settings>h2{font-size:22px;font-weight:720;letter-spacing:-.035em;line-height:1.25;color:var(--mr-p-text);margin:0 0 7px}
+#app .mr-personal-settings-main .settings-card-heading p{font-size:13px;color:var(--mr-p-muted);line-height:1.55}
+#app .mr-personal-settings-main #mr-bridge-category{display:none}
+#app .mr-personal-settings-main .mr-bp-heading-row{margin-bottom:0}
+#app #settings-openreports .mr-bp-dashboard{margin:0 0 12px}
+#app .mr-personal-settings-main .settings-tools{margin:0}
+#app .mr-settings-action-list{display:grid;border:1px solid var(--mr-p-border);border-radius:12px;background:var(--mr-p-well);overflow:hidden}
+#app .mr-settings-action-row{width:100%;display:flex;align-items:center;gap:14px;text-align:left;min-height:56px;padding:12px 15px;border:0;background:transparent;color:var(--mr-p-text);font-size:14px;font-weight:550;cursor:pointer}
+#app .mr-settings-action-row:hover{background:color-mix(in srgb,var(--mr-p-accent) 7%,var(--mr-p-well))}
+#app .mr-settings-action-row:focus-visible{outline-offset:-3px}
+#app .mr-settings-action-name{flex:1;min-width:0}
+#app .mr-settings-action-meta{font-size:12px;color:var(--mr-p-muted);text-align:right;overflow-wrap:anywhere;flex-shrink:0;max-width:40%}
+#app .mr-settings-action-chevron{font-size:21px;line-height:1;color:var(--mr-p-accent);flex:none}
+#app .mr-personal-settings-main .mr-about-v2{gap:12px}
+#app .mr-personal-settings-main .mr-about-v2>.settings-card{padding:20px 22px;min-height:0}
+#app .mr-personal-settings-main .mr-about-v2 .settings-card-heading h2{margin-top:5px}
+#app .mr-personal-settings-main .mr-about-v2 .settings-card-heading{margin-bottom:12px}
 #app .mr-personal-settings-main .settings-about{margin:0;grid-template-columns:minmax(0,1fr)}
 #app .mr-personal-settings-main .settings-tool-grid{grid-template-columns:minmax(0,1fr)}
-#app .mr-data-privacy{margin:18px 0 0;padding:13px 15px;border:1px solid var(--mr-p-border);border-radius:12px;color:var(--mr-p-muted);font-size:12px;line-height:1.55}
+#app .mr-data-privacy{margin:12px 0 0;padding:13px 15px;border:1px solid var(--mr-p-border);border-radius:12px;color:var(--mr-p-muted);font-size:12px;line-height:1.55}
 #app .mr-data-privacy summary{cursor:pointer;color:var(--mr-p-text);font-weight:600}
 #app .mr-data-privacy p{margin:10px 0 0}
-#app .mr-profile-settings>h2{font-size:23px;font-weight:730;margin:0 0 20px;color:var(--mr-p-text)}
-.mr-personal-profile-hero{display:flex;align-items:center;gap:18px;margin:6px 0 23px}.mr-personal-profile-hero .mr-personal-avatar{width:80px;height:80px;font-size:30px}.mr-personal-profile-hero h3{margin:0;font-size:23px;font-weight:700}.mr-personal-profile-hero p{margin:5px 0 0;color:var(--mr-p-muted);font-size:13px}
+#app .mr-profile-settings>h2{margin-bottom:14px}
+.mr-personal-profile-hero{display:flex;align-items:center;gap:14px;margin:0 0 18px}.mr-personal-profile-hero .mr-personal-avatar{width:72px;height:72px;font-size:28px}.mr-personal-profile-hero h3{margin:0;font-size:21px;font-weight:700}.mr-personal-profile-hero p{margin:5px 0 0;color:var(--mr-p-muted);font-size:13px}
 .mr-profile-actions{display:grid;border:1px solid var(--mr-p-border);border-radius:12px;background:var(--mr-p-well);overflow:hidden}.mr-profile-actions>button,.mr-profile-actions>label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 13px;border:0;border-bottom:1px solid var(--mr-p-border);color:var(--mr-p-text);background:transparent;text-align:left;cursor:pointer;font-size:14px;font-weight:550}.mr-profile-actions>:last-child{border-bottom:0}.mr-profile-actions>button:hover,.mr-profile-actions>label:hover{background:var(--mr-p-surface)}
 @media(max-width:800px){#app .mr-personal-settings-layout{grid-template-columns:210px minmax(0,1fr)}#app .mr-personal-settings-main{padding:15px}#app .mr-personal-settings-main .theme-choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:620px){.mr-personal-overlay{padding:16px 11px}.mr-personal-logo{height:70px}.mr-personal-logo .mr-hub-wordmark-stage{height:46px!important;width:210px!important}.mr-personal-body{padding:19px 17px}.mr-personal-body h2{font-size:25px}.mr-personal-form-grid{grid-template-columns:1fr;gap:20px}.mr-personal-avatar-xl{width:87px;height:87px}.mr-personal-avatar-grid{max-width:320px}.mr-personal-footer .mr-personal-primary{min-width:100px}.mr-personal-theme-sample{height:41px}#app .mr-personal-settings-layout{display:block;min-height:0}#app .mr-personal-settings-side{position:relative;top:auto;border:0;border-bottom:1px solid var(--mr-p-border);border-radius:22px 22px 0 0;min-height:0;padding:10px}#app .mr-personal-side-content{position:static}#app .mr-settings-titlebar{margin-bottom:15px;padding-bottom:12px}#app .mr-settings-titlebar h1{font-size:21px}#app .mr-personal-settings-side nav{grid-template-columns:1fr 1fr;margin-top:8px}#app .mr-personal-settings-side nav button{font-size:12px!important;padding:5px;gap:6px}#app .mr-personal-settings-main{padding:12px}#app .mr-personal-settings-main .settings-card{padding:15px}#app .mr-personal-settings-main .theme-choices{gap:6px}#app .mr-personal-settings-main .theme-choice{padding:6px}#app .mr-personal-settings-main .choice-description{font-size:10px}#app .mr-personal-settings-main .theme-mini{height:47px;padding:5px;gap:4px}}
+@media(max-height:760px){#app .settings-page{padding-top:clamp(22px,6vh,46px);padding-bottom:28px}}
+@media(max-width:620px){#app .settings-page{padding-top:16px;padding-bottom:24px}.mr-personal-overlay{padding:16px 11px}.mr-personal-logo{height:70px}.mr-personal-logo .mr-hub-wordmark-stage{height:46px!important;width:210px!important}.mr-personal-body{padding:19px 17px}.mr-personal-body h2{font-size:25px}.mr-personal-form-grid{grid-template-columns:1fr;gap:20px}.mr-personal-avatar-xl{width:87px;height:87px}.mr-personal-avatar-grid{max-width:320px}.mr-personal-footer .mr-personal-primary{min-width:100px}.mr-personal-theme-sample{height:41px}#app .mr-personal-settings-layout{display:block;min-height:0}#app .mr-personal-settings-side{position:relative;top:auto;border:0;border-bottom:1px solid var(--mr-p-border);border-radius:22px 22px 0 0;min-height:0;padding:10px}#app .mr-personal-side-content{position:static}#app .mr-settings-titlebar{margin-bottom:15px;padding-bottom:12px}#app .mr-settings-titlebar h1{font-size:21px}#app .mr-personal-settings-side nav{grid-template-columns:1fr 1fr;margin-top:8px}#app .mr-personal-settings-side nav button{font-size:12px!important;padding:5px;gap:6px}#app .mr-personal-settings-main{padding:12px}#app .mr-personal-settings-main .settings-card,#app .mr-personal-settings-main .mr-about-v2>.settings-card{padding:15px}#app .mr-personal-settings-main .theme-choices{gap:6px}#app .mr-personal-settings-main .theme-choice{padding:6px}#app .mr-personal-settings-main .choice-description{font-size:10px}#app .mr-personal-settings-main .theme-mini{height:47px;padding:5px;gap:4px}}
 
 @media print{#app .settings-page::before{display:none}}
 
