@@ -537,18 +537,21 @@ class ChupapiVideoAvatar{
   this.host=host;this.jobs=new Map();this.state='idle';this.videoState='idle';
   this.compact=true;this.look=[0,0];this.until=0;this.revertTimer=null;
   this.motion=matchMedia('(prefers-reduced-motion: reduce)');
+  this.mobile=!!window.MR_MOBILE_LITE;
   this.useCanvasKey=chupapiNeedsCanvasKey();
-  this.keyCanvas=null;this.keyCtx=null;this.keyRaf=0;this.keyLast=0;this.keyVisible=true;this.keyObserver=null;
+  this.keyCanvas=null;this.keyCtx=null;this.keyRaf=0;this.keyLast=0;this.keyFailed=false;this.keyVisible=true;this.keyObserver=null;
   this.box=document.createElement('span');this.box.className='chupapi-avatar';this.box.setAttribute('aria-hidden','true');
   const poster=document.createElement('img');poster.className='chupapi-poster';poster.src='assets/chupapi/poster.webp';poster.alt='';poster.draggable=false;this.box.appendChild(poster);
+  const fallback=document.createElement('img');fallback.className='chupapi-fallback';fallback.src='assets/chupapi/poster.webp';fallback.alt='';fallback.draggable=false;this.box.appendChild(fallback);
   this.videos={};
   for(const name of ['idle','working','making','success','waking']){
    const v=document.createElement('video');
    v.className='chupapi-video';v.dataset.state=name;v.src='assets/chupapi/'+name+'.webm';v.poster='assets/chupapi/poster.webp';
-   v.muted=true;v.loop=true;v.playsInline=true;v.playbackRate=1;v.preload=name==='idle'?'auto':'metadata';v.setAttribute('aria-hidden','true');v.tabIndex=-1;
+   v.muted=true;v.loop=true;v.playsInline=true;v.playbackRate=1;v.preload=this.mobile?'none':name==='idle'?'auto':'metadata';v.setAttribute('aria-hidden','true');v.tabIndex=-1;
    if(name==='idle')v.classList.add('active');
    v.addEventListener('loadeddata',()=>{if(this.useCanvasKey&&this.videoState===name)this.drawKeyFrame();});
-   v.addEventListener('error',()=>{v.classList.remove('active');},true);
+   v.addEventListener('playing',()=>{if(this.videoState!==name||(this.mobile&&this.compact))return;this.keyFailed=false;if(this.useCanvasKey)this.startKeyLoop();else this.box.classList.add('chupapi-ready');});
+   v.addEventListener('error',()=>{v.classList.remove('active');if(this.videoState===name){this.box.classList.remove('chupapi-ready');this.keyFailed=true;this.stopKeyLoop();}},true);
    this.videos[name]=v;this.box.appendChild(v);
   }
   if(this.useCanvasKey){
@@ -571,38 +574,42 @@ class ChupapiVideoAvatar{
   host.appendChild(this.box);
   this.onVisibility=()=>{if(document.hidden)this.pauseAll();else this.resume();};
   document.addEventListener('visibilitychange',this.onVisibility);
-  this.onMotion=()=>{if(this.motion.matches)this.pauseAll();else this.resume();};
+  this.onMotion=()=>{if(this.motion.matches||(this.mobile&&this.compact))this.pauseAll();else this.resume();};
   this.motion.addEventListener?.('change',this.onMotion);
   this.resume();
  }
  pauseAll(){
   for(const v of Object.values(this.videos))v.pause();
   this.stopKeyLoop();
-  if(this.useCanvasKey)this.drawKeyFrame();
+  if(this.mobile&&this.compact)this.box.classList.remove('chupapi-ready');else if(this.useCanvasKey)this.drawKeyFrame();
  }
  resume(){
-  if(document.hidden||this.motion.matches){if(this.useCanvasKey)this.drawKeyFrame();return;}
+  if(document.hidden||this.motion.matches||(this.mobile&&this.compact)){if(this.mobile&&this.compact)this.box.classList.remove('chupapi-ready');else if(this.useCanvasKey)this.drawKeyFrame();return;}
   const v=this.videos[this.videoState];
-  if(v)v.play().catch(()=>{});
+  if(v)this.playVideo(v);
   this.startKeyLoop();
  }
+ playVideo(v){
+  const fail=()=>{if(this.videos[this.videoState]!==v||(this.mobile&&this.compact))return;this.box.classList.remove('chupapi-ready');this.keyFailed=true;this.stopKeyLoop();};
+  try{const playing=v.play();playing?.catch(fail);}catch(_){fail();}
+ }
  startKeyLoop(){
-  if(!this.useCanvasKey||this.keyRaf||document.hidden||this.motion.matches||!this.keyVisible)return;
+  if(!this.useCanvasKey||this.keyFailed||this.keyRaf||document.hidden||this.motion.matches||!this.keyVisible||(this.mobile&&this.compact))return;
   const tick=t=>{
    this.keyRaf=0;
-   if(document.hidden||this.motion.matches||!this.keyVisible)return;
-   if(t-this.keyLast>=33){this.keyLast=t;this.drawKeyFrame();}
-   this.keyRaf=requestAnimationFrame(tick);
+   if(this.keyFailed||document.hidden||this.motion.matches||!this.keyVisible||(this.mobile&&this.compact))return;
+   if(t-this.keyLast>=(this.mobile?66:33)){this.keyLast=t;this.drawKeyFrame();}
+   if(!this.keyFailed)this.keyRaf=requestAnimationFrame(tick);
   };
   this.keyRaf=requestAnimationFrame(tick);
  }
  stopKeyLoop(){if(this.keyRaf){cancelAnimationFrame(this.keyRaf);this.keyRaf=0;}}
  drawKeyFrame(){
-  if(!this.useCanvasKey||!this.keyCtx)return;
+  if(!this.useCanvasKey||!this.keyCtx||(this.mobile&&this.compact))return;
   const v=this.videos[this.videoState];
   if(!v||v.readyState<2)return;
   const ctx=this.keyCtx,w=this.keyCanvas.width,h=this.keyCanvas.height;
-  ctx.drawImage(v,0,0,w,h);
+  try{ctx.drawImage(v,0,0,w,h);
   /* Chromakey the pink background (0xF400F6) in CbCr space, mirroring
    * ffmpeg chromakey similarity 0.28 / blend 0.04. No despill: it killed
    * the green channel and turned the blue eyes dark. */
@@ -616,7 +623,7 @@ class ChupapiVideoAvatar{
    if(d2<=sim2)d[i+3]=0;
    else if(d2<edge2)d[i+3]=255*(Math.sqrt(d2)-sim)/(edge-sim);
   }
-  ctx.putImageData(img,0,0);
+  ctx.putImageData(img,0,0);this.box.classList.add('chupapi-ready');}catch(_){this.box.classList.remove('chupapi-ready');this.keyFailed=true;this.stopKeyLoop();}
  }
  play(state,ms=0){
   if(this.jobs.size&&!['error','work','scan'].includes(state))return;
@@ -624,14 +631,14 @@ class ChupapiVideoAvatar{
   this.state=state;this.host.dataset.action=state;
   const next=CHUPAPI_VIDEO_MAP[state]||'idle';
   if(next!==this.videoState){
-   this.videoState=next;
+   this.videoState=next;this.keyFailed=false;this.box.classList.remove('chupapi-ready');
    for(const [name,v] of Object.entries(this.videos)){
     const on=name===next;v.classList.toggle('active',on);
-    if(on){if(!document.hidden&&!this.motion.matches)v.play().catch(()=>{});}
+    if(on){if(!document.hidden&&!this.motion.matches&&!(this.mobile&&this.compact))this.playVideo(v);}
     else v.pause();
    }
-  }else if(this.videos[next]?.paused&&!document.hidden&&!this.motion.matches){
-   this.videos[next].play().catch(()=>{});
+  }else if(this.videos[next]?.paused&&!document.hidden&&!this.motion.matches&&!(this.mobile&&this.compact)){
+   this.playVideo(this.videos[next]);
   }
   if(this.useCanvasKey){this.drawKeyFrame();this.startKeyLoop();}
   if(this.revertTimer){clearTimeout(this.revertTimer);this.revertTimer=null;}
@@ -697,15 +704,15 @@ function schedulePetIdle(){
  },open?16500:22000);
 }
 function placeMascot(inHeader){avatar.compact=!inHeader;avatar.onMotion();if(inHeader){headerHome.appendChild(mascot);}else{toggle.insertBefore(mascot,toggleLabel);}}
-function setOpen(v){placeMascot(v);open=v;petMood(v?'hello':'idle',v?3000:0);panel.hidden=!v;toggle.setAttribute('aria-expanded',String(v));root.classList.toggle('mrbot-open',v);schedulePetIdle();if(v){refresh();root.classList.add('mrbot-curious');setTimeout(()=>root.classList.remove('mrbot-curious'),1400);}else toggle.focus();}
+function setOpen(v){placeMascot(v);open=v;petMood(v?'hello':'idle',v?3000:0);panel.hidden=!v;toggle.setAttribute('aria-expanded',String(v));root.classList.toggle('mrbot-open',v);document.documentElement.classList.toggle('mrbot-mobile-open',v&&!!window.MR_MOBILE_LITE);panel.setAttribute('aria-modal',v&&window.MR_MOBILE_LITE?'true':'false');if(window.MR_MOBILE_LITE){const app=document.getElementById('app');if(app)app.inert=v;}schedulePetIdle();if(v){refresh();if(window.MR_MOBILE_LITE)$('mrbot-close').focus({preventScroll:true});root.classList.add('mrbot-curious');setTimeout(()=>root.classList.remove('mrbot-curious'),1400);}else toggle.focus({preventScroll:true});}
 // Older builds could store a disabled-animation preference. Remove it now that the toggle is gone.
 // Respect operating-system motion preference; no stored preferences are cleared.
 root.classList.remove('mrbot-reduced-motion');
 root.addEventListener('pointermove',e=>{const r=mascot.getBoundingClientRect();const x=Math.max(-2.8,Math.min(2.8,(e.clientX-r.left-r.width*.35)/r.width*5));const y=Math.max(-1.7,Math.min(1.7,(e.clientY-r.top-r.height*.5)/r.height*3));avatar.look=[x,y];root.style.setProperty('--mrbot-look-x',x.toFixed(2)+'px');root.style.setProperty('--mrbot-look-y',y.toFixed(2)+'px');});root.addEventListener('pointerleave',()=>{avatar.look=[0,0];root.style.setProperty('--mrbot-look-x','0px');root.style.setProperty('--mrbot-look-y','0px');});
-toggle.addEventListener('click',()=>setOpen(!open));$('mrbot-close').addEventListener('click',()=>setOpen(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)setOpen(false);});
+toggle.addEventListener('click',()=>setOpen(!open));$('mrbot-close').addEventListener('click',()=>setOpen(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){setOpen(false);return;}if(e.key==='Tab'&&open&&window.MR_MOBILE_LITE){const items=Array.from(panel.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),[tabindex="0"]')).filter(el=>el.getClientRects().length);if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 window.MRI18N?.subscribe?.(()=>refresh());
 window.addEventListener('mrbot-view-change',refreshLiveContext);
-window.addEventListener('mrrobot-profile-change',()=>{history=[];docHistory=[];readmeMode=false;docCategory=null;docTopic=null;docReturnStack=[];if(chatTimer)clearTimeout(chatTimer);chatTimer=null;chatRecent=[];chatLast=-1;navStart('home');});
+window.addEventListener('mrrobot-profile-change',()=>{if(open&&window.MR_MOBILE_LITE)setOpen(false);history=[];docHistory=[];readmeMode=false;docCategory=null;docTopic=null;docReturnStack=[];if(chatTimer)clearTimeout(chatTimer);chatTimer=null;chatRecent=[];chatLast=-1;navStart('home');});
 // app.js dispatches this for *all* nested views (MP Audit tabs, Scalanie,
 // KPI, RS). The former listener only observed top-level view changes.
 window.addEventListener('mrbot:context',refreshLiveContext);

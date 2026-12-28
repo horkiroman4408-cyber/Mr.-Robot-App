@@ -62,7 +62,7 @@ function setTheme(value){window.MRTheme.set(value);personal.preference('theme',v
 const settingsSection=ref('profile');
 function selectSettingsSection(key){settingsSection.value=key;window.scrollTo(0,0);}
 let settingsReturn={view:'hub',scroll:0};
-function openSettings(section='profile'){if(typeof section!=='string')section='profile';settingsSection.value=section;if(view.value==='settings')return;settingsReturn={view:view.value,scroll:window.scrollY};view.value='settings';window.scrollTo(0,0);}
+function openSettings(section){if(typeof section!=='string')section=window.MR_MOBILE_LITE&&matchMedia('(max-width:900px)').matches?'menu':'profile';settingsSection.value=section;if(view.value==='settings')return;settingsReturn={view:view.value,scroll:window.scrollY};view.value='settings';window.scrollTo(0,0);}
 function closeSettings(){view.value=settingsReturn.view;requestAnimationFrame(()=>window.scrollTo(0,settingsReturn.scroll));}
 function openBridgeSettings(){openSettings('bridge');Vue.nextTick(()=>document.getElementById('settings-openreports')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'}));}
 function goFromSettings(target){view.value=target;window.scrollTo(0,0);}

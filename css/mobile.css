@@ -1,0 +1,141 @@
+/* 3.33.1 · Mobile workspace. Keep desktop appearance and existing data/export logic.
+   Narrow layouts also work when a desktop window is manually narrowed. */
+.mr-mobile-settings-heading,.mr-mobile-settings-arrow,.mr-mobile-settings-return{display:none!important}
+
+/* Mobile settings index is an actual navigation screen, not a collapsed card. */
+html.mr-mobile-lite #app .mr-settings-mobile-list{display:block;min-height:0}
+html.mr-mobile-lite #app .mr-settings-mobile-list .mr-personal-settings-side{display:block;min-height:0;border:0;border-radius:22px;padding:18px;background:var(--mr-p-surface)}
+html.mr-mobile-lite #app .mr-settings-mobile-list .mr-personal-settings-main{display:none}
+html.mr-mobile-lite #app .mr-settings-mobile-list .mr-personal-side-content{position:static}
+html.mr-mobile-lite #app .mr-settings-mobile-list .mr-mobile-settings-heading{display:block!important;font-size:26px;font-weight:750;letter-spacing:-.04em;margin:16px 5px 12px;color:var(--mr-p-text)}
+html.mr-mobile-lite #app .mr-settings-mobile-list nav{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;margin:0}
+html.mr-mobile-lite #app .mr-settings-mobile-list nav button{min-height:52px;padding:12px 10px;font-size:14px!important;gap:12px}
+html.mr-mobile-lite #app .mr-settings-mobile-list nav button>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+html.mr-mobile-lite #app .mr-settings-mobile-list .mr-mobile-settings-arrow{display:block!important;font-size:23px;font-weight:400;color:var(--mr-p-muted)}
+html.mr-mobile-lite #app .mr-settings-mobile-list .mr-settings-back{min-height:44px}
+html.mr-mobile-lite #app .mr-settings-mobile-detail .mr-mobile-settings-return{display:grid!important;place-items:center;flex:none;width:40px;height:40px;color:var(--mr-p-accent);background:var(--mr-p-well);border:1px solid var(--mr-p-border);border-radius:12px;font-size:26px;line-height:1;cursor:pointer}
+html.mr-mobile-lite #app .mr-settings-mobile-detail .mr-settings-titlebar{gap:10px}
+html.mr-mobile-lite #app .mr-settings-mobile-detail .mr-settings-titlebar h1{flex:1;min-width:0;overflow-wrap:anywhere}
+
+/* Phones and mid-sized touch tablets, including landscape. */
+@media(max-width:640px), (max-width:900px) and (pointer:coarse){
+ html.mr-mobile-lite{width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
+ html.mr-mobile-lite body,html.mr-mobile-lite #app{max-width:100%;min-width:0;overflow-x:clip}
+ html.mr-mobile-lite #app{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+ html.mr-mobile-lite #app>.theme-toolbar{padding: max(10px,env(safe-area-inset-top,0px)) 14px 0!important;min-width:0}
+ html.mr-mobile-lite #app .mr-account-trigger.settings-entry{min-height:44px}
+ html.mr-mobile-lite #app .mr-account-menu{max-width:calc(100vw - 28px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));max-height:calc(100dvh - 90px - env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain}
+ html.mr-mobile-lite #app .mr-account-menu button{min-height:44px}
+ html.mr-mobile-lite #app .mr-account-head strong,html.mr-mobile-lite #app .mr-account-head small{white-space:normal;overflow-wrap:anywhere}
+ html.mr-mobile-lite #app .mr-home-desktop-hero{display:none!important}
+ html.mr-mobile-lite #app .mr-hub-main{padding:12px 14px 24px!important;min-width:0}
+ html.mr-mobile-lite #app .mr-mobile-workspace{margin:8px 0 16px}
+ html.mr-mobile-lite #app .mr-mobile-workspace-kicker{display:none}
+ html.mr-mobile-lite #app .mr-mobile-home-grid.mr-hub-three-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card[data-app]{grid-column:auto!important;display:flex;flex-direction:column;min-width:0;min-height:132px;height:auto;padding:14px 12px 34px!important;overflow:hidden;position:relative;cursor:pointer;animation:none!important;transform:none!important;transition:none!important}
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card[data-app=obsada]{grid-column:1/-1!important;order:1}
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card .mr-hub-tile-action{display:none!important}
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card .obsada-wide-intro{min-width:0;width:100%;display:block}
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card .mr-hub-tile-intro{min-width:0;width:100%;display:block}
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card .mr-hub-tile-intro>.flex{display:flex;align-items:flex-start;gap:10px;flex-direction:column}
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card .app-icon{width:42px;height:42px;min-width:42px}
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card .app-title{font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card .app-sub{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card .app-desc,
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card .mr-hub-tile-features,
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card .feature-list,
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card .tag-row,
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card .launch-btn,
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card .obsada-wide-features{display:none!important}
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card::after{content:'↗';position:absolute;bottom:10px;right:13px;font-size:20px;line-height:1;pointer-events:none}
+ html.mr-mobile-lite #app .mr-data-hub-card{display:flex;flex-wrap:wrap;gap:10px;min-width:0}
+ html.mr-mobile-lite #app .mr-data-hub-heading,html.mr-mobile-lite #app .mr-data-hub-metrics{min-width:0;overflow-wrap:anywhere}
+ html.mr-mobile-lite #app .mr-data-hub-metrics{flex:1 1 100%;order:3;gap:6px 12px}
+ html.mr-mobile-lite #app .app-footer{margin-bottom:8px}
+ html.mr-mobile-lite #app .changelog-pill{bottom:calc(12px + env(safe-area-inset-bottom,0px));right:calc(12px + env(safe-area-inset-right,0px));min-height:44px;max-width:calc(100vw - 126px);padding:7px 12px;gap:6px}
+ html.mr-mobile-lite #app .changelog-pill>span:nth-child(2){min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+ html.mr-mobile-lite #app .changelog-pill .badge{flex:none;padding:0 5px!important}
+ /* Module headers, touch controls and existing scroll containers; never reshape tables. */
+ html.mr-mobile-lite #app :is(header,main)[class*="px-6"]{padding-left:12px!important;padding-right:12px!important;min-width:0}
+ html.mr-mobile-lite #app .segment-control{display:flex;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;max-width:100%;scrollbar-width:thin;overscroll-behavior-inline:contain}
+ html.mr-mobile-lite #app .segment-control>.segment-btn{flex:0 0 auto;min-height:44px;padding:9px 12px;white-space:nowrap}
+ html.mr-mobile-lite #app :is(.back-to-hub,.grafik-btn,.save-all-btn,.mr-mobile-restore-button,.launch-btn,.mr-or-trigger){min-height:44px}
+ html.mr-mobile-lite #app :is(.grafik-bar,.mr-bridge-settings,.mr-table-card,.obsada-module,.mp-scanner-page,.employee-page,.settings-card){min-width:0;max-width:100%}
+ html.mr-mobile-lite #app :is(.mr-table-card,[class*="table-wrap"],[class*="table-scroll"],.overflow-x-auto){max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+ html.mr-mobile-lite #app :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select){font-size:16px;max-width:100%;min-width:0}
+ html.mr-mobile-lite #app input[type=file]{max-width:100%}
+ html.mr-mobile-lite #app :is(.grafik-bar,.kpi-header-row,.obs-plan-sidehead,.obs-plan-inline,.obs-smart-actions,.obs-roster-dept-actions){flex-wrap:wrap}
+ html.mr-mobile-lite #app .mp-mobile-scanner-entry{display:flex;min-width:0;min-height:68px}
+ html.mr-mobile-lite #app .mp-scanner-page video{max-width:100%;object-fit:contain}
+ html.mr-mobile-lite #app .obs-plan-columns{grid-template-columns:minmax(0,1fr)}
+ html.mr-mobile-lite #app .obs-plan-staffside,html.mr-mobile-lite #app .obs-plan-processside{min-width:0;padding:12px}
+ html.mr-mobile-lite #app :is(.obs-plan-staff-chip,.obs-person-button,.obs-roster-move,.obs-plan-place,.obs-plan-person-remove){min-height:44px}
+ html.mr-mobile-lite #app .obs-plan-person-menu-wrap .obs-plan-person-remove{width:44px;min-width:44px}
+ html.mr-mobile-lite #app .obs-plan-selectedbar{position:sticky;bottom:0;z-index:3;background:var(--obs-surface);overflow-wrap:anywhere}
+ html.mr-mobile-lite #app .obs-plan-processgrid{grid-template-columns:minmax(0,1fr)}
+ /* Personal / settings live outside the normal module layout. */
+ .mr-personal-overlay{padding:max(16px,env(safe-area-inset-top,0px)) max(11px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(11px,env(safe-area-inset-left,0px))}
+ .mr-personal-window{max-width:100%;box-sizing:border-box}
+ .mr-personal-body{padding:19px 16px}
+ .mr-personal-form-grid{grid-template-columns:minmax(0,1fr);gap:18px}
+ .mr-personal-fields input{font-size:16px!important}
+ .mr-personal-entry-language .mr-personal-field-button,.mr-personal-picker-menu button,.mr-personal-quiet,.mr-personal-back{min-height:44px}
+ .mr-personal-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mr-personal-footer{flex-wrap:wrap}
+ .mr-personal-footer .mr-personal-primary{min-height:46px}
+ #app .mr-personal-profile-hero>div{min-width:0;overflow-wrap:anywhere}
+ html.mr-mobile-lite #app .settings-page{padding:14px 12px calc(24px + env(safe-area-inset-bottom,0px));width:100%;max-width:100%;box-sizing:border-box}
+ html.mr-mobile-lite #app .mr-personal-settings-layout{display:block;min-height:0}
+ html.mr-mobile-lite #app .mr-settings-mobile-detail .mr-personal-settings-side{display:none}
+ html.mr-mobile-lite #app .mr-personal-settings-main{padding:14px 12px}
+ #app .mr-personal-settings-main .settings-card,#app .mr-personal-settings-main .mr-about-v2>.settings-card{min-width:0;padding:15px 12px}
+ #app .mr-personal-settings-main .theme-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #app .mr-personal-settings-main .theme-choice{min-width:0;padding:9px}
+ #app .mr-personal-settings-main .choice-description{font-size:11px;overflow-wrap:anywhere}
+ #app .mr-personal-settings-main .settings-languages{grid-template-columns:minmax(0,1fr)}
+ #app .mr-personal-settings-main .settings-language{min-height:48px}
+ #app .mr-personal-settings-main .mr-settings-close{width:40px;height:40px}
+ #app .mr-personal-settings-main .mr-settings-titlebar{justify-content:space-between}
+ #app .mr-personal-settings-main .mr-data-overview{grid-template-columns:minmax(0,1fr);gap:7px}
+ #app .mr-personal-settings-main .mr-data-overview-card:last-child{grid-column:auto}
+ #app .mr-personal-settings-main .mr-data-tabs>button{flex:1 1 auto;min-height:44px;white-space:normal}
+ #app .mr-personal-settings-main .mr-data-files-header{flex-wrap:wrap}
+ #app .mr-personal-settings-main :is(.mr-data-center,.mr-data-excel-list,.mr-data-compare){min-width:0;max-width:100%;overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+ html.mr-mobile-lite #app .mr-mobile-home-grid.mr-hub-three-column{grid-template-columns:minmax(0,1fr)}
+ html.mr-mobile-lite #app .mr-mobile-home-grid>.app-card[data-app]{min-height:116px}
+ .mr-personal-avatar-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ #app .mr-personal-settings-main .choice-heading{font-size:12px}
+ html.mr-mobile-lite #app .changelog-pill .badge{display:none}
+}
+@media(max-width:900px) and (pointer:coarse){
+ html.mr-mobile-lite #app :is(.robot-glow,.module-context-badge,.app-card,.obs-roster-card){animation:none!important;will-change:auto!important}
+}
+@media print{
+ html.mr-mobile-lite #app{padding:0!important;overflow:visible!important}
+}
+/* Large tablets use the regular workspace layout and the lighter file loading flow. */
+@media(min-width:901px){
+ html.mr-mobile-lite #app .mr-mobile-workspace{display:none}
+ html.mr-mobile-lite #app .mp-mobile-scanner-entry{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--mr-c14);border-radius:16px;cursor:pointer}
+}
+/* Preserve a usable scanner and its controls in phone landscape/tablet portrait. */
+@media(min-width:641px) and (pointer:coarse){
+ html.mr-mobile-lite #app .mp-scanner-page{max-width:760px;margin:auto;padding:16px}
+ html.mr-mobile-lite #app .mp-scanner-panel{min-width:0;padding:16px;margin-bottom:12px;border:1px solid var(--mr-c14);border-radius:16px;background:var(--mr-c2)}
+ html.mr-mobile-lite #app .mp-scanner-page :is(button,input){min-height:44px;max-width:100%}
+ html.mr-mobile-lite #app .mp-scanner-search input{font-size:16px}
+}
+@media(min-width:901px){
+ html.mr-mobile-lite #app{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+}
+@media print{html.mr-mobile-lite #app{padding:0!important}}
+
+/* Reuse the phone scanner layout on larger touch screens. */
+@media (min-width:641px) and (pointer:coarse){html.mr-mobile-lite .mp-mobile-scanner-entry{grid-column:1/-1;display:flex;align-items:center;gap:12px;border:1px solid var(--mr-c14,rgba(147,51,234,.22));background:var(--mr-c2,#fff);border-radius:18px;padding:14px 16px;cursor:pointer;min-width:0}html.mr-mobile-lite .mp-mobile-scanner-entry-icon,html.mr-mobile-lite .mp-scanner-symbol{display:grid;place-items:center;background:linear-gradient(135deg,#c084fc,#9333ea);color:#fff;border-radius:13px;width:44px;height:44px;font-size:28px;flex:none}html.mr-mobile-lite .mp-mobile-scanner-entry-body{flex:1;min-width:0;display:grid;gap:3px}html.mr-mobile-lite .mp-mobile-scanner-entry-body strong{font-size:15px}html.mr-mobile-lite .mp-mobile-scanner-entry-body small{font-size:12px;color:var(--mr-c6,#687084);line-height:1.35}html.mr-mobile-lite .mp-scanner-header,html.mr-mobile-lite .mp-scanner-page{max-width:560px;width:100%;margin:auto;padding:16px;box-sizing:border-box}html.mr-mobile-lite .mp-scanner-heading{display:flex;gap:12px;align-items:center;margin:19px 0 4px}html.mr-mobile-lite .mp-scanner-heading span:not(.mp-scanner-symbol){font-size:11px;color:var(--mr-c6,#687084)}html.mr-mobile-lite .mp-scanner-heading h1{font-weight:800;font-size:26px;line-height:1.15}html.mr-mobile-lite .mp-scanner-page{display:grid;gap:14px;padding-bottom:calc(42px + env(safe-area-inset-bottom))}html.mr-mobile-lite .mp-scanner-panel{padding:16px;border-radius:18px;border:1px solid var(--mr-c14,rgba(125,125,125,.16));background:var(--mr-c2,#fff);min-width:0}html.mr-mobile-lite .mp-scanner-panel h2{font-size:16px;font-weight:750;margin:0 0 13px;overflow-wrap:anywhere}html.mr-mobile-lite .mp-scanner-inline{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}html.mr-mobile-lite .mp-scanner-inline h2{font-size:14px;margin:0}html.mr-mobile-lite .mp-scanner-ready{color:#159854}html.mr-mobile-lite .mp-scanner-missing{color:var(--mr-c6,#687084)}html.mr-mobile-lite .mp-scanner-muted,html.mr-mobile-lite .mp-scanner-snapshot{font-size:12px;color:var(--mr-c6,#687084);overflow-wrap:anywhere;margin-top:10px}html.mr-mobile-lite .mp-scanner-upload{display:flex;justify-content:center;align-items:center;background:var(--mr-c4,#f2f3f7);border-radius:12px;padding:12px 16px;font-size:13px;font-weight:700;cursor:pointer;margin-top:12px;min-height:44px}html.mr-mobile-lite .mp-scanner-upload input{display:none}html.mr-mobile-lite .mp-scanner-search{display:flex;gap:8px}html.mr-mobile-lite .mp-scanner-search input{min-width:0;flex:1;border:1px solid var(--mr-c14,#ddd);color:var(--mr-c8,#111);background:var(--mr-c1,#fff);padding:12px;border-radius:11px;font-size:16px}html.mr-mobile-lite .mp-scanner-search button,html.mr-mobile-lite .mp-scanner-camera-btn{background:#9333ea;color:#fff;border-radius:12px;padding:12px 16px;font-weight:700;min-height:44px}html.mr-mobile-lite .mp-scanner-search button:disabled,html.mr-mobile-lite .mp-scanner-camera-btn:disabled{opacity:.45}html.mr-mobile-lite .mp-scanner-camera-btn{width:100%;margin-top:11px;display:flex;justify-content:center;align-items:center;gap:8px}html.mr-mobile-lite .mp-scanner-camera{margin-top:12px;overflow:hidden;border-radius:12px;background:#101114;padding:8px}html.mr-mobile-lite .mp-scanner-camera video{max-width:100%!important}html.mr-mobile-lite .mp-scanner-stop{display:block;margin:10px auto;color:#fff;text-decoration:underline;font-size:13px;padding:8px}html.mr-mobile-lite .mp-scanner-error,html.mr-mobile-lite .mp-scanner-notfound{font-size:13px;color:#c4453b;margin-top:12px}html.mr-mobile-lite .mp-scanner-description{display:grid;gap:6px;margin-top:15px}html.mr-mobile-lite .mp-scanner-description span{font-size:10px;color:var(--mr-c6,#687084)}html.mr-mobile-lite .mp-scanner-description strong{font-size:15px;overflow-wrap:anywhere}html.mr-mobile-lite .mp-scanner-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}html.mr-mobile-lite .mp-scanner-stats>div{background:var(--mr-c4,#f2f3f7);padding:12px;border-radius:12px;display:grid;gap:5px}html.mr-mobile-lite .mp-scanner-stats span{font-size:11px;color:var(--mr-c6,#687084)}html.mr-mobile-lite .mp-scanner-stats strong{font-size:23px}html.mr-mobile-lite .mp-scanner-results h3{font-size:14px;font-weight:700;margin:14px 0 10px}html.mr-mobile-lite .mp-scanner-location{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--mr-c14,rgba(125,125,125,.15));padding:11px 0}html.mr-mobile-lite .mp-scanner-location button{font-weight:650;font-size:13px;text-align:left;overflow-wrap:anywhere;color:var(--mr-c8,#111)}html.mr-mobile-lite .mp-scanner-location strong{font-size:17px;white-space:nowrap}html.mr-mobile-lite .mp-scanner-copy{padding:8px 10px;font-size:12px;color:#9333ea}html.mr-mobile-lite .mp-scanner-snapshot{margin:0 4px}}
+/* Avoid iOS keyboard covering profile actions. Fallback to the normal dynamic viewport. */
+html.mr-mobile-lite .mr-personal-overlay{top:var(--mr-visual-top,0px);bottom:auto;height:100dvh;height:var(--mr-visual-height,100dvh)}
+@media(max-width:900px){
+ html.mr-mobile-lite #app .mr-app-toast{left:12px!important;right:12px!important;bottom:calc(68px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 24px);width:max-content;margin-left:auto;white-space:normal;overflow-wrap:anywhere}
+}
