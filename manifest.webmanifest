@@ -1,7 +1,7 @@
 {
   "name": "Mr. Robot — Centrum narzędzi operacyjnych",
   "short_name": "Mr. Robot",
-  "description": "Aplikacja działa w 100% lokalnie w Twojej przeglądarce: KPI Norms, RS & MP, audyty i inne narzędzia operacyjne.",
+  "description": "Lokalne narzędzia operacyjne KPI Norms, RS & MP, Obsada i audyty z opcjonalnymi kontami w chmurze.",
   "lang": "pl",
   "dir": "ltr",
   "start_url": "./",

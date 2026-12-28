@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'../js/personal.js'),'utf8');
-const delay=()=>new Promise(r=>setTimeout(r,10));
+const delay=()=>new Promise(r=>setTimeout(r,50));
 let list=[],failWrites=false,failOpen=false,events=[];
 function fixture(snapshot=new Map()){
  const root={dataset:{theme:'light'},classList:{toggle(){}}};const app={inert:false};let lang='pl';
@@ -10,7 +10,7 @@ function fixture(snapshot=new Map()){
  const doc={documentElement:root,getElementById:id=>id==='app'?app:null,querySelector:()=>null,addEventListener(){}};
  const language={value:lang};const notices=[];
  const sessionStorage={getItem:k=>snapshot.get(k)||null,setItem:(k,v)=>snapshot.set(k,String(v)),removeItem:k=>snapshot.delete(k)};
- const window={sessionStorage,indexedDB:{open(){const req={result:database};setTimeout(()=>failOpen?req.onerror?.():req.onsuccess?.(),0);return req}},MRI18N:{get language(){return lang},set(v){lang=v;language.value=v}},MRTheme:{set(v){root.dataset.theme=v}},crypto:{randomUUID:()=>require('node:crypto').randomUUID()},dispatchEvent:e=>events.push(e.type)};
+ const window={confirm:()=>true,sessionStorage,indexedDB:{open(){const req={result:database};setTimeout(()=>failOpen?req.onerror?.():req.onsuccess?.(),0);return req}},MRI18N:{get language(){return lang},set(v){lang=v;language.value=v}},MRTheme:{set(v){root.dataset.theme=v}},crypto:{randomUUID:()=>require('node:crypto').randomUUID()},dispatchEvent:e=>events.push(e.type)};
  const ctx={window,document:doc,console,setTimeout,clearTimeout,Event:class{constructor(type){this.type=type}}};
  vm.createContext(ctx);vm.runInContext(source,ctx);
  const p=window.MRPersonal.create({reactive:x=>x,watch:(get,fn)=>fn(get()),nextTick:async()=>{},language,onNotice:x=>notices.push(x)});
@@ -49,13 +49,20 @@ function fixture(snapshot=new Map()){
  await reopened.p.importProfile({size:300,text:async()=>JSON.stringify(imported)});assert.equal(list.length,3);assert.equal(reopened.p.active.name,'Test');assert.equal(reopened.p.active.photo,'');assert.equal(reopened.p.active.role,'');assert.equal('workData' in reopened.p.active,false);const importRefresh=fixture(reopened.snapshot);await delay();assert.equal(importRefresh.p.gate,'');assert.equal(importRefresh.window.MRPersonal.activeName(),'Test');
  failWrites=true;reopened.p.start();reopened.p.draft.name='Unsaved';await reopened.p.save();assert.equal(reopened.p.error,'storageError');assert.equal(list.length,3);assert.notEqual(reopened.p.gate,'');failWrites=false;
  failOpen=true;const unavailable=fixture();await delay();assert.equal(unavailable.p.gate,'welcome');assert.equal(unavailable.p.error,'storageError');unavailable.p.guest();assert.equal(unavailable.p.gate,'');assert.equal(unavailable.window.MRPersonal.activeName(),'');
+ failOpen=false;const del=fixture();await delay();assert.equal(del.p.profiles.length,3);del.p.enter(first);
+ const keep=list.find(x=>x.id!==first).id;
+ del.window.confirm=()=>false;await del.p.deleteLocal(first);assert.equal(list.length,3);assert.equal(del.p.activeId,first);
+ del.window.confirm=()=>true;failWrites=true;await del.p.deleteLocal(first);assert.equal(list.length,3);assert.equal(del.p.activeId,first);
+ failWrites=false;await del.p.deleteLocal(first);assert.equal(list.length,2);assert.equal(del.p.activeId,'');assert.equal(del.p.gate,'choose');assert(list.some(x=>x.id===keep));assert.equal(del.snapshot.has('mrrobot-personal-entry-v1'),false);
+ const afterDelete=fixture(del.snapshot);await delay();assert.equal(afterDelete.p.profiles.length,2);assert.equal(afterDelete.p.gate,'choose');
+ await afterDelete.p.deleteLocal('cloud:fake');assert.equal(list.length,2);
  const css=fs.readFileSync(path.join(__dirname,'../css/personal.css'),'utf8');
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage\{[^}]*grid-template:minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage>svg\{[^}]*grid-area:1 \/ 1/);
  assert.match(html,/personal\.gate==='welcome'\|\|personal\.gate==='choose'[\s\S]*?class="mr-personal-entry-language"[^]*?personal\.selectEntryLanguage\(\$event\)/);
- for(const url of ['css/personal.css?v=3.33.1-personal-fix13','js/personal.js?v=3.33.1-personal-fix6','js/changelog.js?v=3.33.1-mobile-fix1','js/app.js?v=3.33.1-mobile-fix1']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ for(const url of ['css/personal.css?v=3.33.1-personal-fix13','js/personal.js?v=3.33.1-cloud-test4','js/changelog.js?v=4.0.0','js/app.js?v=4.0.0']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
  assert.match(css,/\.mr-personal-settings-layout\{[^}]*align-items:stretch/);
  assert.match(html,/class="theme-toolbar mr-account-area" :class="\{'mr-account-open':personal\.menu\}"/);
  assert.match(html,/class="mr-account-anchor"[\s\S]*?id="mr-account-trigger"[\s\S]*?class="mr-account-menu"/);
@@ -83,12 +90,12 @@ function fixture(snapshot=new Map()){
  assert.doesNotMatch(css,/background-size:100% 100vh/);
  const changelog=fs.readFileSync(path.join(__dirname,'../js/changelog.js'),'utf8');
  const releases=vm.runInNewContext(changelog+';CHANGELOG_ALL');
- assert.equal(releases[0].version,'3.33.1');assert.equal(releases[0].changes.length,22);
+ assert.equal(releases[0].version,'4.0.0');assert.equal(releases[0].changes.length,34);
  const app=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
  const start=app.indexOf('function settingsReleaseHighlights(entry){'),end=app.indexOf('\nfunction introChangeLabel',start);
  assert.ok(start>=0&&end>start);
  const highlights=vm.runInNewContext(app.slice(start,end)+';settingsReleaseHighlights');
- assert.deepEqual(Array.from(highlights(releases[0]),item=>item.module),['hub','mp','obsada']);
+ assert.deepEqual(Array.from(highlights(releases[0]),item=>item.module),['hub','cloud','ui']);
  assert.equal(highlights(null).length,0);
  assert.equal(highlights({changes:[{module:'ui',type:'upd'}]}).length,1);
  assert.equal(highlights({changes:[{module:'ui',type:'new'},{module:'ui',type:'new'},{module:'ui',type:'new'}]}).length,3);

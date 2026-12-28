@@ -3,13 +3,13 @@
 </p>
 
 <h1 align="center">Operacje magazynowe. Jedno środowisko pracy.</h1>
-<p align="center">Mr. Robot przekształca dozwolone raporty Excel i WMS w analizę wydajności, godzinowe plany obsady, kontrole stanów i raporty operacyjne. Działa lokalnie w przeglądarce jako instalowalna aplikacja PWA.</p>
+<p align="center">Mr. Robot przekształca dozwolone raporty Excel i WMS w analizę wydajności, godzinowe plany obsady, kontrole stanów i raporty operacyjne. Działa jako instalowalna aplikacja PWA typu local-first z opcjonalnymi kontami w chmurze.</p>
 
-<p align="center"><a href="https://horkiroman4408-cyber.github.io/Mr.-Robot-App/"><b>Uruchom Mr. Robot</b></a> · <a href="#mr-start">Szybki start</a> · <a href="#mr-workspace">Moduły</a> · <a href="#mr-architecture">Architektura</a> · <a href="#mr-documentation">Dokumentacja</a></p>
+<p align="center"><a href="https://horkiroman4408-cyber.github.io/Mr.-Robot-App/"><b>Uruchom Mr. Robot</b></a> · <a href="#mr-start">Szybki start</a> · <a href="#mr-cloud">Konta w chmurze</a> · <a href="#mr-workspace">Moduły</a> · <a href="#mr-architecture">Architektura</a> · <a href="#mr-documentation">Dokumentacja</a></p>
 <p align="center"><a href="./README.md">English</a> · <b>Polski</b> · <a href="./README.ru.md">Русский</a></p>
 
 <p align="center">
-  <img alt="Version 3.33.1" src="./docs/media/badges/version.svg">
+  <img alt="Version 4.0.0" src="./docs/media/badges/version.svg">
   <img alt="Installable PWA" src="./docs/media/badges/pwa.svg">
   <img alt="Local-first" src="./docs/media/badges/local-first.svg">
   <img alt="Four interface languages" src="./docs/media/badges/languages.svg">
@@ -23,12 +23,32 @@
 
 ## Szybki start
 
-1. **Otwórz** [aplikację](https://horkiroman4408-cyber.github.io/Mr.-Robot-App/) w przeglądarce. Nie potrzebujesz konta Mr. Robot ani osobnej instalacji.
+1. **Otwórz** [aplikację](https://horkiroman4408-cyber.github.io/Mr.-Robot-App/) w przeglądarce. Wybierz konto w chmurze, profil lokalny lub tryb gościa. Instalacja jest opcjonalna.
 2. **Wybierz** moduł i wczytaj dozwolony raport XLSX/CSV lub skorzystaj z opcjonalnego Bridge dla obsługiwanych raportów WMS. W Obsada przygotuj lub otwórz lokalną bazę planowania.
 3. **Pracuj** z wynikami: ustaw filtry i normy, sprawdź szczegóły, zaplanuj przydziały, a następnie wyeksportuj lub wydrukuj dane tam, gdzie jest to dostępne.
 
 > [!TIP]
 > Aplikację można poznać bez podłączania WMS. Do demonstracji używaj plików anonimowych lub syntetycznych.
+
+<a name="mr-cloud"></a>
+
+## Mr. Robot 4.0 · Konta w chmurze
+
+Wersja 4.0 wprowadza opcjonalne konta oparte na **Supabase Auth i PostgreSQL**, zachowując lokalne przetwarzanie danych operacyjnych.
+
+| Konto w chmurze | Profil lokalny | Tryb gościa |
+|:---|:---|:---|
+| E-mail i hasło; potwierdzenie rejestracji kodem z wiadomości. | Bez e-maila i hasła; zapis na urządzeniu. | Praca bez zapisanego profilu. |
+| Synchronizacja danych profilu, standardowego awatara, motywu i języka. | Preferencje pozostają w tej przeglądarce lub na urządzeniu. | Bez synchronizacji konta. |
+
+- Zaloguj się na komputerze lub telefonie na to samo konto. Automatyczne logowanie jest opcjonalne.
+- Hasło, e-mail, usunięcie konta i inne sesje są dostępne w **Ustawienia → Mój profil → Konto w chmurze**. Usunięcie zapisanego konta z urządzenia nie usuwa konta z chmury.
+- **Mr. Robot Bridge** pokazuje stan połączenia Supabase osobno od OpenReports i Folder MrRobot.
+- Urządzenia na liście to sesje przeglądarki/PWA i ostatnia aktywność, a nie dokładny status online.
+- **Synchronizowane są tylko dane konta i preferencje profilu.** Excel, WMS, bazy Obsada, dane pracowników, kopie i pliki Bridge pozostają lokalne. Konto nie nadaje uprawnień do danych magazynowych.
+- MR. BOT zawiera instrukcje i odpowiedzi o kontach we wszystkich czterech językach interfejsu.
+
+Logowanie i synchronizacja w chmurze wymagają internetu. Narzędzia lokalne nadal działają jak wcześniej; dostarczanie wiadomości zależy od dostawcy poczty.
 
 ## Z myślą o codziennej pracy magazynu
 
@@ -104,7 +124,7 @@ Celem nie jest zastąpienie WMS ani HR, lecz wygodniejsze wykorzystanie już dos
 
 ## Architektura
 
-Aplikacja local-first z opcjonalnym pobieraniem raportów. Ręczny import działa niezależnie od Bridge.
+Aplikacja local-first z opcjonalną synchronizacją profilu i pobieraniem raportów. Ręczny import działa niezależnie od Bridge.
 
 <p align="center">
   <img src="./docs/media/architecture-pl.png" width="740" alt="Architektura: dozwolone raporty, lokalne przetwarzanie, Obsada i dostępny eksport" />
@@ -117,12 +137,13 @@ Aplikacja local-first z opcjonalnym pobieraniem raportów. Ręczny import dział
 | Interfejs | Vue 3, HTML, CSS i JavaScript |
 | Przetwarzanie danych | SheetJS dla arkuszy; Web Workers dla obsługiwanych parserów raportów |
 | Pamięć lokalna | IndexedDB, preferencje lokalne i skonfigurowany folder XLSX Obsada |
+| Tożsamość i synchronizacja profilu | Supabase Auth i PostgreSQL; opcjonalne, niezależne od danych operacyjnych |
 | Dystrybucja | GitHub Pages, Web App Manifest i Service Worker |
 | Integracja | Oddzielne, opcjonalne rozszerzenie OpenReports Bridge |
 
 [Przewodnik deweloperski (RU)](./DEVELOPMENT.md) · [Workery](./js/workers/) · [Kod Bridge](./extension/openreports-bridge/) · [Testy regresji](./tests/)
 
-Schemat pokazuje możliwe lokalne ścieżki danych, a nie automatyczną synchronizację w czasie rzeczywistym. Formaty eksportu zależą od modułu.
+Schemat pokazuje operacyjne ścieżki danych; opcjonalna synchronizacja profilu Supabase działa osobno. Formaty eksportu zależą od modułu.
 
 ## Opcjonalne integracje
 
@@ -144,9 +165,11 @@ Aplikacja działa bezpośrednio w przeglądarce lub po zainstalowaniu jako PWA.
 | Android | Menu Chrome → Zainstaluj aplikację (jeśli dostępne) |
 | iPhone / iPad | Safari → Udostępnij → Do ekranu początkowego |
 
-Pierwsze uruchomienie wymaga połączenia z internetem. Zapisane narzędzia i dane lokalne mogą działać offline; nowe raporty WMS i aktualizacje wymagają sieci. Interfejs jest dostępny po polsku, rosyjsku, angielsku i ukraińsku oraz w czterech motywach.
+Pierwsze uruchomienie wymaga połączenia z internetem. Zapisane narzędzia i dane lokalne mogą działać offline; nowe raporty WMS i aktualizacje wymagają sieci. Interfejs jest dostępny po polsku, rosyjsku, angielsku i ukraińsku oraz w sześciu motywach.
 
 ## Dane i prywatność
+
+- Supabase obsługuje logowanie, metadane profilu, preferencje i sesje konta. Własne zdjęcia i dane operacyjne nie są wysyłane podczas synchronizacji konta.
 
 - Analiza arkuszy działa w przeglądarce; eksport oraz dozwolone integracje są świadomymi działaniami użytkownika.
 - Lokalne raporty, preferencje i dane planowania mogą pozostawać w pamięci przeglądarki. Zachowuj kopie przed czyszczeniem danych lub wymianą baz.

@@ -7,3 +7,199 @@ const groups=window.MRBOT_DIALOGUES||[];
 const extra={"talk":[[["Działam spokojnie. Antena na miejscu, a wszystkie piksele w szeregu.","Jest dobrze! Nawet mój wirtualny kubek kawy jeszcze nie wystygł."],["Всё в порядке: антенна на месте, пиксели построены.","Отлично! Даже моя воображаемая чашка кофе ещё не остыла."],["All systems calm. Antenna in place, pixels standing to attention.","Pretty good! Even my imaginary coffee is still warm."],["Усе гаразд: антена на місці, пікселі в строю.","Чудово! Навіть моя уявна кава ще не охолола."]],[["Pilnuję, żeby rozmowa nie zamieniła się w tabelę przestawną.","Ćwiczę odpowiedzi. Bez obaw, nie potrzebuję przerwy na ładowanie."],["Слежу, чтобы наш разговор не превратился в сводную таблицу.","Тренирую ответы. Зарядка пока не требуется."],["Making sure this chat does not turn into a pivot table.","Practising replies. No charging break required."],["Стежу, щоб розмова не перетворилася на зведену таблицю.","Треную відповіді. Перерва на заряджання не потрібна."]],[["Nastrój: zielony wskaźnik i zero dramatów.","Mam dziś humor tak dobry, że nawet pusty arkusz wygląda obiecująco."],["Настроение: зелёный индикатор и ноль драм.","Сегодня даже пустой Excel кажется многообещающим."],["Mood: green indicator, zero drama.","Even a blank spreadsheet looks promising today."],["Настрій: зелений індикатор і жодної драми.","Сьогодні навіть порожня таблиця виглядає багатообіцяюче."]],[["Jeśli wszystko się zgadza, to piękna zmiana. Jeśli nie, zaczynamy od filtrów.","Tempo bywa różne. Ważne, żeby wynik miał sens."],["Если всё сходится, смена прекрасна. Если нет, начнём с фильтров.","Темп бывает разный. Главное, чтобы результат был верным."],["If everything adds up, it is a great shift. If not, check the filters first.","Every shift has its pace. The result should still make sense."],["Якщо все сходиться, зміна чудова. Якщо ні, почнемо з фільтрів.","Темп буває різний. Головне, щоб результат був правильним."]],[["Jasne. W magazynie minuta potrafi być cenniejsza niż cała kolumna.","Mam chwilę. Opowiadaj, zanim ktoś otworzy kolejny raport."],["Конечно. На складе минута порой ценнее целой колонки.","Есть минутка. Рассказывай, пока кто-нибудь не открыл новый отчёт."],["Of course. A minute in a warehouse can be worth a whole column.","I have a moment. Tell me before someone opens another report."],["Звісно. На складі хвилина інколи цінніша за цілу колонку.","Є хвилинка. Розповідай, поки хтось не відкрив новий звіт."]],[["Mały robot z dużą ciekawością do danych.","Jestem przewodnikiem po Mr. Robot. Bez peleryny, za to z anteną."],["Маленький робот с большим интересом к данным.","Я проводник по Mr. Robot. Без плаща, зато с антенной."],["A small robot with a big curiosity about data.","I guide you through Mr. Robot. No cape, just an antenna."],["Маленький робот із великою цікавістю до даних.","Я провідник по Mr. Robot. Без плаща, зате з антеною."]],[["Powstałem jako część projektu Mr. Robot. Za pomysłem i rozwojem stoi jego autor.","Ktoś uznał, że aplikacji przyda się mały, rozmowny współpracownik. I oto jestem."],["Я появился как часть проекта Mr. Robot. За идеей и развитием стоит автор приложения.","Кто-то решил, что приложению нужен маленький разговорчивый коллега. Вот и я."],["I was created as part of the Mr. Robot project by its developer.","Someone decided this app needed a tiny, talkative colleague. Here I am."],["Я з’явився як частина проєкту Mr. Robot завдяки його автору.","Хтось вирішив, що застосунку потрібен маленький балакучий колега. Ось і я."]],[["Nie jestem modelem AI w chmurze. Korzystam z przygotowanych dialogów i wiedzy offline.","Nie zgaduję odpowiedzi z internetu. Mam zestaw lokalnych rozmów i wskazówek."],["Я не облачная нейросеть. У меня подготовленные диалоги и офлайн-база знаний.","Я не ищу ответы в интернете. Пользуюсь встроенными репликами и подсказками."],["I am not a cloud AI model. My conversations and knowledge are built in for offline use.","I do not fetch answers from the internet. I use local replies and guides."],["Я не хмарна нейромережа. Мої діалоги та знання працюють офлайн.","Я не шукаю відповіді в інтернеті. Користуюся вбудованими репліками й підказками."]],[["Antena to mój znak rozpoznawczy. Bez niej byłbym podejrzanie zwyczajny.","Do odbierania dobrych pomysłów. Przynajmniej tak twierdzę."],["Антенна для узнаваемости. Без неё я был бы подозрительно обычным.","Ловлю хорошие идеи. По крайней мере, я так утверждаю."],["The antenna is my signature look. Without it I would be suspiciously ordinary.","To catch good ideas. At least that is my story."],["Антена — моя особлива риса. Без неї я був би підозріло звичайним.","Ловлю гарні ідеї. Принаймні так я кажу."]],[["Potrafię wskazać moduły, wyjaśnić funkcje i opowiedzieć dowcip. Liczb za Ciebie nie zmieniam.","Mogę pomóc zorientować się w projekcie i znaleźć odpowiedni rozdział dokumentacji."],["Могу подсказать модуль, объяснить функции и пошутить. Сами данные за тебя не меняю.","Помогу разобраться в проекте и найти нужный раздел документации."],["I can guide you through modules, explain features and crack a joke. I do not change your data.","I can help you navigate the project and find the right documentation section."],["Можу підказати модуль, пояснити функції та пожартувати. Дані за тебе не змінюю.","Допоможу розібратися в проєкті й знайти потрібний розділ документації."]],[["Nie znam Twojej tożsamości z tej rozmowy. I nie muszę, żeby pomóc.","Wiem tylko to, co wybierasz w tej rozmowie. Żadnych tajnych kartotek."],["Я не узнаю твою личность по этому разговору. Для помощи это и не нужно.","Знаю только выбранные тобой темы. Никаких секретных досье."],["I do not identify you from this conversation, and I do not need to.","I only know what you choose in this chat. No secret files."],["Я не визначаю твою особу за розмовою. Для допомоги це й не потрібно.","Знаю лише вибрані тобою теми. Жодних секретних досьє."]]],"fun":[[["Excel mówi: „Wszystko się zgadza”. A potem ktoś włącza filtr.","Dlaczego arkusz był spokojny? Bo nikt jeszcze nie nacisnął „Sortuj”.","Najkrótszy horror magazynowy: „Wczoraj formuła działała”."],["Excel говорит: «Всё сходится». А потом кто-то включает фильтр.","Почему таблица была спокойной? Никто ещё не нажал «Сортировать».","Короткий складской ужастик: «Вчера формула работала»."],["Excel said everything balanced. Then someone applied a filter.","Why was the sheet so calm? Nobody had clicked Sort yet.","Shortest warehouse horror: “The formula worked yesterday.”"],["Excel каже: «Усе сходиться». А потім хтось вмикає фільтр.","Чому таблиця була спокійна? Ніхто ще не натиснув «Сортувати».","Найкоротший складський жах: «Учора формула працювала»."]],[["Magazyn ma dwa stany: „wszystko na miejscu” i „kto przestawił ten tote?”.","Najbardziej tajemnicze miejsce w magazynie? To, które „na pewno tu było”.","Robot nie gubi lokalizacji. Robot po prostu odkrywa nowe zagadki."],["У склада два состояния: «всё на месте» и «кто переставил этот tote?».","Самое загадочное место на складе? То, где «точно вчера лежало».","Робот не теряет локации. Он открывает новые загадки."],["A warehouse has two states: “everything is in place” and “who moved that tote?”","The most mysterious location? The one where it “definitely was yesterday.”","Robots do not lose locations. We discover new mysteries."],["У складу два стани: «все на місці» і «хто переставив цей tote?».","Найзагадковіше місце на складі? Те, де «точно вчора було».","Робот не губить локації. Він відкриває нові загадки."]],[["Niespodzianka: jeden duplikat potrafi zmienić wynik bardziej niż dziesięć nowych wierszy.","Czasem najważniejsza liczba w raporcie to zero. Zwłaszcza gdy miało go nie być.","Mała zagadka: co jest cięższe od palety? Raport, którego nikt nie rozumie."],["Сюрприз: один дубликат может изменить итог сильнее десяти новых строк.","Иногда самая важная цифра в отчёте — ноль. Особенно неожиданный.","Загадка: что тяжелее палеты? Отчёт, который никто не понимает."],["Surprise: one duplicate can affect a result more than ten new rows.","Sometimes the most important number in a report is zero, especially an unexpected one.","Riddle: what weighs more than a pallet? A report nobody understands."],["Сюрприз: один дублікат може змінити результат більше, ніж десять нових рядків.","Іноді найважливіше число у звіті — нуль. Особливо несподіваний.","Загадка: що важче за палету? Звіт, якого ніхто не розуміє."]],[["Ciekawostka: dwa identycznie wyglądające identyfikatory mogą się różnić ukrytą spacją.","Ciekawostka: suma wartości i liczba niepustych wierszy to dwie różne miary.","Ciekawostka: zmiana filtra nie musi oznaczać zmiany danych źródłowych."],["Факт: два одинаковых на вид идентификатора могут различаться невидимым пробелом.","Факт: сумма значений и число непустых строк — разные показатели.","Факт: изменение фильтра не обязательно меняет исходные данные."],["Fact: two identical-looking IDs may differ by an invisible space.","Fact: the sum of values and the count of nonempty rows measure different things.","Fact: changing a filter does not necessarily change the source data."],["Факт: два однакові на вигляд ідентифікатори можуть відрізнятися невидимим пробілом.","Факт: сума значень і кількість непорожніх рядків — різні показники.","Факт: зміна фільтра не обов’язково змінює вихідні дані."]],[["Excel lubi porządek, ale nie zgadnie, co oznacza niejednoznaczny nagłówek.","Jedna kolumna z liczbami zapisanymi jako tekst potrafi zaskoczyć cały raport.","Puste pole i zero to nie zawsze to samo. W obliczeniach ma to znaczenie."],["Excel любит порядок, но не угадает смысл непонятного заголовка.","Одна колонка с числами в виде текста может удивить весь отчёт.","Пустая ячейка и ноль — не всегда одно и то же."],["Excel likes order, but it cannot guess what an ambiguous heading means.","One column of numbers stored as text can surprise the whole report.","An empty cell and zero are not always equivalent."],["Excel любить порядок, але не вгадає зміст незрозумілого заголовка.","Одна колонка з числами у вигляді тексту може здивувати весь звіт.","Порожня клітинка й нуль — не завжди одне й те саме."]],[["Lubię taką, w której nagłówki nie zmieniają się co poniedziałek.","Mój ideał? Czytelne kolumny, sensowne filtry i żadnych ukrytych niespodzianek.","Najpiękniejsza tabela to ta, którą rozumiesz bez detektywa."],["Люблю ту, где заголовки не меняются каждый понедельник.","Мой идеал: понятные колонки, хорошие фильтры и никаких скрытых сюрпризов.","Самая красивая таблица — та, для которой не нужен детектив."],["One whose headers do not change every Monday.","My ideal sheet has clear columns, sensible filters and no hidden surprises.","The best table is one you can understand without hiring a detective."],["Люблю ту, де заголовки не змінюються щопонеділка.","Мій ідеал: зрозумілі колонки, добрі фільтри й жодних прихованих сюрпризів.","Найкраща таблиця — та, для якої не потрібен детектив."]],[["Raport sam się nie sprawdzi, ale przynajmniej nie musisz z nim rozmawiać. Ze mną możesz.","Niech dziś liczby będą grzeczne, a filtry przewidywalne.","Powodzenia! Jeśli arkusz zacznie dramatyzować, sprawdź najpierw nagłówki."],["Отчёт сам себя не проверит, зато с ним не нужно разговаривать. Со мной можно.","Пусть сегодня цифры будут послушными, а фильтры предсказуемыми.","Удачи! Если таблица начнёт драматизировать, сначала проверь заголовки."],["The report will not check itself, but at least you do not have to talk to it. You can talk to me.","May your numbers behave and your filters stay predictable today.","Good luck! If the sheet gets dramatic, check the headers first."],["Звіт сам себе не перевірить, зате з ним не треба розмовляти. Зі мною можна.","Нехай сьогодні цифри будуть слухняні, а фільтри передбачувані.","Успіхів! Якщо таблиця почне драматизувати, спочатку перевір заголовки."]]]};
 for(const g of groups){const rows=extra[g.id];if(!rows)continue;rows.forEach((translations,i)=>{const item=g.items[i];if(!item)return;for(const [n,lang] of ["pl","ru","en","uk"].entries()){if(!Array.isArray(item.a[lang]))item.a[lang]=[];for(const reply of translations[n])if(!item.a[lang].includes(reply))item.a[lang].push(reply);}});}
 })();
+
+/* Mr. Robot 4.0 account conversations. */
+window.MRBOT_DIALOGUES.splice(1,0,{
+  "id": "accounts",
+  "emoji": "☁️",
+  "title": {
+    "pl": "Profile i konta",
+    "ru": "Профили и аккаунты",
+    "en": "Profiles and accounts",
+    "uk": "Профілі й акаунти"
+  },
+  "items": [
+    {
+      "q": {
+        "pl": "Konto w chmurze czy profil lokalny?",
+        "ru": "Облачный аккаунт или локальный профиль?",
+        "en": "Cloud account or local profile?",
+        "uk": "Хмарний акаунт чи локальний профіль?"
+      },
+      "a": {
+        "pl": [
+          "Konto Supabase synchronizuje profil między urządzeniami. Profil lokalny pozostaje na urządzeniu, bez poczty i hasła. Możesz też pracować jako gość. Utwórz profil → wybierz typ. W ekranie wyboru zapisany profil ma oznaczenie lokalny lub chmurowy. Zaloguj się do innego konta przez przycisk logowania.",
+          "Utwórz profil → wybierz typ. W ekranie wyboru zapisany profil ma oznaczenie lokalny lub chmurowy. Zaloguj się do innego konta przez przycisk logowania. Konto Supabase synchronizuje profil między urządzeniami. Profil lokalny pozostaje na urządzeniu, bez poczty i hasła. Możesz też pracować jako gość."
+        ],
+        "ru": [
+          "Облачный аккаунт Supabase синхронизирует профиль между устройствами. Локальный профиль остаётся на устройстве, без почты и пароля. Можно работать и гостем. Создать профиль → выбери тип. В списке сохранённых профилей есть отметка локального или облачного. Для входа в другой аккаунт нажми «Войти в аккаунт».",
+          "Создать профиль → выбери тип. В списке сохранённых профилей есть отметка локального или облачного. Для входа в другой аккаунт нажми «Войти в аккаунт». Облачный аккаунт Supabase синхронизирует профиль между устройствами. Локальный профиль остаётся на устройстве, без почты и пароля. Можно работать и гостем."
+        ],
+        "en": [
+          "A Supabase cloud account syncs your profile across devices. A local profile stays on the device without email or password. Guest mode is also available. Create profile → choose the type. Saved profiles have a local or cloud indicator. Use Sign in to enter a different account.",
+          "Create profile → choose the type. Saved profiles have a local or cloud indicator. Use Sign in to enter a different account. A Supabase cloud account syncs your profile across devices. A local profile stays on the device without email or password. Guest mode is also available."
+        ],
+        "uk": [
+          "Хмарний акаунт Supabase синхронізує профіль між пристроями. Локальний профіль залишається на пристрої без пошти й пароля. Можна працювати й гостем. Створити профіль → обери тип. У списку збережених профілів є позначка локального або хмарного. Для входу в інший акаунт натисни «Увійти в акаунт».",
+          "Створити профіль → обери тип. У списку збережених профілів є позначка локального або хмарного. Для входу в інший акаунт натисни «Увійти в акаунт». Хмарний акаунт Supabase синхронізує профіль між пристроями. Локальний профіль залишається на пристрої без пошти й пароля. Можна працювати й гостем."
+        ]
+      }
+    },
+    {
+      "q": {
+        "pl": "Jak utworzyć konto i potwierdzić e-mail?",
+        "ru": "Как создать аккаунт и подтвердить почту?",
+        "en": "How do I register and verify email?",
+        "uk": "Як створити акаунт і підтвердити пошту?"
+      },
+      "a": {
+        "pl": [
+          "Wybierz Utwórz profil → Konto w chmurze, wpisz e-mail i hasło. Odczytaj kod z wiadomości i wpisz go w aplikacji, a następnie uzupełnij profil. Jeśli wiadomość nie dotarła, sprawdź spam i adres. Po upływie czasu użyj ponownego wysłania; dostawca może ograniczać liczbę wiadomości. Kod jest wymagany przed ukończeniem rejestracji.",
+          "Jeśli wiadomość nie dotarła, sprawdź spam i adres. Po upływie czasu użyj ponownego wysłania; dostawca może ograniczać liczbę wiadomości. Kod jest wymagany przed ukończeniem rejestracji. Wybierz Utwórz profil → Konto w chmurze, wpisz e-mail i hasło. Odczytaj kod z wiadomości i wpisz go w aplikacji, a następnie uzupełnij profil."
+        ],
+        "ru": [
+          "Выбери «Создать профиль» → «Облачный аккаунт», введи почту и пароль. Введи код из письма в приложении, затем заполни профиль. Если письмо не пришло, проверь спам и адрес. После таймера попробуй повторную отправку; почтовый сервис может ограничивать письма. Код требуется для завершения регистрации.",
+          "Если письмо не пришло, проверь спам и адрес. После таймера попробуй повторную отправку; почтовый сервис может ограничивать письма. Код требуется для завершения регистрации. Выбери «Создать профиль» → «Облачный аккаунт», введи почту и пароль. Введи код из письма в приложении, затем заполни профиль."
+        ],
+        "en": [
+          "Choose Create profile → Cloud account, enter email and password. Enter the code from the email in the app, then complete your profile. If the email is missing, check spam and the address. Resend when the timer allows; mail providers may limit delivery. The code is required before completing registration.",
+          "If the email is missing, check spam and the address. Resend when the timer allows; mail providers may limit delivery. The code is required before completing registration. Choose Create profile → Cloud account, enter email and password. Enter the code from the email in the app, then complete your profile."
+        ],
+        "uk": [
+          "Обери «Створити профіль» → «Хмарний акаунт», введи пошту й пароль. Введи код із листа в застосунку, потім заповни профіль. Якщо лист не прийшов, перевір спам і адресу. Після таймера повтори надсилання; поштовий сервіс може обмежувати листи. Код потрібен для завершення реєстрації.",
+          "Якщо лист не прийшов, перевір спам і адресу. Після таймера повтори надсилання; поштовий сервіс може обмежувати листи. Код потрібен для завершення реєстрації. Обери «Створити профіль» → «Хмарний акаунт», введи пошту й пароль. Введи код із листа в застосунку, потім заповни профіль."
+        ]
+      }
+    },
+    {
+      "q": {
+        "pl": "Co synchronizuje chmura?",
+        "ru": "Что синхронизируется в облаке?",
+        "en": "What is synchronized?",
+        "uk": "Що синхронізується в хмарі?"
+      },
+      "a": {
+        "pl": [
+          "Chmura synchronizuje imię, nazwisko, stanowisko, standardowy awatar, motyw i język; obsługuje logowanie oraz informacje o sesjach. Excel, WMS, Obsada, dane pracowników, kopie zapasowe, własne zdjęcia i pliki Bridge nie są wysyłane przez synchronizację profilu. Konto nie nadaje uprawnień WMS.",
+          "Excel, WMS, Obsada, dane pracowników, kopie zapasowe, własne zdjęcia i pliki Bridge nie są wysyłane przez synchronizację profilu. Konto nie nadaje uprawnień WMS. Chmura synchronizuje imię, nazwisko, stanowisko, standardowy awatar, motyw i język; obsługuje logowanie oraz informacje o sesjach."
+        ],
+        "ru": [
+          "Облако синхронизирует имя, фамилию, должность, стандартный аватар, тему и язык; обеспечивает авторизацию и сведения о сеансах. Excel, WMS, Obsada, данные сотрудников, резервные копии, собственные фото и файлы Bridge не отправляются синхронизацией профиля. Аккаунт не даёт прав WMS.",
+          "Excel, WMS, Obsada, данные сотрудников, резервные копии, собственные фото и файлы Bridge не отправляются синхронизацией профиля. Аккаунт не даёт прав WMS. Облако синхронизирует имя, фамилию, должность, стандартный аватар, тему и язык; обеспечивает авторизацию и сведения о сеансах."
+        ],
+        "en": [
+          "The cloud syncs first and last name, job title, standard avatar, theme and language; it handles authentication and session information. Excel, WMS, Obsada, employee data, backups, custom photos and Bridge files are not uploaded by profile sync. An account does not grant WMS permissions.",
+          "Excel, WMS, Obsada, employee data, backups, custom photos and Bridge files are not uploaded by profile sync. An account does not grant WMS permissions. The cloud syncs first and last name, job title, standard avatar, theme and language; it handles authentication and session information."
+        ],
+        "uk": [
+          "Хмара синхронізує ім’я, прізвище, посаду, стандартний аватар, тему й мову; забезпечує авторизацію та відомості про сеанси. Excel, WMS, Obsada, дані працівників, резервні копії, власні фото та файли Bridge не передаються синхронізацією профілю. Акаунт не надає прав WMS.",
+          "Excel, WMS, Obsada, дані працівників, резервні копії, власні фото та файли Bridge не передаються синхронізацією профілю. Акаунт не надає прав WMS. Хмара синхронізує ім’я, прізвище, посаду, стандартний аватар, тему й мову; забезпечує авторизацію та відомості про сеанси."
+        ]
+      }
+    },
+    {
+      "q": {
+        "pl": "Hasło, odzyskiwanie i zmiana e-maila",
+        "ru": "Пароль, восстановление и смена почты",
+        "en": "Password, recovery and email changes",
+        "uk": "Пароль, відновлення та зміна пошти"
+      },
+      "a": {
+        "pl": [
+          "W oknie logowania wybierz Nie pamiętam hasła i otwórz link z wiadomości. W formularzu ustaw nowe hasło. Zmiana hasła lub e-maila jest w ustawieniach konta. Ustawienia → Mój profil → Konto w chmurze → Hasło i bezpieczeństwo. Przy zmianie adresu wykonaj wymagane potwierdzenia pocztowe. Nigdy nie udostępniaj haseł ani kodów.",
+          "Ustawienia → Mój profil → Konto w chmurze → Hasło i bezpieczeństwo. Przy zmianie adresu wykonaj wymagane potwierdzenia pocztowe. Nigdy nie udostępniaj haseł ani kodów. W oknie logowania wybierz Nie pamiętam hasła i otwórz link z wiadomości. W formularzu ustaw nowe hasło. Zmiana hasła lub e-maila jest w ustawieniach konta."
+        ],
+        "ru": [
+          "В окне входа выбери восстановление пароля и открой ссылку из письма. В форме установи новый пароль. Смена пароля или почты находится в настройках аккаунта. Настройки → Мой профиль → Облачный аккаунт → Пароль и безопасность. При смене адреса выполни необходимые подтверждения по почте. Никому не передавай пароли и коды.",
+          "Настройки → Мой профиль → Облачный аккаунт → Пароль и безопасность. При смене адреса выполни необходимые подтверждения по почте. Никому не передавай пароли и коды. В окне входа выбери восстановление пароля и открой ссылку из письма. В форме установи новый пароль. Смена пароля или почты находится в настройках аккаунта."
+        ],
+        "en": [
+          "In the sign-in form choose password recovery and open the email link. Set a new password in the recovery form. Password or email changes are in account settings. Settings → My profile → Cloud account → Password and security. Follow the required email confirmations when changing address. Never share passwords or codes.",
+          "Settings → My profile → Cloud account → Password and security. Follow the required email confirmations when changing address. Never share passwords or codes. In the sign-in form choose password recovery and open the email link. Set a new password in the recovery form. Password or email changes are in account settings."
+        ],
+        "uk": [
+          "У вікні входу обери відновлення пароля й відкрий посилання з листа. У формі встанови новий пароль. Зміна пароля або пошти є в налаштуваннях акаунта. Налаштування → Мій профіль → Хмарний акаунт → Пароль і безпека. При зміні адреси виконай необхідні підтвердження поштою. Нікому не передавай паролі й коди.",
+          "Налаштування → Мій профіль → Хмарний акаунт → Пароль і безпека. При зміні адреси виконай необхідні підтвердження поштою. Нікому не передавай паролі й коди. У вікні входу обери відновлення пароля й відкрий посилання з листа. У формі встанови новий пароль. Зміна пароля або пошти є в налаштуваннях акаунта."
+        ]
+      }
+    },
+    {
+      "q": {
+        "pl": "Jak sprawdzić i zakończyć sesje?",
+        "ru": "Как посмотреть и завершить сеансы?",
+        "en": "How do I review and revoke sessions?",
+        "uk": "Як переглянути та завершити сеанси?"
+      },
+      "a": {
+        "pl": [
+          "Otwórz Konto w chmurze. Lista pokazuje sesje, urządzenie, przeglądarkę oraz ostatnią aktywność. Możesz zakończyć wybraną inną sesję lub pozostałe sesje. Jedno urządzenie może mieć kilka sesji, np. PWA i przeglądarka. Ostatnia aktywność nie oznacza dokładnego statusu online. Zakończone sesje nie są pokazywane.",
+          "Jedno urządzenie może mieć kilka sesji, np. PWA i przeglądarka. Ostatnia aktywność nie oznacza dokładnego statusu online. Zakończone sesje nie są pokazywane. Otwórz Konto w chmurze. Lista pokazuje sesje, urządzenie, przeglądarkę oraz ostatnią aktywność. Możesz zakończyć wybraną inną sesję lub pozostałe sesje."
+        ],
+        "ru": [
+          "Открой «Облачный аккаунт». Список показывает сеансы, устройство, браузер и последнюю активность. Можно завершить конкретный другой сеанс или остальные сеансы. Одно устройство может иметь несколько сеансов, например PWA и браузер. Последняя активность не означает точный статус онлайн. Завершённые сеансы не отображаются.",
+          "Одно устройство может иметь несколько сеансов, например PWA и браузер. Последняя активность не означает точный статус онлайн. Завершённые сеансы не отображаются. Открой «Облачный аккаунт». Список показывает сеансы, устройство, браузер и последнюю активность. Можно завершить конкретный другой сеанс или остальные сеансы."
+        ],
+        "en": [
+          "Open Cloud account. The list shows sessions, device, browser and last activity. You can revoke a selected other session or all other sessions. One device may have multiple sessions, such as PWA and browser. Last activity does not mean exact online status. Ended sessions are not shown.",
+          "One device may have multiple sessions, such as PWA and browser. Last activity does not mean exact online status. Ended sessions are not shown. Open Cloud account. The list shows sessions, device, browser and last activity. You can revoke a selected other session or all other sessions."
+        ],
+        "uk": [
+          "Відкрий «Хмарний акаунт». Список показує сеанси, пристрій, браузер та останню активність. Можна завершити певний інший сеанс або решту сеансів. Один пристрій може мати кілька сеансів, наприклад PWA та браузер. Остання активність не означає точний статус онлайн. Завершені сеанси не показуються.",
+          "Один пристрій може мати кілька сеансів, наприклад PWA та браузер. Остання активність не означає точний статус онлайн. Завершені сеанси не показуються. Відкрий «Хмарний акаунт». Список показує сеанси, пристрій, браузер та останню активність. Можна завершити певний інший сеанс або решту сеансів."
+        ]
+      }
+    },
+    {
+      "q": {
+        "pl": "Wylogowanie, usunięcie profilu i automatyczne logowanie",
+        "ru": "Выход, удаление профиля и автовход",
+        "en": "Sign-out, profile removal and auto sign-in",
+        "uk": "Вихід, видалення профілю та автовхід"
+      },
+      "a": {
+        "pl": [
+          "Automatyczne logowanie jest opcjonalne. Wyłącz je, jeśli chcesz wybierać profil po uruchomieniu. Usuń profil lokalny lub odłącz zapisane konto w ekranie wyboru. Odłączenie konta z urządzenia nie usuwa konta w chmurze. Trwałe usunięcie konta to osobna opcja w ustawieniach bezpieczeństwa i wymaga potwierdzenia. Dane operacyjne pozostają lokalne.",
+          "Odłączenie konta z urządzenia nie usuwa konta w chmurze. Trwałe usunięcie konta to osobna opcja w ustawieniach bezpieczeństwa i wymaga potwierdzenia. Dane operacyjne pozostają lokalne. Automatyczne logowanie jest opcjonalne. Wyłącz je, jeśli chcesz wybierać profil po uruchomieniu. Usuń profil lokalny lub odłącz zapisane konto w ekranie wyboru."
+        ],
+        "ru": [
+          "Автовход необязателен. Выключи его, если хочешь выбирать профиль при запуске. Удали локальный профиль или убери сохранённый облачный аккаунт на экране выбора. Убрать аккаунт с устройства — не удалить его в облаке. Окончательное удаление аккаунта — отдельное действие в настройках безопасности с подтверждением. Рабочие данные остаются локальными.",
+          "Убрать аккаунт с устройства — не удалить его в облаке. Окончательное удаление аккаунта — отдельное действие в настройках безопасности с подтверждением. Рабочие данные остаются локальными. Автовход необязателен. Выключи его, если хочешь выбирать профиль при запуске. Удали локальный профиль или убери сохранённый облачный аккаунт на экране выбора."
+        ],
+        "en": [
+          "Auto sign-in is optional. Turn it off to choose a profile at startup. Delete a local profile or remove a saved cloud account in the chooser. Removing an account from a device does not delete the cloud account. Permanent account deletion is a separate, confirmed action in security settings. Work data remains local.",
+          "Removing an account from a device does not delete the cloud account. Permanent account deletion is a separate, confirmed action in security settings. Work data remains local. Auto sign-in is optional. Turn it off to choose a profile at startup. Delete a local profile or remove a saved cloud account in the chooser."
+        ],
+        "uk": [
+          "Автовхід необов’язковий. Вимкни його, якщо хочеш обирати профіль при запуску. Видали локальний профіль або прибери збережений хмарний акаунт на екрані вибору. Прибрати акаунт із пристрою — не видалити його в хмарі. Остаточне видалення акаунта — окрема дія в налаштуваннях безпеки з підтвердженням. Робочі дані залишаються локальними.",
+          "Прибрати акаунт із пристрою — не видалити його в хмарі. Остаточне видалення акаунта — окрема дія в налаштуваннях безпеки з підтвердженням. Робочі дані залишаються локальними. Автовхід необов’язковий. Вимкни його, якщо хочеш обирати профіль при запуску. Видали локальний профіль або прибери збережений хмарний акаунт на екрані вибору."
+        ]
+      }
+    },
+    {
+      "q": {
+        "pl": "Supabase w Mr. Robot Bridge",
+        "ru": "Supabase в Mr. Robot Bridge",
+        "en": "Supabase in Mr. Robot Bridge",
+        "uk": "Supabase у Mr. Robot Bridge"
+      },
+      "a": {
+        "pl": [
+          "W Ustawienia → Mr. Robot Bridge karta Supabase pokazuje stan połączenia konta w chmurze. Działa niezależnie od OpenReports i Folder MrRobot. Przy braku sieci sprawdź połączenie; jeśli konto jest wybrane, spróbuj synchronizacji po powrocie internetu. Nie zmieniaj folderów WMS/Obsada, aby naprawić logowanie. Dane robocze nie są synchronizowane.",
+          "Przy braku sieci sprawdź połączenie; jeśli konto jest wybrane, spróbuj synchronizacji po powrocie internetu. Nie zmieniaj folderów WMS/Obsada, aby naprawić logowanie. Dane robocze nie są synchronizowane. W Ustawienia → Mr. Robot Bridge karta Supabase pokazuje stan połączenia konta w chmurze. Działa niezależnie od OpenReports i Folder MrRobot."
+        ],
+        "ru": [
+          "В «Настройки → Mr. Robot Bridge» карточка Supabase показывает состояние связи облачного аккаунта отдельно от OpenReports и Folder MrRobot. При отсутствии сети проверь соединение; если аккаунт выбран, попробуй синхронизацию после восстановления интернета. Не меняй папки WMS/Obsada для исправления входа. Рабочие данные не синхронизируются.",
+          "При отсутствии сети проверь соединение; если аккаунт выбран, попробуй синхронизацию после восстановления интернета. Не меняй папки WMS/Obsada для исправления входа. Рабочие данные не синхронизируются. В «Настройки → Mr. Robot Bridge» карточка Supabase показывает состояние связи облачного аккаунта отдельно от OpenReports и Folder MrRobot."
+        ],
+        "en": [
+          "In Settings → Mr. Robot Bridge, the Supabase card shows cloud account connection status separately from OpenReports and Folder MrRobot. If offline, check connectivity; if the account is selected, try sync when the network returns. Do not change WMS/Obsada folders to repair sign-in. Work data is not synchronized.",
+          "If offline, check connectivity; if the account is selected, try sync when the network returns. Do not change WMS/Obsada folders to repair sign-in. Work data is not synchronized. In Settings → Mr. Robot Bridge, the Supabase card shows cloud account connection status separately from OpenReports and Folder MrRobot."
+        ],
+        "uk": [
+          "У «Налаштування → Mr. Robot Bridge» картка Supabase показує стан зв’язку хмарного акаунта окремо від OpenReports і Folder MrRobot. За відсутності мережі перевір з’єднання; якщо акаунт обрано, спробуй синхронізацію після відновлення інтернету. Не змінюй папки WMS/Obsada для виправлення входу. Робочі дані не синхронізуються.",
+          "За відсутності мережі перевір з’єднання; якщо акаунт обрано, спробуй синхронізацію після відновлення інтернету. Не змінюй папки WMS/Obsada для виправлення входу. Робочі дані не синхронізуються. У «Налаштування → Mr. Robot Bridge» картка Supabase показує стан зв’язку хмарного акаунта окремо від OpenReports і Folder MrRobot."
+        ]
+      }
+    }
+  ]
+});

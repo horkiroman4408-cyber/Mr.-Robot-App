@@ -60,3 +60,248 @@ window.MRBOT_DOCS=[{"id":"about","emoji":"🧭","title":{"pl":"O projekcie","ru"
  tech:{pl:'Propozycje obejmują wszystkie zespoły wybranego dnia i nierozpoczęte godziny, z zachowaniem grafików. Kliknij login: znane procesy i daty pracy są widoczne od razu. Możesz przenieść jedną osobę, jeśli minimum źródła pozostaje zachowane, lub wykonać całą rotację. Bez ustawionego minimum źródło zachowuje jedną osobę. Blokady, nieobecności i kolizje są respektowane. Możesz cofnąć ostatnie zastosowanie. Algorytm nie gwarantuje optimum.',ru:'Предложения охватывают все команды выбранного дня и будущие часы, сохраняя графики сотрудников. Нажми логин: знакомые процессы и даты работы сразу видны. Можно переместить одного человека, если минимум источника сохраняется, или применить всю ротацию. Без заданного минимума на источнике остаётся один человек. Блокировки, отсутствие и пересечения учитываются. Последнее применение можно отменить. Алгоритм не гарантирует оптимум.',en:'Suggestions cover all teams on the selected day and future hours, preserving individual schedules. Click a login to see known processes and last-worked dates. Move one person if donor minimum is preserved, or apply a full rotation. Without a configured minimum a donor retains one person. Locks, absences and collisions are respected. Undo the last application if needed. The algorithm does not guarantee an optimum.',uk:'Пропозиції охоплюють усі команди обраного дня й майбутні години зі збереженням графіків. Натисни логін для перегляду навичок і дат роботи. Можна перемістити одну особу зі збереженням мінімуму джерела або застосувати всю ротацію. Без заданого мінімуму джерело зберігає одну особу. Блокування, відсутності та перетини враховуються. Останнє застосування можна скасувати. Алгоритм не гарантує оптимум.'},
  sources:['js/obsada-planner.js','index.html'],related:[{category:'obsada',topic:'competencies'},{category:'obsada',topic:'planning'}]});
 })();
+
+/* Mr. Robot 4.0: optional cloud accounts, local-first operational data. */
+(function(){
+ const category={
+  "id": "accounts",
+  "emoji": "☁️",
+  "title": {
+    "pl": "Profile i konta",
+    "ru": "Профили и аккаунты",
+    "en": "Profiles and accounts",
+    "uk": "Профілі й акаунти"
+  },
+  "topics": [
+    {
+      "id": "overview",
+      "title": {
+        "pl": "Konto w chmurze czy profil lokalny?",
+        "ru": "Облачный аккаунт или локальный профиль?",
+        "en": "Cloud account or local profile?",
+        "uk": "Хмарний акаунт чи локальний профіль?"
+      },
+      "basic": {
+        "pl": "Konto Supabase synchronizuje profil między urządzeniami. Profil lokalny pozostaje na urządzeniu, bez poczty i hasła. Możesz też pracować jako gość.",
+        "ru": "Облачный аккаунт Supabase синхронизирует профиль между устройствами. Локальный профиль остаётся на устройстве, без почты и пароля. Можно работать и гостем.",
+        "en": "A Supabase cloud account syncs your profile across devices. A local profile stays on the device without email or password. Guest mode is also available.",
+        "uk": "Хмарний акаунт Supabase синхронізує профіль між пристроями. Локальний профіль залишається на пристрої без пошти й пароля. Можна працювати й гостем."
+      },
+      "tech": {
+        "pl": "Utwórz profil → wybierz typ. W ekranie wyboru zapisany profil ma oznaczenie lokalny lub chmurowy. Zaloguj się do innego konta przez przycisk logowania.",
+        "ru": "Создать профиль → выбери тип. В списке сохранённых профилей есть отметка локального или облачного. Для входа в другой аккаунт нажми «Войти в аккаунт».",
+        "en": "Create profile → choose the type. Saved profiles have a local or cloud indicator. Use Sign in to enter a different account.",
+        "uk": "Створити профіль → обери тип. У списку збережених профілів є позначка локального або хмарного. Для входу в інший акаунт натисни «Увійти в акаунт»."
+      },
+      "source": "js/cloud-account.js; js/personal.js; index.html; README",
+      "related": [
+        {
+          "category": "accounts",
+          "topic": "signup"
+        },
+        {
+          "category": "accounts",
+          "topic": "sync"
+        }
+      ]
+    },
+    {
+      "id": "signup",
+      "title": {
+        "pl": "Jak utworzyć konto i potwierdzić e-mail?",
+        "ru": "Как создать аккаунт и подтвердить почту?",
+        "en": "How do I register and verify email?",
+        "uk": "Як створити акаунт і підтвердити пошту?"
+      },
+      "basic": {
+        "pl": "Wybierz Utwórz profil → Konto w chmurze, wpisz e-mail i hasło. Odczytaj kod z wiadomości i wpisz go w aplikacji, a następnie uzupełnij profil.",
+        "ru": "Выбери «Создать профиль» → «Облачный аккаунт», введи почту и пароль. Введи код из письма в приложении, затем заполни профиль.",
+        "en": "Choose Create profile → Cloud account, enter email and password. Enter the code from the email in the app, then complete your profile.",
+        "uk": "Обери «Створити профіль» → «Хмарний акаунт», введи пошту й пароль. Введи код із листа в застосунку, потім заповни профіль."
+      },
+      "tech": {
+        "pl": "Jeśli wiadomość nie dotarła, sprawdź spam i adres. Po upływie czasu użyj ponownego wysłania; dostawca może ograniczać liczbę wiadomości. Kod jest wymagany przed ukończeniem rejestracji.",
+        "ru": "Если письмо не пришло, проверь спам и адрес. После таймера попробуй повторную отправку; почтовый сервис может ограничивать письма. Код требуется для завершения регистрации.",
+        "en": "If the email is missing, check spam and the address. Resend when the timer allows; mail providers may limit delivery. The code is required before completing registration.",
+        "uk": "Якщо лист не прийшов, перевір спам і адресу. Після таймера повтори надсилання; поштовий сервіс може обмежувати листи. Код потрібен для завершення реєстрації."
+      },
+      "source": "js/cloud-account.js; js/personal.js; index.html; README",
+      "related": [
+        {
+          "category": "accounts",
+          "topic": "security"
+        },
+        {
+          "category": "accounts",
+          "topic": "overview"
+        }
+      ]
+    },
+    {
+      "id": "sync",
+      "title": {
+        "pl": "Co synchronizuje chmura?",
+        "ru": "Что синхронизируется в облаке?",
+        "en": "What is synchronized?",
+        "uk": "Що синхронізується в хмарі?"
+      },
+      "basic": {
+        "pl": "Chmura synchronizuje imię, nazwisko, stanowisko, standardowy awatar, motyw i język; obsługuje logowanie oraz informacje o sesjach.",
+        "ru": "Облако синхронизирует имя, фамилию, должность, стандартный аватар, тему и язык; обеспечивает авторизацию и сведения о сеансах.",
+        "en": "The cloud syncs first and last name, job title, standard avatar, theme and language; it handles authentication and session information.",
+        "uk": "Хмара синхронізує ім’я, прізвище, посаду, стандартний аватар, тему й мову; забезпечує авторизацію та відомості про сеанси."
+      },
+      "tech": {
+        "pl": "Excel, WMS, Obsada, dane pracowników, kopie zapasowe, własne zdjęcia i pliki Bridge nie są wysyłane przez synchronizację profilu. Konto nie nadaje uprawnień WMS.",
+        "ru": "Excel, WMS, Obsada, данные сотрудников, резервные копии, собственные фото и файлы Bridge не отправляются синхронизацией профиля. Аккаунт не даёт прав WMS.",
+        "en": "Excel, WMS, Obsada, employee data, backups, custom photos and Bridge files are not uploaded by profile sync. An account does not grant WMS permissions.",
+        "uk": "Excel, WMS, Obsada, дані працівників, резервні копії, власні фото та файли Bridge не передаються синхронізацією профілю. Акаунт не надає прав WMS."
+      },
+      "source": "js/cloud-account.js; js/personal.js; index.html; README",
+      "related": [
+        {
+          "category": "accounts",
+          "topic": "bridge"
+        },
+        {
+          "category": "accounts",
+          "topic": "overview"
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": {
+        "pl": "Hasło, odzyskiwanie i zmiana e-maila",
+        "ru": "Пароль, восстановление и смена почты",
+        "en": "Password, recovery and email changes",
+        "uk": "Пароль, відновлення та зміна пошти"
+      },
+      "basic": {
+        "pl": "W oknie logowania wybierz Nie pamiętam hasła i otwórz link z wiadomości. W formularzu ustaw nowe hasło. Zmiana hasła lub e-maila jest w ustawieniach konta.",
+        "ru": "В окне входа выбери восстановление пароля и открой ссылку из письма. В форме установи новый пароль. Смена пароля или почты находится в настройках аккаунта.",
+        "en": "In the sign-in form choose password recovery and open the email link. Set a new password in the recovery form. Password or email changes are in account settings.",
+        "uk": "У вікні входу обери відновлення пароля й відкрий посилання з листа. У формі встанови новий пароль. Зміна пароля або пошти є в налаштуваннях акаунта."
+      },
+      "tech": {
+        "pl": "Ustawienia → Mój profil → Konto w chmurze → Hasło i bezpieczeństwo. Przy zmianie adresu wykonaj wymagane potwierdzenia pocztowe. Nigdy nie udostępniaj haseł ani kodów.",
+        "ru": "Настройки → Мой профиль → Облачный аккаунт → Пароль и безопасность. При смене адреса выполни необходимые подтверждения по почте. Никому не передавай пароли и коды.",
+        "en": "Settings → My profile → Cloud account → Password and security. Follow the required email confirmations when changing address. Never share passwords or codes.",
+        "uk": "Налаштування → Мій профіль → Хмарний акаунт → Пароль і безпека. При зміні адреси виконай необхідні підтвердження поштою. Нікому не передавай паролі й коди."
+      },
+      "source": "js/cloud-account.js; js/personal.js; index.html; README",
+      "related": [
+        {
+          "category": "accounts",
+          "topic": "sessions"
+        },
+        {
+          "category": "accounts",
+          "topic": "signup"
+        }
+      ]
+    },
+    {
+      "id": "sessions",
+      "title": {
+        "pl": "Jak sprawdzić i zakończyć sesje?",
+        "ru": "Как посмотреть и завершить сеансы?",
+        "en": "How do I review and revoke sessions?",
+        "uk": "Як переглянути та завершити сеанси?"
+      },
+      "basic": {
+        "pl": "Otwórz Konto w chmurze. Lista pokazuje sesje, urządzenie, przeglądarkę oraz ostatnią aktywność. Możesz zakończyć wybraną inną sesję lub pozostałe sesje.",
+        "ru": "Открой «Облачный аккаунт». Список показывает сеансы, устройство, браузер и последнюю активность. Можно завершить конкретный другой сеанс или остальные сеансы.",
+        "en": "Open Cloud account. The list shows sessions, device, browser and last activity. You can revoke a selected other session or all other sessions.",
+        "uk": "Відкрий «Хмарний акаунт». Список показує сеанси, пристрій, браузер та останню активність. Можна завершити певний інший сеанс або решту сеансів."
+      },
+      "tech": {
+        "pl": "Jedno urządzenie może mieć kilka sesji, np. PWA i przeglądarka. Ostatnia aktywność nie oznacza dokładnego statusu online. Zakończone sesje nie są pokazywane.",
+        "ru": "Одно устройство может иметь несколько сеансов, например PWA и браузер. Последняя активность не означает точный статус онлайн. Завершённые сеансы не отображаются.",
+        "en": "One device may have multiple sessions, such as PWA and browser. Last activity does not mean exact online status. Ended sessions are not shown.",
+        "uk": "Один пристрій може мати кілька сеансів, наприклад PWA та браузер. Остання активність не означає точний статус онлайн. Завершені сеанси не показуються."
+      },
+      "source": "js/cloud-account.js; js/personal.js; index.html; README",
+      "related": [
+        {
+          "category": "accounts",
+          "topic": "security"
+        },
+        {
+          "category": "accounts",
+          "topic": "remove"
+        }
+      ]
+    },
+    {
+      "id": "remove",
+      "title": {
+        "pl": "Wylogowanie, usunięcie profilu i automatyczne logowanie",
+        "ru": "Выход, удаление профиля и автовход",
+        "en": "Sign-out, profile removal and auto sign-in",
+        "uk": "Вихід, видалення профілю та автовхід"
+      },
+      "basic": {
+        "pl": "Automatyczne logowanie jest opcjonalne. Wyłącz je, jeśli chcesz wybierać profil po uruchomieniu. Usuń profil lokalny lub odłącz zapisane konto w ekranie wyboru.",
+        "ru": "Автовход необязателен. Выключи его, если хочешь выбирать профиль при запуске. Удали локальный профиль или убери сохранённый облачный аккаунт на экране выбора.",
+        "en": "Auto sign-in is optional. Turn it off to choose a profile at startup. Delete a local profile or remove a saved cloud account in the chooser.",
+        "uk": "Автовхід необов’язковий. Вимкни його, якщо хочеш обирати профіль при запуску. Видали локальний профіль або прибери збережений хмарний акаунт на екрані вибору."
+      },
+      "tech": {
+        "pl": "Odłączenie konta z urządzenia nie usuwa konta w chmurze. Trwałe usunięcie konta to osobna opcja w ustawieniach bezpieczeństwa i wymaga potwierdzenia. Dane operacyjne pozostają lokalne.",
+        "ru": "Убрать аккаунт с устройства — не удалить его в облаке. Окончательное удаление аккаунта — отдельное действие в настройках безопасности с подтверждением. Рабочие данные остаются локальными.",
+        "en": "Removing an account from a device does not delete the cloud account. Permanent account deletion is a separate, confirmed action in security settings. Work data remains local.",
+        "uk": "Прибрати акаунт із пристрою — не видалити його в хмарі. Остаточне видалення акаунта — окрема дія в налаштуваннях безпеки з підтвердженням. Робочі дані залишаються локальними."
+      },
+      "source": "js/cloud-account.js; js/personal.js; index.html; README",
+      "related": [
+        {
+          "category": "accounts",
+          "topic": "overview"
+        },
+        {
+          "category": "accounts",
+          "topic": "sessions"
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "title": {
+        "pl": "Supabase w Mr. Robot Bridge",
+        "ru": "Supabase в Mr. Robot Bridge",
+        "en": "Supabase in Mr. Robot Bridge",
+        "uk": "Supabase у Mr. Robot Bridge"
+      },
+      "basic": {
+        "pl": "W Ustawienia → Mr. Robot Bridge karta Supabase pokazuje stan połączenia konta w chmurze. Działa niezależnie od OpenReports i Folder MrRobot.",
+        "ru": "В «Настройки → Mr. Robot Bridge» карточка Supabase показывает состояние связи облачного аккаунта отдельно от OpenReports и Folder MrRobot.",
+        "en": "In Settings → Mr. Robot Bridge, the Supabase card shows cloud account connection status separately from OpenReports and Folder MrRobot.",
+        "uk": "У «Налаштування → Mr. Robot Bridge» картка Supabase показує стан зв’язку хмарного акаунта окремо від OpenReports і Folder MrRobot."
+      },
+      "tech": {
+        "pl": "Przy braku sieci sprawdź połączenie; jeśli konto jest wybrane, spróbuj synchronizacji po powrocie internetu. Nie zmieniaj folderów WMS/Obsada, aby naprawić logowanie. Dane robocze nie są synchronizowane.",
+        "ru": "При отсутствии сети проверь соединение; если аккаунт выбран, попробуй синхронизацию после восстановления интернета. Не меняй папки WMS/Obsada для исправления входа. Рабочие данные не синхронизируются.",
+        "en": "If offline, check connectivity; if the account is selected, try sync when the network returns. Do not change WMS/Obsada folders to repair sign-in. Work data is not synchronized.",
+        "uk": "За відсутності мережі перевір з’єднання; якщо акаунт обрано, спробуй синхронізацію після відновлення інтернету. Не змінюй папки WMS/Obsada для виправлення входу. Робочі дані не синхронізуються."
+      },
+      "source": "js/cloud-account.js; js/personal.js; index.html; README",
+      "related": [
+        {
+          "category": "accounts",
+          "topic": "sync"
+        },
+        {
+          "category": "accounts",
+          "topic": "overview"
+        }
+      ]
+    }
+  ]
+};
+ const docs=window.MRBOT_DOCS;docs.splice(1,0,category);
+ const about=docs.find(c=>c.id==="about");
+ for(const id of ["architecture","privacy"]){const t=about.topics.find(x=>x.id===id);t.related=[...(t.related||[]),{category:"accounts",topic:"sync"}];}
+ const privacy=about.topics.find(t=>t.id==="privacy");
+ privacy.basic={"pl": "Excel, WMS, Obsada, dane pracowników, kopie zapasowe, własne zdjęcia i pliki Bridge nie są wysyłane przez synchronizację profilu. Konto nie nadaje uprawnień WMS.", "ru": "Excel, WMS, Obsada, данные сотрудников, резервные копии, собственные фото и файлы Bridge не отправляются синхронизацией профиля. Аккаунт не даёт прав WMS.", "en": "Excel, WMS, Obsada, employee data, backups, custom photos and Bridge files are not uploaded by profile sync. An account does not grant WMS permissions.", "uk": "Excel, WMS, Obsada, дані працівників, резервні копії, власні фото та файли Bridge не передаються синхронізацією профілю. Акаунт не надає прав WMS."};
+})();

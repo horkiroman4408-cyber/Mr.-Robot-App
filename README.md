@@ -3,13 +3,13 @@
 </p>
 
 <h1 align="center">Warehouse operations. One workspace.</h1>
-<p align="center">Mr. Robot turns permitted Excel and WMS exports into productivity analysis, hourly staffing plans, inventory checks and operational reports. It runs locally in the browser as an installable progressive web app.</p>
+<p align="center">Mr. Robot turns permitted Excel and WMS exports into productivity analysis, hourly staffing plans, inventory checks and operational reports. It runs as an installable, local-first PWA with optional cloud accounts.</p>
 
-<p align="center"><a href="https://horkiroman4408-cyber.github.io/Mr.-Robot-App/"><b>Launch Mr. Robot</b></a> · <a href="#mr-start">Quick start</a> · <a href="#mr-workspace">Explore modules</a> · <a href="#mr-architecture">Architecture</a> · <a href="#mr-documentation">Documentation</a></p>
+<p align="center"><a href="https://horkiroman4408-cyber.github.io/Mr.-Robot-App/"><b>Launch Mr. Robot</b></a> · <a href="#mr-start">Quick start</a> · <a href="#mr-cloud">Cloud accounts</a> · <a href="#mr-workspace">Explore modules</a> · <a href="#mr-architecture">Architecture</a> · <a href="#mr-documentation">Documentation</a></p>
 <p align="center"><b>English</b> · <a href="./README.pl.md">Polski</a> · <a href="./README.ru.md">Русский</a></p>
 
 <p align="center">
-  <img alt="Version 3.33.1" src="./docs/media/badges/version.svg">
+  <img alt="Version 4.0.0" src="./docs/media/badges/version.svg">
   <img alt="Installable PWA" src="./docs/media/badges/pwa.svg">
   <img alt="Local-first" src="./docs/media/badges/local-first.svg">
   <img alt="Four interface languages" src="./docs/media/badges/languages.svg">
@@ -23,12 +23,32 @@
 
 ## Quick start
 
-1. **Open** the [application](https://horkiroman4408-cyber.github.io/Mr.-Robot-App/) in your browser. No Mr. Robot account or separate installation is required.
+1. **Open** the [application](https://horkiroman4408-cyber.github.io/Mr.-Robot-App/) in your browser. Choose a cloud account, a local profile or guest mode. Installation is optional.
 2. **Choose** a module and import a permitted XLSX/CSV report or, for supported WMS reports, use the optional Bridge. Prepare or open the local planning database in Obsada.
 3. **Work** with the results: adjust filters and norms, inspect details, plan assignments, then export or print where supported.
 
 > [!TIP]
 > You can explore the application without connecting to a WMS. Use anonymized or synthetic files when demonstrating it.
+
+<a name="mr-cloud"></a>
+
+## Mr. Robot 4.0 · Cloud accounts
+
+Version 4.0 introduces an optional account layer built on **Supabase Auth and PostgreSQL**, while keeping operational workflows local.
+
+| Cloud account | Local profile | Guest mode |
+|:---|:---|:---|
+| Email and password; verify signup with an emailed code. | No email or password; stored on this device. | Work without a saved personal profile. |
+| Synchronizes profile details, standard avatar, theme and language between devices. | Personal settings remain on this browser/device. | No account synchronization. |
+
+- Sign in on a computer or phone with the same account. Automatic sign-in is optional; the profile chooser remains available.
+- Manage password, email, account deletion and other sessions in **Settings → My profile → Cloud account**. Removing a saved account from a device is not account deletion.
+- **Mr. Robot Bridge** shows the Supabase account connection status separately from OpenReports and Folder MrRobot.
+- Device entries represent browser/PWA sessions and recent activity, not a precise live device tracker.
+- **Only account information and profile preferences are synchronized.** Excel reports, WMS inputs, Obsada databases, employee records, backups and Bridge files remain local. A cloud account does not grant warehouse data permissions.
+- MR. BOT includes account-related guides and answers in all four interface languages.
+
+Cloud authentication and synchronization require a network connection. Local tools remain available as before; email delivery depends on the mail provider.
 
 ## Built for the warehouse workday
 
@@ -104,7 +124,7 @@ The goal is not to replace the WMS or HR system, but to make the data that is al
 
 ## Architecture
 
-A local-first application with optional report acquisition. Manual import works independently of Bridge.
+A local-first application with optional cloud profile synchronization and report acquisition. Manual import works independently of Bridge.
 
 <p align="center">
   <img src="./docs/media/architecture-en.png" width="740" alt="Architecture: authorized reports, local processing, Obsada and supported exports" />
@@ -117,12 +137,13 @@ A local-first application with optional report acquisition. Manual import works 
 | User interface | Vue 3, HTML, CSS and JavaScript |
 | Data processing | SheetJS for workbooks; Web Workers for supported report parsing |
 | Local persistence | IndexedDB, local preferences and the configured Obsada XLSX folder |
+| Cloud identity and profile sync | Supabase Auth and PostgreSQL; optional, separate from operational data |
 | Distribution | GitHub Pages, Web App Manifest and Service Worker |
 | Integration | Separate, optional OpenReports Bridge browser extension |
 
 [Developer guide (RU)](./DEVELOPMENT.md) · [Processing workers](./js/workers/) · [Bridge source](./extension/openreports-bridge/) · [Regression tests](./tests/)
 
-The diagram shows possible local data paths, not live automatic synchronization. Supported exports depend on the module.
+The diagram shows the operational data paths; optional Supabase profile synchronization is separate. Supported exports depend on the module.
 
 ## Optional integrations
 
@@ -144,9 +165,11 @@ The browser version can be used directly, or installed as a PWA.
 | Android | Chrome menu → Install app (where available) |
 | iPhone / iPad | Safari → Share → Add to Home Screen |
 
-The first visit requires a network connection. Previously cached tools and saved local data can work offline; fresh WMS reports and updates require connectivity. The interface supports Polish, Russian, English and Ukrainian, plus four visual themes.
+The first visit requires a network connection. Previously cached tools and saved local data can work offline; fresh WMS reports and updates require connectivity. The interface supports Polish, Russian, English and Ukrainian, plus six visual themes.
 
 ## Data and privacy
+
+- Supabase handles cloud authentication, profile metadata, preferences and account-session records. Custom profile photos and operational data are not uploaded by account synchronization.
 
 - Workbook analysis runs in the browser; exported files and permitted connections are explicit user actions.
 - Local reports, preferences and planning records may persist in browser storage. Keep backups before clearing storage or exchanging planning databases.
