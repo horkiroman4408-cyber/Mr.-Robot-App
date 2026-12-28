@@ -71,7 +71,9 @@ html.mr-personal-gated #mrbot-root,html.mr-personal-gated .mrbot-root{pointer-ev
 /* Settings alone: a fixed dim layer below the window, with no backdrop filter. */
 #app .settings-page{position:relative;z-index:12;isolation:isolate;padding-top:clamp(42px,8vh,82px);padding-bottom:48px}
 #app .settings-page::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:rgba(22,25,36,.19)}
-html[data-theme=dark] #app .settings-page::before,html[data-theme=titan] #app .settings-page::before,html[data-theme=evergreen] #app .settings-page::before{background:rgba(0,0,0,.68)}
+/* Keep each dark theme's ambient background visible behind Settings. */
+html[data-theme=dark] #app .settings-page::before{background:rgba(0,0,0,.22)}
+html[data-theme=titan] #app .settings-page::before,html[data-theme=evergreen] #app .settings-page::before{background:rgba(0,0,0,.28)}
 #app .mr-personal-settings-layout{position:relative;z-index:1;display:grid;grid-template-columns:254px minmax(0,1fr);align-items:stretch;gap:0;border:1px solid var(--mr-p-border);border-radius:23px;background:var(--mr-p-surface);box-shadow:0 24px 70px var(--mr-p-shadow),0 0 0 1px color-mix(in srgb,var(--mr-p-border) 26%,transparent);overflow:visible;min-height:580px}
 html:is([data-theme=dark],[data-theme=titan],[data-theme=evergreen]) #app .mr-personal-settings-layout{border-color:color-mix(in srgb,var(--mr-p-text) 18%,var(--mr-p-border));box-shadow:0 22px 65px #0008,0 1px 0 #ffffff0b inset}
 #app .mr-personal-settings-side{position:relative;align-self:stretch;min-width:0;padding:16px 13px;border-right:1px solid var(--mr-p-border);background:color-mix(in srgb,var(--mr-p-well) 78%,var(--mr-p-surface));border-radius:22px 0 0 22px;color:var(--mr-p-text)}
