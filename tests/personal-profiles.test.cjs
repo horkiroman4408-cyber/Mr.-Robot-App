@@ -21,9 +21,10 @@ function fixture(snapshot=new Map()){
  assert.equal(f.p.entryLanguage,'pl');
  assert.equal(f.p.options.length,10);assert.ok(f.p.options.every(x=>x.kind==='character'));
  assert.deepEqual(Array.from(f.p.options,x=>x.id),['character-1','character-2','character-5','character-9','character-10','character-3','character-11','character-4','character-7','character-8']);
- for(const id of ['character-6','character-9','character-10','character-11']) assert.match(f.p.avatarSrc({preset:id}),/^data:image\/webp;base64,/);
+ for(const id of [...Array.from(f.p.options,x=>x.id),'character-6']) assert.match(f.p.avatarSrc({preset:id}),/^data:image\/webp;base64,/);
  assert.equal(f.window.MRPersonal.normalize({name:'Legacy',preset:'emoji-cool'}).preset,'character-9');
  assert.equal(f.window.MRPersonal.normalize({name:'Legacy',preset:'character-6'}).preset,'character-6');
+ assert.equal(new Set(Array.from(f.p.options,x=>f.p.avatarSrc({preset:x.id}))).size,10);
  assert.equal(f.window.MRPersonal.normalize({name:'Legacy',preset:'emoji-smile'}).preset,'character-10');
  assert.equal(f.p.sections.includes('privacy'),false);assert.equal(f.p.sections.includes('data'),true);
  for(const code of ['ru','uk','en','pl']){f.p.selectEntryLanguage(code);assert.equal(f.p.entryLanguage,code);assert.equal(f.window.MRI18N.language,code)}
@@ -54,7 +55,7 @@ function fixture(snapshot=new Map()){
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage\{[^}]*grid-template:minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage>svg\{[^}]*grid-area:1 \/ 1/);
  assert.match(html,/personal\.gate==='welcome'\|\|personal\.gate==='choose'[\s\S]*?class="mr-personal-entry-language"[^]*?personal\.selectEntryLanguage\(\$event\)/);
- for(const url of ['css/personal.css?v=3.33.1-personal-fix5','js/personal.js?v=3.33.1-personal-fix5','js/changelog.js?v=3.33.1-personal-fix5']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ for(const url of ['css/personal.css?v=3.33.1-personal-fix5','js/personal.js?v=3.33.1-personal-fix6','js/changelog.js?v=3.33.1-personal-fix6']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
  assert.match(css,/\.mr-personal-settings-layout\{[^}]*align-items:stretch/);
  assert.match(css,/\.mr-personal-settings-side\{[^}]*align-self:stretch/);
  assert.match(css,/\.settings-page::before\{[^}]*position:fixed[^}]*pointer-events:none/);
