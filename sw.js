@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.0.0-avatars2-20261228';
+const CACHE_REVISION = 'v4.0.0-avatars3-20261228';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -68,7 +68,7 @@ const PRECACHE_URLS = [
   'js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1',
   'js/obsada-controls.js?v=3.26.1-source-help-1',
   'js/app.js?v=4.0.0',
-  'js/personal.js?v=4.0.0-avatars2',
+  'js/personal.js?v=4.0.0-avatars3',
   'js/vendor-supabase.js?v=2.121.0',
   'js/cloud-account.js?v=cloud-test10',
   'css/cloud-account.css?v=cloud-test10',
