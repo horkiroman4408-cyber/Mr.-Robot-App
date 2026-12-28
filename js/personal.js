@@ -55,6 +55,13 @@ const S={
 };
 
 const X={
+ deleteLocalShort:['Удалить','Usuń','Delete','Видалити'],
+ profileTypesNote:['Облачные профили синхронизируются, локальные остаются на устройстве. Рабочие файлы, Obsada и Bridge остаются локальными.','Profile w chmurze są synchronizowane, lokalne pozostają na urządzeniu. Pliki, Obsada i Bridge pozostają lokalne.','Cloud profiles sync; local profiles stay on the device. Work files, Obsada and Bridge stay local.','Хмарні профілі синхронізуються, локальні залишаються на пристрої. Робочі файли, Obsada і Bridge залишаються локальними.'],
+ localProfile:['Локальный','Lokalny','Local','Локальний'],
+ createLocal:['Создать локальный профиль','Utwórz profil lokalny','Create local profile','Створити локальний профіль'],
+ deleteLocal:['Удалить локальный профиль','Usuń profil lokalny','Delete local profile','Видалити локальний профіль'],
+ deleteLocalConfirm:['Удалить локальный профиль «{name}»? Рабочие данные и другие профили останутся.','Usunąć profil lokalny „{name}”? Dane robocze i inne profile pozostaną.','Delete local profile “{name}”? Work data and other profiles will remain.','Видалити локальний профіль «{name}»? Робочі дані та інші профілі залишаться.'],
+ deletedLocal:['Локальный профиль удалён.','Profil lokalny został usunięty.','Local profile deleted.','Локальний профіль видалено.'],
  settings:['Настройки','Ustawienia','Settings','Налаштування'],
  import:['Импорт профиля','Importuj profil','Import profile','Імпорт профілю'],
  export:['Экспорт профиля','Eksportuj profil','Export profile','Експорт профілю'],
@@ -108,6 +115,13 @@ function create({reactive,watch,nextTick,language,onEntry,onNotice}){
  const p=reactive({
   gate:'loading',menu:false,profiles:[],activeId:'',draft:{},editing:false,busy:false,error:'',options:presets.filter(x=>!x.legacy),palettes,languages,roleCodes,
   get active(){if(this.activeId.startsWith('cloud:'))return this.cloud?.profile||null;return this.profiles.find(x=>x.id===this.activeId)||null},
+  get hasProfiles(){return !!(this.profiles.length||this.cloud?.remembered)},
+  async deleteLocal(id){if(this.busy||!id||id.startsWith('cloud:'))return;const person=this.profiles.find(x=>x.id===id);if(!person)return;
+   if(!global.confirm(this.t('deleteLocalConfirm').replace('{name}',name(person))))return;
+   this.busy=true;this.error='';const list=this.profiles.filter(x=>x.id!==id);
+   try{await persist(list);this.profiles=list;this.busy=false;if(this.activeId===id){forgetEntry();this.activeId='';signal();this.choose()}else if(this.gate==='choose'||this.gate==='welcome'){this.gate=this.hasProfiles?'choose':'welcome'}notify('deletedLocal')}
+   catch(e){this.error='storageError';if(!this.gate)notify('storageError')}finally{this.busy=false}
+  },
   get entryLanguage(){return language.value||'pl'},
   t(k){const l=language.value||'pl';return X[k]?.[['ru','pl','en','uk'].indexOf(l)]||L[l]?.[k]||S[k]?.[['ru','pl','en','uk'].indexOf(l)]||k},
   fullName: name,initials:initial,
@@ -121,12 +135,12 @@ function create({reactive,watch,nextTick,language,onEntry,onNotice}){
    if(this.busy||edit&&!this.active)return;if(edit&&this.cloud?.selected){this.cloud.show('edit');return;}
    previous={...currentPrefs()};this.editing=edit;this.draft=edit?{...this.active}:{id:newId(),name:'',surname:'',role:'',preset:'',photo:'',...previous};this.error='';this.gate='form';this.menu=false;
   },
-  choose(){if(this.busy)return;photoSerial++;previous={...currentPrefs()};this.error='';this.gate=this.profiles.length?'choose':'welcome';this.menu=false},
+  choose(){if(this.busy)return;photoSerial++;previous={...currentPrefs()};this.error='';this.gate=this.hasProfiles?'choose':'welcome';this.menu=false},
   cancel(){
    if(this.busy)return;photoSerial++;
    if(this.gate==='appearance'){this.gate='form';return;}
    if(previous)apply(previous);
-   this.error='';if(this.editing){this.gate='';previous=null;}else this.gate=this.profiles.length?'choose':'welcome';
+   this.error='';if(this.editing){this.gate='';previous=null;}else this.gate=this.hasProfiles?'choose':'welcome';
   },
   enter(id){if(this.busy)return;const person=this.profiles.find(x=>x.id===id);if(!person)return;this.cloud?.detach();this.activeId=id;apply(person);closeGate()},
   guest(){if(this.busy)return;photoSerial++;if(previous)apply(previous);this.cloud?.detach();this.activeId='';closeGate()},
@@ -191,7 +205,7 @@ function create({reactive,watch,nextTick,language,onEntry,onNotice}){
    const restored=entry.startsWith('profile:')&&p.profiles.find(x=>x.id===entry.slice(8));
    if(restored){p.enter(restored.id);return}
    if(entry)forgetEntry();
-   p.gate=p.profiles.length?'choose':'welcome';
+   p.gate=p.hasProfiles?'choose':'welcome';
   }catch(e){
    if(entry==='guest'){p.guest();return}
    p.error='storageError';p.gate='welcome';

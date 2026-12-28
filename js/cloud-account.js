@@ -3,6 +3,16 @@
 'use strict';
 const URL='https://ziflmdenewzanneyhwqv.supabase.co', KEY='sb_publishable_Fe5fUcr97X0C_BfxeLCYqA_Hjiry1-F';
 const labels={
+ autoLogin:['Автоматический вход','Automatyczne logowanie','Automatic sign-in','Автоматичний вхід'],
+ autoLoginNote:['При выключении откроется выбор профиля. Выход из аккаунта завершает сеанс.','Po wyłączeniu pojawi się wybór profilu. Wylogowanie kończy sesję.','When disabled, the profile chooser opens. Signing out ends the session.','Якщо вимкнено, відкриється вибір профілю. Вихід з акаунта завершує сеанс.'],
+ cloudOnline:['Облачный · онлайн','Chmura · online','Cloud · online','Хмарний · онлайн'],
+ cloudOffline:['Облачный · офлайн','Chmura · offline','Cloud · offline','Хмарний · офлайн'],
+ cloudSaved:['Облачный · сохранён','Chmura · zapisane','Cloud · saved','Хмарний · збережений'],
+ removeDeviceShort:['Убрать','Usuń','Remove','Прибрати'],
+ removeDevice:['Убрать с устройства','Usuń z urządzenia','Remove from device','Прибрати з пристрою'],
+ removeDeviceConfirm:['Выйти из облачного аккаунта на этом устройстве и убрать сохранённый профиль? Аккаунт и данные на других устройствах сохранятся.','Wylogować się z chmury na tym urządzeniu i usunąć zapisany profil? Konto i dane na innych urządzeniach pozostaną.','Sign out on this device and remove the saved cloud profile? The account and data on other devices will remain.','Вийти з хмарного акаунта на цьому пристрої та прибрати збережений профіль? Акаунт і дані на інших пристроях залишаться.'],
+ removedOffline:['Профиль убран с устройства. Сервер не подтвердил завершение сеанса.','Profil usunięto z urządzenia. Serwer nie potwierdził zakończenia sesji.','Profile removed from this device. The server did not confirm session termination.','Профіль прибрано з пристрою. Сервер не підтвердив завершення сеансу.'],
+ removedDevice:['Облачный профиль убран с устройства.','Profil w chmurze usunięto z urządzenia.','Cloud profile removed from this device.','Хмарний профіль прибрано з пристрою.'],
  cloud:['Облачный аккаунт','Konto w chmurze','Cloud account','Хмарний акаунт'],
  signIn:['Войти в облачный аккаунт','Zaloguj się do chmury','Sign in to cloud account','Увійти до хмарного акаунта'],
  register:['Создать аккаунт','Utwórz konto','Create account','Створити акаунт'],
@@ -47,7 +57,7 @@ const labels={
 const read=(k)=>{try{return global.localStorage.getItem(k)}catch{return null}};
 const put=(k,v)=>{try{global.localStorage.setItem(k,v)}catch{}};
 const remove=k=>{try{global.localStorage.removeItem(k)}catch{}};
-const cacheKey='mrrobot-cloud-profile-v1', selection='mrrobot-cloud-selected-v1', authKey='mrrobot-cloud-auth-v1', recoveryKey='mrrobot-cloud-recovery-v1';
+const cacheKey='mrrobot-cloud-profile-v1', selection='mrrobot-cloud-selected-v1', authKey='mrrobot-cloud-auth-v1', recoveryKey='mrrobot-cloud-recovery-v1', autoKey='mrrobot-cloud-autologin-v1';
 const callback=(()=>{const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));const get=k=>h.get(k)||q.get(k);return {active:!!(get('access_token')||get('token_hash')||get('code')||get('error_code')||q.get('flow')==='recovery'),recovery:get('type')==='recovery'||q.get('flow')==='recovery',token:get('access_token'),refresh:get('refresh_token'),hash:get('token_hash'),code:get('code'),error:get('error_code')||get('error'),type:get('type')}})();
 const root=()=>new global.URL('./',location.href).href;
 const requireOK=r=>{if(r.error)throw r.error;return r.data};
@@ -87,15 +97,35 @@ function create({reactive,language,personal,activate,deactivate}){
   client=global.supabase.createClient(URL,KEY,{auth:{storage,storageKey:authKey,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')setTimeout(()=>{if(!c.busy&&user){clear();c.error='expired'}},0)});
  }return client}
- const c=reactive({open:false,screen:'login',busy:false,error:'',notice:'',profile:null,email:'',devices:[],draft:{},password:'',current:'',repeat:'',newEmail:'',confirmed:false,online:false,
+ function cachedProfile(){try{const p=JSON.parse(read(cacheKey)||'null');return p?.id?global.MRPersonal.normalize(p):null}catch{return null}}
+ function cachedSessionMatches(id){try{const s=JSON.parse(storage.getItem(authKey)||'null');return !!s?.access_token&&s?.user?.id===id&&!read(recoveryKey)}catch{return false}}
+ const c=reactive({remembered:cachedProfile(),autoLogin:read(autoKey)!=='0',connectionLost:global.navigator?.onLine===false,deviceNotice:'',open:false,screen:'login',busy:false,error:'',notice:'',profile:null,email:'',devices:[],draft:{},password:'',current:'',repeat:'',newEmail:'',confirmed:false,online:false,
   t(k){return labels[k]?.[['ru','pl','en','uk'].indexOf(language.value)]||labels[k]?.[2]||k},
+  get statusKey(){return this.online?'cloudOnline':this.connectionLost?'cloudOffline':'cloudSaved'},
+  setAutoLogin(v){this.autoLogin=!!v;put(autoKey,this.autoLogin?'1':'0')},
+  async resumeRemembered(){
+   if(this.busy||!this.remembered)return;
+   this.open=false;this.deviceNotice='';
+   if(this.selected&&this.online){activate(this.profile);return}
+   const saved=this.remembered;
+   if(global.navigator?.onLine===false&&cachedSessionMatches(saved.id)){this.profile=saved;this.online=false;this.connectionLost=true;put(selection,saved.id);activate(saved);return}
+   this.nav('login');
+   await run(async()=>{const session=requireOK(await sdk().auth.getSession()).session;
+    if(!session||session.user.id!==saved.id){clear();this.open=true;this.nav('login');this.error='expired';return}
+    user=session.user;await load(false);
+    if(this.selected){this.open=false;this.screen='account'}
+   });
+   if(this.error==='offline'&&cachedSessionMatches(saved.id)){this.profile=saved;this.connectionLost=true;put(selection,saved.id);activate(saved);this.open=false}
+   else if(this.error&&!this.selected)this.open=true;
+  },
+  async removeFromDevice(){if(this.busy||!global.confirm(this.t('removeDeviceConfirm')))return;await this.logout()},
   get selected(){return !!this.profile&&personal.activeId==='cloud:'+this.profile.id},
   get currentDevice(){return deviceId},
   get currentEmail(){return user?.email||this.email},
   get hasUser(){return !!user||!!this.profile},
   get isRecovery(){return this.screen==='recovery'},
   nav(screen){this.screen=screen;this.error='';this.notice='';this.password='';this.current='';this.repeat='';this.newEmail='';this.confirmed=false},
-  async show(screen=''){this.open=true;personal.menu=false;this.error='';if(screen==='edit'&&this.selected){this.edit();return}if(this.selected){this.nav('account');await run(async()=>load());return}this.nav('login');await run(async()=>{const s=requireOK(await sdk().auth.getSession()).session;if(s){user=s.user;await load()}})},
+  async show(screen=''){this.open=true;personal.menu=false;this.error='';if(screen==='edit'&&this.selected){this.edit();return}if(this.selected){this.nav('account');if(global.navigator?.onLine===false){this.online=false;this.connectionLost=true;return}await run(async()=>{if(!user){const session=requireOK(await sdk().auth.getSession()).session;if(session)user=session.user}await load()});return}this.nav('login');await run(async()=>{const s=requireOK(await sdk().auth.getSession()).session;if(s){user=s.user;await load()}})},
   close(){if(this.busy||this.screen==='recovery')return;this.open=false;this.password=this.current=this.repeat=''},
   edit(){this.draft={...this.profile};this.nav('edit')},
   async credentials(){let password=this.password;this.password='';await run(async()=>{const signup=this.screen==='register';const r=signup?await sdk().auth.signUp({email:this.email.trim(),password,options:{data:{lang:language.value},emailRedirectTo:root()}}):await sdk().auth.signInWithPassword({email:this.email.trim(),password});const data=requireOK(r);if(!data.session){this.nav('sent');return}user=data.session.user;await load()});password=''},
@@ -106,37 +136,47 @@ function create({reactive,language,personal,activate,deactivate}){
   async revokeOthers(){if(!global.confirm(this.t('revokeOthers')+'?'))return;await run(async()=>{if(!await verify())return;requireOK(await sdk().auth.signOut({scope:'others'}));requireOK(await sdk().from('mr_devices').update({signed_in:false}).eq('user_id',user.id).neq('device_id',deviceId).eq('signed_in',true));await load()})},
   async changePassword(){if(this.password!==this.repeat){this.error='mismatch';return}const password=this.password,current=this.current,recovery=this.screen==='recovery';await run(async()=>{if(!await verify())return;requireOK(await sdk().auth.updateUser(recovery?{password}:{password,current_password:current}));remove(recoveryKey);this.password=this.current=this.repeat='';if(recovery){requireOK(await sdk().auth.signOut({scope:'global'}));clear();this.nav('login')}else this.nav('security');this.notice='changed'})},
   async securityAction(action){const password=this.current,email=this.newEmail;await run(async()=>{if(!await verify())return;if(action==='delete'&&!this.confirmed)return;const result=await sdk().functions.invoke('mr-account-security-main',{body:{action,password,email,confirmation:action==='delete'?'УДАЛИТЬ':undefined}});requireOK(result);if(!result.data?.ok)throw Error('operation');if(action==='delete'){await sdk().auth.signOut({scope:'local'});clear();this.nav('login')}else this.nav('sent')})},
-  async logout(){await run(async()=>{await prefQueue.catch(()=>{});if(user){try{await touch(false)}catch{}const res=await sdk().auth.signOut({scope:'local'});if(res.error){this.error='offline';storage.removeItem(authKey)}}clear();this.open=false})},
-  preference(key,v){if(!this.selected)return;const column=key==='lang'?'language':'theme';if(this.profile[key]===v)return;this.profile[key]=v;put(cacheKey,JSON.stringify(this.profile));pending[column]=v;if(!user){this.online=false;this.error='pending';return}const id=user.id,gen=generation;prefQueue=prefQueue.catch(()=>{}).then(async()=>{if(gen!==generation||user?.id!==id)return;const patch={...pending};if(!Object.keys(patch).length)return;const res=await sdk().from('mr_profiles').update(patch).eq('id',id).select('id').single();if(res.error)throw res.error;for(const k in patch)if(pending[k]===patch[k])delete pending[k];this.online=true;this.notice='synced'}).catch(()=>{if(gen===generation){this.online=false;this.error='pending'}})},
+  async logout(){await run(async()=>{await prefQueue.catch(()=>{});let confirmed=false;
+    try{if(global.navigator?.onLine!==false){const api=sdk();if(user){try{await touch(false)}catch{}}const res=await api.auth.signOut({scope:'local'});confirmed=!res.error}}catch{}
+    try{await client?.auth.stopAutoRefresh?.()}catch{}
+    storage.removeItem(authKey);storage.removeItem(authKey+'-code-verifier');client=null;
+    clear();this.open=false;this.deviceNotice=confirmed?'removedDevice':'removedOffline';
+   })},
+  preference(key,v){if(!this.selected)return;const column=key==='lang'?'language':'theme';if(this.profile[key]===v)return;this.profile[key]=v;this.remembered={...this.profile};put(cacheKey,JSON.stringify(this.profile));pending[column]=v;if(!user){this.online=false;this.connectionLost=global.navigator?.onLine===false;this.error='pending';return}const id=user.id,gen=generation;prefQueue=prefQueue.catch(()=>{}).then(async()=>{if(gen!==generation||user?.id!==id)return;const patch={...pending};if(!Object.keys(patch).length)return;const res=await sdk().from('mr_profiles').update(patch).eq('id',id).select('id').single();if(res.error)throw res.error;for(const k in patch)if(pending[k]===patch[k])delete pending[k];this.online=true;this.connectionLost=false;this.notice='synced'}).catch(()=>{if(gen===generation){this.online=false;this.error='pending'}})},
   // Selecting a local profile detaches cloud identity without changing local records.
-  detach(){generation++;pending={};this.profile=null;this.devices=[];this.online=false;remove(selection);remove(cacheKey);stopPulse()},
+  detach(){generation++;pending={};this.profile=null;this.devices=[];this.online=false;remove(selection);stopPulse()},
   async restore(){if(!callback.active&&!read(selection))return false;
    if(callback.active){this.open=true;this.nav(callback.recovery?'recovery':'login');history.replaceState(null,'',location.pathname);await run(async()=>{if(callback.error)throw Object.assign(Error('link'),{link:true});let result;
     if(callback.hash)result=await sdk().auth.verifyOtp({token_hash:callback.hash,type:callback.recovery?'recovery':(callback.type||'email')});else if(callback.token&&callback.refresh)result=await sdk().auth.setSession({access_token:callback.token,refresh_token:callback.refresh});else if(callback.code)result=await sdk().auth.exchangeCodeForSession(callback.code);else throw Object.assign(Error('link'),{link:true});
     const s=requireOK(result).session;if(!s)throw Object.assign(Error('link'),{link:true});user=s.user;if(callback.recovery){put(recoveryKey,sessionId(s));this.nav('recovery')}else await load()});if(this.error&&callback.recovery){this.screen='forgot';this.error='badLink';remove(recoveryKey)}return this.selected}
+   if(!this.autoLogin)return false;
    const selected=read(selection);
-   try{const p=JSON.parse(read(cacheKey)||'null');if(p?.id===selected){this.profile=global.MRPersonal.normalize(p);if(this.profile)activate(this.profile)}}catch{}
+   if(this.remembered?.id===selected&&cachedSessionMatches(selected)){this.profile=this.remembered;activate(this.profile)}
+   if(global.navigator?.onLine===false){this.connectionLost=true;return this.selected}
    // Never hold the local application waiting for a network request.
-   void run(async()=>{const s=requireOK(await sdk().auth.getSession()).session;if(!s||s.user.id!==selected){clear();return}user=s.user;if(read(recoveryKey)&&read(recoveryKey)===sessionId(s)){deactivate();this.open=true;this.nav('recovery');return}await load()});
+   const gen=generation;const resume=run(async()=>{const s=requireOK(await sdk().auth.getSession()).session;if(gen!==generation)return;if(!s||s.user.id!==selected){clear();return}user=s.user;if(read(recoveryKey)&&read(recoveryKey)===sessionId(s)){deactivate();this.open=true;this.nav('recovery');return}await load(false)});
+   if(!this.selected)await resume;
    return this.selected
   }
  });
  function sessionId(s){try{return JSON.parse(atob(s.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).session_id||''}catch{return ''}}
  function stopPulse(){if(pulseTimer)clearInterval(pulseTimer);pulseTimer=null}
  function startPulse(){if(pulseTimer)return;pulseTimer=setInterval(()=>{if(c.selected&&!c.busy&&!document.hidden)void run(async()=>{await prefQueue.catch(()=>{});if(!Object.keys(pending).length)await load(c.screen==='account'&&c.open);else await verify()})},30000)}
- function clear(){generation++;pending={};user=null;c.profile=null;c.devices=[];c.online=false;remove(selection);remove(cacheKey);remove(recoveryKey);stopPulse();deactivate()}
+ function clear(){generation++;pending={};user=null;c.profile=null;c.remembered=null;c.devices=[];c.online=false;remove(selection);remove(cacheKey);remove(recoveryKey);stopPulse();deactivate()}
  function errorKey(e){const msg=e?.message||'';if(e?.link||/otp_expired|expired.*link/i.test(msg))return 'badLink';if(e?.status===429||/rate limit/i.test(msg))return 'rate';if(/invalid login|incorrect password|current.password|invalid password/i.test(msg))return 'invalid';if(/email not confirmed/i.test(msg))return 'unconfirmed';if(e?.status===401||/permission denied|JWT expired/i.test(msg))return 'expired';if(!global.navigator.onLine||/fetch|network|timeout/i.test(msg))return 'offline';return 'failed'}
- async function run(fn){if(c.busy)return;c.busy=true;c.error='';try{await fn()}catch(e){c.error=errorKey(e);c.online=false;if(c.error==='expired'){try{await sdk().auth.signOut({scope:'local'})}catch{}clear();c.open=true;c.nav('login');c.error='expired'}}finally{c.busy=false}}
+ async function run(fn){if(c.busy)return;c.busy=true;c.error='';try{await fn()}catch(e){c.error=errorKey(e);c.online=false;c.connectionLost=c.error==='offline';if(c.error==='expired'){try{await sdk().auth.signOut({scope:'local'})}catch{}clear();c.open=true;c.nav('login');c.error='expired'}}finally{c.busy=false}}
  async function verify(){const s=requireOK(await sdk().auth.getSession()).session;if(!s||!user||s.user.id!==user.id){clear();c.open=true;c.nav('login');c.error='expired';return false}const r=await sdk().rpc('mr_session_active');if(r.error)throw r.error;if(r.data!==true){try{await sdk().auth.signOut({scope:'local'})}catch{}clear();c.open=true;c.nav('login');c.error='expired';return false}return true}
  async function touch(signed=true){if(!user)return;requireOK(await sdk().from('mr_devices').upsert({user_id:user.id,device_id:deviceId,device_name:device.name,os_name:device.os,browser_name:device.browser,device_kind:device.kind,signed_in:signed},{onConflict:'user_id,device_id'}))}
  async function load(showAccount=true){const gen=generation;if(!await verify()||gen!==generation)return;const id=user.id;const row=requireOK(await sdk().from('mr_profiles').select('id,first_name,last_name,job_role,avatar,theme,language').eq('id',id).maybeSingle());
  if(gen!==generation)return;if(read(recoveryKey)){const s=requireOK(await sdk().auth.getSession()).session;if(s&&sessionId(s)===read(recoveryKey)){c.open=true;c.nav('recovery');return}remove(recoveryKey)}
  if(!row){c.draft={id,name:'',surname:'',role:'',preset:'character-1',theme:document.documentElement.dataset.theme||'light',lang:language.value};c.nav('edit');c.open=true;return}
- if(Object.keys(pending).length){row.theme=pending.theme??row.theme;row.language=pending.language??row.language}const p=decode(row);if(!p)throw Error('profile');c.profile=p;c.email=user.email||'';put(selection,id);put(cacheKey,JSON.stringify(p));activate(p);c.online=true;startPulse();
+ if(Object.keys(pending).length){row.theme=pending.theme??row.theme;row.language=pending.language??row.language}const p=decode(row);if(!p)throw Error('profile');c.profile=p;c.remembered={...p};c.email=user.email||'';put(selection,id);put(cacheKey,JSON.stringify(p));activate(p);c.online=true;c.connectionLost=false;startPulse();
  await touch();if(gen!==generation)return;c.devices=requireOK(await sdk().from('mr_devices').select('device_id,device_name,os_name,browser_name,device_kind,last_seen').eq('user_id',id).eq('signed_in',true).not('auth_session_id','is',null).order('last_seen',{ascending:false}));
  if(showAccount&&gen===generation)c.nav('account')
  }
- global.addEventListener('storage',e=>{if(e.key===authKey&&e.newValue===null){memory.delete(authKey);try{global.sessionStorage.removeItem(authKey)}catch{}if(c.selected){clear();c.error='expired'}}});
+ global.addEventListener('storage',e=>{if(e.key===authKey&&e.newValue===null){memory.delete(authKey);try{global.sessionStorage.removeItem(authKey)}catch{}if(c.remembered||c.selected){clear();c.error='expired'}}});
+ global.addEventListener('offline',()=>{c.online=false;c.connectionLost=true});
+ global.addEventListener('online',()=>{c.connectionLost=false;if(c.selected&&!c.busy)void run(async()=>{if(!user){const session=requireOK(await sdk().auth.getSession()).session;if(session)user=session.user}await load(false)})});
  return c;
 }
 global.MRCloudAccount={create,detectDevice,encode};
