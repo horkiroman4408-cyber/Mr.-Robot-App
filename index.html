@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
 <link rel="stylesheet" href="css/eclipse.css?v=3.33.0-eclipse-signature-card">
 <link rel="stylesheet" href="css/personal.css?v=3.33.1-personal-fix13">
-<link rel="stylesheet" href="css/cloud-account.css?v=cloud-test8">
+<link rel="stylesheet" href="css/cloud-account.css?v=cloud-test10">
 <link rel="stylesheet" href="css/mobile.css?v=3.33.1-mobile-fix1">
 <script>/* Touch devices, including iPadOS desktop UA; desktop narrow windows stay desktop. */
 (function(){var ua=navigator.userAgent||'';var tablet=/iPad|Android/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);window.MR_MOBILE_LITE=/iPhone|iPod/i.test(ua)||tablet||matchMedia('(max-width: 900px) and (pointer: coarse)').matches;if(window.MR_MOBILE_LITE){document.documentElement.classList.add('mr-mobile-lite');var vv=window.visualViewport;if(vv){var sync=function(){document.documentElement.style.setProperty('--mr-visual-height',Math.round(vv.height)+'px');document.documentElement.style.setProperty('--mr-visual-top',Math.round(vv.offsetTop)+'px');};vv.addEventListener('resize',sync,{passive:true});vv.addEventListener('scroll',sync,{passive:true});sync();}}})();</script>
@@ -3357,8 +3357,8 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
     </div>
     <p class="settings-help">{{ tr('Dane plików, EAN, nazwy kolumn i formaty eksportu nie są tłumaczone.') }}</p>
    </section>
-   <section id="settings-openreports" v-show="settingsSection==='bridge'" class="settings-card glass-strong mr-bridge-settings" aria-label="OpenReports Bridge">
-    <div class="mr-bp-heading-row"><div class="settings-card-heading"><span class="settings-eyebrow" id="mr-bridge-category">{{ eMsg('Integracje','Интеграции','Integrations','Інтеграції') }}</span><h2>Mr. Robot Bridge</h2><p id="mr-bridge-description">{{ eMsg('Raporty WMS i lokalne pliki, w jednym miejscu.','Отчёты WMS и локальные файлы в одном месте.','WMS reports and local files in one place.','Звіти WMS і локальні файли в одному місці.') }}</p></div></div>
+   <section id="settings-openreports" v-show="settingsSection==='bridge'" class="settings-card glass-strong mr-bridge-settings" aria-label="Mr. Robot Bridge">
+    <div class="mr-bp-heading-row"><div class="settings-card-heading"><span class="settings-eyebrow" id="mr-bridge-category">{{ eMsg('Integracje','Интеграции','Integrations','Інтеграції') }}</span><h2>Mr. Robot Bridge</h2><p id="mr-bridge-description">{{ eMsg('Połączenia z WMS, plikami lokalnymi i chmurą.','Подключения к WMS, локальным файлам и облаку.','WMS, local files and cloud connections.','Підключення до WMS, локальних файлів і хмари.') }}</p></div></div>
     <div class="mr-bp-dashboard">
       <section class="mr-bp-tile" aria-label="OpenReports">
         <div class="mr-bp-tile-main"><span class="mr-bp-tile-symbol mr-bp-tile-symbol--reports" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 16v-4m4 4V8m4 8v-6"/></svg></span><div class="mr-bp-tile-copy"><strong>OpenReports</strong><small>{{ eMsg('Raporty WMS przez rozszerzenie','Отчёты WMS через расширение','WMS reports via extension','Звіти WMS через розширення') }}</small></div><span class="mr-bp-tile-state"><span class="mr-bp-mini-dot" id="mr-bp-or-dot"></span><span id="mr-bp-or-state">{{ eMsg('Sprawdzanie…','Проверка…','Checking…','Перевірка…') }}</span></span></div>
@@ -3370,6 +3370,18 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
         <div class="mr-bp-tile-foot"><div class="mr-bp-folder-path"><span class="mr-bp-foot-label">{{ eMsg('Lokalizacja','Расположение','Location','Розташування') }}</span><strong>{{ (obsadaPlan.state.folderName || obsadaBridge.folderName)||eMsg('Nie wybrano','Не выбрана','Not selected','Не обрано') }}</strong></div><button type="button" class="mr-bp-action" :disabled="obsadaBridge.setupBusy" @click="obsadaBridgeChooseFolder">{{ (obsadaPlan.state.folderName || obsadaBridge.folderName)?eMsg('Zmień folder','Изменить папку','Change folder','Змінити папку'):eMsg('Wybierz folder','Выбрать папку','Choose folder','Обрати папку') }}</button></div>
         <p class="mr-bp-tile-hint">{{ eMsg('Folder lokalnej bazy Obsada. Nie zmienia dostępu do OpenReports.','Папка локальной базы Obsada. Не влияет на подключение OpenReports.','Local Obsada database folder. Does not affect OpenReports access.','Папка локальної бази Obsada. Не впливає на доступ OpenReports.') }}</p>
         <div v-if="obsadaBridge.error" class="mr-bp-folder-feedback" role="alert">{{ obsadaBridge.error }}</div>
+      </section>
+      <section v-if="personal.cloud" class="mr-bp-tile mr-bp-cloud-tile" aria-label="Supabase">
+        <div class="mr-bp-tile-main">
+          <span class="mr-bp-tile-symbol" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13H11l-1 9 9.5-12H13z"/></svg></span>
+          <div class="mr-bp-tile-copy"><strong>Supabase</strong><small>{{ eMsg('Konto i synchronizacja profilu','Облачный аккаунт и синхронизация профиля','Cloud account and profile sync','Хмарний акаунт і синхронізація профілю') }}</small></div>
+          <span class="mr-bp-tile-state mr-bp-cloud-state" :class="personal.cloud.bridgeStatus" role="status"><span class="mr-bp-mini-dot" :class="{'is-ready':personal.cloud.bridgeStatus==='bridgeOnline'}"></span>{{personal.cloud.t(personal.cloud.bridgeStatus)}}</span>
+        </div>
+        <div class="mr-bp-tile-foot">
+          <div class="mr-bp-folder-path"><span class="mr-bp-foot-label">{{ eMsg('Konto','Аккаунт','Account','Акаунт') }}</span><strong>{{personal.cloud.selected?(personal.cloud.currentEmail||personal.fullName(personal.active)):eMsg('Brak aktywnego konta w chmurze','Нет активного облачного аккаунта','No active cloud account','Немає активного хмарного акаунта')}}</strong></div>
+          <button type="button" class="mr-bp-action" :disabled="personal.cloud.busy" @click="personal.cloud.selected?personal.cloud.show():personal.cloud.show('login')">{{personal.cloud.selected?eMsg('Zarządzaj kontem','Управление аккаунтом','Manage account','Керування акаунтом'):personal.cloud.t('loginAccount')}}</button>
+        </div>
+        <p class="mr-bp-tile-hint">{{ eMsg('Synchronizowane są tylko profil, motyw i język. Pliki robocze pozostają lokalne.','Синхронизируются только профиль, тема и язык. Рабочие файлы остаются локальными.','Only profile, theme and language sync. Work files remain local.','Синхронізуються лише профіль, тема й мова. Робочі файли залишаються локальними.') }}</p>
       </section>
     </div>
     <div class="mr-bridge-info" id="mr-bridge-info">
@@ -4193,7 +4205,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/holiday.js?v=3.33.0-entrance-tree-fix"></script>
 <script src="js/eclipse.js?v=3.33.0-eclipse-ambient-settings"></script>
 <script src="js/vendor-supabase.js?v=2.121.0"></script>
-<script src="js/cloud-account.js?v=cloud-test9"></script>
+<script src="js/cloud-account.js?v=cloud-test10"></script>
 <script src="js/personal.js?v=3.33.1-cloud-test4"></script>
 <script src="js/app.js?v=3.33.1-mobile-fix1"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>

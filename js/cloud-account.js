@@ -3,6 +3,11 @@
 'use strict';
 const URL='https://ziflmdenewzanneyhwqv.supabase.co', KEY='sb_publishable_Fe5fUcr97X0C_BfxeLCYqA_Hjiry1-F';
 const labels={
+ bridgeOnline:['Подключено','Połączono','Connected','Підключено'],
+ bridgeOffline:['Офлайн','Offline','Offline','Офлайн'],
+ bridgeInactive:['Не подключено','Nie połączono','Not connected','Не підключено'],
+ bridgeUnverified:['Не проверено','Niezweryfikowane','Not verified','Не перевірено'],
+
  createProfile:['Создать профиль','Utwórz profil','Create profile','Створити профіль'],
  chooseProfileType:['Выбери тип профиля','Wybierz typ profilu','Choose a profile type','Вибери тип профілю'],
  loginAccount:['Войти в аккаунт','Zaloguj się na konto','Sign in to account','Увійти до акаунта'],
@@ -125,6 +130,7 @@ function create({reactive,language,personal,activate,deactivate}){
  const c=reactive({signupEmail:signupRead(),signupToken:'',resendAt:0,remembered:cachedProfile(),autoLogin:read(autoKey)==='1',connectionLost:global.navigator?.onLine===false,deviceNotice:'',open:false,screen:'login',busy:false,error:'',notice:'',profile:null,email:'',devices:[],draft:{},password:'',current:'',repeat:'',newEmail:'',confirmed:false,online:false,
   t(k){return labels[k]?.[['ru','pl','en','uk'].indexOf(language.value)]||labels[k]?.[2]||k},
   get statusKey(){return this.online?'cloudOnline':this.connectionLost?'cloudOffline':'cloudSaved'},
+  get bridgeStatus(){return !this.selected?'bridgeInactive':this.connectionLost?'bridgeOffline':this.online?'bridgeOnline':'bridgeUnverified'},
   setAutoLogin(v){this.autoLogin=!!v;put(autoKey,this.autoLogin?'1':'0')},
   async resumeRemembered(){
    if(this.busy||!this.remembered)return;const gen=generation;

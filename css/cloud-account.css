@@ -59,3 +59,10 @@
 .mr-monitor-icon{display:block;position:relative;width:24px;height:16px;margin-bottom:4px;border:1.6px solid currentColor;border-radius:3px;box-sizing:border-box}
 .mr-monitor-icon::before{content:"";position:absolute;left:50%;bottom:-5px;width:1.6px;height:4px;transform:translateX(-50%);background:currentColor}
 .mr-monitor-icon::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:1.6px;transform:translateX(-50%);background:currentColor;border-radius:2px}
+
+/* Supabase integration: reuse Bridge card geometry rather than changing Bridge. */
+#settings-openreports .mr-bp-cloud-tile{grid-column:1/-1}
+#settings-openreports .mr-bp-cloud-state.bridgeOffline .mr-bp-mini-dot{background:#d5a548}
+#settings-openreports .mr-bp-cloud-state.bridgeInactive,#settings-openreports .mr-bp-cloud-state.bridgeUnverified{color:var(--mr-p-muted)}
+#settings-openreports .mr-bp-cloud-tile .mr-bp-folder-path{flex:1}
+@media(max-width:540px){#settings-openreports .mr-bp-cloud-tile .mr-bp-tile-foot{align-items:flex-start}#settings-openreports .mr-bp-cloud-tile .mr-bp-action{max-width:100%;white-space:normal}}
