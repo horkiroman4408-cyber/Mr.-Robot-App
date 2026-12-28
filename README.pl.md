@@ -5,7 +5,7 @@
 <h1 align="center">Operacje magazynowe. Jedno środowisko pracy.</h1>
 <p align="center">Mr. Robot przekształca dozwolone raporty Excel i WMS w analizę wydajności, godzinowe plany obsady, kontrole stanów i raporty operacyjne. Działa jako instalowalna aplikacja PWA typu local-first z opcjonalnymi kontami w chmurze.</p>
 
-<p align="center"><a href="https://horkiroman4408-cyber.github.io/Mr.-Robot-App/"><b>Uruchom Mr. Robot</b></a> · <a href="#mr-start">Szybki start</a> · <a href="#mr-cloud">Konta w chmurze</a> · <a href="#mr-workspace">Moduły</a> · <a href="#mr-architecture">Architektura</a> · <a href="#mr-documentation">Dokumentacja</a></p>
+<p align="center"><a href="https://horkiroman4408-cyber.github.io/Mr.-Robot-App/"><b>Uruchom Mr. Robot</b></a> · <a href="#mr-start">Szybki start</a> · <a href="#mr-workspace">Moduły</a> · <a href="#mr-cloud">Konta w chmurze</a> · <a href="#mr-architecture">Architektura</a> · <a href="#mr-documentation">Dokumentacja</a></p>
 <p align="center"><a href="./README.md">English</a> · <b>Polski</b> · <a href="./README.ru.md">Русский</a></p>
 
 <p align="center">
@@ -29,26 +29,6 @@
 
 > [!TIP]
 > Aplikację można poznać bez podłączania WMS. Do demonstracji używaj plików anonimowych lub syntetycznych.
-
-<a name="mr-cloud"></a>
-
-## Mr. Robot 4.0 · Konta w chmurze
-
-Wersja 4.0 wprowadza opcjonalne konta oparte na **Supabase Auth i PostgreSQL**, zachowując lokalne przetwarzanie danych operacyjnych.
-
-| Konto w chmurze | Profil lokalny | Tryb gościa |
-|:---|:---|:---|
-| E-mail i hasło; potwierdzenie rejestracji kodem z wiadomości. | Bez e-maila i hasła; zapis na urządzeniu. | Praca bez zapisanego profilu. |
-| Synchronizacja danych profilu, standardowego awatara, motywu i języka. | Preferencje pozostają w tej przeglądarce lub na urządzeniu. | Bez synchronizacji konta. |
-
-- Zaloguj się na komputerze lub telefonie na to samo konto. Automatyczne logowanie jest opcjonalne.
-- Hasło, e-mail, usunięcie konta i inne sesje są dostępne w **Ustawienia → Mój profil → Konto w chmurze**. Usunięcie zapisanego konta z urządzenia nie usuwa konta z chmury.
-- **Mr. Robot Bridge** pokazuje stan połączenia Supabase osobno od OpenReports i Folder MrRobot.
-- Urządzenia na liście to sesje przeglądarki/PWA i ostatnia aktywność, a nie dokładny status online.
-- **Synchronizowane są tylko dane konta i preferencje profilu.** Excel, WMS, bazy Obsada, dane pracowników, kopie i pliki Bridge pozostają lokalne. Konto nie nadaje uprawnień do danych magazynowych.
-- MR. BOT zawiera instrukcje i odpowiedzi o kontach we wszystkich czterech językach interfejsu.
-
-Logowanie i synchronizacja w chmurze wymagają internetu. Narzędzia lokalne nadal działają jak wcześniej; dostarczanie wiadomości zależy od dostawcy poczty.
 
 ## Z myślą o codziennej pracy magazynu
 
@@ -117,6 +97,28 @@ Celem nie jest zastąpienie WMS ani HR, lecz wygodniejsze wykorzystanie już dos
 - **KPI:** NADWE i VAS korzystają z jednego raportu, ale mają niezależne filtry i normy. Dec Oversell uwzględnia wyłącznie rekordy DecScal, również czas z wierszy bez liczby sztuk.
 - **Obsada:** kilka zespołów może mieć te same godziny zmiany, również po północy. Wymiana lokalnych baz XLSX pokazuje konflikty przed scaleniem.
 - **Intelligence:** obsługiwane wartości są powiązane z kontekstem i regułami obliczeń. Mr. Bot korzysta z przygotowanej wiedzy offline, a nie z usługi AI w chmurze.
+
+---
+
+<a name="mr-cloud"></a>
+
+## Mr. Robot · Konta w chmurze
+
+Mr. Robot oferuje opcjonalne konta oparte na **Supabase Auth i PostgreSQL**, zachowując lokalne przetwarzanie danych operacyjnych.
+
+| Konto w chmurze | Profil lokalny | Tryb gościa |
+|:---|:---|:---|
+| E-mail i hasło; potwierdzenie rejestracji kodem z wiadomości. | Bez e-maila i hasła; zapis na urządzeniu. | Praca bez zapisanego profilu. |
+| Synchronizacja danych profilu, standardowego awatara, motywu i języka. | Preferencje pozostają w tej przeglądarce lub na urządzeniu. | Bez synchronizacji konta. |
+
+- Zaloguj się na komputerze lub telefonie na to samo konto. Automatyczne logowanie jest opcjonalne.
+- Hasło, e-mail, usunięcie konta i inne sesje są dostępne w **Ustawienia → Mój profil → Konto w chmurze**. Usunięcie zapisanego konta z urządzenia nie usuwa konta z chmury.
+- **Mr. Robot Bridge** pokazuje stan połączenia Supabase osobno od OpenReports i Folder MrRobot.
+- Urządzenia na liście to sesje przeglądarki/PWA i ostatnia aktywność, a nie dokładny status online.
+- **Synchronizowane są tylko dane konta i preferencje profilu.** Excel, WMS, bazy Obsada, dane pracowników, kopie i pliki Bridge pozostają lokalne. Konto nie nadaje uprawnień do danych magazynowych.
+- MR. BOT zawiera instrukcje i odpowiedzi o kontach we wszystkich czterech językach interfejsu.
+
+Logowanie i synchronizacja w chmurze wymagają internetu. Narzędzia lokalne nadal działają jak wcześniej; dostarczanie wiadomości zależy od dostawcy poczty.
 
 ---
 

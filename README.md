@@ -5,7 +5,7 @@
 <h1 align="center">Warehouse operations. One workspace.</h1>
 <p align="center">Mr. Robot turns permitted Excel and WMS exports into productivity analysis, hourly staffing plans, inventory checks and operational reports. It runs as an installable, local-first PWA with optional cloud accounts.</p>
 
-<p align="center"><a href="https://horkiroman4408-cyber.github.io/Mr.-Robot-App/"><b>Launch Mr. Robot</b></a> · <a href="#mr-start">Quick start</a> · <a href="#mr-cloud">Cloud accounts</a> · <a href="#mr-workspace">Explore modules</a> · <a href="#mr-architecture">Architecture</a> · <a href="#mr-documentation">Documentation</a></p>
+<p align="center"><a href="https://horkiroman4408-cyber.github.io/Mr.-Robot-App/"><b>Launch Mr. Robot</b></a> · <a href="#mr-start">Quick start</a> · <a href="#mr-workspace">Explore modules</a> · <a href="#mr-cloud">Cloud accounts</a> · <a href="#mr-architecture">Architecture</a> · <a href="#mr-documentation">Documentation</a></p>
 <p align="center"><b>English</b> · <a href="./README.pl.md">Polski</a> · <a href="./README.ru.md">Русский</a></p>
 
 <p align="center">
@@ -29,26 +29,6 @@
 
 > [!TIP]
 > You can explore the application without connecting to a WMS. Use anonymized or synthetic files when demonstrating it.
-
-<a name="mr-cloud"></a>
-
-## Mr. Robot 4.0 · Cloud accounts
-
-Version 4.0 introduces an optional account layer built on **Supabase Auth and PostgreSQL**, while keeping operational workflows local.
-
-| Cloud account | Local profile | Guest mode |
-|:---|:---|:---|
-| Email and password; verify signup with an emailed code. | No email or password; stored on this device. | Work without a saved personal profile. |
-| Synchronizes profile details, standard avatar, theme and language between devices. | Personal settings remain on this browser/device. | No account synchronization. |
-
-- Sign in on a computer or phone with the same account. Automatic sign-in is optional; the profile chooser remains available.
-- Manage password, email, account deletion and other sessions in **Settings → My profile → Cloud account**. Removing a saved account from a device is not account deletion.
-- **Mr. Robot Bridge** shows the Supabase account connection status separately from OpenReports and Folder MrRobot.
-- Device entries represent browser/PWA sessions and recent activity, not a precise live device tracker.
-- **Only account information and profile preferences are synchronized.** Excel reports, WMS inputs, Obsada databases, employee records, backups and Bridge files remain local. A cloud account does not grant warehouse data permissions.
-- MR. BOT includes account-related guides and answers in all four interface languages.
-
-Cloud authentication and synchronization require a network connection. Local tools remain available as before; email delivery depends on the mail provider.
 
 ## Built for the warehouse workday
 
@@ -117,6 +97,28 @@ The goal is not to replace the WMS or HR system, but to make the data that is al
 - **KPI:** NADWE and VAS share their source report but retain independent filters and norms. Dec Oversell uses only DecScal records, including time on rows with no item quantity.
 - **Obsada:** multiple teams can share shift hours, including shifts that cross midnight. Local XLSX exchange previews conflicts rather than silently overwriting records.
 - **Intelligence:** supported figures link to context and calculation rules. Mr. Bot uses predefined offline knowledge, not a cloud AI service.
+
+---
+
+<a name="mr-cloud"></a>
+
+## Mr. Robot · Cloud accounts
+
+Mr. Robot offers an optional account layer built on **Supabase Auth and PostgreSQL**, while keeping operational workflows local.
+
+| Cloud account | Local profile | Guest mode |
+|:---|:---|:---|
+| Email and password; verify signup with an emailed code. | No email or password; stored on this device. | Work without a saved personal profile. |
+| Synchronizes profile details, standard avatar, theme and language between devices. | Personal settings remain on this browser/device. | No account synchronization. |
+
+- Sign in on a computer or phone with the same account. Automatic sign-in is optional; the profile chooser remains available.
+- Manage password, email, account deletion and other sessions in **Settings → My profile → Cloud account**. Removing a saved account from a device is not account deletion.
+- **Mr. Robot Bridge** shows the Supabase account connection status separately from OpenReports and Folder MrRobot.
+- Device entries represent browser/PWA sessions and recent activity, not a precise live device tracker.
+- **Only account information and profile preferences are synchronized.** Excel reports, WMS inputs, Obsada databases, employee records, backups and Bridge files remain local. A cloud account does not grant warehouse data permissions.
+- MR. BOT includes account-related guides and answers in all four interface languages.
+
+Cloud authentication and synchronization require a network connection. Local tools remain available as before; email delivery depends on the mail provider.
 
 ---
 
