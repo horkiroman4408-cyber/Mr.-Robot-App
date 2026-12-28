@@ -3,6 +3,14 @@
 'use strict';
 const URL='https://ziflmdenewzanneyhwqv.supabase.co', KEY='sb_publishable_Fe5fUcr97X0C_BfxeLCYqA_Hjiry1-F';
 const labels={
+ signupCode:['Подтверждение почты','Potwierdzenie adresu e-mail','Confirm your email','Підтвердження пошти'],
+ signupCodeNote:['Введи одноразовый код из письма. Проверь спам и карантин рабочей почты.','Wpisz jednorazowy kod z wiadomości. Sprawdź spam i kwarantannę poczty służbowej.','Enter the one-time code from the email. Check spam and your company mail quarantine.','Введи одноразовий код з листа. Перевір спам і карантин робочої пошти.'],
+ codeLabel:['Код из письма','Kod z wiadomości','Email code','Код із листа'],
+ codeVerify:['Подтвердить почту','Potwierdź e-mail','Confirm email','Підтвердити пошту'],
+ resendCode:['Отправить код повторно','Wyślij kod ponownie','Resend code','Надіслати код повторно'],
+ codeResent:['Код отправлен повторно. Проверь почту.','Kod został wysłany ponownie. Sprawdź pocztę.','Code resent. Check your email.','Код надіслано повторно. Перевір пошту.'],
+ badCode:['Код неверный или истёк. Запроси новый.','Kod jest nieprawidłowy lub wygasł. Poproś o nowy.','The code is incorrect or expired. Request a new one.','Код неправильний або прострочений. Запроси новий.'],
+ confirmationConfig:['Не удалось безопасно завершить регистрацию: требуется подтверждение почты. Обратись к администратору.','Nie można bezpiecznie zakończyć rejestracji: wymagane jest potwierdzenie e-maila. Skontaktuj się z administratorem.','Could not securely complete registration: email confirmation is required. Contact the administrator.','Не вдалося безпечно завершити реєстрацію: потрібне підтвердження пошти. Звернися до адміністратора.'],
  autoLogin:['Автоматический вход','Automatyczne logowanie','Automatic sign-in','Автоматичний вхід'],
  autoLoginNote:['Включи, только если хочешь пропускать выбор профиля при запуске.','Włącz tylko, jeśli chcesz pomijać wybór profilu przy uruchomieniu.','Enable only to skip the profile chooser at launch.','Увімкни, лише якщо хочеш пропускати вибір профілю під час запуску.'],
  cloudOnline:['Облачный · онлайн','Chmura · online','Cloud · online','Хмарний · онлайн'],
@@ -57,7 +65,7 @@ const labels={
 const read=(k)=>{try{return global.localStorage.getItem(k)}catch{return null}};
 const put=(k,v)=>{try{global.localStorage.setItem(k,v)}catch{}};
 const remove=k=>{try{global.localStorage.removeItem(k)}catch{}};
-const cacheKey='mrrobot-cloud-profile-v1', selection='mrrobot-cloud-selected-v1', authKey='mrrobot-cloud-auth-v1', recoveryKey='mrrobot-cloud-recovery-v1', autoKey='mrrobot-cloud-autologin-v2';
+const cacheKey='mrrobot-cloud-profile-v1', selection='mrrobot-cloud-selected-v1', authKey='mrrobot-cloud-auth-v1', recoveryKey='mrrobot-cloud-recovery-v1', autoKey='mrrobot-cloud-autologin-v2', signupKey='mrrobot-cloud-pending-signup-v1';
 const callback=(()=>{const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));const get=k=>h.get(k)||q.get(k);return {active:!!(get('access_token')||get('token_hash')||get('code')||get('error_code')||q.get('flow')==='recovery'),recovery:get('type')==='recovery'||q.get('flow')==='recovery',token:get('access_token'),refresh:get('refresh_token'),hash:get('token_hash'),code:get('code'),error:get('error_code')||get('error'),type:get('type')}})();
 const root=()=>new global.URL('./',location.href).href;
 const requireOK=r=>{if(r.error)throw r.error;return r.data};
@@ -99,7 +107,9 @@ function create({reactive,language,personal,activate,deactivate}){
  }return client}
  function cachedProfile(){try{const p=JSON.parse(read(cacheKey)||'null');return p?.id?global.MRPersonal.normalize(p):null}catch{return null}}
  function cachedSessionMatches(id){try{const s=JSON.parse(storage.getItem(authKey)||'null');return !!s?.access_token&&s?.user?.id===id&&!read(recoveryKey)}catch{return false}}
- const c=reactive({remembered:cachedProfile(),autoLogin:read(autoKey)==='1',connectionLost:global.navigator?.onLine===false,deviceNotice:'',open:false,screen:'login',busy:false,error:'',notice:'',profile:null,email:'',devices:[],draft:{},password:'',current:'',repeat:'',newEmail:'',confirmed:false,online:false,
+ function signupRead(){try{return global.sessionStorage.getItem(signupKey)||''}catch{return ''}}
+ function signupWrite(email){try{if(email)global.sessionStorage.setItem(signupKey,email);else global.sessionStorage.removeItem(signupKey)}catch{}}
+ const c=reactive({signupEmail:signupRead(),signupToken:'',resendAt:0,remembered:cachedProfile(),autoLogin:read(autoKey)==='1',connectionLost:global.navigator?.onLine===false,deviceNotice:'',open:false,screen:'login',busy:false,error:'',notice:'',profile:null,email:'',devices:[],draft:{},password:'',current:'',repeat:'',newEmail:'',confirmed:false,online:false,
   t(k){return labels[k]?.[['ru','pl','en','uk'].indexOf(language.value)]||labels[k]?.[2]||k},
   get statusKey(){return this.online?'cloudOnline':this.connectionLost?'cloudOffline':'cloudSaved'},
   setAutoLogin(v){this.autoLogin=!!v;put(autoKey,this.autoLogin?'1':'0')},
@@ -126,10 +136,18 @@ function create({reactive,language,personal,activate,deactivate}){
   get hasUser(){return !!user||!!this.profile},
   get isRecovery(){return this.screen==='recovery'},
   nav(screen){this.screen=screen;this.error='';this.notice='';this.password='';this.current='';this.repeat='';this.newEmail='';this.confirmed=false},
-  async show(screen=''){this.open=true;personal.menu=false;this.error='';if(screen==='edit'&&this.selected){this.edit();return}if(this.selected){this.nav('account');if(global.navigator?.onLine===false){this.online=false;this.connectionLost=true;return}await run(async()=>{if(!user){const session=requireOK(await sdk().auth.getSession()).session;if(session)user=session.user}await load()});return}this.nav('login');await run(async()=>{const s=requireOK(await sdk().auth.getSession()).session;if(s){user=s.user;await load()}})},
-  close(){if(this.busy||this.screen==='recovery')return;this.open=false;this.password=this.current=this.repeat=''},
+  beginSignup(email){this.signupEmail=email;signupWrite(email);this.email=email;this.signupToken='';this.nav('confirmSignup')},
+  cancelSignup(){this.signupEmail='';this.signupToken='';signupWrite('');this.nav('login')},
+  async verifySignup(){if(!this.signupEmail||!/^\d{6,10}$/.test(this.signupToken.trim())){this.error='badCode';return}const email=this.signupEmail,token=this.signupToken.trim();this.signupToken='';
+   await run(async()=>{const r=await sdk().auth.verifyOtp({email,token,type:'email'});if(r.error){this.error=r.error.status===429?'rate':'badCode';return}const session=r.data?.session;if(!session?.user||session.user.email?.toLowerCase()!==email.toLowerCase()){this.error='badCode';return}user=session.user;this.signupEmail='';signupWrite('');await load()})},
+  async resendSignup(){if(!this.signupEmail)return;if(Date.now()<this.resendAt){this.error='rate';return}await run(async()=>{requireOK(await sdk().auth.resend({type:'signup',email:this.signupEmail,options:{emailRedirectTo:root()}}));this.resendAt=Date.now()+60000;this.notice='codeResent'})},
+  async show(screen=''){this.open=true;personal.menu=false;this.error='';if(screen==='edit'&&this.selected){this.edit();return}if(!this.selected&&this.signupEmail){this.beginSignup(this.signupEmail);return}if(this.selected){this.nav('account');if(global.navigator?.onLine===false){this.online=false;this.connectionLost=true;return}await run(async()=>{if(!user){const session=requireOK(await sdk().auth.getSession()).session;if(session)user=session.user}await load()});return}this.nav('login');await run(async()=>{const s=requireOK(await sdk().auth.getSession()).session;if(s){user=s.user;await load()}})},
+  close(){if(this.busy||this.screen==='recovery')return;this.open=false;this.password=this.current=this.repeat=this.signupToken=''},
   edit(){this.draft={...this.profile};this.nav('edit')},
-  async credentials(){let password=this.password;this.password='';await run(async()=>{const signup=this.screen==='register';const r=signup?await sdk().auth.signUp({email:this.email.trim(),password,options:{data:{lang:language.value},emailRedirectTo:root()}}):await sdk().auth.signInWithPassword({email:this.email.trim(),password});const data=requireOK(r);if(!data.session){this.nav('sent');return}user=data.session.user;await load()});password=''},
+  async credentials(){let password=this.password;this.password='';const signup=this.screen==='register',email=this.email.trim();await run(async()=>{const r=signup?await sdk().auth.signUp({email,password,options:{data:{lang:language.value},emailRedirectTo:root()}}):await sdk().auth.signInWithPassword({email,password});const data=requireOK(r);if(signup){
+    if(data.session){try{await sdk().auth.signOut({scope:'local'})}catch{}storage.removeItem(authKey);clear();this.nav('register');this.error='confirmationConfig';return}
+    this.beginSignup(email);this.resendAt=Date.now()+60000;return
+   }if(!data.session){this.error='failed';return}user=data.session.user;this.signupEmail='';signupWrite('');await load()});if(!signup&&this.error==='unconfirmed')this.beginSignup(email);password=''},
   async forgot(){await run(async()=>{requireOK(await sdk().auth.resetPasswordForEmail(this.email.trim(),{redirectTo:root()+'?flow=recovery'}));this.nav('sent')})},
   async save(){await run(async()=>{if(!await verify())return;const p=global.MRPersonal.normalize({...this.draft,id:user.id});if(!p)throw Error('profile');await prefQueue.catch(()=>{});requireOK(await sdk().from('mr_profiles').upsert(encode(p,user.id),{onConflict:'id'}));pending={};await load();this.notice='synced'})},
   async sync(){await run(async()=>{await prefQueue.catch(()=>{});if(!await verify())return;if(Object.keys(pending).length){requireOK(await sdk().from('mr_profiles').update(pending).eq('id',user.id).select('id').single());pending={}}await load();this.notice='synced'})},
@@ -151,7 +169,7 @@ function create({reactive,language,personal,activate,deactivate}){
   async restore(){if(!callback.active&&!read(selection))return false;
    if(callback.active){this.open=true;this.nav(callback.recovery?'recovery':'login');history.replaceState(null,'',location.pathname);await run(async()=>{if(callback.error)throw Object.assign(Error('link'),{link:true});let result;
     if(callback.hash)result=await sdk().auth.verifyOtp({token_hash:callback.hash,type:callback.recovery?'recovery':(callback.type||'email')});else if(callback.token&&callback.refresh)result=await sdk().auth.setSession({access_token:callback.token,refresh_token:callback.refresh});else if(callback.code)result=await sdk().auth.exchangeCodeForSession(callback.code);else throw Object.assign(Error('link'),{link:true});
-    const s=requireOK(result).session;if(!s)throw Object.assign(Error('link'),{link:true});user=s.user;if(callback.recovery){put(recoveryKey,sessionId(s));this.nav('recovery')}else await load()});if(this.error&&callback.recovery){this.screen='forgot';this.error='badLink';remove(recoveryKey)}return this.selected}
+    const s=requireOK(result).session;if(!s)throw Object.assign(Error('link'),{link:true});user=s.user;if(!callback.recovery){this.signupEmail='';signupWrite('')}if(callback.recovery){put(recoveryKey,sessionId(s));this.nav('recovery')}else await load()});if(this.error&&callback.recovery){this.screen='forgot';this.error='badLink';remove(recoveryKey)}return this.selected}
    if(!this.autoLogin)return false;
    const selected=read(selection);
    const cached=!!(this.remembered?.id===selected&&cachedSessionMatches(selected));

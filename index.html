@@ -443,6 +443,17 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
     <button class="mr-personal-quiet" @click="personal.cloud.nav(personal.cloud.screen==='login'?'register':'login')">{{personal.cloud.t(personal.cloud.screen==='login'?'register':'signIn')}}</button>
     <button v-if="personal.cloud.screen==='login'" class="mr-personal-quiet" @click="personal.cloud.nav('forgot')">{{personal.cloud.t('forgot')}}</button>
    </template>
+   <template v-else-if="personal.cloud.screen==='confirmSignup'">
+    <h2>{{personal.cloud.t('signupCode')}}</h2>
+    <p class="mr-personal-sub">{{personal.cloud.t('signupCodeNote')}}</p>
+    <div class="mr-cloud-status">{{personal.cloud.signupEmail}}</div>
+    <form class="mr-cloud-form" @submit.prevent="personal.cloud.verifySignup()">
+     <label>{{personal.cloud.t('codeLabel')}}<input v-model.trim="personal.cloud.signupToken" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" required></label>
+     <button type="submit" class="mr-personal-primary" :disabled="personal.cloud.busy">{{personal.cloud.t('codeVerify')}}</button>
+    </form>
+    <button class="mr-personal-quiet" :disabled="personal.cloud.busy" @click="personal.cloud.resendSignup()">{{personal.cloud.t('resendCode')}}</button>
+    <button class="mr-personal-quiet" :disabled="personal.cloud.busy" @click="personal.cloud.cancelSignup()">{{personal.t('back')}}</button>
+   </template>
    <template v-else-if="personal.cloud.screen==='forgot'">
     <h2>{{personal.cloud.t('forgot')}}</h2>
     <form class="mr-cloud-form" @submit.prevent="personal.cloud.forgot()"><label>{{personal.cloud.t('email')}}<input type="email" v-model.trim="personal.cloud.email" required autocomplete="email"></label><button class="mr-personal-primary" :disabled="personal.cloud.busy">{{personal.cloud.t('send')}}</button></form>
@@ -4173,7 +4184,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/holiday.js?v=3.33.0-entrance-tree-fix"></script>
 <script src="js/eclipse.js?v=3.33.0-eclipse-ambient-settings"></script>
 <script src="js/vendor-supabase.js?v=2.121.0"></script>
-<script src="js/cloud-account.js?v=cloud-test4"></script>
+<script src="js/cloud-account.js?v=cloud-test5"></script>
 <script src="js/personal.js?v=3.33.1-cloud-test4"></script>
 <script src="js/app.js?v=3.33.1-mobile-fix1"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
