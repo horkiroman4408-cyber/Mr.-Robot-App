@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
 <link rel="stylesheet" href="css/eclipse.css?v=3.33.0-eclipse-signature-card">
 <link rel="stylesheet" href="css/personal.css?v=3.33.1-personal-fix13">
+<link rel="stylesheet" href="css/cloud-account.css?v=cloud-test1">
 <link rel="stylesheet" href="css/mobile.css?v=3.33.1-mobile-fix1">
 <script>/* Touch devices, including iPadOS desktop UA; desktop narrow windows stay desktop. */
 (function(){var ua=navigator.userAgent||'';var tablet=/iPad|Android/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);window.MR_MOBILE_LITE=/iPhone|iPod/i.test(ua)||tablet||matchMedia('(max-width: 900px) and (pointer: coarse)').matches;if(window.MR_MOBILE_LITE){document.documentElement.classList.add('mr-mobile-lite');var vv=window.visualViewport;if(vv){var sync=function(){document.documentElement.style.setProperty('--mr-visual-height',Math.round(vv.height)+'px');document.documentElement.style.setProperty('--mr-visual-top',Math.round(vv.offsetTop)+'px');};vv.addEventListener('resize',sync,{passive:true});vv.addEventListener('scroll',sync,{passive:true});sync();}}})();</script>
@@ -349,8 +350,9 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <div v-if="view!=='settings'&&!personal.gate" class="theme-toolbar mr-account-area" :class="{'mr-account-open':personal.menu}">
  <div class="mr-account-anchor">
  <button id="mr-account-trigger" type="button" class="settings-entry mr-account-trigger" @click="personal.menu=!personal.menu" :aria-expanded="personal.menu" :aria-label="personal.t('profile')"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><span>{{personal.active?.name||personal.t('guestName')}}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
- <div v-if="personal.menu" class="mr-account-menu"><div class="mr-account-head"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><strong>{{personal.fullName(personal.active)||personal.t('guestName')}}</strong><small>{{personal.roleLabel(personal.active)||personal.t('localShort')}}</small></div></div>
+ <div v-if="personal.menu" class="mr-account-menu"><div class="mr-account-head"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><strong>{{personal.fullName(personal.active)||personal.t('guestName')}}</strong><small>{{personal.roleLabel(personal.active)||personal.t('localShort')}}<template v-if="personal.cloud?.selected"> · {{personal.cloud.t('cloud')}}</template></small></div></div>
  <button type="button" @click="personal.menu=false;openSettings()">⚙ <span>{{personal.t('settings')}}</span> ›</button>
+ <button v-if="personal.cloud" type="button" @click="personal.cloud.show()">☁ <span>{{personal.cloud.t(personal.cloud.selected?'cloud':'signIn')}}</span> ›</button>
  <button type="button" @click="personal.start(!!personal.active)">♙ <span>{{personal.t(personal.active?'edit':'create')}}</span> ›</button>
  <button type="button" @click="personal.choose()">⇄ <span>{{personal.t('switch')}}</span> ›</button>
  <button v-if="personal.active" type="button" @click="personal.signOut()">↪ <span>{{personal.t('logout')}}</span> ›</button>
@@ -358,7 +360,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
  </div>
 </div>
 <teleport to="body">
- <div v-if="personal.gate" class="mr-personal-overlay">
+ <div v-if="personal.gate" class="mr-personal-overlay" :inert="!!personal.cloud?.open">
   <section id="mr-personal-dialog" role="dialog" aria-modal="true" :aria-label="personal.t('profile')" class="mr-personal-window" :class="{'mr-personal-wide':personal.gate==='form'}">
    <div class="mr-personal-logo"><span id="mr-personal-signature" class="mr-hub-wordmark-stage" aria-label="Mr. Robot">Mr. Robot</span></div>
    <div class="mr-personal-body">
@@ -369,10 +371,11 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
      <div v-if="personal.profiles.length" class="mr-personal-list">
       <button v-for="p in personal.profiles" :key="p.id" type="button" class="mr-personal-list-row" @click="personal.enter(p.id)" :disabled="personal.busy"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(p)" :src="personal.avatarSrc(p)" alt=""><span v-else>{{personal.emoji(p)||personal.initials(p)||'•'}}</span></span><span class="mr-personal-list-copy"><strong>{{personal.fullName(p)}}</strong><small>{{personal.roleLabel(p)}}</small></span><span aria-hidden="true">›</span></button>
      </div>
-     <button type="button" class="mr-personal-primary" data-initial-focus @click="personal.start()" :disabled="personal.busy">{{personal.t(personal.profiles.length?'another':'create')}} <span aria-hidden="true">→</span></button>
+     <button v-if="personal.cloud" type="button" class="mr-personal-primary" @click="personal.cloud.show()">{{personal.cloud.t('signIn')}} →</button>
+     <button type="button" class="mr-personal-primary mr-cloud-local-entry" data-initial-focus @click="personal.start()" :disabled="personal.busy">{{personal.t(personal.profiles.length?'another':'create')}} <span aria-hidden="true">→</span></button>
      <button type="button" class="mr-personal-quiet" @click="personal.guest()" :disabled="personal.busy">{{personal.t('guest')}}</button>
      <label class="mr-personal-import">{{personal.t('import')}}<input type="file" accept=".json,application/json" @change="personal.importProfile($event.target.files[0]);$event.target.value=''"></label>
-     <p class="mr-personal-note">{{personal.t('shared')}}</p>
+     <p class="mr-personal-note">{{personal.cloud?.selected?personal.cloud.t('scope'):personal.t('shared')}}</p>
     </template>
     <template v-else-if="personal.gate==='form'">
      <div class="mr-personal-steps"><button type="button" class="mr-personal-back" @click="personal.cancel()" :disabled="personal.busy">← {{personal.t('back')}}</button><span v-if="!personal.editing" class="mr-personal-step-dots"><b></b><i></i></span><span>{{personal.t('profileStep')}}</span></div>
@@ -408,6 +411,77 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
   </section>
  </div>
 </teleport>
+<teleport to="body">
+ <div v-if="personal.cloud?.open" class="mr-personal-overlay mr-cloud-overlay" @keydown.esc.stop="personal.cloud.close()">
+ <section class="mr-personal-window mr-cloud-window" role="dialog" aria-modal="true" :aria-label="personal.cloud.t('cloud')" tabindex="-1">
+  <header class="mr-cloud-header"><span class="mr-cloud-mark" aria-hidden="true">☁</span><strong>{{personal.cloud.t('cloud')}}</strong><button class="mr-cloud-close" type="button" :aria-label="personal.cloud.t('close')" @click="personal.cloud.close()" :disabled="personal.cloud.busy||personal.cloud.isRecovery">×</button></header>
+  <div class="mr-personal-body mr-cloud-body">
+   <template v-if="['login','register'].includes(personal.cloud.screen)">
+    <h2>{{personal.cloud.t(personal.cloud.screen==='login'?'signIn':'register')}}</h2>
+    <p class="mr-personal-sub">{{personal.cloud.t('scope')}}</p>
+    <form class="mr-cloud-form" @submit.prevent="personal.cloud.credentials()">
+     <label>{{personal.cloud.t('email')}}<input type="email" v-model.trim="personal.cloud.email" autocomplete="email" required></label>
+     <label>{{personal.cloud.t('password')}}<input type="password" v-model="personal.cloud.password" :autocomplete="personal.cloud.screen==='register'?'new-password':'current-password'" :minlength="personal.cloud.screen==='register'?8:1" required></label>
+     <button type="submit" class="mr-personal-primary" :disabled="personal.cloud.busy">{{personal.cloud.t(personal.cloud.screen==='login'?'signIn':'register')}} →</button>
+    </form>
+    <button class="mr-personal-quiet" @click="personal.cloud.nav(personal.cloud.screen==='login'?'register':'login')">{{personal.cloud.t(personal.cloud.screen==='login'?'register':'signIn')}}</button>
+    <button v-if="personal.cloud.screen==='login'" class="mr-personal-quiet" @click="personal.cloud.nav('forgot')">{{personal.cloud.t('forgot')}}</button>
+   </template>
+   <template v-else-if="personal.cloud.screen==='forgot'">
+    <h2>{{personal.cloud.t('forgot')}}</h2>
+    <form class="mr-cloud-form" @submit.prevent="personal.cloud.forgot()"><label>{{personal.cloud.t('email')}}<input type="email" v-model.trim="personal.cloud.email" required autocomplete="email"></label><button class="mr-personal-primary" :disabled="personal.cloud.busy">{{personal.cloud.t('send')}}</button></form>
+    <button class="mr-personal-quiet" @click="personal.cloud.nav('login')">{{personal.t('back')}}</button>
+   </template>
+   <template v-else-if="personal.cloud.screen==='sent'">
+    <h2>{{personal.cloud.t('confirmation')}}</h2><button class="mr-personal-primary" @click="personal.cloud.nav(personal.cloud.hasUser?'account':'login')">{{personal.t('back')}}</button>
+   </template>
+   <template v-else-if="personal.cloud.screen==='edit'">
+    <h2>{{personal.t('edit')}}</h2>
+    <form class="mr-cloud-form" @submit.prevent="personal.cloud.save()">
+     <div class="mr-personal-avatar-grid"><button v-for="a in personal.options" :key="a.id" type="button" class="mr-personal-avatar-choice" :aria-label="personal.presetLabel(a)" :aria-pressed="personal.cloud.draft.preset===a.id" @click="personal.cloud.draft.preset=a.id"><span class="mr-personal-avatar"><img :src="personal.avatarSrc({preset:a.id})" alt=""></span></button></div>
+     <div class="mr-cloud-names"><label>{{personal.t('name')}}<input v-model.trim="personal.cloud.draft.name" maxlength="45" required autocomplete="given-name"></label><label>{{personal.t('surname')}}<input v-model.trim="personal.cloud.draft.surname" maxlength="45" autocomplete="family-name"></label></div>
+     <label>{{personal.t('role')}}<select v-model="personal.cloud.draft.role"><option v-for="r in personal.roleChoices" :value="r[0]">{{r[1]}}</option></select></label>
+     <span>{{personal.t('theme')}}</span><div class="mr-personal-theme-grid"><button v-for="p in personal.palettes" :key="p[0]" type="button" :aria-pressed="personal.cloud.draft.theme===p[0]" :style="{'--ps-bg':p[2],'--ps-side':p[3],'--ps-accent':p[4]}" @click="personal.cloud.draft.theme=p[0]"><span class="mr-personal-theme-sample"><i></i><span><b></b><b></b><b></b></span></span><strong>{{p[1]}}</strong></button></div>
+     <label>{{personal.t('language')}}<select v-model="personal.cloud.draft.lang"><option v-for="l in personal.languages" :value="l[0]">{{l[1]}}</option></select></label>
+     <button class="mr-personal-primary" :disabled="personal.cloud.busy">{{personal.t('save')}}</button>
+    </form>
+    <button v-if="personal.cloud.profile" class="mr-personal-quiet" @click="personal.cloud.nav('account')">{{personal.t('back')}}</button>
+   </template>
+   <template v-else-if="personal.cloud.screen==='account'">
+    <div v-if="personal.cloud.profile" class="mr-personal-preview"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.cloud.profile)" :src="personal.avatarSrc(personal.cloud.profile)" alt=""></span><div><strong>{{personal.fullName(personal.cloud.profile)}}</strong><small>{{personal.cloud.currentEmail}}</small></div></div>
+    <div class="mr-cloud-status" :class="{offline:!personal.cloud.online}">{{personal.cloud.t(personal.cloud.online?'synced':'offline')}}</div>
+    <div class="mr-cloud-actions"><button @click="personal.cloud.edit()" :disabled="personal.cloud.busy||!personal.cloud.profile">{{personal.t('edit')}} <span>›</span></button><button @click="personal.cloud.nav('security')" :disabled="personal.cloud.busy">{{personal.cloud.t('security')}} <span>›</span></button><button @click="personal.cloud.sync()" :disabled="personal.cloud.busy">{{personal.cloud.t('sync')}} <span>↻</span></button></div>
+    <h3>{{personal.cloud.t('devices')}}</h3>
+    <div class="mr-cloud-device" v-for="d in personal.cloud.devices" :key="d.device_id"><span class="mr-cloud-device-icon" aria-hidden="true">{{d.device_kind==='phone'?'▯':'▣'}}</span><div><strong>{{d.device_name}}</strong><small>{{d.os_name}} · {{d.browser_name}}</small><small>{{personal.cloud.t('activity')}}: {{new Date(d.last_seen).toLocaleString(personal.entryLanguage)}}</small></div><span v-if="d.device_id===personal.cloud.currentDevice" class="mr-cloud-current">{{personal.cloud.t('thisDevice')}}</span><button v-else type="button" @click="personal.cloud.revoke(d.device_id)" :disabled="personal.cloud.busy">{{personal.cloud.t('revoke')}}</button></div>
+    <p class="mr-personal-note">{{personal.cloud.t('deviceNote')}}</p>
+    <button v-if="personal.cloud.devices.some(d=>d.device_id!==personal.cloud.currentDevice)" class="mr-personal-quiet" @click="personal.cloud.revokeOthers()" :disabled="personal.cloud.busy">{{personal.cloud.t('revokeOthers')}}</button>
+    <button class="mr-personal-primary" @click="personal.cloud.close()" :disabled="personal.cloud.busy">{{personal.cloud.t('continue')}}</button>
+    <button class="mr-personal-quiet" @click="personal.cloud.logout()" :disabled="personal.cloud.busy">{{personal.t('logout')}}</button>
+   </template>
+   <template v-else-if="personal.cloud.screen==='security'">
+    <h2>{{personal.cloud.t('security')}}</h2><div class="mr-cloud-actions"><button @click="personal.cloud.nav('password')">{{personal.cloud.t('changePassword')}} <span>›</span></button><button @click="personal.cloud.nav('email')">{{personal.cloud.t('changeEmail')}} <span>›</span></button><button class="mr-cloud-danger" @click="personal.cloud.nav('delete')">{{personal.cloud.t('deleteAccount')}} <span>›</span></button></div><button class="mr-personal-quiet" @click="personal.cloud.nav('account')">{{personal.t('back')}}</button>
+   </template>
+   <template v-else-if="['password','recovery'].includes(personal.cloud.screen)">
+    <h2>{{personal.cloud.t('changePassword')}}</h2><form class="mr-cloud-form" @submit.prevent="personal.cloud.changePassword()"><label v-if="!personal.cloud.isRecovery">{{personal.cloud.t('currentPassword')}}<input type="password" v-model="personal.cloud.current" required autocomplete="current-password"></label><label>{{personal.cloud.t('newPassword')}}<input type="password" v-model="personal.cloud.password" minlength="8" required autocomplete="new-password"></label><label>{{personal.cloud.t('confirmPassword')}}<input type="password" v-model="personal.cloud.repeat" minlength="8" required autocomplete="new-password"></label><button class="mr-personal-primary" :disabled="personal.cloud.busy">{{personal.t('save')}}</button></form><button v-if="!personal.cloud.isRecovery" class="mr-personal-quiet" @click="personal.cloud.nav('security')">{{personal.t('back')}}</button>
+   </template>
+   <template v-else-if="['email','delete'].includes(personal.cloud.screen)">
+    <h2>{{personal.cloud.t(personal.cloud.screen==='email'?'changeEmail':'deleteAccount')}}</h2>
+    <form class="mr-cloud-form" @submit.prevent="personal.cloud.securityAction(personal.cloud.screen)">
+     <label v-if="personal.cloud.screen==='email'">{{personal.cloud.t('email')}}<input type="email" v-model.trim="personal.cloud.newEmail" required autocomplete="email"></label>
+     <p v-else class="mr-cloud-danger">{{personal.cloud.t('deleteWarning')}}</p>
+     <label>{{personal.cloud.t('currentPassword')}}<input type="password" v-model="personal.cloud.current" required autocomplete="current-password"></label>
+     <label class="mr-cloud-confirm" v-if="personal.cloud.screen==='delete'"><input type="checkbox" v-model="personal.cloud.confirmed" required>{{personal.cloud.t('confirmDelete')}}</label>
+     <button class="mr-personal-primary" :class="{'mr-cloud-destructive':personal.cloud.screen==='delete'}" :disabled="personal.cloud.busy">{{personal.cloud.t(personal.cloud.screen==='email'?'send':'deleteAccount')}}</button>
+    </form><button class="mr-personal-quiet" @click="personal.cloud.nav('security')">{{personal.t('back')}}</button>
+   </template>
+   <p v-if="personal.cloud.error" class="mr-personal-error" role="alert">{{personal.cloud.t(personal.cloud.error)}}</p>
+   <p v-if="personal.cloud.notice" class="mr-cloud-status" role="status">{{personal.cloud.t(personal.cloud.notice)}}</p>
+   <p v-if="personal.cloud.busy" class="mr-personal-note" role="status">{{personal.t('loading')}}</p>
+  </div>
+ </section>
+ </div>
+</teleport>
+
 
 <button v-if="view === 'hub'" class="changelog-pill" @click="view = 'changelog'" :title="tr(hasUnreadChangelog ? 'Dostępne są nowe wpisy!' : 'Co nowego')"><span class="ico-wrap">✨</span><span>{{ tr(3) }}</span><span v-if="hasUnreadChangelog" class="badge" style="padding: 0 8px; font-size: 0.65rem; letter-spacing: 0.5px;">{{ tr(4) }}</span></button>
 <div v-if="currentTheme==='evergreen'" class="mr-holiday-decor" :class="{'mr-holiday-in-module':view!=='hub' && view!=='changelog'}" aria-hidden="true">
@@ -3163,7 +3237,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
    <aside class="mr-personal-settings-side">
     <div class="mr-personal-side-content">
      <button type="button" class="mr-settings-back" @click="closeSettings" :aria-label="tr('Wróć do poprzedniego ekranu')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 18-6-6 6-6M8 12h12"/></svg>{{ tr('Wróć') }}</button>
-     <div class="mr-account-head"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><strong>{{personal.fullName(personal.active)||personal.t('guestName')}}</strong><small>{{personal.roleLabel(personal.active)||personal.t('localShort')}}</small></div></div>
+     <div class="mr-account-head"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><strong>{{personal.fullName(personal.active)||personal.t('guestName')}}</strong><small>{{personal.roleLabel(personal.active)||personal.t('localShort')}}<template v-if="personal.cloud?.selected"> · {{personal.cloud.t('cloud')}}</template></small></div></div>
      <h1 class="mr-mobile-settings-heading">{{personal.t('settings')}}</h1><nav :aria-label="personal.t('settings')">
       <button v-for="k in personal.sections" :key="k" type="button" :aria-current="settingsSection===k?'page':null" @click="selectSettingsSection(k); k==='data' && obsadaPlan.state.dataCenterTab==='backups' && obsadaPlan.backupsRefresh()">
        <span class="mr-personal-nav-icon" :data-section="k" aria-hidden="true">
@@ -3187,14 +3261,15 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
      <button type="button" class="mr-settings-close" @click="closeSettings" :aria-label="tr('Wróć do poprzedniego ekranu')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
     </header>
     <section v-show="settingsSection==='profile'" class="settings-card glass-strong mr-profile-settings">
-     <h2>{{personal.t('profile')}}</h2><div class="mr-personal-profile-hero"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><h3>{{personal.fullName(personal.active)||personal.t('guestName')}}</h3><p>{{personal.roleLabel(personal.active)||personal.t('localShort')}}</p></div></div>
+     <h2>{{personal.t('profile')}}</h2><div class="mr-personal-profile-hero"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><h3>{{personal.fullName(personal.active)||personal.t('guestName')}}</h3><p>{{personal.roleLabel(personal.active)||personal.t('localShort')}}<template v-if="personal.cloud?.selected"> · {{personal.cloud.t('cloud')}}</template></p></div></div>
      <div class="mr-profile-actions">
+      <button v-if="personal.cloud" type="button" @click="personal.cloud.show()">{{personal.cloud.t(personal.cloud.selected?'cloud':'signIn')}} <span>›</span></button>
       <button type="button" @click="personal.start(!!personal.active)">{{personal.t(personal.active?'edit':'create')}} <span>›</span></button>
       <button type="button" @click="personal.choose()">{{personal.t('switch')}} <span>›</span></button>
-      <button v-if="personal.active" type="button" @click="personal.exportProfile()">{{personal.t('export')}} <span>↓</span></button>
+      <button v-if="personal.active&&!personal.cloud?.selected" type="button" @click="personal.exportProfile()">{{personal.t('export')}} <span>↓</span></button>
       <label>{{personal.t('import')}} <span>↑</span><input type="file" accept=".json,application/json" @change="personal.importProfile($event.target.files[0]);$event.target.value=''"></label>
       <button v-if="personal.active" type="button" @click="personal.signOut()">{{personal.t('logout')}} <span>›</span></button>
-     </div><p class="mr-personal-note">{{personal.t('shared')}}</p>
+     </div><p class="mr-personal-note">{{personal.cloud?.selected?personal.cloud.t('scope'):personal.t('shared')}}</p>
     </section>
   <div class="settings-preferences" v-show="['appearance','language','bridge'].includes(settingsSection)">
    <section id="settings-appearance" v-show="settingsSection==='appearance'" class="settings-card glass-strong">
@@ -4077,7 +4152,9 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/hub-signature.js?v=3.33.0-eclipse-reference"></script>
 <script src="js/holiday.js?v=3.33.0-entrance-tree-fix"></script>
 <script src="js/eclipse.js?v=3.33.0-eclipse-ambient-settings"></script>
-<script src="js/personal.js?v=3.33.1-personal-fix6"></script>
+<script src="js/vendor-supabase.js?v=2.121.0"></script>
+<script src="js/cloud-account.js?v=cloud-test1"></script>
+<script src="js/personal.js?v=3.33.1-cloud-test1"></script>
 <script src="js/app.js?v=3.33.1-mobile-fix1"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
 <script src="js/mrbot-knowledge.js?v=3.31.0-refined"></script>

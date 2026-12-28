@@ -107,7 +107,7 @@ function create({reactive,watch,nextTick,language,onEntry,onNotice}){
  function closeGate(){rememberEntry();p.gate='';p.menu=false;p.error='';previous=null;onEntry?.();signal()}
  const p=reactive({
   gate:'loading',menu:false,profiles:[],activeId:'',draft:{},editing:false,busy:false,error:'',options:presets.filter(x=>!x.legacy),palettes,languages,roleCodes,
-  get active(){return this.profiles.find(x=>x.id===this.activeId)||null},
+  get active(){if(this.activeId.startsWith('cloud:'))return this.cloud?.profile||null;return this.profiles.find(x=>x.id===this.activeId)||null},
   get entryLanguage(){return language.value||'pl'},
   t(k){const l=language.value||'pl';return X[k]?.[['ru','pl','en','uk'].indexOf(l)]||L[l]?.[k]||S[k]?.[['ru','pl','en','uk'].indexOf(l)]||k},
   fullName: name,initials:initial,
@@ -118,7 +118,7 @@ function create({reactive,watch,nextTick,language,onEntry,onNotice}){
   get roleChoices(){return [['',this.t('roleNone')],...roleCodes.map((r,i)=>[r,L[language.value||'pl'].roles[i]])]},
   get sections(){return ['profile','appearance','language','bridge','data','updates','about']},
   start(edit=false){
-   if(this.busy||edit&&!this.active)return;
+   if(this.busy||edit&&!this.active)return;if(edit&&this.cloud?.selected){this.cloud.show('edit');return;}
    previous={...currentPrefs()};this.editing=edit;this.draft=edit?{...this.active}:{id:newId(),name:'',surname:'',role:'',preset:'',photo:'',...previous};this.error='';this.gate='form';this.menu=false;
   },
   choose(){if(this.busy)return;photoSerial++;previous={...currentPrefs()};this.error='';this.gate=this.profiles.length?'choose':'welcome';this.menu=false},
@@ -128,9 +128,9 @@ function create({reactive,watch,nextTick,language,onEntry,onNotice}){
    if(previous)apply(previous);
    this.error='';if(this.editing){this.gate='';previous=null;}else this.gate=this.profiles.length?'choose':'welcome';
   },
-  enter(id){if(this.busy)return;const person=this.profiles.find(x=>x.id===id);if(!person)return;this.activeId=id;apply(person);closeGate()},
-  guest(){if(this.busy)return;photoSerial++;if(previous)apply(previous);this.activeId='';closeGate()},
-  signOut(){if(this.busy)return;forgetEntry();this.activeId='';signal();this.choose()},
+  enter(id){if(this.busy)return;const person=this.profiles.find(x=>x.id===id);if(!person)return;this.cloud?.detach();this.activeId=id;apply(person);closeGate()},
+  guest(){if(this.busy)return;photoSerial++;if(previous)apply(previous);this.cloud?.detach();this.activeId='';closeGate()},
+  signOut(){if(this.busy)return;if(this.cloud?.selected){this.cloud.logout();return;}forgetEntry();this.activeId='';signal();this.choose()},
   selectPreset(id){photoSerial++;this.draft.preset=id;this.draft.photo='';this.error=''},
   selectTheme(v){if(themeCodes.includes(v)){this.draft.theme=v;global.MRTheme.set(v)}},
   selectLanguage(v){if(languageCodes.includes(v)){this.draft.lang=v;global.MRI18N.set(v)}},
@@ -152,34 +152,41 @@ function create({reactive,watch,nextTick,language,onEntry,onNotice}){
    if(this.busy)return;const person=normalize(this.draft);if(!person)return;
    this.busy=true;this.error='';
    const list=this.profiles.filter(x=>x.id!==person.id);list.push(person);
-   try{await persist(list);this.profiles=list;this.activeId=person.id;apply(person);closeGate();notify('saved')}
+   try{await persist(list);this.profiles=list;this.cloud?.detach();this.activeId=person.id;apply(person);closeGate();notify('saved')}
    catch(e){this.error='storageError'}finally{this.busy=false}
   },
   preference(key,v){
    if(this.gate||!this.active)return;
    if(key==='theme'&&!themeCodes.includes(v)||key==='lang'&&!languageCodes.includes(v))return;
-   this.active[key]=v;void persist(this.profiles).catch(()=>notify('storageError'));
+   if(this.cloud?.selected){this.cloud.preference(key,v);return;}this.active[key]=v;void persist(this.profiles).catch(()=>notify('storageError'));
   },
   exportProfile(){if(!this.active)return;const blob=new Blob([JSON.stringify({format:'mrrobot-profile-v1',profile:normalize(this.active)},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='MrRobot_Profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)},
-  async importProfile(file){if(!file||this.busy)return;this.busy=true;this.error='';try{if(file.size>500000)throw Error('size');const json=JSON.parse(await file.text());if(json.format!=='mrrobot-profile-v1')throw Error('format');const imported=normalize(json.profile);if(!imported)throw Error('invalid');imported.id=newId();const list=[...this.profiles,imported];try{await persist(list)}catch(e){this.error='storageError';return}this.profiles=list;notify('profileImported');if(this.gate){this.gate='choose';this.error=''}else{this.activeId=imported.id;apply(imported);rememberEntry();signal()}}catch(e){this.error='importError'}finally{this.busy=false;if(!this.gate&&this.error)notify(this.error)}},
+  async importProfile(file){if(!file||this.busy)return;this.busy=true;this.error='';try{if(file.size>500000)throw Error('size');const json=JSON.parse(await file.text());if(json.format!=='mrrobot-profile-v1')throw Error('format');const imported=normalize(json.profile);if(!imported)throw Error('invalid');imported.id=newId();const list=[...this.profiles,imported];try{await persist(list)}catch(e){this.error='storageError';return}this.profiles=list;notify('profileImported');if(this.gate){this.gate='choose';this.error=''}else{this.cloud?.detach();this.activeId=imported.id;apply(imported);rememberEntry();signal()}}catch(e){this.error='importError'}finally{this.busy=false;if(!this.gate&&this.error)notify(this.error)}},
  });
+ if(global.MRCloudAccount)p.cloud=global.MRCloudAccount.create({reactive,language,personal:p,
+ activate(person){const id='cloud:'+person.id,changed=p.activeId!==id;p.activeId=id;if(changed||currentPrefs().theme!==person.theme||currentPrefs().lang!==person.lang)apply(person);if(changed||p.gate)closeGate()},
+ deactivate(){if(p.activeId.startsWith('cloud:')){forgetEntry();p.activeId='';signal();p.choose()}}});
  state=p;
  watch(()=>p.gate,async gate=>{
   document.documentElement.classList.toggle('mr-personal-gated',!!gate);
-  const app=document.getElementById('app');if(app)app.inert=!!gate;
+  const app=document.getElementById('app');if(app)app.inert=!!gate||!!p.cloud?.open;
   const serial=++logoSerial;
   if(!gate){logo?.destroy();logo=null;await nextTick();document.getElementById('mr-account-trigger')?.focus({preventScroll:true});return;}
   await nextTick();if(serial!==logoSerial||gate==='loading')return;
   const stage=document.getElementById('mr-personal-signature');if(stage&&!logo&&global.MRHubSignature?.mount){try{logo=global.MRHubSignature.mount(stage)}catch(e){}}
   document.querySelector('#mr-personal-dialog [data-initial-focus]')?.focus({preventScroll:true});
  },{immediate:true,flush:'post'});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){p.menu=false;if(p.gate&&p.editing&&!p.busy)p.cancel()}if(e.key==='Tab'&&p.gate){const all=Array.from(document.querySelectorAll('#mr-personal-dialog button:not(:disabled),#mr-personal-dialog input:not([type=hidden]):not(:disabled),#mr-personal-dialog [tabindex="0"]')).filter(x=>x.getClientRects().length);if(!all.length)return;const first=all[0],last=all.at(-1);if(e.shiftKey&&(document.activeElement===first||!all.includes(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!all.includes(document.activeElement))){e.preventDefault();first.focus()}}});
+ if(p.cloud)watch(()=>p.cloud.open,async open=>{const app=document.getElementById('app');if(app)app.inert=!!p.gate||open;await nextTick();if(open)document.querySelector('.mr-cloud-window')?.focus({preventScroll:true});else document.getElementById('mr-account-trigger')?.focus({preventScroll:true})},{flush:'post'});
+ document.addEventListener('keydown',e=>{if(p.cloud?.open){if(e.key==='Tab'){const all=Array.from(document.querySelectorAll('.mr-cloud-window button:not(:disabled),.mr-cloud-window input:not(:disabled),.mr-cloud-window select:not(:disabled)')).filter(x=>x.getClientRects().length);if(all.length){const first=all[0],last=all.at(-1),active=document.activeElement;if(e.shiftKey&&(active===first||!all.includes(active))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(active===last||!all.includes(active))){e.preventDefault();first.focus()}}}return;}if(e.key==='Escape'){p.menu=false;if(p.gate&&p.editing&&!p.busy)p.cancel()}if(e.key==='Tab'&&p.gate){const all=Array.from(document.querySelectorAll('#mr-personal-dialog button:not(:disabled),#mr-personal-dialog input:not([type=hidden]):not(:disabled),#mr-personal-dialog [tabindex="0"]')).filter(x=>x.getClientRects().length);if(!all.length)return;const first=all[0],last=all.at(-1);if(e.shiftKey&&(document.activeElement===first||!all.includes(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!all.includes(document.activeElement))){e.preventDefault();first.focus()}}});
  document.addEventListener('click',e=>{if(p.menu&&!e.target.closest?.('.mr-account-area'))p.menu=false});
  (async()=>{
   const entry=readEntry();
   try{
    db=await database();
    p.profiles=(await read(db)).map(normalize).filter(Boolean).filter((x,i,a)=>a.findIndex(v=>v.id===x.id)===i);
+   if(p.cloud&&(entry.startsWith('profile:cloud:')||!entry||new URLSearchParams(location.search).has('flow')||/access_token=|token_hash=|error_code=|code=/.test(location.hash+location.search))){
+    if(await p.cloud.restore())return;
+   }
    if(entry==='guest'){p.guest();return}
    const restored=entry.startsWith('profile:')&&p.profiles.find(x=>x.id===entry.slice(8));
    if(restored){p.enter(restored.id);return}
