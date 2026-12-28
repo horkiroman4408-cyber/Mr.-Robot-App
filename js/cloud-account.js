@@ -4,7 +4,7 @@
 const URL='https://ziflmdenewzanneyhwqv.supabase.co', KEY='sb_publishable_Fe5fUcr97X0C_BfxeLCYqA_Hjiry1-F';
 const labels={
  autoLogin:['Автоматический вход','Automatyczne logowanie','Automatic sign-in','Автоматичний вхід'],
- autoLoginNote:['При выключении откроется выбор профиля. Выход из аккаунта завершает сеанс.','Po wyłączeniu pojawi się wybór profilu. Wylogowanie kończy sesję.','When disabled, the profile chooser opens. Signing out ends the session.','Якщо вимкнено, відкриється вибір профілю. Вихід з акаунта завершує сеанс.'],
+ autoLoginNote:['Включи, только если хочешь пропускать выбор профиля при запуске.','Włącz tylko, jeśli chcesz pomijać wybór profilu przy uruchomieniu.','Enable only to skip the profile chooser at launch.','Увімкни, лише якщо хочеш пропускати вибір профілю під час запуску.'],
  cloudOnline:['Облачный · онлайн','Chmura · online','Cloud · online','Хмарний · онлайн'],
  cloudOffline:['Облачный · офлайн','Chmura · offline','Cloud · offline','Хмарний · офлайн'],
  cloudSaved:['Облачный · сохранён','Chmura · zapisane','Cloud · saved','Хмарний · збережений'],
@@ -57,7 +57,7 @@ const labels={
 const read=(k)=>{try{return global.localStorage.getItem(k)}catch{return null}};
 const put=(k,v)=>{try{global.localStorage.setItem(k,v)}catch{}};
 const remove=k=>{try{global.localStorage.removeItem(k)}catch{}};
-const cacheKey='mrrobot-cloud-profile-v1', selection='mrrobot-cloud-selected-v1', authKey='mrrobot-cloud-auth-v1', recoveryKey='mrrobot-cloud-recovery-v1', autoKey='mrrobot-cloud-autologin-v1';
+const cacheKey='mrrobot-cloud-profile-v1', selection='mrrobot-cloud-selected-v1', authKey='mrrobot-cloud-auth-v1', recoveryKey='mrrobot-cloud-recovery-v1', autoKey='mrrobot-cloud-autologin-v2';
 const callback=(()=>{const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));const get=k=>h.get(k)||q.get(k);return {active:!!(get('access_token')||get('token_hash')||get('code')||get('error_code')||q.get('flow')==='recovery'),recovery:get('type')==='recovery'||q.get('flow')==='recovery',token:get('access_token'),refresh:get('refresh_token'),hash:get('token_hash'),code:get('code'),error:get('error_code')||get('error'),type:get('type')}})();
 const root=()=>new global.URL('./',location.href).href;
 const requireOK=r=>{if(r.error)throw r.error;return r.data};
@@ -99,7 +99,7 @@ function create({reactive,language,personal,activate,deactivate}){
  }return client}
  function cachedProfile(){try{const p=JSON.parse(read(cacheKey)||'null');return p?.id?global.MRPersonal.normalize(p):null}catch{return null}}
  function cachedSessionMatches(id){try{const s=JSON.parse(storage.getItem(authKey)||'null');return !!s?.access_token&&s?.user?.id===id&&!read(recoveryKey)}catch{return false}}
- const c=reactive({remembered:cachedProfile(),autoLogin:read(autoKey)!=='0',connectionLost:global.navigator?.onLine===false,deviceNotice:'',open:false,screen:'login',busy:false,error:'',notice:'',profile:null,email:'',devices:[],draft:{},password:'',current:'',repeat:'',newEmail:'',confirmed:false,online:false,
+ const c=reactive({remembered:cachedProfile(),autoLogin:read(autoKey)==='1',connectionLost:global.navigator?.onLine===false,deviceNotice:'',open:false,screen:'login',busy:false,error:'',notice:'',profile:null,email:'',devices:[],draft:{},password:'',current:'',repeat:'',newEmail:'',confirmed:false,online:false,
   t(k){return labels[k]?.[['ru','pl','en','uk'].indexOf(language.value)]||labels[k]?.[2]||k},
   get statusKey(){return this.online?'cloudOnline':this.connectionLost?'cloudOffline':'cloudSaved'},
   setAutoLogin(v){this.autoLogin=!!v;put(autoKey,this.autoLogin?'1':'0')},
