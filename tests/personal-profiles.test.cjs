@@ -62,12 +62,16 @@ function fixture(snapshot=new Map()){
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage\{[^}]*grid-template:minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage>svg\{[^}]*grid-area:1 \/ 1/);
  assert.match(html,/personal\.gate==='welcome'\|\|personal\.gate==='choose'[\s\S]*?class="mr-personal-entry-language"[^]*?personal\.selectEntryLanguage\(\$event\)/);
- for(const url of ['css/personal.css?v=3.33.1-personal-fix13','js/personal.js?v=4.0.0-avatars3','js/changelog.js?v=4.0.0','js/app.js?v=4.0.0']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ for(const url of ['css/personal.css?v=4.0.0-account-menu1','js/personal.js?v=4.0.0-avatars3','js/changelog.js?v=4.0.0','js/app.js?v=4.0.0']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
  assert.match(css,/\.mr-personal-settings-layout\{[^}]*align-items:stretch/);
  assert.match(html,/class="theme-toolbar mr-account-area" :class="\{'mr-account-open':personal\.menu\}"/);
  assert.match(html,/class="mr-account-anchor"[\s\S]*?id="mr-account-trigger"[\s\S]*?class="mr-account-menu"/);
  assert.match(css,/#app>\.mr-account-area\.mr-account-open\{z-index:110\}/);
  assert.match(css,/\.mr-account-anchor\{position:relative/);
+ assert.match(css,/\.mr-account-trigger\.settings-entry\{[^}]*min-height:50px[^}]*font-size:14px/);
+ assert.match(css,/\.mr-account-trigger \.mr-personal-avatar\{width:38px;height:38px/);
+ assert.match(css,/\.mr-account-menu\{[^}]*width:min\(320px,calc\(100vw - 48px\)\)/);
+ assert.match(css,/@media\(max-width:640px\)[^\n]*\.mr-account-trigger\.settings-entry\{min-height:44px/);
  assert.match(css,/\.mr-account-menu\{position:absolute;top:calc\(100% \+ 8px\);right:0/);
  assert.match(css,/\.mr-personal-settings-side\{[^}]*align-self:stretch/);
  assert.match(css,/\.settings-page::before\{[^}]*position:fixed[^}]*z-index:0[^}]*pointer-events:none/);
