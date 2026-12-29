@@ -1,4 +1,5 @@
 const {test}=require('node:test');
+if(!globalThis.crypto)globalThis.crypto=require('node:crypto').webcrypto;
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const api=require('../js/obsada-shared-cloud.js');
@@ -13,17 +14,18 @@ const cache=()=>{const m=new Map();return {read:async k=>m.get(k),write:async(k,
 function server(){
  let head={revision:0,object_path:null,updated_at:null};
  const objects=new Map(),members=new Set(['a','b']);
- let network=true,lost=false,uploadCount=0;
+ let network=true,lost=false,uploadCount=0,downloadCount=0,deltaEnabled=true,deltaBytes=0;
+ const deltas=new Map();
  const client=id=>({
   from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>{if(!network)throw Error('offline');return {data:members.has(id)?{...head}:null};}})})}),
   channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>{},
   storage:{from:()=>({
    async upload(path,blob){if(!network)throw Error('offline');if(!members.has(id))return {error:{code:'42501'}};if(objects.has(path))return {error:{message:'already exists',statusCode:'409'}};objects.set(path,await blob.arrayBuffer());uploadCount++;return {data:{path}}},
-   async download(path){if(!network)throw Error('offline');if(!members.has(id))return {error:{code:'42501'}};return {data:new Blob([objects.get(path)])}}
+   async download(path){if(!network)throw Error('offline');if(!members.has(id))return {error:{code:'42501'}};downloadCount++;return {data:new Blob([objects.get(path)])}}
   })},
-  async rpc(_name,{p_expected,p_path}){if(!network)throw Error('offline');if(!members.has(id))return {error:{code:'42501'}};if(head.revision!==p_expected)return {error:{code:'40001',message:'OBSADA_REVISION_CONFLICT'}};head={revision:head.revision+1,object_path:p_path,updated_at:new Date().toISOString()};if(lost){lost=false;throw Error('response lost');}return {data:head.revision};}
+  async rpc(name,{p_expected,p_path,p_delta,p_from,p_to}){if(!network)throw Error('offline');if(!members.has(id))return {error:{code:'42501'}};if(name!=='mr_obsada_publish'&&!deltaEnabled)return {error:{code:'PGRST202'}};if(name==='mr_obsada_get_deltas'){const data=[...deltas.values()].filter(x=>x.revision>p_from&&x.revision<=p_to);deltaBytes+=JSON.stringify(data).length;return {data:structuredClone(data)}};if(head.revision!==p_expected)return {error:{code:'40001',message:'OBSADA_REVISION_CONFLICT'}};head={revision:head.revision+1,object_path:p_path,updated_at:new Date().toISOString()};if(name==='mr_obsada_publish_delta')deltas.set(head.revision,{revision:head.revision,object_path:p_path,delta:structuredClone(p_delta)});if(lost){lost=false;throw Error('response lost');}return {data:head.revision};}
  });
- return {client,members,get head(){return head},get uploadCount(){return uploadCount},offline(){network=false},online(){network=true},loseResponse(){lost=true}};
+ return {client,members,get head(){return head},get uploadCount(){return uploadCount},get downloadCount(){return downloadCount},get deltaBytes(){return deltaBytes},deltas,objects,disableDelta(){deltaEnabled=false},enableDelta(){deltaEnabled=true},offline(){network=false},online(){network=true},loseResponse(){lost=true}};
 }
 let counter=0;
 function viewer(s,id,localCache=cache()){
@@ -89,4 +91,59 @@ test('existing planner writes exact working XLSX in shared mode without opening 
  shared.markSharedSaved();assert.equal(shared.state.dirty,false);
  assert.equal(await shared.chooseFolder(),false);assert.equal(localTouches,0);
  shared.disposeShared();assert.equal(shared.state.active,false);
+});
+
+function bigBytes({change=false,remove=false,append=false,complex=false,count=6500}={}){
+ const records=Array.from({length:count},(_,i)=>({day:'2026-12-29',shift:'06-18',slot:0,login:'TEST'+String(i).padStart(6,'0'),process:'AUDIT',updated:'2026-12-29T05:00:00Z'}));
+ if(change){records[200].process='NADWE';records[200].updated='2026-12-29T06:00:00Z';}
+ if(remove)records.splice(500,1);
+ if(append)records.push({day:'2026-12-29',shift:'06-18',slot:0,login:'TEST999999',process:'PICK',updated:'2026-12-29T06:00:00Z'});
+ const wb=planner.buildWorkbook(XLSX,records);
+ if(complex){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['EXTRA'],['Arbitrary sheet bytes']]),'EXTRA_TEST');}
+ return XLSX.write(wb,{type:'array',bookType:'xlsx'});
+}
+const exact=(a,b)=>assert.equal(Buffer.compare(Buffer.from(a),Buffer.from(b)),0);
+test('byte delta recovers a megabyte-scale XLSX exactly: edit and additional sheet',async()=>{
+ const base=bigBytes(),next=bigBytes({change:true,complex:true});
+ const d=await api.makeDelta(base,next);assert.ok(d);const recovered=await api.applyDelta(base,d);exact(recovered,next);
+ assert.deepEqual(parse(recovered),parse(next));assert.ok(JSON.stringify(d).length<50000);
+ console.log('Synthetic workbook bytes:',base.byteLength,'delta JSON bytes:',JSON.stringify(d).length);
+ const broken=structuredClone(d);broken.hash='0'.repeat(64);await assert.rejects(api.applyDelta(base,broken),/CHECKSUM/);
+ await assert.rejects(api.applyDelta(next,d),/BASE/);
+});
+test('new clients receive a contiguous delta chain without a full download; legacy and damaged/missing deltas fall back',async()=>{
+ const s=server(),a=viewer(s,'a'),b=viewer(s,'b');
+ await a.c.join();await a.c.initialize(bigBytes({count:1000}));await a.c.flush();await b.c.join();
+ const downloads=s.downloadCount;
+ for(const opts of [{change:true},{change:true,append:true},{change:true}]){
+  await a.c.save(bigBytes({...opts,count:1000}));assert.equal(await a.c.flush(),true);
+ }
+ assert.equal(s.deltas.size,3);assert.equal(await b.c.refresh(),true);assert.equal(s.downloadCount,downloads);
+ assert.equal(b.model.records.find(r=>r.login==='TEST000200').process,'NADWE');assert.ok(b.model.records.some(r=>r.login==='TEST000500'));assert.ok(!b.model.records.some(r=>r.login==='TEST999999'));
+ await a.c.save(bigBytes({count:1000,change:false}));await a.c.flush();s.deltas.get(s.head.revision).delta.hash='0'.repeat(64);
+ assert.equal(await b.c.refresh(),true);assert.equal(s.downloadCount,downloads+1);
+ s.disableDelta();await a.c.save(bigBytes({count:1000,change:true}));assert.equal(await a.c.flush(),true);
+ s.enableDelta();assert.equal(await b.c.refresh(),true);assert.equal(s.downloadCount,downloads+2);
+ assert.equal(b.model.records.find(r=>r.login==='TEST000200').process,'NADWE');
+ const beforeDelete=s.downloadCount;await a.c.save(bigBytes({count:1000,remove:true}));assert.equal(await a.c.flush(),true);assert.equal(await b.c.refresh(),true);assert.ok(!b.model.records.some(r=>r.login==='TEST000500'));assert.ok(s.downloadCount===beforeDelete||s.downloadCount===beforeDelete+1);
+});
+test('lost delta publication response recovers exact revision; resumed drafts publish through existing full-file path',async()=>{
+ const s=server(),a=viewer(s,'a'),b=viewer(s,'b');
+ await a.c.join();await a.c.initialize(bigBytes({count:1000}));await a.c.flush();await b.c.join();
+ await a.c.save(bigBytes({count:1000,change:true}));s.loseResponse();
+ assert.equal(await a.c.flush(),false);assert.equal(s.head.revision,2);assert.equal(s.deltas.size,1);
+ assert.equal(await a.c.flush(),true);assert.equal(s.head.revision,2);
+ await b.c.refresh();assert.equal(b.model.records.find(r=>r.login==='TEST000200').process,'NADWE');
+ await a.c.save(bigBytes({count:1000,remove:true}));a.c.disconnect();
+ const a2=viewer(s,'a',a.cache);await a2.c.join();assert.equal(await a2.c.flush(),true);assert.equal(s.head.revision,3);assert.equal(s.deltas.size,1);
+ await b.c.refresh();assert.ok(!b.model.records.some(r=>r.login==='TEST000500'));
+});
+test('random binary changes and offsets reconstruct exactly or cleanly decline oversized deltas',async()=>{
+ const {randomBytes}=require('node:crypto');
+ const a=randomBytes(450000);for(let n=0;n<12;n++){
+  const position=(n*31817)%a.length;
+  const b=Buffer.concat([a.subarray(0,position),randomBytes(100+n),a.subarray(position+17)]);
+  const d=await api.makeDelta(a,b);assert.ok(d);exact(await api.applyDelta(a,d),b);
+ }
+ assert.equal(await api.makeDelta(a,randomBytes(a.length)),null);
 });

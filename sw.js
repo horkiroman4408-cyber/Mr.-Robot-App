@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.0.0-shared-obsada1-20261229';
+const CACHE_REVISION = 'v4.0.0-shared-obsada2-20261229';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -68,7 +68,7 @@ const PRECACHE_URLS = [
   'js/stock-intelligence.js',
   'js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1',
   'js/obsada-controls.js?v=3.26.1-source-help-1',
-  'js/obsada-shared-cloud.js?v=4.0.0-shared-obsada1',
+  'js/obsada-shared-cloud.js?v=4.0.0-shared-obsada2',
   'js/app.js?v=4.0.0-shared-obsada1',
   'js/personal.js?v=4.0.0-profile-editor1',
   'js/vendor-supabase.js?v=2.121.0',
