@@ -78,6 +78,28 @@ function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true
  function events(){return [...s.remote,...s.local].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0)||Number(b.revision||0)-Number(a.revision||0));}
  return {s,sync,put,remove,refresh,clearRemote,mark,markAll,isRead,events,openDetail,closeDetail,unread:()=>events().filter(e=>!isRead(e)).length};
 }
+// Presentation only: coalesce consecutive hourly assignments with identical
+// employee, shift date, shift, operation and before/after process.
+function groupDetailRows(rows){
+ const valid=r=>Number.isInteger(r.slot)&&r.slot>=0&&r.slot<48&&/^(?:[01]\d|2[0-3])-(?:[01]\d|2[0-3])$/.test(r.shift)&&/^\d{4}-\d{2}-\d{2}$/.test(r.day)&&!!r.login;
+ const groups=new Map(),output=[];
+ const range=(r,end=r.slot)=>{if(!valid(r))return r.shift||'';const start=Number(r.shift.slice(0,2));const fmt=n=>String((start+n)%24).padStart(2,'0')+':00';return fmt(r.slot)+'–'+fmt(end+1);};
+ for(const [index,r] of (rows||[]).entries()){
+  if(!valid(r)){output.push({...r,endSlot:r.slot,range:range(r),index});continue;}
+  const key=JSON.stringify([r.login,r.day,r.shift,r.type,r.before,r.after]);
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push({r,index});
+ }
+ for(const items of groups.values()){
+  items.sort((a,b)=>a.r.slot-b.r.slot||a.index-b.index);
+  let current=null;
+  for(const {r,index} of items){
+   if(current&&r.slot===current.endSlot+1){current.endSlot=r.slot;current.index=Math.min(current.index,index);current.range=range(current,current.endSlot);}
+   else{current={...r,endSlot:r.slot,range:range(r),index};output.push(current);}
+  }
+ }
+ return output.sort((a,b)=>a.index-b.index).map(({index,...r})=>({...r,dayLabel:/^\d{4}-\d{2}-\d{2}$/.test(r.day)?r.day.split('-').reverse().join('.'):r.day}));
+}
 // Single compact toast, grouped follow-ups, no automatic read marking.
 function createPopup({reactive=x=>x,setTimer=setTimeout,clearTimer=clearTimeout,now=()=>Date.now(),duration=6000}={}){
  const s=reactive({event:null,extra:0});
@@ -94,5 +116,5 @@ function createPopup({reactive=x=>x,setTimer=setTimeout,clearTimer=clearTimeout,
  function resume(){if(!paused)return;paused=false;arm();}
  return {s,offer,dismiss,pause,resume};
 }
-root.MRNotificationCenter={create,createPopup};if(typeof module==='object'&&module.exports)module.exports=root.MRNotificationCenter;
+root.MRNotificationCenter={create,createPopup,groupDetailRows};if(typeof module==='object'&&module.exports)module.exports=root.MRNotificationCenter;
 })(typeof window==='undefined'?globalThis:window);

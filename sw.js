@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.2.0-notification-details-20261229';
+const CACHE_REVISION = 'v4.2.0-notification-compact-20261229';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -72,8 +72,8 @@ const PRECACHE_URLS = [
   'js/team-admin.js?v=4.1.1',
   'js/obsada-version-history.js?v=4.2.0',
   'js/obsada-activity.js?v=4.2.0-activity1',
-  'js/notification-center.js?v=4.2.0-notice-details',
-  'js/app.js?v=4.2.0-notice-details',
+  'js/notification-center.js?v=4.2.0-notice-compact',
+  'js/app.js?v=4.2.0-notice-compact',
   'js/personal.js?v=4.1.0',
   'js/vendor-supabase.js?v=2.121.0',
   'js/cloud-account.js?v=4.1.1',
@@ -82,7 +82,7 @@ const PRECACHE_URLS = [
   'css/team-admin.css?v=4.1.0-team-menu1',
   'css/obsada-version-history.css?v=4.2.0',
   'css/obsada-activity.css?v=4.2.0-activity-avatars',
-  'css/notification-center.css?v=4.2.0-notice-details',
+  'css/notification-center.css?v=4.2.0-notice-compact',
   'css/mobile.css?v=3.33.1-mobile-fix1',
   'js/hub-signature.js?v=3.33.0-eclipse-reference',
   'css/hub-signature.css?v=3.33.0-holiday-fix8',

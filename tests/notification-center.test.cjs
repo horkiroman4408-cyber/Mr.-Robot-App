@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 require('../js/obsada-activity.js');
-const {create,createPopup}=require('../js/notification-center.js');
+const {create,createPopup,groupDetailRows}=require('../js/notification-center.js');
 function fixture(){let t=Date.parse('2026-12-29T20:00:00Z'),id='a',allowed=true,shown=true,calls=0,rows=[],err=null;const mem=new Map(),newEvents=[];
  const client={rpc:async()=>{calls++;return {data:{events:rows},error:err}}};
  const box=create({onNew:events=>newEvents.push(events),profile:()=>id?'cloud:'+id:'',cloudId:()=>id,eligible:()=>allowed,visible:()=>shown,now:()=>t,storage:{getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)},connect:async()=>({client,id})});
@@ -30,7 +30,7 @@ test('global panel compiles, analysis subnavigation preserves history and full j
  const nav=html.slice(html.indexOf('<nav v-if="obsadaCloud.status'),html.indexOf('</nav>',html.indexOf('<nav v-if="obsadaCloud.status')));
  assert.ok(!nav.includes("obsada.state.tab='history'"));assert.ok(!nav.includes('openObsadaActivity()'));assert.ok(nav.includes("['intelligence','history']"));
  assert.ok(html.includes('mr-obs-analysis-nav'));assert.ok(html.includes('@click="obsada.state.tab=\'history\'"'));assert.ok(html.includes('mr-obs-db-actions">\n    <button v-if="personal.cloud?.selected" id="mr-activity-trigger"'));
- for(const url of ['js/notification-center.js?v=4.2.0-notice-details','css/notification-center.css?v=4.2.0-notice-details','js/bridge-setup.js?v=4.2.0-inbox1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
+ for(const url of ['js/notification-center.js?v=4.2.0-notice-compact','css/notification-center.css?v=4.2.0-notice-compact','js/bridge-setup.js?v=4.2.0-inbox1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
 });
 test('denied RPC clears remote feed and local system notifications stay independent',async()=>{
  const f=fixture();f.rows([row(1)]);await f.box.refresh();assert.equal(f.box.events().length,1);f.box.put({id:'local:1',source:'release'});
@@ -69,4 +69,14 @@ test('clicking inbox item or popup opens detail, never navigates the working mod
  const block=app.slice(app.indexOf('function openNotification(n){'),app.indexOf('function backToNotifications()'));
  assert.ok(block.includes('notifications.openDetail(n)'));assert.ok(!block.includes('view.value='));assert.ok(!block.includes('openNotificationHistory()'));
  assert.ok(html.includes('@click="openNotification(notificationPopup.s.event)"'));assert.ok(html.includes('@click="openNotification(n)"'));assert.ok(html.includes('notifications.s.detail.data.summary.rows'));assert.ok(html.includes('@click="openNotificationTarget(notifications.s.detail.event)"'));
+});
+test('compact details merge only contiguous matching assignments, preserve date/employee/process/type and overnight ranges',()=>{
+ const base={login:'PD',day:'2026-12-30',shift:'14-22',type:'changed',before:'VAS',after:'METKI'};
+ const eight=Array.from({length:8},(_,slot)=>({...base,slot}));const compact=groupDetailRows(eight);
+ assert.equal(compact.length,1);assert.equal(compact[0].range,'14:00–22:00');assert.equal(compact[0].dayLabel,'30.12.2026');assert.equal(compact[0].endSlot,7);
+ const rows=[{...base,slot:2},{...base,slot:0},{...base,slot:1,after:'OTHER'},{...base,slot:3},{...base,slot:4,login:'OTHER'},{...base,slot:4,day:'2026-12-31'},{...base,slot:4,type:'added'},{...base,slot:4,shift:'16-02'}];
+ const split=groupDetailRows(rows);assert.deepEqual(split.map(r=>r.range),['16:00–18:00','14:00–15:00','15:00–16:00','18:00–19:00','18:00–19:00','18:00–19:00','20:00–21:00']);
+ assert.equal(groupDetailRows([{...base,shift:'22-06',slot:1},{...base,shift:'22-06',slot:2}])[0].range,'23:00–01:00');
+ assert.equal(groupDetailRows([{...base,slot:null},{...base,slot:null}]).length,2);
+ assert.equal(rows.length,8);
 });

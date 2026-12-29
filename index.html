@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/team-admin.css?v=4.1.0-team-menu1">
 <link rel="stylesheet" href="css/obsada-version-history.css?v=4.2.0">
 <link rel="stylesheet" href="css/obsada-activity.css?v=4.2.0-activity-avatars">
-<link rel="stylesheet" href="css/notification-center.css?v=4.2.0-notice-details">
+<link rel="stylesheet" href="css/notification-center.css?v=4.2.0-notice-compact">
 <link rel="stylesheet" href="css/cloud-account.css?v=cloud-test10">
 <link rel="stylesheet" href="css/mobile.css?v=3.33.1-mobile-fix1">
 <script>/* Touch devices, including iPadOS desktop UA; desktop narrow windows stay desktop. */
@@ -430,7 +430,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
    <template v-else>
     <header class="mr-notification-head mr-notification-detail-head">
      <button id="mr-notification-back" class="mr-notification-back" type="button" @click="backToNotifications()" :aria-label="noticeText('back')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
-     <div><h2 id="mr-notification-detail-title">{{noticeText('detailTitle')}}</h2><p>{{notificationDetail(notifications.s.detail.event)}}</p></div>
+     <div><h2 id="mr-notification-detail-title">{{noticeText('detailTitle')}}</h2><p>{{notifications.s.detail.event.source==='obsada'?'Obsada · #'+notifications.s.detail.event.revision:notificationDetail(notifications.s.detail.event)}}</p></div>
      <div class="mr-notification-actions"><button type="button" @click="closeNotifications(true)" :aria-label="noticeText('close')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     </header>
     <div class="mr-notification-scroll mr-notification-detail-scroll">
@@ -453,8 +453,8 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
         <div class="mr-notification-detail-counts">
          <span v-for="k in ['added','changed','removed']" v-show="notifications.s.detail.data.summary.counts[k]>0" :key="k" :class="'count-'+k">{{noticeText(k)}} {{notifications.s.detail.data.summary.counts[k]}}</span>
         </div>
-        <div v-for="(r,j) in notifications.s.detail.data.summary.rows" :key="j" class="mr-notification-detail-change">
-         <div class="mr-notification-detail-row"><strong>{{r.login}}</strong><time>{{r.day}} · {{obsadaActivityHour(r)}}</time></div>
+        <div v-for="(r,j) in notificationDetailRows" :key="j" class="mr-notification-detail-change">
+         <div class="mr-notification-detail-row"><strong>{{r.login}}</strong><time>{{r.dayLabel}} · {{r.range}}</time></div>
          <div class="mr-notification-detail-process">
           <span v-if="r.before" class="before">{{r.before}}</span>
           <svg v-if="r.before&&r.after" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
@@ -467,7 +467,6 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
        </template>
        <p v-else class="mr-notification-note">{{noticeText('noDetails')}}</p>
       </template>
-      <small class="mr-notification-detail-revision">{{noticeText('version')}} #{{notifications.s.detail.event.revision}}</small>
      </template>
     </div>
     <footer class="mr-notification-footer"><button type="button" @click="openNotificationTarget(notifications.s.detail.event)">{{noticeText('openModule')}}</button></footer>
@@ -1191,7 +1190,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
  <section v-if="personal.cloud?.selected || obsadaCloud.active" class="mr-obs-cloud-card obs-surface" aria-label="Supabase · Obsada">
   <div class="mr-obs-cloud-row">
    <div class="mr-obs-db-identity"><span class="mr-obs-cloud-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 7 9a4.5 4.5 0 0 0 0 9Z"/><path d="m9 13 3 3 5-5"/></svg></span>
-    <div class="mr-obs-cloud-meta"><strong>{{ eMsg('Wspólna baza Obsada','Общая база Obsada','Shared Obsada database','Спільна база Obsada') }}</strong><span class="mr-obs-cloud-status" role="status"><i :class="obsadaCloud.status"></i>{{ obsadaCloudStatus() }}<template v-if="obsadaCloud.active && obsadaCloud.revision"> · {{ eMsg('Wersja','Версия','Revision','Версія') }} {{obsadaCloud.revision}}</template></span></div>
+    <div class="mr-obs-cloud-meta"><strong>{{ eMsg('Wspólna baza Obsada','Общая база Obsada','Shared Obsada database','Спільна база Obsada') }}</strong><span class="mr-obs-cloud-status" role="status"><i :class="obsadaCloud.status"></i>{{ obsadaCloudStatus() }}<template v-if="obsadaCloud.active && obsadaCloud.revision"> · {{ eMsg('Rewizja','Ревизия','Revision','Ревізія') }} {{obsadaCloud.revision}}</template></span></div>
    </div>
    <div class="mr-obs-db-actions">
     <button v-if="personal.cloud?.selected" id="mr-activity-trigger" class="mr-obs-db-button" type="button" aria-haspopup="dialog" :aria-expanded="obsadaActivityModal" @click="openObsadaActivity()">{{eMsg('Historia zmian','История изменений','Activity history','Історія змін')}}</button>
@@ -4546,8 +4545,8 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/team-admin.js?v=4.1.1"></script>
 <script src="js/obsada-version-history.js?v=4.2.0"></script>
 <script src="js/obsada-activity.js?v=4.2.0-activity1"></script>
-<script src="js/notification-center.js?v=4.2.0-notice-details"></script>
-<script src="js/app.js?v=4.2.0-notice-details"></script>
+<script src="js/notification-center.js?v=4.2.0-notice-compact"></script>
+<script src="js/app.js?v=4.2.0-notice-compact"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
 <script src="js/mrbot-knowledge.js?v=4.2.0-notice-details"></script>
 <script src="js/mrbot-dialogue-data.js?v=4.2.0-notice-details"></script>
