@@ -9,7 +9,7 @@
 <p align="center"><b>English</b> · <a href="./README.pl.md">Polski</a> · <a href="./README.ru.md">Русский</a></p>
 
 <p align="center">
-  <img alt="Version 4.1.1" src="./docs/media/badges/version.svg">
+  <img alt="Version 4.2.0" src="./docs/media/badges/version.svg">
   <img alt="Installable PWA" src="./docs/media/badges/pwa.svg">
   <img alt="Local-first" src="./docs/media/badges/local-first.svg">
   <img alt="Four interface languages" src="./docs/media/badges/languages.svg">
@@ -132,6 +132,7 @@ The same Obsada planning, history, teams, skills and staffing tools can work aga
 - **Shared workbook:** authorized users open the same versioned XLSX database. Initialize only an empty cloud database with a permitted file; do not reimport the workbook at each login.
 - **Synchronization:** Supabase publishes an atomic revision. Other clients receive changes via Realtime with a polling fallback. The full XLSX is stored privately; receivers can use SHA-256-verified byte deltas, with full-file fallback when necessary. Conflicts preserve the pending draft and prevent silent overwrites.
 - **Recovery:** the cloud retains the latest 10 committed versions and daily checkpoints for the last 7 days, subject to cleanup. Local copies and manual backups remain available.
+- **Version history:** Settings → Data and backups → Cloud & history, or Version history in shared Obsada. Members can compare available revisions and download their exact XLSX. The owner can compare with the current revision and restore a historical copy as a new revision. Unpublished drafts and revision conflicts block restoration. Browser files, the local Obsada database and disk backups stay separate.
 - **Colleagues:** approved members see names, avatars, online status, current module and last seen; the last signal is kept up to 7 days. Presence refreshes around every 30 seconds; offline appears around 90 seconds after the last signal, plus refresh delay. No file contents or navigation history are shared by presence. The app informs users when participating; there is no hide-activity toggle.
 
 Shared mode requires an internet connection and access to the authorized workspace. Local reports and tools remain available independently. Cloud access is not WMS access.

@@ -39,7 +39,7 @@ test('account switch while old owner response in flight cannot leak admin data',
 test('all four locales plus PWA assets, actual template bindings and private SQL guards',()=>{
  const f=fixture();for(const lang of ['pl','ru','en','uk']){f.lang(lang);for(const k of ['team','privacy','owner','grant','revoke','activity','error','onlineNote'])assert.notEqual(f.c.t(k),k);}
  const html=fs.readFileSync(require.resolve('../index.html'),'utf8'),sw=fs.readFileSync(require.resolve('../sw.js'),'utf8'),sql=fs.readFileSync(require.resolve('../supabase/team_admin_setup.sql'),'utf8');
- for(const url of ['js/team-admin.js?v=4.1.1','css/team-admin.css?v=4.1.0-team-menu1','js/app.js?v=4.1.1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
+ for(const url of ['js/team-admin.js?v=4.1.1','css/team-admin.css?v=4.1.0-team-menu1','js/app.js?v=4.2.0']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
  assert.match(html,/settingsSection==='admin'&&team.s.id&&team.s.owner/);
  assert.match(sql,/mr_team_private.is_owner\(who\)/);assert.match(sql,/public.mr_session_active\(\) is not true/);assert.match(sql,/revoke all on all tables in schema mr_team_private/);
  assert.match(sql,/on delete cascade/);assert.match(sql,/interval '90 seconds'/);assert.doesNotMatch(html,/team\.visibility/);assert.doesNotMatch(html,/horkiroman4408@gmail.com/);

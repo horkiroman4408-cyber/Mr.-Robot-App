@@ -9,7 +9,7 @@
 <p align="center"><a href="./README.md">English</a> · <b>Polski</b> · <a href="./README.ru.md">Русский</a></p>
 
 <p align="center">
-  <img alt="Version 4.1.1" src="./docs/media/badges/version.svg">
+  <img alt="Version 4.2.0" src="./docs/media/badges/version.svg">
   <img alt="Installable PWA" src="./docs/media/badges/pwa.svg">
   <img alt="Local-first" src="./docs/media/badges/local-first.svg">
   <img alt="Four interface languages" src="./docs/media/badges/languages.svg">
@@ -132,6 +132,7 @@ Te same narzędzia planowania, historii, zespołów, kompetencji i obsady pracuj
 - **Wspólna baza:** uprawnieni użytkownicy otwierają ten sam wersjonowany XLSX. Zainicjuj plikiem tylko pustą bazę; nie importuj ponownie przy każdym logowaniu.
 - **Synchronizacja:** atomowa publikacja rewizji, Realtime i awaryjne odpytywanie. Pełny XLSX pozostaje w prywatnym Storage; odbiorcy mogą korzystać z różnic bajtowych sprawdzanych SHA-256 lub pobrać cały plik. Konflikt zachowuje szkic i chroni przed cichym nadpisaniem.
 - **Odzyskiwanie:** 10 ostatnich zatwierdzonych wersji i dzienne punkty z ostatnich 7 dni; starsze wersje są sprzątane. Kopie lokalne i ręczne pozostają dostępne.
+- **Historia wersji:** Ustawienia → Dane i kopie zapasowe → Chmura i historia lub Historia zmian we wspólnej Obsada. Uczestnicy mogą porównać dostępne wersje i pobrać XLSX. Właściciel może porównać z bieżącą wersją i przywrócić kopię jako nową rewizję. Niewysłany szkic lub konflikt blokuje przywracanie. Pliki przeglądarki, baza lokalna i kopie na dysku są oddzielne.
 - **Koledzy:** członkowie widzą imię, awatar, status online, aktualny moduł i ostatnią aktywność. Ostatni sygnał pozostaje do 7 dni. Odświeżanie co ok. 30 sekund, offline po ok. 90 sekundach bez sygnału plus opóźnienie odświeżenia. Bez historii nawigacji i zawartości plików. Użytkownik otrzymuje informację o widoczności aktywności; brak przełącznika ukrywania.
 
 Tryb wspólny wymaga internetu i dostępu do bazy. Narzędzia lokalne nadal pracują niezależnie. Dostęp nie nadaje uprawnień WMS.

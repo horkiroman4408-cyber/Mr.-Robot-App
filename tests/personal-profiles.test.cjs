@@ -64,7 +64,7 @@ function fixture(snapshot=new Map()){
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage\{[^}]*grid-template:minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage>svg\{[^}]*grid-area:1 \/ 1/);
  assert.match(html,/personal\.gate==='welcome'\|\|personal\.gate==='choose'[\s\S]*?class="mr-personal-entry-language"[^]*?personal\.selectEntryLanguage\(\$event\)/);
- for(const url of ['css/personal.css?v=4.0.0-profile-editor1','js/personal.js?v=4.1.0','js/changelog.js?v=4.1.1','js/app.js?v=4.1.1']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ for(const url of ['css/personal.css?v=4.0.0-profile-editor1','js/personal.js?v=4.1.0','js/changelog.js?v=4.2.0','js/app.js?v=4.2.0']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
  // The editor is a presentation-only redesign; cloud and local save paths are unchanged.
  for(const code of ['ru','pl','en','uk']){f.window.MRI18N.set(code);assert.notEqual(f.p.t('avatarChoose'),'avatarChoose');assert.notEqual(f.p.t('profilePreview'),'profilePreview')}
  const cloudEditor=html.slice(html.indexOf('<template v-else-if="personal.cloud.screen===\'edit\'">'),html.indexOf('<template v-else-if="personal.cloud.screen===\'account\'">'));
@@ -93,7 +93,7 @@ function fixture(snapshot=new Map()){
  assert.match(html,/id="mr-data-center" v-if="settingsSection==='data'" class="mr-data-center mr-data-center-inline"/);
  assert.doesNotMatch(html,/aria-controls="mr-data-center"|class="mr-data-center-head"|obsadaPlan\.state\.dataCenterOpen/);
  assert.match(css,/#mr-data-center\.mr-data-center-inline\{[^}]*padding:0[^}]*border:0[^}]*box-shadow:none/);
- assert.match(html,/k==='data' && obsadaPlan\.state\.dataCenterTab==='backups' && obsadaPlan\.backupsRefresh\(\)/);
+ assert.match(html,/k==='data' && dataCenterTab==='backups' && localObsadaPlan\.backupsRefresh\(\)/);
  assert.doesNotMatch(html,/class="settings-section-title"><span class="settings-eyebrow">\{\{ tr\('Narzędzia'\)/);
  assert.match(html,/class="mr-personal-side-content"[\s\S]*?class="mr-personal-nav-icon"[\s\S]*?<svg/);
  assert.match(html,/class="mr-personal-settings-main"[\s\S]*?class="mr-settings-titlebar"/);
@@ -105,7 +105,7 @@ function fixture(snapshot=new Map()){
  assert.doesNotMatch(css,/background-size:100% 100vh/);
  const changelog=fs.readFileSync(path.join(__dirname,'../js/changelog.js'),'utf8');
  const releases=vm.runInNewContext(changelog+';CHANGELOG_ALL');
- assert.equal(releases[0].version,'4.1.1');assert.equal(releases[0].changes.length,5);
+ assert.equal(releases[0].version,'4.2.0');assert.equal(releases[0].changes.length,4);
  const app=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
  const start=app.indexOf('function settingsReleaseHighlights(entry){'),end=app.indexOf('\nfunction introChangeLabel',start);
  assert.ok(start>=0&&end>start);
