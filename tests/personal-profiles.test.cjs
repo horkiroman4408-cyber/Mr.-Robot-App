@@ -64,7 +64,7 @@ function fixture(snapshot=new Map()){
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage\{[^}]*grid-template:minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage>svg\{[^}]*grid-area:1 \/ 1/);
  assert.match(html,/personal\.gate==='welcome'\|\|personal\.gate==='choose'[\s\S]*?class="mr-personal-entry-language"[^]*?personal\.selectEntryLanguage\(\$event\)/);
- for(const url of ['css/personal.css?v=4.0.0-profile-editor1','js/personal.js?v=4.1.0','js/changelog.js?v=4.2.0','js/app.js?v=4.2.0']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ for(const url of ['css/personal.css?v=4.2.0-global-toolbar','js/personal.js?v=4.1.0','js/changelog.js?v=4.2.0','js/app.js?v=4.2.0']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
  // The editor is a presentation-only redesign; cloud and local save paths are unchanged.
  for(const code of ['ru','pl','en','uk']){f.window.MRI18N.set(code);assert.notEqual(f.p.t('avatarChoose'),'avatarChoose');assert.notEqual(f.p.t('profilePreview'),'profilePreview')}
  const cloudEditor=html.slice(html.indexOf('<template v-else-if="personal.cloud.screen===\'edit\'">'),html.indexOf('<template v-else-if="personal.cloud.screen===\'account\'">'));
@@ -78,6 +78,11 @@ function fixture(snapshot=new Map()){
  assert.match(html,/class="theme-toolbar mr-account-area" :class="\{'mr-account-open':personal\.menu\|\|teamMenu\}"/);
  assert.match(html,/class="mr-account-anchor"[\s\S]*?id="mr-account-trigger"[\s\S]*?class="mr-account-menu"/);
  assert.match(css,/#app>\.mr-account-area\.mr-account-open\{z-index:110\}/);
+ // The shared toolbar is a direct app child, independent of the current module width.
+ assert.match(css,/#app>\.theme-toolbar\.mr-account-area\{[^}]*justify-content:flex-end[^}]*width:100%;max-width:none[^}]*margin:0[^}]*padding:max\(16px,env\(safe-area-inset-top,0px\)\) max\(18px,env\(safe-area-inset-right,0px\)\)/);
+ assert.match(html,/<div v-if="view!=='settings'&&!personal.gate" class="theme-toolbar mr-account-area"/);
+ assert.equal((html.match(/class="theme-toolbar mr-account-area"/g)||[]).length,1);
+
  assert.match(css,/\.mr-account-anchor\{position:relative/);
  assert.match(css,/\.mr-account-trigger\.settings-entry\{[^}]*min-height:50px[^}]*font-size:14px/);
  assert.match(css,/\.mr-account-trigger \.mr-personal-avatar\{width:38px;height:38px/);

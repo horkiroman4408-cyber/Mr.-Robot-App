@@ -64,7 +64,17 @@ html.mr-personal-gated #mrbot-root,html.mr-personal-gated .mrbot-root{pointer-ev
 .mr-personal-theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:20px}
 .mr-personal-theme-grid button{display:block;padding:7px;border-radius:10px;background:var(--mr-p-well);border:1px solid var(--mr-p-border);color:var(--mr-p-text);text-align:left;cursor:pointer;min-width:0}.mr-personal-theme-grid button[aria-pressed=true]{border-color:var(--mr-p-accent);box-shadow:0 0 0 1px var(--mr-p-accent)}.mr-personal-theme-grid strong{font-size:11px;display:block;margin:5px 0 0}
 .mr-personal-theme-sample{height:48px;display:flex;gap:7px;background:var(--ps-bg);border-radius:6px;padding:6px;overflow:hidden}.mr-personal-theme-sample>i{background:var(--ps-side);width:22%;border-radius:4px}.mr-personal-theme-sample>span{display:grid;align-content:center;gap:4px;flex:1}.mr-personal-theme-sample b{background:var(--ps-side);height:4px;border-radius:3px;opacity:.7}.mr-personal-theme-sample b:first-child{background:var(--ps-accent);width:65%;opacity:1}.mr-personal-theme-grid [data-personal-theme=dark] .mr-personal-theme-sample{background:radial-gradient(ellipse at top right,#62468955,transparent 70%),#172132}.mr-personal-theme-grid [data-personal-theme=dark] .mr-personal-theme-sample b:first-child{background:linear-gradient(90deg,#76bbff,#e1a3da)}.mr-personal-theme-grid [data-personal-theme=evergreen] .mr-personal-theme-sample{background:radial-gradient(circle,#e4cd8a 1px,transparent 1.8px) 0 0/17px 13px,#254237}
-.mr-account-area{position:relative}
+/* Global account controls use the window edge, not the current module width.
+   Keep the toolbar in normal flow so sticky module headings never overlap it. */
+#app>.theme-toolbar.mr-account-area{position:relative;display:flex;align-items:center;justify-content:flex-end;box-sizing:border-box;flex:0 0 auto;align-self:stretch;width:100%;max-width:none;min-width:0;margin:0;padding:max(16px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px));z-index:20}
+#app>.mr-account-area>.mr-account-anchor{max-width:100%;min-width:0}
+#app>.mr-account-area .mr-account-trigger{min-width:0;flex:0 1 auto}
+#app>.mr-account-area .mr-account-trigger>.mr-personal-avatar{flex-shrink:0}
+@media(max-width:640px), (max-width:900px) and (pointer:coarse){
+ #app>.theme-toolbar.mr-account-area{padding: max(10px,env(safe-area-inset-top,0px)) 14px 0}
+ #app>.mr-account-area>.mr-account-anchor{gap:5px}
+ #app>.mr-account-area .mr-team-trigger{flex-shrink:0}
+}
 /* Raise the entire stacking context only while the profile menu is open.
    KPI/RS headers use 25; their base chooser uses 100–102; modal layers remain above. */
 #app>.mr-account-area.mr-account-open{z-index:110}
