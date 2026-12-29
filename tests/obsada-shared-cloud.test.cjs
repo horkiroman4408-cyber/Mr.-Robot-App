@@ -185,3 +185,59 @@ test('old backend fallback publishes workbook even without activity endpoint',as
  await a.c.join();await a.c.initialize(bytes('P001','AUDIT'));assert.equal(await a.c.flush(),true);
  assert.equal(s.head.revision,1);assert.equal(s.activityLog.size,0);
 });
+
+test('repeating an assignment preserves timestamps and changes only the affected hours',()=>{
+ const day='2026-12-29',shift='06-18',login='P001',updated='2026-12-29T05:00:00Z';
+ const rows=[0,1,2].map(slot=>({day,shift,slot,login,process:'AUDIT',updated}));
+ assert.equal(planner.applyAssignment(rows,{day,shift,login,from:0,to:3,process:'AUDIT'}),rows);
+ const more=planner.applyAssignment(rows,{day,shift,login,from:1,to:4,process:'AUDIT'});
+ assert.equal(more.length,4);assert.equal(more.find(r=>r.slot===1).updated,updated);assert.equal(more.find(r=>r.slot===2).updated,updated);
+ const changed=planner.applyAssignment(rows,{day,shift,login,from:1,to:3,process:'PACK'});
+ assert.equal(changed.find(r=>r.slot===0).updated,updated);assert.equal(changed.find(r=>r.slot===1).process,'PACK');assert.notEqual(changed.find(r=>r.slot===1).updated,updated);
+});
+
+test('generated XLSX no-op, restarted draft and reverted batch never create revisions; actual metadata changes still publish',async()=>{
+ const s=server(),a=viewer(s,'a');await a.c.join();
+ const initial=bytes('P001','AUDIT');await a.c.initialize(initial);await a.c.flush();
+ const uploads=s.uploadCount;
+ await a.c.save(initial);await a.c.flush();assert.equal(s.head.revision,1);assert.equal(s.uploadCount,uploads);
+ // Different XLSX generation metadata, same persisted planner data.
+ await new Promise(r=>setTimeout(r,5));
+ const regenerated=bytes('P001','AUDIT');
+ assert.notEqual(Buffer.compare(Buffer.from(initial),Buffer.from(regenerated)),0);
+ await a.c.save(regenerated,{generated:true});await a.c.flush();assert.equal(s.head.revision,1);assert.equal(s.uploadCount,uploads);assert.equal(a.c.state.dirty,false);
+ await a.c.save(bytes('P001','PACK'),{generated:true});await a.c.save(regenerated,{generated:true});await a.c.flush();assert.equal(s.head.revision,1);
+ await a.c.save(regenerated,{generated:true});a.c.disconnect();
+ const a2=viewer(s,'a',a.cache);await a2.c.join();await a2.c.flush();assert.equal(s.head.revision,1);assert.equal(a2.c.state.dirty,false);assert.equal(await a.cache.read('a'),undefined);
+ const model=parse(initial);model.records[0].updated='2026-12-29T05:30:00Z';
+ const build=m=>XLSX.write(planner.buildWorkbook(XLSX,m.records,m.history,m.statuses,m.shiftTeams,m.stan,m.hiddenProcesses,m.confirmations,m.excludedHistory,m.teamTemplates,m.tombstones,m.teamGroups,m.competencies),{type:'array',bookType:'xlsx'});
+ await a2.c.save(build(model),{generated:true});await a2.c.flush();assert.equal(s.head.revision,2,'persisted assignment timestamp is not ignored');
+ model.competencies=[{login:'P001',process:'PACK',level:'independent',updated:'2026-12-29T05:30:00Z'}];
+ await a2.c.save(build(model),{generated:true});await a2.c.flush();assert.equal(s.head.revision,3,'skills are not ignored');
+ model.excludedHistory=['entry'];
+ await a2.c.save(build(model),{generated:true});await a2.c.flush();assert.equal(s.head.revision,4,'exclusions are not ignored');
+});
+
+test('same-model guard refuses stale base and retains the conflicting draft',async()=>{
+ const s=server(),a=viewer(s,'a'),b=viewer(s,'b');
+ await a.c.join();await a.c.initialize(bytes('P001','AUDIT'));await a.c.flush();await b.c.join();
+ await a.c.save(bytes('P001','AUDIT'),{generated:true});await b.c.save(bytes('P001','PACK'),{generated:true});await b.c.flush();
+ assert.equal(await a.c.flush(),false);assert.equal(a.c.state.status,'conflict');assert.equal(a.c.state.dirty,true);assert.ok(await a.cache.read('a'));assert.equal(s.head.revision,2);
+});
+
+test('workbook worker executes real parser; fallback preserves bytes and invalid input is rejected without fallback',async()=>{
+ const ctx={console,setTimeout,clearTimeout,Uint8Array,ArrayBuffer,Date};ctx.self=ctx;
+ vm.createContext(ctx);
+ ctx.importScripts=(...files)=>{for(const f of files)vm.runInContext(fs.readFileSync(require.resolve('../js/'+f.split('?')[0]),'utf8'),ctx);};
+ let result;ctx.postMessage=m=>{result=m};
+ vm.runInContext(fs.readFileSync(require.resolve('../js/obsada-workbook-worker.js'),'utf8'),ctx);
+ const data=bytes('P001','AUDIT');ctx.onmessage({data});assert.equal(result.ok,true);assert.equal(JSON.stringify(result.model),JSON.stringify(parse(data)));
+ let fallbackCalls=0,stops=0;
+ class GoodWorker{postMessage(copy){ctx.onmessage({data:copy});queueMicrotask(()=>this.onmessage({data:result}));}terminate(){stops++}}
+ const reader=api.workbookReader({validate:b=>{fallbackCalls++;return parse(b)},WorkerCtor:GoodWorker});
+ assert.equal((await reader(data)).records[0].process,'AUDIT');assert.equal(fallbackCalls,0);assert.equal(stops,1);
+ await assert.rejects(reader(new Uint8Array([0,1,2]).buffer));assert.equal(fallbackCalls,0);
+ class BadWorker{constructor(){throw Error('worker blocked')}}
+ const fallback=api.workbookReader({validate:b=>{fallbackCalls++;return parse(b)},WorkerCtor:BadWorker});
+ assert.equal((await fallback(data)).records[0].process,'AUDIT');assert.equal(fallbackCalls,1);assert.ok(data.byteLength>0);
+});

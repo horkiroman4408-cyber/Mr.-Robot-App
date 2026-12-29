@@ -9,7 +9,7 @@
 <p align="center"><b>English</b> · <a href="./README.pl.md">Polski</a> · <a href="./README.ru.md">Русский</a></p>
 
 <p align="center">
-  <img alt="Version 4.2.0" src="./docs/media/badges/version.svg">
+  <img alt="Version 4.2.1" src="./docs/media/badges/version.svg">
   <img alt="Installable PWA" src="./docs/media/badges/pwa.svg">
   <img alt="Local-first" src="./docs/media/badges/local-first.svg">
   <img alt="Four interface languages" src="./docs/media/badges/languages.svg">
@@ -131,8 +131,11 @@ The same Obsada planning, history, teams, skills and staffing tools can work aga
 - **Access:** verified cloud accounts need explicit approval. The owner manages permissions in Mr. Robot Admin, including granting and revoking access, registered users, sessions, last workbook update and an access-change log.
 - **Shared workbook:** authorized users open the same versioned XLSX database. Initialize only an empty cloud database with a permitted file; do not reimport the workbook at each login.
 - **Synchronization:** Supabase publishes an atomic revision. Other clients receive changes via Realtime with a polling fallback. The full XLSX is stored privately; receivers can use SHA-256-verified byte deltas, with full-file fallback when necessary. Conflicts preserve the pending draft and prevent silent overwrites.
+- **Revision control:** Identical assignments retain their timestamps; unchanged workbook bytes or unchanged app-generated data are not republished. A revision counts a committed workbook publication, not an app release or an individual hour.
+- **Performance:** Shared XLSX parsing runs in a Web Worker when available; the main thread handles the UI.
 - **Recovery:** the cloud retains the latest 10 committed versions and daily checkpoints for the last 7 days, subject to cleanup. Local copies and manual backups remain available.
 - **Version history:** Settings → Data and backups → Cloud versions; the Activity history button on the shared Obsada database card shows committed assignment changes. The global bell opens recent colleague activity and system notifications, with in-app banners and individual event details. Process history is under Analysis → Process history. Members can compare available revisions and download their exact XLSX. The owner can compare with the current revision and restore a historical copy as a new revision. Unpublished drafts and revision conflicts block restoration. Browser files, the local Obsada database and disk backups stay separate.
+- **Notifications and navigation:** Colleagues, bell and profile are consistently in the top-right corner. Click an in-app banner or notification to view that event, with consecutive identical assignment hours grouped. Read status is device-local.
 - **Colleagues:** approved members see names, avatars, online status, current module and last seen; the last signal is kept up to 7 days. Presence refreshes around every 30 seconds; offline appears around 90 seconds after the last signal, plus refresh delay. No file contents or navigation history are shared by presence. The app informs users when participating; there is no hide-activity toggle.
 
 Shared mode requires an internet connection and access to the authorized workspace. Local reports and tools remain available independently. Cloud access is not WMS access.

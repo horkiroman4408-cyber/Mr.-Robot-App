@@ -139,8 +139,11 @@ function validRecord(r){return r&&/^\d{4}-\d{2}-\d{2}$/.test(r.day)&&SHIFT_OPTIO
 function applyAssignment(records,{day,shift,from,to,login,process,extraHours=0}){
  const length=makeSlots(day,shift,extraHours).length;
  if(!norm(login)||!norm(process)||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<=from||to>length)throw Error('INVALID_ASSIGNMENT');
+ const matches=records.filter(r=>r.day===day&&r.shift===shift&&r.login===login&&r.slot>=from&&r.slot<to);
+ const bySlot=new Map(matches.map(r=>[r.slot,r]));
+ if(matches.length===to-from&&bySlot.size===to-from&&matches.every(r=>r.process===process))return records;
  const keep=records.filter(r=>!(r.day===day&&r.shift===shift&&r.login===login&&r.slot>=from&&r.slot<to));
- const updated=new Date().toISOString();for(let slot=from;slot<to;slot++)keep.push({day,shift,slot,login,process,updated});
+ const updated=new Date().toISOString();for(let slot=from;slot<to;slot++){const old=bySlot.get(slot);keep.push(old?.process===process?old:{day,shift,slot,login,process,updated});}
  return keep;
 }
 function assignFromHour(records,{day,shift,from,login,process}){return applyAssignment(records,{day,shift,from,to:makeSlots(day,shift).length,login,process});}
@@ -266,7 +269,7 @@ function autoHourConfirmed(r,now=Date.now()){const slot=recordSlot(r);return Boo
 function finishedHourCount(records,now=Date.now()){return records.reduce((n,r)=>n+(autoHourConfirmed(r,now)?1:0),0);}
 function sheetRows(records,confirmations={}){const shifts=new Map();for(const r of records){const key=shiftKey(r.day,r.shift);if(!shifts.has(key))shifts.set(key,{day:r.day,shift:r.shift});}return {shifts:[['DATA_ZMIANY','GRAFIK'],...[...shifts.values()].sort((a,b)=>a.day.localeCompare(b.day)).map(x=>[x.day,x.shift])],assignments:[['DATA_ZMIANY','GRAFIK','GODZINA_OD','GODZINA_DO','LOGIN_TH','PROCES','STATUS','ZMIENIONO'],...records.slice().sort((a,b)=>a.day.localeCompare(b.day)||a.shift.localeCompare(b.shift)||a.slot-b.slot||a.login.localeCompare(b.login)).map(r=>{const slot=recordSlot(r);const format=stamp=>{const d=new Date(stamp);return localDate(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes());};return [r.day,r.shift,format(slot.start),format(slot.end),r.login,r.process,autoHourConfirmed(r)?'POTWIERDZONE_AUTO':'PLAN',r.updated||''];})]};}
 function buildWorkbook(XLSX,records,history=[],statuses=[],teams={},stan=null,hiddenProcesses=[],confirmations={},excludedHistory=[],teamTemplates={},tombstones=[],teamGroups=[],competencies=[]){const wb=XLSX.utils.book_new();const rows=sheetRows(records,confirmations);const hist=[HIST_HEADERS,...history.map(r=>[r.date,r.login,r.process,r.hours,r.source,r.sourceType,r.raw||''])];const days=[STATUS_HEADERS,...statuses.map(r=>[r.date,r.login,r.status,r.source])];const teamRows=[TEAM_HEADERS,...Object.entries(teams).flatMap(([key,people])=>{const [day,shift]=key.split('|');return (Array.isArray(people)?people:[]).map(login=>[day,shift,login]);})];const groupRows=[TEAM_INSTANCE_HEADERS,...teamGroups.flatMap(g=>(g.members?.length?g.members:['']).map(login=>[g.id,g.day,g.shift,g.name||'',login]))];const stanRows=[[...STAN_HEADERS,...STAN_DATE_COLUMNS],...(stan?.intervals||[]).flatMap(iv=>(iv.people||[]).map(p=>[iv.label,p.login,p.process,stan.updatedAt||'',stan.day||'',stan.shift||'']))];for(const [sheet,data] of [['PRZYDZIALY',rows.assignments],['ZMIANY',rows.shifts],['HISTORIA_IMPORTOWANA',hist],['STATUSY',days],['ZESPOLY',teamRows],['ZESPOLY_ID',groupRows],['STAN_SNAPSHOT',stanRows],['PROCESY_UKRYTE',[HIDDEN_PROCESS_HEADERS,...hiddenProcesses.map(name=>[name])]],['POTWIERDZENIA',[CONFIRM_HEADERS,...Object.entries(confirmations).sort().map(([key,at])=>[...key.split('|'),at])]],['WYKLUCZENIA',[EXCLUDED_HEADERS,...excludedHistory.map(key=>[key])]],['SZABLONY_ZESPOLOW',[TEMPLATE_HEADERS,...Object.entries(teamTemplates).flatMap(([name,people])=>(Array.isArray(people)?people:[]).map(login=>[name,login]))]],['SYNC_USUNIECIA',[TOMBSTONE_HEADERS,...tombstones.map(t=>[t.key,t.at])]],['KOMPETENCJE',[COMPETENCE_HEADERS,...normalizeCompetencies(competencies,true).map(r=>[r.login,r.process,r.level,r.updated])]],['INFO',[['MR_ROBOT_OBSADA_BAZA','2'],['FORMAT','Imported history and planned hours are distinct. Do not sum as verified work.'],['GENERATED',new Date().toISOString()]]]]){const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=data[0].map((_,i)=>({wch:i===5?28:20}));XLSX.utils.book_append_sheet(wb,ws,sheet);}return wb;}
-function readWorkbook(XLSX,wb){if(!wb.Sheets.PRZYDZIALY)throw Error('NO_LOCAL_ASSIGNMENTS_SHEET');const rows=XLSX.utils.sheet_to_json(wb.Sheets.PRZYDZIALY,{header:1,raw:false,defval:''});if(rows[0]?.slice(0,6).join('|')!==['DATA_ZMIANY','GRAFIK','GODZINA_OD','GODZINA_DO','LOGIN_TH','PROCES'].join('|'))throw Error('INVALID_LOCAL_DATABASE');const records=[];for(const row of rows.slice(1)){if(!norm(row[0]))continue;const day=norm(row[0]),shift=norm(row[1]),from=norm(row[2]),login=norm(row[4]),process=norm(row[5]);const slots=makeSlots(day,shift,MAX_EXTENSION),slot=slots.find(s=>`${localDate(new Date(s.start))} ${s.from}`===from);const record={day,shift,slot:slot?.index,login,process,updated:norm(row[7])};if(!validRecord(record))throw Error('INVALID_LOCAL_RECORD');records.push(record);}const keys=new Set();for(const r of records){const key=[r.day,r.shift,r.slot,r.login].join('|');if(keys.has(key))throw Error('DUPLICATE_LOCAL_RECORD');keys.add(key);}return records;}
+function readWorkbook(XLSX,wb){if(!wb.Sheets.PRZYDZIALY)throw Error('NO_LOCAL_ASSIGNMENTS_SHEET');const rows=XLSX.utils.sheet_to_json(wb.Sheets.PRZYDZIALY,{header:1,raw:false,defval:''});if(rows[0]?.slice(0,6).join('|')!==['DATA_ZMIANY','GRAFIK','GODZINA_OD','GODZINA_DO','LOGIN_TH','PROCES'].join('|'))throw Error('INVALID_LOCAL_DATABASE');const records=[],slotIndex=new Map();for(const row of rows.slice(1)){if(!norm(row[0]))continue;const day=norm(row[0]),shift=norm(row[1]),from=norm(row[2]),login=norm(row[4]),process=norm(row[5]);const key=shiftKey(day,shift);let slots=slotIndex.get(key);if(!slots){slots=new Map();for(const s of makeSlots(day,shift,MAX_EXTENSION)){const label=`${localDate(new Date(s.start))} ${s.from}`;if(!slots.has(label))slots.set(label,s.index);}slotIndex.set(key,slots);}const record={day,shift,slot:slots.get(from),login,process,updated:norm(row[7])};if(!validRecord(record))throw Error('INVALID_LOCAL_RECORD');records.push(record);}const keys=new Set();for(const r of records){const key=[r.day,r.shift,r.slot,r.login].join('|');if(keys.has(key))throw Error('DUPLICATE_LOCAL_RECORD');keys.add(key);}return records;}
 function readDatabase(XLSX,wb){
  const records=readWorkbook(XLSX,wb);
  function lines(sheet,expected){if(!wb.Sheets[sheet])return [];const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1,raw:false,defval:''});if(rows[0]?.slice(0,expected.length).join('|')!==expected.join('|'))throw Error('INVALID_'+sheet+'_HEADERS');return rows.slice(1).filter(r=>norm(r[0]));}
@@ -397,7 +400,9 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
 
  // Team instance identity is independent from working hours. Legacy ZESPOLY remains
  // the union of memberships per day/schedule for backwards-compatible assignments.
- function groupsForDay(day){
+ const recordsByDay=computed(()=>{const map=new Map();for(const r of state.records){if(!map.has(r.day))map.set(r.day,[]);map.get(r.day).push(r);}return map;});
+ const recordsOnDay=day=>recordsByDay.value.get(day)||[];
+ function buildGroupsForDay(day){
   const groups=state.teamGroups.filter(g=>g.day===day).map(g=>({...g,members:[...(g.members||[])]}));
   for(const [key,roster] of Object.entries(state.shiftTeams)){
    const sep=key.lastIndexOf('|');if(sep<0||key.slice(0,sep)!==day)continue;
@@ -405,7 +410,7 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
    const unclaimed=(roster||[]).filter(login=>!covered.has(login));
    if(unclaimed.length)groups.push({id:'legacy:'+key,day,shift,name:'',members:unclaimed});
   }
-  for(const r of state.records){if(r.day!==day)continue;
+  for(const r of recordsOnDay(day)){
    if(!groups.some(g=>g.shift===r.shift&&g.members.includes(r.login))){
     const id='legacy:'+shiftKey(day,r.shift);
     let g=groups.find(g=>g.id===id);
@@ -421,6 +426,8 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
   }
   return groups;
  }
+ const activeDayGroups=computed(()=>buildGroupsForDay(state.day));
+ function groupsForDay(day){return day===state.day?activeDayGroups.value:buildGroupsForDay(day);}
  function materializeGroups(day){
   const known=new Set(state.teamGroups.map(g=>g.id));
   for(const group of groupsForDay(day))if(!known.has(group.id)){
@@ -519,7 +526,7 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
   const groups=groupsForDay(state.day),codes=[...new Set(groups.map(g=>g.shift))];
   if(!codes.length)return [];
   const teams=Object.fromEntries(groups.map(g=>[shiftKey(state.day,g.shift),g.members]));
-  return combinedTimeline(state.day,codes[0],teams,state.records,state.importedStatuses);
+  return combinedTimeline(state.day,codes[0],teams,recordsOnDay(state.day),state.importedStatuses);
  });
  const activeTeamShifts=computed(()=>{
   const codes=new Set([state.shift]);
@@ -979,8 +986,11 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
   state.from=index;state.to=index+1;syncSmartContext();return true;
  }
  const selectedSlot=computed(()=>slots.value[state.from]||slots.value[0]||null);
- const current=computed(()=>state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&r.slot===state.from&&(
-  groupsForDay(state.day).filter(g=>g.shift===state.shift).length<2||getActiveGroup()?.members.includes(r.login))));
+ const current=computed(()=>{
+  const groups=groupsForDay(state.day).filter(g=>g.shift===state.shift);
+  const members=groups.length>1?new Set((groups.find(g=>g.id===state.activeTeamId)||groups[0]).members):null;
+  return recordsOnDay(state.day).filter(r=>r.shift===state.shift&&r.slot===state.from&&(!members||members.has(r.login)));
+ });
  const teamKey=computed(()=>shiftKey(state.day,state.shift));
  const combinedAtHour=computed(()=>{
   const raw=simultaneousAssignments(state.records,state.day,state.shift,state.from);
@@ -1005,9 +1015,9 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
   for(const [key,logins] of Object.entries(state.shiftTeams)){
    const separator=key.lastIndexOf('|');if(separator<0)continue;
    const day=key.slice(0,separator),shift=key.slice(separator+1);
+   if(!effectiveSlots(day,shift).some(h=>h.start===time))continue;
    for(const login of logins){
     if(!workerSlots(login,day,shift).some(h=>h.start===time))continue;
-    const status=state.importedStatuses.find(r=>r.source===ABSENCE_SOURCE&&r.date===day&&r.login===login);
     // Keep absent workers in the team for return-to-work actions. They are
     // displayed but never included in process assignments or working counts.
     if(!members.has(login))members.set(login,{login,day,shift});
@@ -1040,7 +1050,7 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
 
  const clock=reactive({now:Date.now()});
  let lastFinishedTick=finishedHourCount(state.records,clock.now);
- const clockTimer=typeof root.setInterval==='function'?root.setInterval(()=>{clock.now=Date.now();const count=finishedHourCount(state.records,clock.now);if(count!==lastFinishedTick){lastFinishedTick=count;if(state.active&&folderHandle)syncIfAllowed(true);}},60000):null;
+ const clockTimer=typeof root.setInterval==='function'?root.setInterval(()=>{clock.now=Date.now();if(!shared&&state.active&&folderHandle){const count=finishedHourCount(state.records,clock.now);if(count!==lastFinishedTick){lastFinishedTick=count;syncIfAllowed(true);}}},60000):null;
  const isConfirmed=computed(()=>state.records.some(r=>r.day===state.day&&r.shift===state.shift&&autoHourConfirmed(r,clock.now)));
  const finishedHours=computed(()=>state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&autoHourConfirmed(r,clock.now)).length);
  const futureHours=computed(()=>state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&!autoHourConfirmed(r,clock.now)).length);
@@ -1056,9 +1066,9 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
   const row=state.importedStatuses.find(r=>r.source===ABSENCE_SOURCE&&r.date===day&&r.login===login&&String(r.status||'').startsWith(LATE_ARRIVAL_PREFIX)&&(!String(r.status).slice(LATE_ARRIVAL_PREFIX.length).includes('|')||String(r.status).slice(LATE_ARRIVAL_PREFIX.length).split('|')[0]===shift));
   return row?String(row.status).slice(LATE_ARRIVAL_PREFIX.length).split('|').pop():'';
  };
+ const absenceIndex=computed(()=>{const map=new Map();for(const r of state.importedStatuses){if(r.source!==ABSENCE_SOURCE)continue;const key=JSON.stringify([r.date,r.login]);if(!map.has(key))map.set(key,[]);map.get(key).push(r.status);}return map;});
  function isWorkerAbsentAt(login,day,shift,timestamp){
-  const statuses=state.importedStatuses.filter(r=>r.source===ABSENCE_SOURCE&&r.date===day&&r.login===login).map(r=>r.status);
-  return statusAtHour(statuses,day,shift,timestamp);
+  return statusAtHour(absenceIndex.value.get(JSON.stringify([day,login]))||[],day,shift,timestamp);
  }
  function staffStatus(person){return isWorkerAbsentAt(person.login,person.day,person.shift,selectedSlot.value?.start);}
  function canAssignPerson(person){return !staffStatus(person);}
@@ -1608,7 +1618,7 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
   const extensionTimes=new Set(proposed.filter(h=>h.index>=baseLength).map(h=>h.start));
   const rosterCollision=extensionTimes.size&&Object.entries(state.shiftTeams).some(([key,people])=>{const [d,c]=key.split('|');return key!==teamKey.value&&people.includes(login)&&workerSlots(login,d,c).some(h=>extensionTimes.has(h.start));});
   if(collision||rosterCollision){state.error='TEAM_HOUR_CONFLICT';return false;}
-  state.error='';snapshot('assign');state.records=applyAssignment(state.records,{day:state.day,shift:state.shift,from:state.from,to:end,login,process,extraHours:workerExt(login)});if(!state.shiftTeams[teamKey.value]?.includes(login))state.shiftTeams={...state.shiftTeams,[teamKey.value]:[...(state.shiftTeams[teamKey.value]||[]),login]};state.selectedLogin='';await save();return true;}
+  state.error='';const next=applyAssignment(state.records,{day:state.day,shift:state.shift,from:state.from,to:end,login,process,extraHours:workerExt(login)});if(next===state.records&&state.shiftTeams[teamKey.value]?.includes(login)){state.selectedLogin='';return true;}snapshot('assign');state.records=next;if(!state.shiftTeams[teamKey.value]?.includes(login))state.shiftTeams={...state.shiftTeams,[teamKey.value]:[...(state.shiftTeams[teamKey.value]||[]),login]};state.selectedLogin='';await save();return true;}
  async function removeRange(login,scope='hour'){if(!canEditShift())return false;login=norm(login);const from=scope==='shift'?0:state.from,to=scope==='shift'||scope==='remaining'?workerSlots(login).length:scope==='range'?state.to:state.from+1;const next=dropAssignments(state.records,{day:state.day,shift:state.shift,login,from,to});if(next.length===state.records.length)return false;snapshot('remove');state.records=next;await save();return true;}
  async function remove(login){return removeRange(login,'hour');}
  function chooseRemoval(login){state.removingLogin=norm(login);return !!state.removingLogin;}
@@ -2110,7 +2120,7 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
   state.additionalProcesses=[];state.selectedLogin='';state.actionLogin='';state.actionSelected=[];state.activeTeamId='';
   undoSnapshot=null;state.undoAvailable=false;state.undoLabel='';state.smartReview='';state.smartPinned=[];state.smartProtected=[];
   state.dirty=false;state.pendingChanges=0;state.error='';state.status='CLOUD_SYNCED';state.active=true;
-  lastSavedRecords=JSON.parse(JSON.stringify(state.records));lastFinishedTick=finishedHourCount(state.records,Date.now());
+  lastSavedRecords=JSON.parse(JSON.stringify(clone.records));
  }
  function markSharedSaved(){if(shared){state.dirty=false;state.pendingChanges=0;state.status='CLOUD_SYNCED';state.error='';}}
  function disposeShared(){if(shared&&clockTimer!==null&&typeof root.clearInterval==='function')root.clearInterval(clockTimer);if(shared)state.active=false;}

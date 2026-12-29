@@ -64,7 +64,7 @@ function fixture(snapshot=new Map()){
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage\{[^}]*grid-template:minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage>svg\{[^}]*grid-area:1 \/ 1/);
  assert.match(html,/personal\.gate==='welcome'\|\|personal\.gate==='choose'[\s\S]*?class="mr-personal-entry-language"[^]*?personal\.selectEntryLanguage\(\$event\)/);
- for(const url of ['css/personal.css?v=4.2.0-global-toolbar','js/personal.js?v=4.1.0','js/changelog.js?v=4.2.0','js/app.js?v=4.2.0']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ for(const url of ['css/personal.css?v=4.2.0-global-toolbar','js/personal.js?v=4.1.0','js/changelog.js?v=4.2.1','js/app.js?v=4.2.1']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
  // The editor is a presentation-only redesign; cloud and local save paths are unchanged.
  for(const code of ['ru','pl','en','uk']){f.window.MRI18N.set(code);assert.notEqual(f.p.t('avatarChoose'),'avatarChoose');assert.notEqual(f.p.t('profilePreview'),'profilePreview')}
  const cloudEditor=html.slice(html.indexOf('<template v-else-if="personal.cloud.screen===\'edit\'">'),html.indexOf('<template v-else-if="personal.cloud.screen===\'account\'">'));
@@ -110,12 +110,12 @@ function fixture(snapshot=new Map()){
  assert.doesNotMatch(css,/background-size:100% 100vh/);
  const changelog=fs.readFileSync(path.join(__dirname,'../js/changelog.js'),'utf8');
  const releases=vm.runInNewContext(changelog+';CHANGELOG_ALL');
- assert.equal(releases[0].version,'4.2.0');assert.equal(releases[0].changes.length,7);
+ assert.equal(releases[0].version,'4.2.1');assert.equal(releases[0].changes.length,6);
  const app=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
  const start=app.indexOf('function settingsReleaseHighlights(entry){'),end=app.indexOf('\nfunction introChangeLabel',start);
  assert.ok(start>=0&&end>start);
  const highlights=vm.runInNewContext(app.slice(start,end)+';settingsReleaseHighlights');
- assert.deepEqual(Array.from(highlights(releases[0]),item=>item.module),['system','obsada','cloud']);
+ assert.deepEqual(Array.from(highlights(releases[0]),item=>item.module),['obsada','cloud','system']);
  assert.equal(highlights(null).length,0);
  assert.equal(highlights({changes:[{module:'ui',type:'upd'}]}).length,1);
  assert.equal(highlights({changes:[{module:'ui',type:'new'},{module:'ui',type:'new'},{module:'ui',type:'new'}]}).length,3);

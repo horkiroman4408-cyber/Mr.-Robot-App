@@ -13,6 +13,15 @@ const checkBytes=b=>{if(!b||!Number.isInteger(b.byteLength)||b.byteLength===0||b
 const BLOCK=512, DELTA_LIMIT=120000, MAX_CHAIN=8, MAX_OPS=2048;
 const SYNC={fallbackMs:5000,healthyMs:30000,debounceMs:1500,maxBatchMs:5000};
 const asBytes=b=>b instanceof Uint8Array?b:new Uint8Array(b);
+// Strict equality of all parsed persisted fields (including edit timestamps,
+// tombstones, skills and imported history). Only for planner-generated files.
+function sameModel(a,b){
+ if(a===b)return true;
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ const ak=Object.keys(a),bk=Object.keys(b);
+ return ak.length===bk.length&&ak.every(k=>Object.hasOwn(b,k)&&sameModel(a[k],b[k]));
+}
+function sameBytes(a,b){if(!a||!b||a.byteLength!==b.byteLength)return false;const x=asBytes(a),y=asBytes(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true;}
 const hashBytes=async b=>Array.from(new Uint8Array(await root.crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
 function encode(b){let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return root.btoa(s);}
 function decode(s){const raw=root.atob(s);return Uint8Array.from(raw,c=>c.charCodeAt(0));}
@@ -75,7 +84,7 @@ function createCache(){
  async function tx(id,mode,fn){const db=await open();try{return await new Promise((resolve,reject)=>{const t=db.transaction('drafts',mode),r=fn(t.objectStore('drafts'));let data;r.onsuccess=()=>{data=r.result};t.oncomplete=()=>resolve(data);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}finally{db.close();}}
  return {read:id=>tx(id,'readonly',s=>s.get(id)),write:(id,d)=>tx(id,'readwrite',s=>d?s.put(d,id):s.delete(id))};
 }
-function create({reactive=x=>x,connect,validate,summarize=null,adopt,markSaved,closeView,cache=createCache(),uuid=()=>root.crypto.randomUUID(),setTimer=(fn,ms)=>setTimeout(fn,ms),clearTimer=id=>clearTimeout(id),setIntervalFn=(fn,ms)=>setInterval(fn,ms),clearIntervalFn=id=>clearInterval(id),confirmDiscard=()=>false,now=()=>Date.now(),visible=()=>root.document?.visibilityState!=='hidden',online=()=>root.navigator?.onLine!==false}){
+function create({reactive=x=>x,connect,validate,validateAsync=validate,summarize=null,adopt,markSaved,closeView,cache=createCache(),uuid=()=>root.crypto.randomUUID(),setTimer=(fn,ms)=>setTimeout(fn,ms),clearTimer=id=>clearTimeout(id),setIntervalFn=(fn,ms)=>setInterval(fn,ms),clearIntervalFn=id=>clearInterval(id),confirmDiscard=()=>false,now=()=>Date.now(),visible=()=>root.document?.visibilityState!=='hidden',online=()=>root.navigator?.onLine!==false}){
  const state=reactive({active:false,hasWorkbook:false,status:'local',revision:0,updatedAt:'',dirty:false,cacheError:false,hasBackup:false,error:'',busy:false});
  let client=null,account='',epoch=0,head=null,baseline=null,pending=null,channel=null,interval=null,timer=null,operation=null,cacheTail=Promise.resolve();
  const models=new WeakMap();
@@ -86,7 +95,7 @@ function create({reactive=x=>x,connect,validate,summarize=null,adopt,markSaved,c
  function persist(){const t=epoch,id=account,draft=pending;return cacheWrite(id,draft).then(()=>{if(current(t))state.cacheError=false;return true;},()=>{if(current(t))state.cacheError=true;return false;});}
  async function fetchHead(c=client){const t=epoch;lastCheck=now();const result=ok(await c.from('mr_obsada_shared_head').select('revision,object_path,updated_at').eq('id','main').maybeSingle());if(t===epoch)lastCheck=now();return result;}
  function normalize(h){if(!h)return null;const revision=Number(h.revision);if(!Number.isSafeInteger(revision)||revision<0||((revision===0)!==!h.object_path))throw Error('OBSADA_INVALID_HEAD');return {revision,path:h.object_path||null,updatedAt:h.updated_at||''};}
- async function readWorkbook(h,c=client){const blob=ok(await c.storage.from(BUCKET).download(h.path));const bytes=checkBytes(await blob.arrayBuffer());return {bytes,model:validate(bytes)};}
+ async function readWorkbook(h,c=client){const blob=ok(await c.storage.from(BUCKET).download(h.path));const bytes=checkBytes(await blob.arrayBuffer());return {bytes,model:await validateAsync(bytes)};}
  // Read only a short contiguous chain; any missing/invalid delta returns to XLSX.
  async function readLatest(h,c=client){
   const base=baseline;
@@ -100,7 +109,7 @@ function create({reactive=x=>x,connect,validate,summarize=null,adopt,markSaved,c
      bytes=await applyDelta(bytes,rows[i].delta);
     }
     if(rows[rows.length-1].object_path!==h.path)throw Error('OBSADA_DELTA_PATH');
-    return {bytes,model:validate(bytes)};
+    return {bytes,model:await validateAsync(bytes)};
    }catch(_){/* any auxiliary read failure: original storage ACL still applies */}
   }
   return readWorkbook(h,c);
@@ -181,7 +190,7 @@ function create({reactive=x=>x,connect,validate,summarize=null,adopt,markSaved,c
    let draft=null;try{draft=await cache.read(account);const backup=await cache.read(account+'|conflict-backup');if(current(t))state.hasBackup=!!backup?.bytes;}catch(_){state.cacheError=true;}
    if(!current(t))return false;
    if(draft?.bytes&&Number.isSafeInteger(draft.base)){
-    const model=validate(checkBytes(draft.bytes));adopt(model);pending=draft;models.set(draft,model);state.dirty=true;state.hasWorkbook=true;state.status=draft.base===h.revision?'pending':'conflict';
+    const model=await validateAsync(checkBytes(draft.bytes));if(!current(t))return false;adopt(model);pending=draft;models.set(draft,model);state.dirty=true;state.hasWorkbook=true;state.status=draft.base===h.revision?'pending':'conflict';
    }else if(h.path){
     const data=await readWorkbook(h);if(!current(t))return false;adopt(data.model);remember(h,data.bytes,data.model);state.hasWorkbook=true;state.status='ready';
    }else state.status='empty';
@@ -199,10 +208,10 @@ function create({reactive=x=>x,connect,validate,summarize=null,adopt,markSaved,c
  }
  // Capture before the first await. Even edits made while an earlier upload is
  // running replace only the local draft; the earlier upload remains immutable.
- async function save(bytes){
+ async function save(bytes,{generated=false}={}){
   if(!state.active||!client||!state.hasWorkbook)return false;
   checkBytes(bytes);const model=validate(bytes);
-  const old=pending;pending={bytes:bytes.slice(0),base:old?.base??head.revision,path:null};models.set(pending,model);
+  const old=pending;pending={bytes:bytes.slice(0),base:old?.base??head.revision,path:null,generated:generated===true};models.set(pending,model);
   state.dirty=true;if(state.status!=='conflict')state.status='pending';
   const t=epoch;const persisted=await persist();if(current(t)&&state.status!=='conflict')schedule();return persisted;
  }
@@ -225,8 +234,17 @@ function create({reactive=x=>x,connect,validate,summarize=null,adopt,markSaved,c
      setHead(remote);
     }else{
      if(remote.revision!==sent.base){setHead(remote);state.status='conflict';return false;}
-     if(summarize&&sent.base>0&&baseline?.revision!==sent.base){try{const baseData=await readWorkbook(remote,c);if(current(t))remember(remote,baseData.bytes,baseData.model);}catch(_){/* no details, still publish */}}
+     if((summarize||sent.generated)&&sent.base>0&&baseline?.revision!==sent.base){try{const baseData=await readWorkbook(remote,c);if(current(t))remember(remote,baseData.bytes,baseData.model);}catch(_){/* no details, still publish */}}
      if(!current(t))return false;
+     // Recheck the server head first: never discard a conflicting draft.
+     // Generated XLSX headers and automatic time-status cells can differ while
+     // every persisted planner field remains identical to the committed model.
+     if(sent.base>0&&baseline?.revision===sent.base&&(sameBytes(baseline.bytes,sent.bytes)||
+       (sent.generated===true&&sameModel(baseline.model,models.get(sent)||validate(sent.bytes))))){
+      if(pending===sent){pending=null;state.dirty=false;markSaved();state.status='ready';}
+      else state.status='pending';
+      await persist();return true;
+     }
      // Store the unique path in the draft before sending it.
      if(!sent.path){sent.path='main/'+id+'/'+uuid()+'/'+FILE;await persist();}
      if(!current(t))return false;
@@ -283,6 +301,23 @@ function create({reactive=x=>x,connect,validate,summarize=null,adopt,markSaved,c
  async function readBackup(){const t=epoch,id=account;if(!state.active||!id)return null;const item=await cache.read(id+'|conflict-backup');return current(t)?item?.bytes||null:null;}
  return {state,join,disconnect,save,initialize,refresh,flush,resume,acceptRemote,readBackup};
 }
-root.MRObsadaShared={create,createCache,FILE,MAX,makeDelta,applyDelta};
+function workbookReader({validate,WorkerCtor=root.Worker,url='js/obsada-workbook-worker.js?v=4.2.1',timeoutMs=45000}){
+ return bytes=>{
+  if(typeof WorkerCtor!=='function')return Promise.resolve().then(()=>validate(bytes));
+  return new Promise((resolve,reject)=>{
+   let worker=null,timer=null,done=false;
+   const finish=(fn,value)=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();fn(value);};
+   const fallback=()=>{if(done)return;finish(resolve,Promise.resolve().then(()=>validate(bytes)));};
+   try{
+    worker=new WorkerCtor(url);
+    worker.onmessage=e=>{if(e.data?.ok===true)finish(resolve,e.data.model);else if(e.data?.ok===false)finish(reject,Error(e.data.error||'INVALID_OBSADA_WORKBOOK'));else fallback();};
+    worker.onerror=fallback;worker.onmessageerror=fallback;
+    timer=setTimeout(fallback,timeoutMs);
+    const copy=asBytes(bytes).slice().buffer;worker.postMessage(copy,[copy]);
+   }catch(_){fallback();}
+  });
+ };
+}
+root.MRObsadaShared={create,createCache,FILE,MAX,makeDelta,applyDelta,workbookReader};
 if(typeof module==='object'&&module.exports)module.exports=root.MRObsadaShared;
 })(typeof window!=='undefined'?window:globalThis);

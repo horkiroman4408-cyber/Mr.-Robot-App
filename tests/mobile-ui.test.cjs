@@ -26,7 +26,7 @@ for(const [mobile,narrow] of [[true,true],[true,false],[false,true]]){
  ctx.select('appearance');assert.equal(ctx.section.value,'appearance');ctx.closeSettings();assert.equal(view.value,'hub');
  ctx.openSettings('data');assert.equal(ctx.section.value,'data');ctx.closeSettings();assert.equal(view.value,'hub');
 }
-for(const p of ['css/mobile.css','css/mrbot.css','js/mrbot.js','js/app.js','js/changelog.js']){const url=p+'?v='+(['js/changelog.js','js/app.js'].includes(p)?'4.2.0':p==='js/mrbot.js'?'4.1.0':'3.33.1-mobile-fix1');assert.ok(html.includes(url),url);assert.ok(sw.includes(url),url)}
+for(const p of ['css/mobile.css','css/mrbot.css','js/mrbot.js','js/app.js','js/changelog.js']){const url=p+'?v='+(['js/changelog.js','js/app.js'].includes(p)?'4.2.1':p==='js/mrbot.js'?'4.1.0':'3.33.1-mobile-fix1');assert.ok(html.includes(url),url);assert.ok(sw.includes(url),url)}
 assert.match(css,/\.mr-personal-fields input\{font-size:16px!important\}/);
 assert.match(css,/\.mr-settings-mobile-detail \.mr-personal-settings-side\{display:none\}/);
 assert.match(css,/\.mr-settings-mobile-list \.mr-personal-settings-main\{display:none\}/);

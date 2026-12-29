@@ -3361,16 +3361,18 @@ for(const [getter,setter,state] of [
 
 // Shared, authorized Obsada workspace. The base is the same XLSX workbook,
 // never a second reconstruction from user preferences.
+const validateObsadaWorkbook=bytes=>window.MRObsadaPlanner.readDatabase(window.XLSX,window.XLSX.read(bytes,{type:'array',cellDates:false}));
+const readObsadaWorkbook=window.MRObsadaShared.workbookReader({validate:validateObsadaWorkbook});
 const obsadaCloudController=window.MRObsadaShared.create({
  reactive,connect:()=>personal.cloud?.obsadaConnection(),
- validate:bytes=>window.MRObsadaPlanner.readDatabase(window.XLSX,window.XLSX.read(bytes,{type:'array',cellDates:false})),
+ validate:validateObsadaWorkbook,validateAsync:readObsadaWorkbook,
  summarize:(before,after)=>window.MRObsadaActivity.summarize(before,after,window.MRObsadaVersionHistory.compare),
  adopt(model){
   const previous=sharedObsadaPlan.value;
   const previousDay=previous?.state.day,previousPrintDay=previous?.state.printDay,previousShift=previous?.state.shift,previousReadonlyHour=previous?.readonlySelectedHour?.start;
   previous?.disposeShared();
   const next=reactive(window.MRObsadaPlanner.create({reactive,computed,roster:()=>employeeRoster.value,source:()=>null,sourceName:()=>'',language:()=>uiLanguage.value,
-   shared:{save:bytes=>obsadaCloudController.save(bytes),flush:()=>obsadaCloudController.flush()}}));
+   shared:{save:bytes=>obsadaCloudController.save(bytes,{generated:true}),flush:()=>obsadaCloudController.flush()}}));
   next.adoptSharedDatabase(model);
   if(previousDay)next.state.day=previousDay;if(previousPrintDay)next.state.printDay=previousPrintDay;if(previousShift)next.state.shift=previousShift;
   sharedObsadaPlan.value=next;
