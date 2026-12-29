@@ -14,10 +14,10 @@ const cache=()=>{const m=new Map();return {read:async k=>m.get(k),write:async(k,
 function server(){
  let head={revision:0,object_path:null,updated_at:null};
  const objects=new Map(),members=new Set(['a','b']);
- let network=true,lost=false,uploadCount=0,downloadCount=0,deltaEnabled=true,deltaBytes=0;
+ let network=true,lost=false,uploadCount=0,downloadCount=0,deltaEnabled=true,deltaBytes=0,headReads=0;
  const deltas=new Map();
  const client=id=>({
-  from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>{if(!network)throw Error('offline');return {data:members.has(id)?{...head}:null};}})})}),
+  from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>{headReads++;if(!network)throw Error('offline');return {data:members.has(id)?{...head}:null};}})})}),
   channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>{},
   storage:{from:()=>({
    async upload(path,blob){if(!network)throw Error('offline');if(!members.has(id))return {error:{code:'42501'}};if(objects.has(path))return {error:{message:'already exists',statusCode:'409'}};objects.set(path,await blob.arrayBuffer());uploadCount++;return {data:{path}}},
@@ -25,7 +25,7 @@ function server(){
   })},
   async rpc(name,{p_expected,p_path,p_delta,p_from,p_to}){if(!network)throw Error('offline');if(!members.has(id))return {error:{code:'42501'}};if(name!=='mr_obsada_publish'&&!deltaEnabled)return {error:{code:'PGRST202'}};if(name==='mr_obsada_get_deltas'){const data=[...deltas.values()].filter(x=>x.revision>p_from&&x.revision<=p_to);deltaBytes+=JSON.stringify(data).length;return {data:structuredClone(data)}};if(head.revision!==p_expected)return {error:{code:'40001',message:'OBSADA_REVISION_CONFLICT'}};head={revision:head.revision+1,object_path:p_path,updated_at:new Date().toISOString()};if(name==='mr_obsada_publish_delta')deltas.set(head.revision,{revision:head.revision,object_path:p_path,delta:structuredClone(p_delta)});if(lost){lost=false;throw Error('response lost');}return {data:head.revision};}
  });
- return {client,members,get head(){return head},get uploadCount(){return uploadCount},get downloadCount(){return downloadCount},get deltaBytes(){return deltaBytes},deltas,objects,disableDelta(){deltaEnabled=false},enableDelta(){deltaEnabled=true},offline(){network=false},online(){network=true},loseResponse(){lost=true}};
+ return {client,members,get head(){return head},get headReads(){return headReads},get uploadCount(){return uploadCount},get downloadCount(){return downloadCount},get deltaBytes(){return deltaBytes},deltas,objects,disableDelta(){deltaEnabled=false},enableDelta(){deltaEnabled=true},offline(){network=false},online(){network=true},loseResponse(){lost=true}};
 }
 let counter=0;
 function viewer(s,id,localCache=cache()){
@@ -146,4 +146,26 @@ test('random binary changes and offsets reconstruct exactly or cleanly decline o
   const d=await api.makeDelta(a,b);assert.ok(d);exact(await api.applyDelta(a,d),b);
  }
  assert.equal(await api.makeDelta(a,randomBytes(a.length)),null);
+});
+
+test('adaptive polling, realtime events, offline and foreground recovery, batched saves',async()=>{
+ const s=server(),client=s.client('a');let status,event,tick,timer,time=1000,shown=true,network=true;
+ client.channel=()=>({on(_kind,_opts,fn){event=fn;return this},subscribe(fn){status=fn;return this}});
+ const c=api.create({connect:async()=>({client,id:'a'}),validate:parse,adopt(){},markSaved(){},closeView(){},cache:cache(),uuid:()=>String(++counter),now:()=>time,visible:()=>shown,online:()=>network,setTimer:(fn,delay)=>{timer={fn,delay};return timer},clearTimer(){timer=null},setIntervalFn:fn=>{tick=fn;return 1},clearIntervalFn(){}});
+ const settle=()=>new Promise(r=>setImmediate(r));
+ await c.join();status('SUBSCRIBED');await settle();let n=s.headReads;
+ time+=5000;tick();await settle();assert.equal(s.headReads,n);
+ time+=25000;tick();await settle();assert.equal(s.headReads,++n);
+ shown=false;time+=30000;tick();await settle();assert.equal(s.headReads,n);
+ shown=true;network=false;tick();await settle();assert.equal(s.headReads,n);
+ network=true;c.resume();await settle();assert.equal(s.headReads,++n);
+ status('CHANNEL_ERROR');await settle();assert.equal(s.headReads,++n);
+ time+=5000;tick();await settle();assert.equal(s.headReads,++n);
+ event();event();await settle();await settle();assert.equal(s.headReads,n+2);
+ await c.initialize(bytes('P001','AUDIT'));assert.equal(timer.delay,1500);
+ time+=800;await c.save(bytes('P001','PICK'));assert.equal(timer.delay,1500);
+ time+=800;await c.save(bytes('P001','PACK'));assert.equal(timer.delay,1500);
+ assert.equal(s.head.revision,0);assert.equal(await c.flush(),true);assert.equal(s.head.revision,1);
+ assert.equal(parse(s.objects.get(s.head.object_path)).records[0].process,'PACK');
+ c.disconnect();n=s.headReads;event();status('SUBSCRIBED');tick();await settle();assert.equal(s.headReads,n);
 });

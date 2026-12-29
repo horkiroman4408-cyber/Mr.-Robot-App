@@ -11,6 +11,7 @@ const checkBytes=b=>{if(!b||!Number.isInteger(b.byteLength)||b.byteLength===0||b
 // Fixed base blocks + rolling target hash recover matches after insertion/deletion.
 // SHA-256 checks the entire reconstructed workbook, not just individual sheets.
 const BLOCK=512, DELTA_LIMIT=120000, MAX_CHAIN=8, MAX_OPS=2048;
+const SYNC={fallbackMs:5000,healthyMs:30000,debounceMs:1500,maxBatchMs:5000};
 const asBytes=b=>b instanceof Uint8Array?b:new Uint8Array(b);
 const hashBytes=async b=>Array.from(new Uint8Array(await root.crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
 function encode(b){let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return root.btoa(s);}
@@ -74,14 +75,15 @@ function createCache(){
  async function tx(id,mode,fn){const db=await open();try{return await new Promise((resolve,reject)=>{const t=db.transaction('drafts',mode),r=fn(t.objectStore('drafts'));let data;r.onsuccess=()=>{data=r.result};t.oncomplete=()=>resolve(data);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}finally{db.close();}}
  return {read:id=>tx(id,'readonly',s=>s.get(id)),write:(id,d)=>tx(id,'readwrite',s=>d?s.put(d,id):s.delete(id))};
 }
-function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=createCache(),uuid=()=>root.crypto.randomUUID(),setTimer=(fn,ms)=>setTimeout(fn,ms),clearTimer=id=>clearTimeout(id),setIntervalFn=(fn,ms)=>setInterval(fn,ms),clearIntervalFn=id=>clearInterval(id),confirmDiscard=()=>false}){
+function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=createCache(),uuid=()=>root.crypto.randomUUID(),setTimer=(fn,ms)=>setTimeout(fn,ms),clearTimer=id=>clearTimeout(id),setIntervalFn=(fn,ms)=>setInterval(fn,ms),clearIntervalFn=id=>clearInterval(id),confirmDiscard=()=>false,now=()=>Date.now(),visible=()=>root.document?.visibilityState!=='hidden',online=()=>root.navigator?.onLine!==false}){
  const state=reactive({active:false,hasWorkbook:false,status:'local',revision:0,updatedAt:'',dirty:false,cacheError:false,hasBackup:false,error:'',busy:false});
  let client=null,account='',epoch=0,head=null,baseline=null,pending=null,channel=null,interval=null,timer=null,operation=null,cacheTail=Promise.resolve();
+ let realtime=false,lastCheck=-Infinity,queuedRemote=false,batchStart=null;
  const current=t=>epoch===t&&!!client&&state.active;
  const recordError=e=>{state.error=String(e?.message||e||'unknown');state.status=isConflict(e)?'conflict':isDenied(e)?'denied':'offline';};
  function cacheWrite(id,data){const task=cacheTail.catch(()=>{}).then(()=>cache.write(id,data));cacheTail=task;return task;}
  function persist(){const t=epoch,id=account,draft=pending;return cacheWrite(id,draft).then(()=>{if(current(t))state.cacheError=false;return true;},()=>{if(current(t))state.cacheError=true;return false;});}
- async function fetchHead(c=client){return ok(await c.from('mr_obsada_shared_head').select('revision,object_path,updated_at').eq('id','main').maybeSingle());}
+ async function fetchHead(c=client){const t=epoch;lastCheck=now();const result=ok(await c.from('mr_obsada_shared_head').select('revision,object_path,updated_at').eq('id','main').maybeSingle());if(t===epoch)lastCheck=now();return result;}
  function normalize(h){if(!h)return null;const revision=Number(h.revision);if(!Number.isSafeInteger(revision)||revision<0||((revision===0)!==!h.object_path))throw Error('OBSADA_INVALID_HEAD');return {revision,path:h.object_path||null,updatedAt:h.updated_at||''};}
  async function readWorkbook(h,c=client){const blob=ok(await c.storage.from(BUCKET).download(h.path));const bytes=checkBytes(await blob.arrayBuffer());return {bytes,model:validate(bytes)};}
  // Read only a short contiguous chain; any missing/invalid delta returns to XLSX.
@@ -120,11 +122,43 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
   return ok(await c.rpc('mr_obsada_publish',{p_expected:sent.base,p_path:sent.path}));
  }
  function disconnect({status='local'}={}){
-  epoch++;if(timer!==null)clearTimer(timer);timer=null;if(interval!==null)clearIntervalFn(interval);interval=null;
+  epoch++;realtime=false;queuedRemote=false;batchStart=null;lastCheck=-Infinity;if(timer!==null)clearTimer(timer);timer=null;if(interval!==null)clearIntervalFn(interval);interval=null;
   if(client&&channel)void Promise.resolve(client.removeChannel(channel)).catch(()=>{});channel=null;client=null;account='';head=null;baseline=null;pending=null;operation=null;
   closeView();Object.assign(state,{active:false,hasWorkbook:false,status,revision:0,updatedAt:'',dirty:false,cacheError:false,hasBackup:false,busy:false,error:''});
  }
- function schedule(){if(timer!==null)clearTimer(timer);timer=setTimer(()=>{timer=null;void flush();},500);}
+ function schedule(){
+  if(!state.active||!pending||state.status==='conflict')return;
+  if(timer!==null)clearTimer(timer);
+  if(batchStart===null)batchStart=now();
+  const delay=Math.max(0,Math.min(SYNC.debounceMs,SYNC.maxBatchMs-(now()-batchStart)));
+  timer=setTimer(()=>{timer=null;batchStart=null;if(online())void flush();},delay);
+ }
+ function requestRemote(t=epoch){
+  if(!current(t)||!online())return;
+  if(operation){queuedRemote=true;return;}
+  void refresh();
+ }
+ function finish(task,t){
+  if(operation===task)operation=null;
+  if(!current(t))return;
+  if(queuedRemote){queuedRemote=false;requestRemote(t);}
+  else if(pending&&state.status==='pending'&&timer===null)schedule();
+ }
+ function poll(t){
+  if(!current(t)||!online()||operation)return;
+  if(pending&&state.status!=='conflict'){
+   // An active debounce owns the next upload; poll is a retry, not a second publisher.
+   if(timer===null)void flush();
+   return;
+  }
+  if(!visible())return;
+  if(now()-lastCheck>=(realtime?SYNC.healthyMs:SYNC.fallbackMs))void refresh();
+ }
+ function resume(){
+  if(!state.active||!online())return;
+  if(pending&&state.status!=='conflict'){if(!operation&&timer===null)void flush();else if(operation)queuedRemote=true;}
+  else requestRemote();
+ }
  function setHead(h){head=h;state.revision=h.revision;state.updatedAt=h.updatedAt;}
  async function join(){
   if(state.active||state.busy)return false;
@@ -143,8 +177,12 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
     const data=await readWorkbook(h);if(!current(t))return false;adopt(data.model);remember(h,data.bytes);state.hasWorkbook=true;state.status='ready';
    }else state.status='empty';
    if(!current(t))return false;
-   channel=client.channel('mr-obsada-shared-head-'+uuid()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'mr_obsada_shared_head',filter:'id=eq.main'},()=>{void refresh();}).subscribe();
-   interval=setIntervalFn(()=>{if(state.dirty&&state.status!=='conflict')void flush();else void refresh();},5000);
+   channel=client.channel('mr-obsada-shared-head-'+uuid()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'mr_obsada_shared_head',filter:'id=eq.main'},()=>requestRemote(t)).subscribe(status=>{
+    if(!current(t))return;
+    if(status==='SUBSCRIBED'){realtime=true;requestRemote(t);}
+    else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){realtime=false;if(visible())requestRemote(t);}
+   });
+   interval=setIntervalFn(()=>poll(t),SYNC.fallbackMs);
    if(pending&&state.status!=='conflict')schedule();
    return true;
   }catch(e){if(t===epoch){const status=isDenied(e)?'denied':'error';disconnect({status});state.error=String(e?.message||e);}return false;}
@@ -157,7 +195,7 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
   checkBytes(bytes);validate(bytes);
   const old=pending;pending={bytes:bytes.slice(0),base:old?.base??head.revision,path:null};
   state.dirty=true;if(state.status!=='conflict')state.status='pending';
-  const persisted=await persist();if(state.active&&state.status!=='conflict')schedule();return persisted;
+  const t=epoch;const persisted=await persist();if(current(t)&&state.status!=='conflict')schedule();return persisted;
  }
  async function initialize(bytes){
   if(!state.active||state.hasWorkbook||head?.revision!==0)return false;
@@ -165,6 +203,7 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
  }
  async function flush(){
   if(!state.active||!pending||state.status==='conflict'||operation)return false;
+  if(timer!==null)clearTimer(timer);timer=null;batchStart=null;
   const t=epoch,c=client,id=account,sent=pending;
   const task=(async()=>{
    try{
@@ -194,7 +233,7 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
     await persist();return true;
    }catch(e){if(current(t)){recordError(e);if(isDenied(e))disconnect({status:'denied'});}return false;}
   })();
-  operation=task;try{return await task;}finally{if(operation===task)operation=null;if(current(t)&&pending&&state.status==='pending')schedule();}
+  operation=task;try{return await task;}finally{finish(task,t);}
  }
  async function refresh(){
   if(!state.active||operation)return false;
@@ -205,7 +244,7 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
     if(pending){
      if(pending.path&&remote.path===pending.path&&remote.revision===pending.base+1){setHead(remote);remember(remote,pending.bytes);pending=null;state.dirty=false;markSaved();state.status='ready';await persist();}
      else if(remote.revision!==pending.base){setHead(remote);state.status='conflict';}
-     else if(state.status!=='conflict'){state.status='pending';schedule();}
+     else if(state.status!=='conflict'){state.status='pending';if(timer===null)schedule();}
      return true;
     }
     if(remote.revision!==head?.revision||(!state.hasWorkbook&&remote.path)){
@@ -215,7 +254,7 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
     state.status=remote.path?'ready':'empty';state.error='';return true;
    }catch(e){if(current(t)){recordError(e);if(isDenied(e))disconnect({status:'denied'});}return false;}
   })();
-  operation=task;try{return await task;}finally{if(operation===task)operation=null;}
+  operation=task;try{return await task;}finally{finish(task,t);}
  }
  async function acceptRemote(){
   if(!state.active||!pending||operation||!confirmDiscard())return false;
@@ -228,10 +267,10 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
     await cacheWrite(account+'|conflict-backup',original);if(!current(t)||pending!==original)return false;state.hasBackup=true;
     adopt(data.model);remember(remote,data.bytes);pending=null;setHead(remote);state.hasWorkbook=true;state.dirty=false;state.status='ready';await persist();return true;
    }catch(e){if(current(t))recordError(e);return false;}
-  })();operation=task;try{return await task;}finally{if(operation===task)operation=null;}
+  })();operation=task;try{return await task;}finally{finish(task,t);}
  }
  async function readBackup(){const t=epoch,id=account;if(!state.active||!id)return null;const item=await cache.read(id+'|conflict-backup');return current(t)?item?.bytes||null:null;}
- return {state,join,disconnect,save,initialize,refresh,flush,acceptRemote,readBackup};
+ return {state,join,disconnect,save,initialize,refresh,flush,resume,acceptRemote,readBackup};
 }
 root.MRObsadaShared={create,createCache,FILE,MAX,makeDelta,applyDelta};
 if(typeof module==='object'&&module.exports)module.exports=root.MRObsadaShared;

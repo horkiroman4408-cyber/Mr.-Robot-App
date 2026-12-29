@@ -532,7 +532,7 @@ function toggleTeamMenu(){
  if(!team.s.id)return;
  personal.menu=false;
  teamMenu.value=!teamMenu.value;
- if(teamMenu.value&&!team.s.loading&&!team.s.busy)void team.refresh();
+ if(teamMenu.value&&!team.s.loading&&!team.s.busy)void (team.refreshIfStale?.()||team.refresh());
 }
 function closeTeamMenu(focus=false){
  if(!teamMenu.value)return;
@@ -547,7 +547,7 @@ watch(()=>personal.menu,open=>{if(open)closeTeamMenu();},{flush:'sync'});
 let teamRefreshTimer=null;
 function refreshTeamSoon(){clearTimeout(teamRefreshTimer);teamRefreshTimer=setTimeout(()=>void team.refresh(),150);}
 watch(()=>[personal.cloud?.selected,personal.activeId,personal.gate],()=>{team.syncIdentity();refreshTeamSoon();},{flush:'sync',immediate:true});
-watch(()=>[view.value,settingsSection.value,personal.cloud?.open],()=>{team.syncIdentity();refreshTeamSoon();},{flush:'sync'});
+watch([view,()=>view.value==='settings'&&settingsSection.value==='admin'],()=>{team.syncIdentity();refreshTeamSoon();},{flush:'sync'});
 setInterval(()=>{if(team.s.id&&document.visibilityState!=='hidden')void team.refresh();},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')refreshTeamSoon();});
 window.addEventListener('online',refreshTeamSoon);
@@ -3435,7 +3435,8 @@ watch(()=>[view.value,personal.activeId,personal.gate],([v,id,gate])=>{
  }
  if(obsadaCloudPreference()&&!obsadaCloud.active&&!obsadaCloudJoining)void openObsadaCloud();
 },{flush:'sync'});
-window.addEventListener('online',()=>{if(obsadaCloud.active){if(obsadaCloud.dirty)void obsadaCloudController.flush();else void obsadaCloudController.refresh();}});
+window.addEventListener('online',()=>obsadaCloudController.resume());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')obsadaCloudController.resume();});
 window.addEventListener('beforeunload',event=>{if(obsadaCloud.dirty||obsadaCloud.busy){event.preventDefault();event.returnValue='';}});
 // Give the application a chance to paint before restoring large saved workbooks.
 // Staggered restoration (above) keeps XLSX parsing off the critical startup path.

@@ -29,12 +29,13 @@ const labels={
 };
 const moduleNames=['hub','kpi','rs','mp','obsada','inne','kreseczki','przestoje','artltt','settings','changelog'];
 const ok=r=>{if(r?.error)throw r.error;return r?.data;};
-function create({reactive=x=>x,connect,identity,language=()=> 'en',module=()=> 'hub',visible=()=>true,adminOpen=()=>false,confirm=()=>false,notice=()=>{}}){
+function create({reactive=x=>x,connect,identity,language=()=> 'en',module=()=> 'hub',visible=()=>true,adminOpen=()=>false,confirm=()=>false,notice=()=>{},now=()=>Date.now()}){
  const s=reactive({id:'',ready:false,owner:false,member:false,sharing:false,people:[],adminPeople:[],audit:[],lastUpdate:null,adminReady:false,busy:false,loading:false,error:false,tab:'users'});
- let epoch=0,op=null;
+ let epoch=0,op=null,opContext='',queued=null,lastReadAt=-Infinity,lastContext='';
+ const context=()=>module()+'|'+(adminOpen()?'admin':'team');
  const informed=new Set();
  const valid=(id,t)=>id&&id===identity()&&id===s.id&&t===epoch;
- const reset=(id='')=>{epoch++;op=null;Object.assign(s,{id,ready:false,owner:false,member:false,sharing:false,people:[],adminPeople:[],audit:[],lastUpdate:null,adminReady:false,busy:false,loading:false,error:false,tab:'users'});};
+ const reset=(id='')=>{epoch++;op=null;opContext='';queued=null;lastReadAt=-Infinity;lastContext='';Object.assign(s,{id,ready:false,owner:false,member:false,sharing:false,people:[],adminPeople:[],audit:[],lastUpdate:null,adminReady:false,busy:false,loading:false,error:false,tab:'users'});};
  function clearAdmin(){s.adminPeople=[];s.audit=[];s.lastUpdate=null;s.adminReady=false;}
  const t=k=>labels[k]?.[({pl:0,ru:1,en:2,uk:3})[language()]??2]||k;
  const labelModule=k=>({kpi:'KPI',rs:'RS',mp:'MP',obsada:'Obsada'}[k]||t(k));
@@ -58,18 +59,27 @@ function create({reactive=x=>x,connect,identity,language=()=> 'en',module=()=> '
   return true;
  }
  function run(action=null){
-  const id=syncIdentity();if(!id||!visible())return Promise.resolve(false);if(op)return action?Promise.resolve(false):op.then(()=>id===identity()?run():false);
-  const e=epoch;s.loading=!action;s.busy=!!action;
+  const id=syncIdentity();if(!id||!visible())return Promise.resolve(false);
+  const scope=context();
+  if(op){
+   if(action)return Promise.resolve(false);
+   if(scope===opContext&&!queued)return op;
+   if(queued)return queued;
+   const pendingOp=op,gen=epoch;
+   const follow=pendingOp.then(()=>{if(queued===follow)queued=null;if(gen!==epoch||id!==identity()||!visible())return false;return run();});
+   queued=follow;return follow;
+  }
+  const e=epoch;opContext=scope;s.loading=!action;s.busy=!!action;
   const task=(async()=>{try{const c=await connection(id,e);if(!c)return false;
    const result=action?await action(c):null;
    if(!valid(id,e))return false;
  
-   return await read(c,id,e);
+   const success=await read(c,id,e);if(success&&valid(id,e)){lastReadAt=now();lastContext=scope;}return success;
   }catch(_){if(valid(id,e)){s.error=true;s.ready=false;s.owner=false;s.member=false;s.sharing=false;s.people=[];clearAdmin();}return false;}
   finally{if(valid(id,e)){s.busy=false;s.loading=false;}}})();
-  op=task;return task.finally(()=>{if(op===task)op=null;});
+  const wrapped=task.finally(()=>{if(op===wrapped){op=null;opContext='';}});op=wrapped;return wrapped;
  }
- return {s,t,labelModule,avatar,name,date,reset,syncIdentity,clearAdmin,refresh:()=>run(),
+ return {s,t,labelModule,avatar,name,date,reset,syncIdentity,clearAdmin,refresh:()=>run(),refreshIfStale:()=>{const id=syncIdentity();return id&&s.ready&&!s.error&&context()===lastContext&&now()-lastReadAt<10000?Promise.resolve(true):run();},
   changeAccess:(person,grant)=>{if(!s.ready||!s.owner||!s.adminReady||s.busy||person?.owner||person?.id===s.id||!person?.id||(grant&&!person.confirmed))return false;
    if(!confirm(t(grant?'grantConfirm':'revokeConfirm')+' '+name(person)))return false;
    return run(async c=>{ok(await c.rpc('mr_team_set_access',{p_target:person.id,p_grant:!!grant}));});}
