@@ -30,9 +30,16 @@ test('global panel compiles, analysis subnavigation preserves history and full j
  const nav=html.slice(html.indexOf('<nav v-if="obsadaCloud.status'),html.indexOf('</nav>',html.indexOf('<nav v-if="obsadaCloud.status')));
  assert.ok(!nav.includes("obsada.state.tab='history'"));assert.ok(!nav.includes('openObsadaActivity()'));assert.ok(nav.includes("['intelligence','history']"));
  assert.ok(html.includes('mr-obs-analysis-nav'));assert.ok(html.includes('@click="obsada.state.tab=\'history\'"'));assert.ok(html.includes('mr-obs-db-actions">\n    <button v-if="personal.cloud?.selected" id="mr-activity-trigger"'));
- for(const url of ['js/notification-center.js?v=4.2.0-inbox1','css/notification-center.css?v=4.2.0-inbox1','js/bridge-setup.js?v=4.2.0-inbox1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
+ for(const url of ['js/notification-center.js?v=4.2.0-inbox1','css/notification-center.css?v=4.2.0-inbox-cardfix','js/bridge-setup.js?v=4.2.0-inbox1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
 });
 test('denied RPC clears remote feed and local system notifications stay independent',async()=>{
  const f=fixture();f.rows([row(1)]);await f.box.refresh();assert.equal(f.box.events().length,1);f.box.put({id:'local:1',source:'release'});
  f.tick();f.err({code:'42501'});await f.box.refresh();assert.equal(f.box.s.error,'denied');assert.equal(f.box.s.remote.length,0);assert.equal(f.box.events().length,1);
+});
+
+test('notification cards retain intrinsic height; only the list scrolls in the constrained panel',()=>{
+ const css=fs.readFileSync(require.resolve('../css/notification-center.css'),'utf8');
+ for(const cls of ['head','tabs','day','item','footer'])assert.match(css,new RegExp('\\.mr-notification-'+cls+'\\{[^}]*flex:0 0 auto'));
+ assert.match(css,/\.mr-notification-scroll\{[^}]*flex:1 1 auto;overflow-y:auto;overflow-x:hidden;min-height:0/);
+ assert.match(css,/\.mr-notification-event\{[^}]*height:auto;min-width:0;min-height:0;[^}]*white-space:normal/);
 });

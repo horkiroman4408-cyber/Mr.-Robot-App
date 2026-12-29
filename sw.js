@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.2.0-notification-center-20261229';
+const CACHE_REVISION = 'v4.2.0-notification-cardfix-20261229';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -82,7 +82,7 @@ const PRECACHE_URLS = [
   'css/team-admin.css?v=4.1.0-team-menu1',
   'css/obsada-version-history.css?v=4.2.0',
   'css/obsada-activity.css?v=4.2.0-activity-avatars',
-  'css/notification-center.css?v=4.2.0-inbox1',
+  'css/notification-center.css?v=4.2.0-inbox-cardfix',
   'css/mobile.css?v=3.33.1-mobile-fix1',
   'js/hub-signature.js?v=3.33.0-eclipse-reference',
   'css/hub-signature.css?v=3.33.0-holiday-fix8',
