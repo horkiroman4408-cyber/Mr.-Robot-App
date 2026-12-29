@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.2.0-activity-navfix-20261229';
+const CACHE_REVISION = 'v4.2.0-activity-modal-20261229';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -72,7 +72,7 @@ const PRECACHE_URLS = [
   'js/team-admin.js?v=4.1.1',
   'js/obsada-version-history.js?v=4.2.0',
   'js/obsada-activity.js?v=4.2.0-activity1',
-  'js/app.js?v=4.2.0-activity1',
+  'js/app.js?v=4.2.0-activity-modal',
   'js/personal.js?v=4.1.0',
   'js/vendor-supabase.js?v=2.121.0',
   'js/cloud-account.js?v=4.1.1',
@@ -80,14 +80,14 @@ const PRECACHE_URLS = [
   'css/personal.css?v=4.0.0-profile-editor1',
   'css/team-admin.css?v=4.1.0-team-menu1',
   'css/obsada-version-history.css?v=4.2.0',
-  'css/obsada-activity.css?v=4.2.0-activity1',
+  'css/obsada-activity.css?v=4.2.0-activity-modal',
   'css/mobile.css?v=3.33.1-mobile-fix1',
   'js/hub-signature.js?v=3.33.0-eclipse-reference',
   'css/hub-signature.css?v=3.33.0-holiday-fix8',
   'js/bridge-setup.js?v=3.33.0-eclipse-ambient-settings',
-  'js/mrbot-dialogue-data.js?v=4.2.0-activity1',
+  'js/mrbot-dialogue-data.js?v=4.2.0-activity-modal',
   'js/mrbot.js?v=4.1.0',
-  'js/mrbot-knowledge.js?v=4.2.0-activity1',
+  'js/mrbot-knowledge.js?v=4.2.0-activity-modal',
   'assets/mrbot-pet/wait.webp',
   'assets/mrbot-pet/stretch.webp',
   'assets/mrbot-pet/sit.webp',

@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="css/personal.css?v=4.0.0-profile-editor1">
 <link rel="stylesheet" href="css/team-admin.css?v=4.1.0-team-menu1">
 <link rel="stylesheet" href="css/obsada-version-history.css?v=4.2.0">
-<link rel="stylesheet" href="css/obsada-activity.css?v=4.2.0-activity1">
+<link rel="stylesheet" href="css/obsada-activity.css?v=4.2.0-activity-modal">
 <link rel="stylesheet" href="css/cloud-account.css?v=cloud-test10">
 <link rel="stylesheet" href="css/mobile.css?v=3.33.1-mobile-fix1">
 <script>/* Touch devices, including iPadOS desktop UA; desktop narrow windows stay desktop. */
@@ -1021,11 +1021,56 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
    <button :class="{active:obsada.state.tab==='nextday'}" @click="obsada.state.tab='nextday'">{{ eMsg('Plan na jutro','План на завтра','Tomorrow’s plan','План на завтра') }}</button>
    <button :class="{active:obsada.state.tab==='competencies'}" @click="obsada.state.tab='competencies'">{{ eMsg('Umiejętności','Навыки','Skills','Навички') }}</button>
    <button :class="{active:obsada.state.tab==='history'}" @click="obsada.state.tab='history'">{{ eMsg('Historia','История','History','Історія') }}</button>
-   <button v-if="personal.cloud?.selected" :class="{active:obsada.state.tab==='activity'}" @click="obsada.state.tab='activity'">{{eMsg('Zmiany','Изменения','Activity','Зміни')}}</button>
+   <button v-if="personal.cloud?.selected" id="mr-activity-trigger" type="button" aria-haspopup="dialog" :aria-expanded="obsadaActivityModal" @click="openObsadaActivity()">{{eMsg('Zmiany','Изменения','Activity','Зміни')}}</button>
    <button :class="{active:obsada.state.tab==='intelligence'}" @click="obsada.state.tab='intelligence'">{{ eMsg('Analiza','Анализ','Analysis','Аналіз') }}</button>
   </nav>
  </div>
 </header>
+<!-- MR-OBSADA-ACTIVITY-MODAL -->
+ <teleport to="body">
+ <div v-if="obsadaActivityModal" class="mr-activity-overlay" @click.self="closeObsadaActivity()">
+ <section class="mr-activity mr-activity-modal" role="dialog" aria-modal="true" aria-labelledby="mr-activity-heading" @keydown="obsadaActivityKeydown($event)">
+  <div class="mr-activity-head"><div><h2 id="mr-activity-heading" class="obs-section-title">{{eMsg('Historia zmian Obsada','История изменений Obsada','Obsada activity history','Історія змін Obsada')}}</h2><p class="obs-quiet">{{eMsg('Zmiany opublikowane we wspólnej bazie Obsada.','Подтверждённые изменения общей базы Obsada.','Committed changes in shared Obsada.','Підтверджені зміни спільної бази Obsada.')}}</p></div><div class="mr-activity-actions"><button class="mr-obs-db-button" @click="openObsadaVersionHistory()">{{eMsg('Wersje XLSX','Версии XLSX','XLSX versions','Версії XLSX')}}</button><button class="mr-obs-db-button" :disabled="obsadaActivity.s.busy" @click="obsadaActivity.refresh()" :aria-label="eMsg('Odśwież','Обновить','Refresh','Оновити')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button><button id="mr-activity-close" type="button" class="mr-activity-close" @click="closeObsadaActivity()" :aria-label="eMsg('Zamknij','Закрыть','Close','Закрити')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
+  <div class="mr-activity-content">
+  <div class="mr-activity-filters">
+   <label><span class="mr-activity-sr">{{eMsg('Rodzaj zmian','Тип изменений','Change type','Тип змін')}}</span><select v-model="obsadaActivity.s.kind" @change="obsadaActivity.filter()"><option value="all">{{eMsg('Wszystkie','Все действия','All actions','Усі дії')}}</option><option value="assignments">{{eMsg('Przydziały','Назначения','Assignments','Призначення')}}</option><option value="other">{{eMsg('Inne dane','Другие данные','Other data','Інші дані')}}</option><option value="restore">{{eMsg('Przywrócenia','Восстановления','Restores','Відновлення')}}</option><option value="unknown">{{eMsg('Publikacje bez szczegółów','Публикации без деталей','Publications without details','Публікації без деталей')}}</option></select></label>
+   <label><span class="mr-activity-sr">{{eMsg('Użytkownik','Пользователь','User','Користувач')}}</span><select v-model="obsadaActivity.s.author" @change="obsadaActivity.filter()"><option value="">{{eMsg('Użytkownicy','Пользователи','Users','Користувачі')}}</option><option v-for="a in obsadaActivity.s.authors" :key="a.actor_id" :value="a.actor_id">{{a.author||eMsg('Nieznany autor','Автор неизвестен','Unknown author','Автор невідомий')}}</option></select></label>
+   <label><span class="mr-activity-sr">{{eMsg('Okres','Период','Period','Період')}}</span><select v-model="obsadaActivity.s.period" @change="obsadaActivity.filter()"><option value="all">{{eMsg('Okres','Период','Period','Період')}}</option><option value="today">{{eMsg('Dzisiaj','Сегодня','Today','Сьогодні')}}</option><option value="week">{{eMsg('7 dni','7 дней','7 days','7 днів')}}</option><option value="month">{{eMsg('30 dni','30 дней','30 days','30 днів')}}</option></select></label>
+  </div>
+  <p v-if="obsadaActivity.s.busy" class="obs-quiet" role="status">{{eMsg('Ładowanie…','Загрузка…','Loading…','Завантаження…')}}</p>
+  <p v-if="obsadaActivity.s.error" class="obs-warning" role="alert">{{obsadaActivity.s.error==='denied'?eMsg('Brak dostępu do wspólnej bazy.','Нет доступа к общей базе.','No access to shared database.','Немає доступу до спільної бази.'):eMsg('Nie udało się odczytać historii. Odśwież.','Не удалось загрузить историю. Обновите.','Could not load history. Refresh.','Не вдалося завантажити історію. Оновіть.')}}</p>
+  <p v-if="!obsadaActivity.s.busy&&obsadaActivity.s.status==='ready'&&!obsadaActivity.s.events.length" class="obs-quiet">{{eMsg('Brak zmian dla wybranych filtrów.','Нет изменений по выбранным фильтрам.','No changes match the filters.','Немає змін за вибраними фільтрами.')}}</p>
+  <div class="mr-activity-list">
+   <template v-for="(event,i) in obsadaActivity.s.events" :key="event.revision">
+    <h3 v-if="i===0||obsadaActivityDay(event.published_at)!==obsadaActivityDay(obsadaActivity.s.events[i-1].published_at)" class="mr-activity-day">{{obsadaActivityDay(event.published_at)}}</h3>
+    <article class="mr-activity-item">
+     <span class="mr-activity-icon" :data-kind="obsadaActivityKind(event)" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><template v-if="obsadaActivityKind(event)==='assignment'"><path d="M4 8h15l-4-4M20 16H5l4 4"/></template><template v-else-if="obsadaActivityKind(event)==='team'"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></template><template v-else-if="obsadaActivityKind(event)==='planning'"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4"/></template><template v-else-if="obsadaActivityKind(event)==='restore'"><path d="M3 11a9 9 0 1 1 3 7M3 4v7h7m2-4v5l3 2"/></template><template v-else><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></template></svg>
+     </span>
+     <div class="mr-activity-body">
+      <div class="mr-activity-name"><strong>{{event.author||eMsg('Nieznany autor','Автор неизвестен','Unknown author','Автор невідомий')}}</strong><span class="mr-activity-time">{{new Date(event.published_at).toLocaleTimeString(uiLanguage,{hour:'2-digit',minute:'2-digit'})}}</span></div>
+      <div class="mr-activity-title">{{obsadaActivityTitle(event)}} <small> · #{{event.revision}}</small></div>
+      <template v-if="event.summary">
+       <div v-if="event.summary.counts.added+event.summary.counts.changed+event.summary.counts.removed>1" class="mr-activity-counts"><span v-if="event.summary.counts.added" class="mr-activity-positive">{{eMsg('Dodano','Добавлено','Added','Додано')}} {{event.summary.counts.added}}</span><span v-if="event.summary.counts.changed">{{eMsg('Zmieniono','Изменено','Changed','Змінено')}} {{event.summary.counts.changed}}</span><span v-if="event.summary.counts.removed" class="mr-activity-negative">{{eMsg('Usunięto','Удалено','Removed','Видалено')}} {{event.summary.counts.removed}}</span></div>
+       <div v-for="(r,j) in event.summary.rows.slice(0,obsadaActivity.s.expanded[event.revision]?50:(event.summary.rows.length>1?0:1))" :key="j" class="mr-activity-change">
+        <div class="mr-activity-process"><span v-if="r.before" class="mr-activity-before">{{r.before}}</span><span v-if="r.before&&r.after" aria-hidden="true">→</span><span v-if="r.after" class="mr-activity-after">{{r.after}}</span><span v-else class="mr-activity-negative">{{eMsg('Usunięto','Удалено','Removed','Видалено')}}</span></div><div class="mr-activity-person"><small>{{r.login}} · {{r.day}} · {{obsadaActivityHour(r)}}</small></div>
+       </div>
+       <button v-if="event.summary.rows.length>1" type="button" class="mr-activity-more" :aria-expanded="!!obsadaActivity.s.expanded[event.revision]" @click="obsadaActivity.toggle(event.revision)">{{obsadaActivity.s.expanded[event.revision]?eMsg('Zwiń','Свернуть','Collapse','Згорнути'):eMsg('Pokaż szczegóły','Показать детали','Show details','Показати деталі')}}</button>
+       <p v-if="event.summary.counts.added+event.summary.counts.changed+event.summary.counts.removed>event.summary.rows.length" class="mr-activity-note">{{eMsg('Szczegóły do 50 zmian. Liczniki obejmują wszystkie.','Детали до 50 изменений. Счётчики учитывают все.','Details show up to 50 changes. Counts include all.','Деталі до 50 змін. Лічильники враховують усі.')}}</p>
+       <p v-if="event.summary.other.length" class="mr-activity-note">{{eMsg('Inne zmiany','Другие изменения','Other changes','Інші зміни')}}: {{event.summary.other.map(obsadaVersionGroup).join(', ')}}</p>
+      </template>
+      <p v-else-if="!event.restored_from" class="mr-activity-note">{{eMsg('Brak szczegółów tej publikacji.','Детали этой публикации недоступны.','Details of this publication are unavailable.','Деталі цієї публікації недоступні.')}}</p>
+     </div>
+    </article>
+   </template>
+  </div>
+  <button v-if="obsadaActivity.s.hasMore" class="mr-obs-db-button" :disabled="obsadaActivity.s.busy" @click="obsadaActivity.refresh(true)">{{eMsg('Starsze zdarzenia','Более ранние события','Older events','Раніші події')}}</button>
+  <p class="mr-activity-note">{{eMsg('Zmiany są grupowane według zatwierdzonych publikacji, nie kliknięć. Szczegóły do 90 dni i 1000 wersji.','Изменения сгруппированы по подтверждённым публикациям, а не кликам. Детали — до 90 дней и 1000 версий.','Changes are grouped by committed publications, not clicks. Details for up to 90 days and 1000 versions.','Зміни згруповано за підтвердженими публікаціями, а не натисканнями. Деталі — до 90 днів і 1000 версій.')}}</p>
+  </div>
+ </section>
+ </div>
+</teleport>
+<!-- /MR-OBSADA-ACTIVITY-MODAL -->
 <main class="px-6 pb-12 max-w-6xl mx-auto w-full space-y-5">
  <section v-if="personal.cloud?.selected || obsadaCloud.active" class="mr-obs-cloud-card obs-surface" aria-label="Supabase · Obsada">
   <div class="mr-obs-cloud-row">
@@ -1577,41 +1622,6 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
     <div class="obs-comp-pagination"><button type="button" class="obs-back" :disabled="obsadaPlan.competencePage<=1" @click="obsadaPlan.state.competencePage=obsadaPlan.competencePage-1" :aria-label="eMsg('Poprzednia strona','Предыдущая страница','Previous page','Попередня сторінка')">‹</button><span>{{ obsadaPlan.competencePage }} / {{ obsadaPlan.competencePages }}</span><button type="button" class="obs-back" :disabled="obsadaPlan.competencePage>=obsadaPlan.competencePages" @click="obsadaPlan.state.competencePage=obsadaPlan.competencePage+1" :aria-label="eMsg('Następna strona','Следующая страница','Next page','Наступна сторінка')">›</button></div>
    </div>
   </template>
- </section>
- <section v-else-if="obsada.state.tab==='activity'" class="obs-surface mr-activity">
-  <div class="mr-activity-head"><div><h2 class="obs-section-title">{{eMsg('Historia zmian','История изменений','Activity history','Історія змін')}}</h2><p class="obs-quiet">{{eMsg('Zmiany opublikowane we wspólnej bazie Obsada.','Подтверждённые изменения общей базы Obsada.','Committed changes in shared Obsada.','Підтверджені зміни спільної бази Obsada.')}}</p></div><div class="mr-activity-actions"><button class="mr-obs-db-button" @click="openObsadaVersionHistory()">{{eMsg('Wersje XLSX','Версии XLSX','XLSX versions','Версії XLSX')}}</button><button class="mr-obs-db-button" :disabled="obsadaActivity.s.busy" @click="obsadaActivity.refresh()" :aria-label="eMsg('Odśwież','Обновить','Refresh','Оновити')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button></div></div>
-  <div class="mr-activity-filters">
-   <label>{{eMsg('Użytkownik','Пользователь','User','Користувач')}}<select v-model="obsadaActivity.s.author" @change="obsadaActivity.filter()"><option value="">{{eMsg('Wszyscy','Все','Everyone','Усі')}}</option><option v-for="a in obsadaActivity.s.authors" :key="a.actor_id" :value="a.actor_id">{{a.author||eMsg('Nieznany autor','Автор неизвестен','Unknown author','Автор невідомий')}}</option></select></label>
-   <label>{{eMsg('Rodzaj zmian','Тип изменений','Change type','Тип змін')}}<select v-model="obsadaActivity.s.kind" @change="obsadaActivity.filter()"><option value="all">{{eMsg('Wszystkie','Все действия','All actions','Усі дії')}}</option><option value="assignments">{{eMsg('Przydziały','Назначения','Assignments','Призначення')}}</option><option value="other">{{eMsg('Inne dane','Другие данные','Other data','Інші дані')}}</option><option value="restore">{{eMsg('Przywrócenia','Восстановления','Restores','Відновлення')}}</option><option value="unknown">{{eMsg('Publikacje bez szczegółów','Публикации без деталей','Publications without details','Публікації без деталей')}}</option></select></label>
-   <label>{{eMsg('Okres','Период','Period','Період')}}<select v-model="obsadaActivity.s.period" @change="obsadaActivity.filter()"><option value="all">{{eMsg('Cały okres','Весь период','All time','Увесь період')}}</option><option value="today">{{eMsg('Dzisiaj','Сегодня','Today','Сьогодні')}}</option><option value="week">{{eMsg('7 dni','7 дней','7 days','7 днів')}}</option><option value="month">{{eMsg('30 dni','30 дней','30 days','30 днів')}}</option></select></label>
-  </div>
-  <p v-if="obsadaActivity.s.busy" class="obs-quiet" role="status">{{eMsg('Ładowanie…','Загрузка…','Loading…','Завантаження…')}}</p>
-  <p v-if="obsadaActivity.s.error" class="obs-warning" role="alert">{{obsadaActivity.s.error==='denied'?eMsg('Brak dostępu do wspólnej bazy.','Нет доступа к общей базе.','No access to shared database.','Немає доступу до спільної бази.'):eMsg('Nie udało się odczytać historii. Odśwież.','Не удалось загрузить историю. Обновите.','Could not load history. Refresh.','Не вдалося завантажити історію. Оновіть.')}}</p>
-  <p v-if="!obsadaActivity.s.busy&&obsadaActivity.s.status==='ready'&&!obsadaActivity.s.events.length" class="obs-quiet">{{eMsg('Brak zmian dla wybranych filtrów.','Нет изменений по выбранным фильтрам.','No changes match the filters.','Немає змін за вибраними фільтрами.')}}</p>
-  <div class="mr-activity-list">
-   <template v-for="(event,i) in obsadaActivity.s.events" :key="event.revision">
-    <h3 v-if="i===0||obsadaActivityDay(event.published_at)!==obsadaActivityDay(obsadaActivity.s.events[i-1].published_at)" class="mr-activity-day">{{obsadaActivityDay(event.published_at)}}</h3>
-    <article class="mr-activity-item">
-     <span class="mr-personal-avatar mr-activity-avatar"><img v-if="obsadaActivityAvatar(event)" :src="obsadaActivityAvatar(event)" alt=""><span v-else>{{(event.author||'?').slice(0,1)}}</span></span>
-     <div class="mr-activity-body">
-      <div class="mr-activity-name"><strong>{{event.author||eMsg('Nieznany autor','Автор неизвестен','Unknown author','Автор невідомий')}}</strong><span class="mr-activity-time">{{new Date(event.published_at).toLocaleTimeString(uiLanguage,{hour:'2-digit',minute:'2-digit'})}}</span></div>
-      <div class="mr-activity-title">{{obsadaActivityTitle(event)}} <small> · #{{event.revision}}</small></div>
-      <template v-if="event.summary">
-       <div v-if="event.summary.counts.added+event.summary.counts.changed+event.summary.counts.removed" class="mr-activity-counts"><span v-if="event.summary.counts.added" class="mr-activity-positive">{{eMsg('Dodano','Добавлено','Added','Додано')}} {{event.summary.counts.added}}</span><span v-if="event.summary.counts.changed">{{eMsg('Zmieniono','Изменено','Changed','Змінено')}} {{event.summary.counts.changed}}</span><span v-if="event.summary.counts.removed" class="mr-activity-negative">{{eMsg('Usunięto','Удалено','Removed','Видалено')}} {{event.summary.counts.removed}}</span></div>
-       <div v-for="(r,j) in event.summary.rows.slice(0,obsadaActivity.s.expanded[event.revision]?50:2)" :key="j" class="mr-activity-change">
-        <div class="mr-activity-person"><b>{{r.login}}</b><small>{{r.day}} · {{obsadaActivityHour(r)}}</small></div><div class="mr-activity-process"><span v-if="r.before" class="mr-activity-before">{{r.before}}</span><span v-if="r.before&&r.after" aria-hidden="true">→</span><span v-if="r.after" class="mr-activity-after">{{r.after}}</span><span v-else class="mr-activity-negative">{{eMsg('Usunięto','Удалено','Removed','Видалено')}}</span></div>
-       </div>
-       <button v-if="event.summary.rows.length>2" type="button" class="mr-activity-more" :aria-expanded="!!obsadaActivity.s.expanded[event.revision]" @click="obsadaActivity.toggle(event.revision)">{{obsadaActivity.s.expanded[event.revision]?eMsg('Zwiń','Свернуть','Collapse','Згорнути'):eMsg('Pokaż szczegóły','Показать детали','Show details','Показати деталі')}}</button>
-       <p v-if="event.summary.counts.added+event.summary.counts.changed+event.summary.counts.removed>event.summary.rows.length" class="mr-activity-note">{{eMsg('Szczegóły do 50 zmian. Liczniki obejmują wszystkie.','Детали до 50 изменений. Счётчики учитывают все.','Details show up to 50 changes. Counts include all.','Деталі до 50 змін. Лічильники враховують усі.')}}</p>
-       <p v-if="event.summary.other.length" class="mr-activity-note">{{eMsg('Inne zmiany','Другие изменения','Other changes','Інші зміни')}}: {{event.summary.other.map(obsadaVersionGroup).join(', ')}}</p>
-      </template>
-      <p v-else-if="!event.restored_from" class="mr-activity-note">{{eMsg('Brak szczegółów tej publikacji.','Детали этой публикации недоступны.','Details of this publication are unavailable.','Деталі цієї публікації недоступні.')}}</p>
-     </div>
-    </article>
-   </template>
-  </div>
-  <button v-if="obsadaActivity.s.hasMore" class="mr-obs-db-button" :disabled="obsadaActivity.s.busy" @click="obsadaActivity.refresh(true)">{{eMsg('Starsze zdarzenia','Более ранние события','Older events','Раніші події')}}</button>
-  <p class="mr-activity-note">{{eMsg('Zmiany są grupowane według zatwierdzonych publikacji, nie kliknięć. Szczegóły do 90 dni i 1000 wersji.','Изменения сгруппированы по подтверждённым публикациям, а не кликам. Детали — до 90 дней и 1000 версий.','Changes are grouped by committed publications, not clicks. Details for up to 90 days and 1000 versions.','Зміни згруповано за підтвердженими публікаціями, а не натисканнями. Деталі — до 90 днів і 1000 версій.')}}</p>
  </section>
  <section v-else class="obs-surface">
   <div class="obs-headline"><div><h2 class="obs-section-title">{{ obsada.state.tab==='history'?eMsg('Historia procesów','История процессов','Process history','Історія процесів'):eMsg('Analiza · godziny pracy','Анализ · рабочие часы','Analysis · working hours','Аналіз · робочі години') }}</h2><p class="obs-quiet">{{ eMsg('Baza i historia XLSX · plany odróżnione od pracy','База и история XLSX · планы отдельно от работы','Database and XLSX history · plans separate from work','База й історія XLSX · плани окремо від роботи') }}</p></div><span class="obs-pill">{{ obsadaPlan.state.importedHistory.length }} {{ eMsg('w bazie','в базе','in database','у базі') }}</span></div>
@@ -4415,10 +4425,10 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/team-admin.js?v=4.1.1"></script>
 <script src="js/obsada-version-history.js?v=4.2.0"></script>
 <script src="js/obsada-activity.js?v=4.2.0-activity1"></script>
-<script src="js/app.js?v=4.2.0-activity1"></script>
+<script src="js/app.js?v=4.2.0-activity-modal"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
-<script src="js/mrbot-knowledge.js?v=4.2.0-activity1"></script>
-<script src="js/mrbot-dialogue-data.js?v=4.2.0-activity1"></script>
+<script src="js/mrbot-knowledge.js?v=4.2.0-activity-modal"></script>
+<script src="js/mrbot-dialogue-data.js?v=4.2.0-activity-modal"></script>
 <script src="js/bridge-setup.js?v=3.33.0-eclipse-ambient-settings"></script>
 <script src="js/mrbot.js?v=4.1.0"></script>
 <script>
