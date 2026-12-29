@@ -522,7 +522,7 @@ const personal=window.MRPersonal.create({reactive,watch,nextTick:Vue.nextTick,la
 const team=window.MRTeamAdmin?.create({reactive,connect:()=>personal.cloud?.obsadaConnection(),
  identity:()=>personal.cloud?.selected&&!personal.gate?personal.cloud.profile?.id||'':'',
  language:()=>uiLanguage.value,module:()=>view.value,visible:()=>document.visibilityState!=='hidden',
- adminOpen:()=>view.value==='settings'&&settingsSection.value==='admin',confirm:message=>window.confirm(message)})||{s:reactive({id:'',owner:false,people:[]}),syncIdentity(){},reset(){},refresh(){return Promise.resolve(false);},t:k=>k};
+ adminOpen:()=>view.value==='settings'&&settingsSection.value==='admin',confirm:message=>window.confirm(message),notice:(id,message)=>{const key='mr_team_presence_notice_v2:'+id;let seen=false;try{seen=localStorage.getItem(key)==='1';}catch{}if(!seen){window.alert(message);try{localStorage.setItem(key,'1');}catch{}}}})||{s:reactive({id:'',owner:false,people:[]}),syncIdentity(){},reset(){},refresh(){return Promise.resolve(false);},t:k=>k};
 const teamPeers=computed(()=>team.s.people.filter(p=>p.id!==team.s.id));
 const teamOnline=computed(()=>teamPeers.value.filter(p=>p.online));
 const teamHere=computed(()=>teamOnline.value.filter(p=>p.module===view.value).slice(0,3));

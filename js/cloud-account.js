@@ -13,7 +13,7 @@ const labels={
  loginAccount:['Войти в аккаунт','Zaloguj się na konto','Sign in to account','Увійти до акаунта'],
  cloudDescription:['Регистрация по почте. Имя, аватар, тема и язык синхронизируются между устройствами.','Rejestracja e-mailem. Imię, awatar, motyw i język synchronizują się między urządzeniami.','Register by email. Your name, avatar, theme and language sync across devices.','Реєстрація поштою. Ім’я, аватар, тема й мова синхронізуються між пристроями.'],
  localDescription:['Без регистрации и пароля. Профиль хранится на этом устройстве и работает без интернета.','Bez rejestracji i hasła. Profil jest zapisany na tym urządzeniu i działa bez internetu.','No registration or password. Your profile stays on this device and works offline.','Без реєстрації та пароля. Профіль зберігається на цьому пристрої та працює без інтернету.'],
- workDataLocal:['Рабочие файлы, Obsada и Bridge остаются на устройстве в обоих вариантах.','W obu przypadkach pliki, Obsada i Bridge pozostają na urządzeniu.','Files, Obsada and Bridge stay on this device in both cases.','Робочі файли, Obsada та Bridge залишаються на пристрої в обох випадках.'],
+ workDataLocal:["Профиль и настройки синхронизируются в облаке. Общая Obsada требует отдельного доступа. Excel, WMS и файлы Bridge остаются локальными.", "Profil i ustawienia synchronizują się w chmurze. Wspólna Obsada wymaga osobnego dostępu. Raporty Excel, WMS i pliki Bridge pozostają lokalne.", "Profile and preferences sync in the cloud. Shared Obsada requires separate access. Excel reports, WMS and Bridge files remain local.", "Профіль і налаштування синхронізуються у хмарі. Спільна Obsada потребує окремого доступу. Excel, WMS і файли Bridge залишаються локальними."],
 
  addProfile:['Добавить профиль','Dodaj profil','Add profile','Додати профіль'],
  anotherAccount:['Войти в другой аккаунт','Zaloguj się na inne konto','Sign in to another account','Увійти до іншого акаунта'],
@@ -43,7 +43,7 @@ const labels={
  signIn:['Войти в облачный аккаунт','Zaloguj się do chmury','Sign in to cloud account','Увійти до хмарного акаунта'],
  register:['Создать аккаунт','Utwórz konto','Create account','Створити акаунт'],
  local:['Локальный профиль','Profil lokalny','Local profile','Локальний профіль'],
- scope:['Синхронизируются только профиль, тема и язык. Рабочие файлы, Obsada и Bridge остаются на устройстве.','Synchronizowane są tylko profil, motyw i język. Pliki, Obsada i Bridge pozostają na urządzeniu.','Only profile, theme and language sync. Files, Obsada and Bridge stay on this device.','Синхронізуються лише профіль, тема й мова. Файли, Obsada та Bridge залишаються на пристрої.'],
+ scope:["Профиль и настройки синхронизируются в облаке. Общая Obsada требует отдельного доступа. Excel, WMS и файлы Bridge остаются локальными.", "Profil i ustawienia synchronizują się w chmurze. Wspólna Obsada wymaga osobnego dostępu. Raporty Excel, WMS i pliki Bridge pozostają lokalne.", "Profile and preferences sync in the cloud. Shared Obsada requires separate access. Excel reports, WMS and Bridge files remain local.", "Профіль і налаштування синхронізуються у хмарі. Спільна Obsada потребує окремого доступу. Excel, WMS і файли Bridge залишаються локальними."],
  email:['Электронная почта','Adres e-mail','Email address','Електронна пошта'],
  password:['Пароль','Hasło','Password','Пароль'],
  currentPassword:['Текущий пароль','Obecne hasło','Current password','Поточний пароль'],

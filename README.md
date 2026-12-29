@@ -3,13 +3,13 @@
 </p>
 
 <h1 align="center">Warehouse operations. One workspace.</h1>
-<p align="center">Mr. Robot turns permitted Excel and WMS exports into productivity analysis, hourly staffing plans, inventory checks and operational reports. It runs as an installable, local-first PWA with optional cloud accounts.</p>
+<p align="center">Mr. Robot turns permitted Excel and WMS exports into productivity analysis, hourly staffing plans, inventory checks and operational reports. It runs as an installable, local-first PWA with optional cloud accounts and shared Obsada.</p>
 
-<p align="center"><a href="https://horkiroman4408-cyber.github.io/Mr.-Robot-App/"><b>Launch Mr. Robot</b></a> · <a href="#mr-start">Quick start</a> · <a href="#mr-workspace">Explore modules</a> · <a href="#mr-cloud">Cloud accounts</a> · <a href="#mr-architecture">Architecture</a> · <a href="#mr-documentation">Documentation</a></p>
+<p align="center"><a href="https://horkiroman4408-cyber.github.io/Mr.-Robot-App/"><b>Launch Mr. Robot</b></a> · <a href="#mr-start">Quick start</a> · <a href="#mr-workspace">Explore modules</a> · <a href="#mr-cloud">Cloud accounts</a> · <a href="#mr-shared-obsada">Shared Obsada & collaboration</a> · <a href="#mr-architecture">Architecture</a> · <a href="#mr-documentation">Documentation</a></p>
 <p align="center"><b>English</b> · <a href="./README.pl.md">Polski</a> · <a href="./README.ru.md">Русский</a></p>
 
 <p align="center">
-  <img alt="Version 4.0.0" src="./docs/media/badges/version.svg">
+  <img alt="Version 4.1.0" src="./docs/media/badges/version.svg">
   <img alt="Installable PWA" src="./docs/media/badges/pwa.svg">
   <img alt="Local-first" src="./docs/media/badges/local-first.svg">
   <img alt="Four interface languages" src="./docs/media/badges/languages.svg">
@@ -24,7 +24,7 @@
 ## Quick start
 
 1. **Open** the [application](https://horkiroman4408-cyber.github.io/Mr.-Robot-App/) in your browser. Choose a cloud account, a local profile or guest mode. Installation is optional.
-2. **Choose** a module and import a permitted XLSX/CSV report or, for supported WMS reports, use the optional Bridge. Prepare or open the local planning database in Obsada.
+2. **Choose** a module and import a permitted XLSX/CSV report or, for supported WMS reports, use the optional Bridge. In Obsada, open a local database or the shared database if your cloud account has been approved.
 3. **Work** with the results: adjust filters and norms, inspect details, plan assignments, then export or print where supported.
 
 > [!TIP]
@@ -57,7 +57,7 @@ The goal is not to replace the WMS or HR system, but to make the data that is al
     </td>
     <td width="50%" valign="top">
       <h3>Obsada · Workforce planning</h3>
-      <p>Hourly assignments, overlapping teams, competency matrix, smart rotation and hourly staffing recommendations, tomorrow’s plan and controlled local database exchange.</p>
+      <p>Hourly assignments, overlapping teams, competency matrix, smart rotation and hourly staffing recommendations, tomorrow’s plan and local database exchange or shared cloud mode.</p>
       <p><b>Planowanie · Rozstawienie · Umiejętności · Historia · Intelligence</b></p>
       <a href="./docs/WORKFLOWS.md#mr-obsada">Explore Obsada →</a>
     </td>
@@ -104,7 +104,7 @@ The goal is not to replace the WMS or HR system, but to make the data that is al
 
 ## Mr. Robot · Cloud accounts
 
-Mr. Robot offers an optional account layer built on **Supabase Auth and PostgreSQL**, while keeping operational workflows local.
+Mr. Robot offers optional accounts built on **Supabase Auth and PostgreSQL**, plus an independently authorized shared Obsada workspace.
 
 | Cloud account | Local profile | Guest mode |
 |:---|:---|:---|
@@ -115,24 +115,38 @@ Mr. Robot offers an optional account layer built on **Supabase Auth and PostgreS
 - Manage password, email, account deletion and other sessions in **Settings → My profile → Cloud account**. Removing a saved account from a device is not account deletion.
 - **Mr. Robot Bridge** shows the Supabase account connection status separately from OpenReports and Folder MrRobot.
 - Device entries represent browser/PWA sessions and recent activity, not a precise live device tracker.
-- **Only account information and profile preferences are synchronized.** Excel reports, WMS inputs, Obsada databases, employee records, backups and Bridge files remain local. A cloud account does not grant warehouse data permissions.
+- **Profile synchronization covers account information and preferences.** Shared Obsada is a separate, permission-controlled service. Other Excel reports, WMS inputs, custom photos and Bridge files remain local.
 - MR. BOT includes account-related guides and answers in all four interface languages.
 
 Cloud authentication and synchronization require a network connection. Local tools remain available as before; email delivery depends on the mail provider.
 
 ---
 
+<a name="mr-shared-obsada"></a>
+
+## Shared Obsada & collaboration
+
+The same Obsada planning, history, teams, skills and staffing tools can work against either a local XLSX database or a shared cloud workbook. Local and cloud modes are independent.
+
+- **Access:** verified cloud accounts need explicit approval. The owner manages permissions in Mr. Robot Admin, including granting and revoking access, registered users, sessions, last workbook update and an access-change log.
+- **Shared workbook:** authorized users open the same versioned XLSX database. Initialize only an empty cloud database with a permitted file; do not reimport the workbook at each login.
+- **Synchronization:** Supabase publishes an atomic revision. Other clients receive changes via Realtime with a polling fallback. The full XLSX is stored privately; receivers can use SHA-256-verified byte deltas, with full-file fallback when necessary. Conflicts preserve the pending draft and prevent silent overwrites.
+- **Recovery:** the cloud retains the latest 10 committed versions and daily checkpoints for the last 7 days, subject to cleanup. Local copies and manual backups remain available.
+- **Colleagues:** approved members see names, avatars, online status, current module and last seen; the last signal is kept up to 7 days. Presence refreshes around every 30 seconds; offline appears around 90 seconds after the last signal, plus refresh delay. No file contents or navigation history are shared by presence. The app informs users when participating; there is no hide-activity toggle.
+
+Shared mode requires an internet connection and access to the authorized workspace. Local reports and tools remain available independently. Cloud access is not WMS access.
+
 <a name="mr-architecture"></a>
 
 ## Architecture
 
-A local-first application with optional cloud profile synchronization and report acquisition. Manual import works independently of Bridge.
+Local-first tools with optional cloud identity and a permission-controlled shared Obsada workbook. Manual report import works independently of Bridge.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/media/architecture-en-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./docs/media/architecture-en.png">
-    <img src="./docs/media/architecture-en.png" width="1000" alt="Mr. Robot architecture: WMS and manual imports, local processing, Obsada, browser storage, exports, and separate optional Supabase account services.">
+    <img src="./docs/media/architecture-en.png" width="1000" alt="Mr. Robot architecture — local tools, shared Obsada and Supabase">
   </picture>
 </p>
 
@@ -143,13 +157,14 @@ A local-first application with optional cloud profile synchronization and report
 | User interface | Vue 3, HTML, CSS and JavaScript |
 | Data processing | SheetJS for workbooks; Web Workers for supported report parsing |
 | Local persistence | IndexedDB, local preferences and the configured Obsada XLSX folder |
-| Cloud identity and profile sync | Supabase Auth and PostgreSQL; optional, separate from operational data |
+| Cloud identity and profile sync | Supabase Auth and PostgreSQL |
+| Shared Obsada and team collaboration | Supabase PostgreSQL (revision, access, presence) and private Storage (XLSX snapshots); verified deltas and Realtime / polling |
 | Distribution | GitHub Pages, Web App Manifest and Service Worker |
 | Integration | Separate, optional OpenReports Bridge browser extension |
 
 [Developer guide (RU)](./DEVELOPMENT.md) · [Processing workers](./js/workers/) · [Bridge source](./extension/openreports-bridge/) · [Regression tests](./tests/)
 
-The diagram separates operational data flows from optional Supabase account synchronization. It does not imply live WMS synchronization; operational data remains local and exports depend on the module.
+The diagram distinguishes local report processing, local or shared Obsada, and cloud identity. Only the authorized shared workbook is published to private Storage; no live WMS synchronization is implied.
 
 ## Optional integrations
 
@@ -175,7 +190,7 @@ The first visit requires a network connection. Previously cached tools and saved
 
 ## Data and privacy
 
-- Supabase handles cloud authentication, profile metadata, preferences and account-session records. Custom profile photos and operational data are not uploaded by account synchronization.
+- Supabase handles cloud authentication, profile preferences, account sessions, the explicitly shared Obsada workbook and team presence. Other operational reports and personal photos are not uploaded by profile synchronization.
 
 - Workbook analysis runs in the browser; exported files and permitted connections are explicit user actions.
 - Local reports, preferences and planning records may persist in browser storage. Keep backups before clearing storage or exchanging planning databases.

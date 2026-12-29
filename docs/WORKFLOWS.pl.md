@@ -30,7 +30,17 @@ W zależności od widoku można filtrować grupy, zmiany i daty, zapamiętywać 
 
 ### 02 / Obsada · Planowanie ludzi i procesów
 
-**Obsada to cały proces operacyjny, a nie tylko tabela pracowników.** Korzysta z lokalnej bazy planowania i kontrolowanej wymiany plików XLSX między współpracownikami. Nieużywane połączenie SharePoint / STAN nie jest już częścią bieżącego procesu.
+**Obsada** ma dwa niezależne tryby: lokalny XLSX z kontrolowaną wymianą lub wspólny skoroszyt w chmurze z kontrolą dostępu. STAN / SharePoint nie jest częścią aktywnego przepływu.
+
+Te same narzędzia planowania, historii, zespołów, kompetencji i obsady pracują z lokalnym plikiem XLSX lub wspólnym skoroszytem w chmurze. Tryby są niezależne.
+
+- **Dostęp:** potwierdzone konto wymaga indywidualnej zgody. Właściciel w Mr. Robot Admin zarządza dostępem, użytkownikami, sesjami, ostatnią zmianą bazy i rejestrem zmian dostępu.
+- **Wspólna baza:** uprawnieni użytkownicy otwierają ten sam wersjonowany XLSX. Zainicjuj plikiem tylko pustą bazę; nie importuj ponownie przy każdym logowaniu.
+- **Synchronizacja:** atomowa publikacja rewizji, Realtime i awaryjne odpytywanie. Pełny XLSX pozostaje w prywatnym Storage; odbiorcy mogą korzystać z różnic bajtowych sprawdzanych SHA-256 lub pobrać cały plik. Konflikt zachowuje szkic i chroni przed cichym nadpisaniem.
+- **Odzyskiwanie:** 10 ostatnich zatwierdzonych wersji i dzienne punkty z ostatnich 7 dni; starsze wersje są sprzątane. Kopie lokalne i ręczne pozostają dostępne.
+- **Koledzy:** członkowie widzą imię, awatar, status online, aktualny moduł i ostatnią aktywność. Ostatni sygnał pozostaje do 7 dni. Odświeżanie co ok. 30 sekund, offline po ok. 90 sekundach bez sygnału plus opóźnienie odświeżenia. Bez historii nawigacji i zawartości plików. Użytkownik otrzymuje informację o widoczności aktywności; brak przełącznika ukrywania.
+
+Tryb wspólny wymaga internetu i dostępu do bazy. Narzędzia lokalne nadal pracują niezależnie. Dostęp nie nadaje uprawnień WMS.
 
 | Widok | Do czego służy |
 |:---|:---|
@@ -133,43 +143,39 @@ Bridge to **opcjonalne rozszerzenie Edge / Chrome**, aktualnie w wersji **0.3.29
 
 ```mermaid
 flowchart TB
-    hosting["GitHub Pages"]
-    subgraph source["ŹRÓDŁA DANYCH OPERACYJNYCH"]
-        reports["Dozwolone raporty WMS<br/>OpenReports"] --> bridge["Opcjonalny Bridge"]
-        manual["Import ręczny<br/>XLSX / CSV"]
-        database[("Folder MrRobot<br/>Lokalna baza XLSX Obsada")]
-    end
-    subgraph browser["Przeglądarka / PWA · Vue 3 / JavaScript · Service Worker"]
-        subgraph work["ŚRODOWISKO LOKALNE"]
-            processing["Przetwarzanie raportów<br/>SheetJS · Web Workers"] --> results["Moduły operacyjne<br/>KPI · RS · MP · Inne"]
-            planning["Obsada<br/>Planowanie · rozstawienie · historia"]
-            storage[("Pamięć przeglądarki<br/>IndexedDB · dane lokalne")]
-            processing <--> storage
-            planning <--> storage
-            bot["MR. BOT<br/>Instrukcje offline · obliczenia"]
-        end
-        subgraph profiles["PRZEGLĄDARKA / PWA · WYBÓR PROFILU"]
-            localprofile["Lokalny / gość<br/>Bez konta w chmurze"]
-            cloudprofile["Konto w chmurze<br/>Opcjonalne logowanie"] --> client["Klient konta w chmurze<br/>Profil · standardowy awatar · motyw · język<br/>Zarządzanie sesjami · synchronizacja"]
-        end
-    end
-    hosting --> browser
-    bridge --> processing
-    manual --> processing
-    database <--> planning
-    results --> exports["Obsługiwany eksport<br/>Excel / CSV / druk · zależnie od modułu"]
-    planning --> exports
-    subgraph supabase["SUPABASE · USŁUGI CHMUROWE · Tylko dane konta"]
-        auth["Supabase Auth<br/>E-mail / hasło · kod rejestracji<br/>Odzyskiwanie · bezpieczeństwo konta"]
-        postgres[("PostgreSQL przez API<br/>Dane profilu · preferencje<br/>Sesje urządzeń · ostatnia aktywność")]
-    end
-    client <-->|"HTTPS · Supabase JS"| auth
-    client <-->|"HTTPS · Supabase JS"| postgres
-    classDef cloud fill:#DDF5E7,stroke:#49966B,color:#163C29,stroke-width:1.5px;
-    class cloudprofile,client,auth,postgres cloud;
+ subgraph Sources["ŹRÓDŁA DANYCH"]
+  wms["Dozwolone raporty WMS"] --> bridge["Opcjonalny Bridge"]
+  manual["Import XLSX / CSV"]
+  folder["Folder MrRobot · lokalny XLSX"]
+ end
+ subgraph PWA["Browser / PWA · Vue 3 · Service Worker"]
+  subgraph Local["PRZESTRZEŃ LOKALNA"]
+   process["Przetwarzanie · SheetJS / workers"] --> reports["KPI · RS · MP · Inne"]
+   obsada["Obsada · planowanie / historia"] <--> browser["Pamięć lokalna · szkice"]
+   process <--> browser
+   bot["MR. BOT · offline"]
+  end
+  profile["Synchronizacja profilu"]
+  shared["Wspólna Obsada · różnica / cały plik"]
+  shared <--> obsada
+ end
+ bridge --> process
+ manual --> process
+ folder <--> obsada
+ subgraph Cloud["SUPABASE · opcjonalna chmura"]
+  auth["Auth · konta / sesje"]
+  pg["PostgreSQL · dostęp / rewizje / obecność"]
+  storage["Prywatny Storage · wersje XLSX"]
+ end
+ profile <--> auth
+ profile <--> pg
+ shared <--> pg
+ shared <--> storage
+ reports --> output["Excel / CSV / druk"]
+ obsada --> output
 ```
 
-**Jak czytać schemat:** Aplikacja działa zgodnie z zasadą local-first. Lewa część to dozwolone raporty WMS, import ręczny, bazy Obsada, lokalne przetwarzanie i eksport. Prawa część to opcjonalne logowanie w chmurze, preferencje profilu i metadane sesji urządzeń w Supabase; raporty operacyjne, dane pracowników, zdjęcia i kopie zapasowe nie są wysyłane. Profile lokalne i tryb gościa nie wymagają konta w chmurze. Schemat nie oznacza synchronizacji WMS na żywo; eksport zależy od modułu.
+Schemat oddziela lokalne przetwarzanie raportów, Obsada w trybie lokalnym lub wspólnym i tożsamość w chmurze. Tylko autoryzowany wspólny skoroszyt trafia do prywatnego Storage; to nie jest synchronizacja WMS na żywo.
 
 **Konfiguracja rozszerzenia**
 

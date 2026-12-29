@@ -1,7 +1,7 @@
 {
   "name": "Mr. Robot — Centrum narzędzi operacyjnych",
   "short_name": "Mr. Robot",
-  "description": "Lokalne narzędzia operacyjne KPI Norms, RS & MP, Obsada i audyty z opcjonalnymi kontami w chmurze.",
+  "description": "Lokalne narzędzia operacyjne KPI Norms, RS & MP, Obsada i audyty z opcjonalnymi kontami i wspólną bazą Obsada w chmurze.",
   "lang": "pl",
   "dir": "ltr",
   "start_url": "./",

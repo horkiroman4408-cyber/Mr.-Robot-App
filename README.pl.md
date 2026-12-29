@@ -3,13 +3,13 @@
 </p>
 
 <h1 align="center">Operacje magazynowe. Jedno środowisko pracy.</h1>
-<p align="center">Mr. Robot przekształca dozwolone raporty Excel i WMS w analizę wydajności, godzinowe plany obsady, kontrole stanów i raporty operacyjne. Działa jako instalowalna aplikacja PWA typu local-first z opcjonalnymi kontami w chmurze.</p>
+<p align="center">Mr. Robot przekształca dozwolone raporty Excel i WMS w analizę wydajności, godzinowe plany obsady, kontrole stanów i raporty operacyjne. Działa jako instalowalna aplikacja PWA typu local-first z opcjonalnymi kontami i wspólną Obsada w chmurze.</p>
 
-<p align="center"><a href="https://horkiroman4408-cyber.github.io/Mr.-Robot-App/"><b>Uruchom Mr. Robot</b></a> · <a href="#mr-start">Szybki start</a> · <a href="#mr-workspace">Moduły</a> · <a href="#mr-cloud">Konta w chmurze</a> · <a href="#mr-architecture">Architektura</a> · <a href="#mr-documentation">Dokumentacja</a></p>
+<p align="center"><a href="https://horkiroman4408-cyber.github.io/Mr.-Robot-App/"><b>Uruchom Mr. Robot</b></a> · <a href="#mr-start">Szybki start</a> · <a href="#mr-workspace">Moduły</a> · <a href="#mr-cloud">Konta w chmurze</a> · <a href="#mr-shared-obsada">Wspólna Obsada i współpraca</a> · <a href="#mr-architecture">Architektura</a> · <a href="#mr-documentation">Dokumentacja</a></p>
 <p align="center"><a href="./README.md">English</a> · <b>Polski</b> · <a href="./README.ru.md">Русский</a></p>
 
 <p align="center">
-  <img alt="Version 4.0.0" src="./docs/media/badges/version.svg">
+  <img alt="Version 4.1.0" src="./docs/media/badges/version.svg">
   <img alt="Installable PWA" src="./docs/media/badges/pwa.svg">
   <img alt="Local-first" src="./docs/media/badges/local-first.svg">
   <img alt="Four interface languages" src="./docs/media/badges/languages.svg">
@@ -24,7 +24,7 @@
 ## Szybki start
 
 1. **Otwórz** [aplikację](https://horkiroman4408-cyber.github.io/Mr.-Robot-App/) w przeglądarce. Wybierz konto w chmurze, profil lokalny lub tryb gościa. Instalacja jest opcjonalna.
-2. **Wybierz** moduł i wczytaj dozwolony raport XLSX/CSV lub skorzystaj z opcjonalnego Bridge dla obsługiwanych raportów WMS. W Obsada przygotuj lub otwórz lokalną bazę planowania.
+2. **Wybierz** moduł i wczytaj dozwolony raport XLSX/CSV lub skorzystaj z opcjonalnego Bridge dla obsługiwanych raportów WMS. W Obsada otwórz bazę lokalną lub wspólną, jeżeli Twoje konto w chmurze uzyskało dostęp.
 3. **Pracuj** z wynikami: ustaw filtry i normy, sprawdź szczegóły, zaplanuj przydziały, a następnie wyeksportuj lub wydrukuj dane tam, gdzie jest to dostępne.
 
 > [!TIP]
@@ -57,7 +57,7 @@ Celem nie jest zastąpienie WMS ani HR, lecz wygodniejsze wykorzystanie już dos
     </td>
     <td width="50%" valign="top">
       <h3>Obsada · Planowanie</h3>
-      <p>Przydziały godzinowe, równoległe zespoły, matryca kompetencji, propozycje procesów, plan na jutro i wymiana baz lokalnych.</p>
+      <p>Przydziały godzinowe, równoległe zespoły, matryca kompetencji, propozycje procesów, plan na jutro i wymiana baz lokalnych lub wspólna baza w chmurze.</p>
       <p><b>Planowanie · Rozstawienie · Umiejętności · Historia · Intelligence (rotacja i inteligentny plan)</b></p>
       <a href="./docs/WORKFLOWS.pl.md#mr-obsada">Poznaj Obsada →</a>
     </td>
@@ -104,7 +104,7 @@ Celem nie jest zastąpienie WMS ani HR, lecz wygodniejsze wykorzystanie już dos
 
 ## Mr. Robot · Konta w chmurze
 
-Mr. Robot oferuje opcjonalne konta oparte na **Supabase Auth i PostgreSQL**, zachowując lokalne przetwarzanie danych operacyjnych.
+Mr. Robot oferuje opcjonalne konta oparte na **Supabase Auth i PostgreSQL** oraz niezależnie autoryzowaną wspólną bazę Obsada.
 
 | Konto w chmurze | Profil lokalny | Tryb gościa |
 |:---|:---|:---|
@@ -115,24 +115,38 @@ Mr. Robot oferuje opcjonalne konta oparte na **Supabase Auth i PostgreSQL**, zac
 - Hasło, e-mail, usunięcie konta i inne sesje są dostępne w **Ustawienia → Mój profil → Konto w chmurze**. Usunięcie zapisanego konta z urządzenia nie usuwa konta z chmury.
 - **Mr. Robot Bridge** pokazuje stan połączenia Supabase osobno od OpenReports i Folder MrRobot.
 - Urządzenia na liście to sesje przeglądarki/PWA i ostatnia aktywność, a nie dokładny status online.
-- **Synchronizowane są tylko dane konta i preferencje profilu.** Excel, WMS, bazy Obsada, dane pracowników, kopie i pliki Bridge pozostają lokalne. Konto nie nadaje uprawnień do danych magazynowych.
+- **Synchronizacja profilu obejmuje dane konta i preferencje.** Wspólna Obsada to oddzielna usługa z kontrolą dostępu. Inne raporty Excel, WMS, zdjęcia własne i pliki Bridge pozostają lokalne.
 - MR. BOT zawiera instrukcje i odpowiedzi o kontach we wszystkich czterech językach interfejsu.
 
 Logowanie i synchronizacja w chmurze wymagają internetu. Narzędzia lokalne nadal działają jak wcześniej; dostarczanie wiadomości zależy od dostawcy poczty.
 
 ---
 
+<a name="mr-shared-obsada"></a>
+
+## Wspólna Obsada i współpraca
+
+Te same narzędzia planowania, historii, zespołów, kompetencji i obsady pracują z lokalnym plikiem XLSX lub wspólnym skoroszytem w chmurze. Tryby są niezależne.
+
+- **Dostęp:** potwierdzone konto wymaga indywidualnej zgody. Właściciel w Mr. Robot Admin zarządza dostępem, użytkownikami, sesjami, ostatnią zmianą bazy i rejestrem zmian dostępu.
+- **Wspólna baza:** uprawnieni użytkownicy otwierają ten sam wersjonowany XLSX. Zainicjuj plikiem tylko pustą bazę; nie importuj ponownie przy każdym logowaniu.
+- **Synchronizacja:** atomowa publikacja rewizji, Realtime i awaryjne odpytywanie. Pełny XLSX pozostaje w prywatnym Storage; odbiorcy mogą korzystać z różnic bajtowych sprawdzanych SHA-256 lub pobrać cały plik. Konflikt zachowuje szkic i chroni przed cichym nadpisaniem.
+- **Odzyskiwanie:** 10 ostatnich zatwierdzonych wersji i dzienne punkty z ostatnich 7 dni; starsze wersje są sprzątane. Kopie lokalne i ręczne pozostają dostępne.
+- **Koledzy:** członkowie widzą imię, awatar, status online, aktualny moduł i ostatnią aktywność. Ostatni sygnał pozostaje do 7 dni. Odświeżanie co ok. 30 sekund, offline po ok. 90 sekundach bez sygnału plus opóźnienie odświeżenia. Bez historii nawigacji i zawartości plików. Użytkownik otrzymuje informację o widoczności aktywności; brak przełącznika ukrywania.
+
+Tryb wspólny wymaga internetu i dostępu do bazy. Narzędzia lokalne nadal pracują niezależnie. Dostęp nie nadaje uprawnień WMS.
+
 <a name="mr-architecture"></a>
 
 ## Architektura
 
-Aplikacja local-first z opcjonalną synchronizacją profilu i pobieraniem raportów. Ręczny import działa niezależnie od Bridge.
+Aplikacja local-first z opcjonalną tożsamością w chmurze i wspólną bazą Obsada z kontrolą dostępu. Import ręczny działa niezależnie od Bridge.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/media/architecture-pl-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./docs/media/architecture-pl.png">
-    <img src="./docs/media/architecture-pl.png" width="1000" alt="Architektura Mr. Robot: WMS, import ręczny, lokalne przetwarzanie, Obsada, pamięć przeglądarki, eksport i oddzielne opcjonalne usługi kont Supabase.">
+    <img src="./docs/media/architecture-pl.png" width="1000" alt="Architektura Mr. Robot: WMS, import ręczny, lokalne przetwarzanie, Obsada, pamięć przeglądarki, eksport i wspólna Obsada i usługi Supabase.">
   </picture>
 </p>
 
@@ -143,13 +157,14 @@ Aplikacja local-first z opcjonalną synchronizacją profilu i pobieraniem raport
 | Interfejs | Vue 3, HTML, CSS i JavaScript |
 | Przetwarzanie danych | SheetJS dla arkuszy; Web Workers dla obsługiwanych parserów raportów |
 | Pamięć lokalna | IndexedDB, preferencje lokalne i skonfigurowany folder XLSX Obsada |
-| Tożsamość i synchronizacja profilu | Supabase Auth i PostgreSQL; opcjonalne, niezależne od danych operacyjnych |
+| Tożsamość i synchronizacja profilu | Supabase Auth i PostgreSQL |
+| Wspólna Obsada i współpraca | PostgreSQL (rewizje, dostęp, aktywność), prywatny Storage (wersje XLSX); różnice, Realtime i odpytywanie |
 | Dystrybucja | GitHub Pages, Web App Manifest i Service Worker |
 | Integracja | Oddzielne, opcjonalne rozszerzenie OpenReports Bridge |
 
 [Przewodnik deweloperski (RU)](./DEVELOPMENT.md) · [Workery](./js/workers/) · [Kod Bridge](./extension/openreports-bridge/) · [Testy regresji](./tests/)
 
-Schemat rozdziela ścieżki danych operacyjnych i opcjonalną synchronizację konta Supabase. Nie oznacza synchronizacji WMS na żywo; dane operacyjne pozostają lokalne, a eksport zależy od modułu.
+Schemat oddziela lokalne przetwarzanie raportów, Obsada w trybie lokalnym lub wspólnym i tożsamość w chmurze. Tylko autoryzowany wspólny skoroszyt trafia do prywatnego Storage; to nie jest synchronizacja WMS na żywo.
 
 ## Opcjonalne integracje
 
@@ -175,7 +190,7 @@ Pierwsze uruchomienie wymaga połączenia z internetem. Zapisane narzędzia i da
 
 ## Dane i prywatność
 
-- Supabase obsługuje logowanie, metadane profilu, preferencje i sesje konta. Własne zdjęcia i dane operacyjne nie są wysyłane podczas synchronizacji konta.
+- Supabase obsługuje logowanie, preferencje, sesje, wybraną wspólną bazę Obsada i obecność zespołu. Pozostałe raporty i własne zdjęcia nie są wysyłane podczas synchronizacji profilu.
 
 - Analiza arkuszy działa w przeglądarce; eksport oraz dozwolone integracje są świadomymi działaniami użytkownika.
 - Lokalne raporty, preferencje i dane planowania mogą pozostawać w pamięci przeglądarki. Zachowuj kopie przed czyszczeniem danych lub wymianą baz.

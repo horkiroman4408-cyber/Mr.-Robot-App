@@ -30,7 +30,17 @@ Depending on the view, you can filter groups, shifts and dates, adjust saved nor
 
 ### 02 / Obsada · Workforce planning
 
-**Obsada is a complete operational workflow, not just a staffing table.** It uses a locally maintained planning database, with controlled XLSX exchange between colleagues. The unused SharePoint / STAN connection is no longer part of the active workflow.
+**Obsada** supports two independent modes: local XLSX with controlled exchange, or a permission-controlled shared cloud workbook. STAN / SharePoint is not part of the active workflow.
+
+The same Obsada planning, history, teams, skills and staffing tools can work against either a local XLSX database or a shared cloud workbook. Local and cloud modes are independent.
+
+- **Access:** verified cloud accounts need explicit approval. The owner manages permissions in Mr. Robot Admin, including granting and revoking access, registered users, sessions, last workbook update and an access-change log.
+- **Shared workbook:** authorized users open the same versioned XLSX database. Initialize only an empty cloud database with a permitted file; do not reimport the workbook at each login.
+- **Synchronization:** Supabase publishes an atomic revision. Other clients receive changes via Realtime with a polling fallback. The full XLSX is stored privately; receivers can use SHA-256-verified byte deltas, with full-file fallback when necessary. Conflicts preserve the pending draft and prevent silent overwrites.
+- **Recovery:** the cloud retains the latest 10 committed versions and daily checkpoints for the last 7 days, subject to cleanup. Local copies and manual backups remain available.
+- **Colleagues:** approved members see names, avatars, online status, current module and last seen; the last signal is kept up to 7 days. Presence refreshes around every 30 seconds; offline appears around 90 seconds after the last signal, plus refresh delay. No file contents or navigation history are shared by presence. The app informs users when participating; there is no hide-activity toggle.
+
+Shared mode requires an internet connection and access to the authorized workspace. Local reports and tools remain available independently. Cloud access is not WMS access.
 
 | Workspace | Purpose |
 |:---|:---|
@@ -133,43 +143,39 @@ Bridge is an **optional Edge / Chrome extension**, currently **v0.3.29** in this
 
 ```mermaid
 flowchart TB
-    hosting["GitHub Pages"]
-    subgraph source["OPERATIONAL DATA SOURCES"]
-        reports["Authorized WMS reports<br/>OpenReports"] --> bridge["Optional Bridge"]
-        manual["Manual import<br/>XLSX / CSV"]
-        database[("Folder MrRobot<br/>Local Obsada XLSX database")]
-    end
-    subgraph browser["Browser / PWA · Vue 3 / JavaScript · Service Worker"]
-        subgraph work["LOCAL WORKSPACE"]
-            processing["Report processing<br/>SheetJS · Web Workers"] --> results["Operational modules<br/>KPI · RS · MP · Inne"]
-            planning["Obsada<br/>Planning · staffing · history"]
-            storage[("Browser storage<br/>IndexedDB · local data")]
-            processing <--> storage
-            planning <--> storage
-            bot["MR. BOT<br/>Offline guides · explanations"]
-        end
-        subgraph profiles["BROWSER / PWA · PROFILE CHOICE"]
-            localprofile["Local / guest<br/>No cloud account"]
-            cloudprofile["Cloud account<br/>Optional sign-in"] --> client["Cloud account client<br/>Name / role · standard avatar · theme · language<br/>Session management · synchronization"]
-        end
-    end
-    hosting --> browser
-    bridge --> processing
-    manual --> processing
-    database <--> planning
-    results --> exports["Supported exports<br/>Excel / CSV / printing · depending on module"]
-    planning --> exports
-    subgraph supabase["SUPABASE · CLOUD SERVICES · Account data only"]
-        auth["Supabase Auth<br/>Email / password · signup code<br/>Recovery · account security"]
-        postgres[("PostgreSQL via API<br/>Profile data · preferences<br/>Device sessions · last activity")]
-    end
-    client <-->|"HTTPS · Supabase JS"| auth
-    client <-->|"HTTPS · Supabase JS"| postgres
-    classDef cloud fill:#DDF5E7,stroke:#49966B,color:#163C29,stroke-width:1.5px;
-    class cloudprofile,client,auth,postgres cloud;
+ subgraph Sources["DATA SOURCES"]
+  wms["Authorized WMS reports"] --> bridge["Optional Bridge"]
+  manual["Manual XLSX / CSV"]
+  folder["Folder MrRobot · local XLSX"]
+ end
+ subgraph PWA["Browser / PWA · Vue 3 · Service Worker"]
+  subgraph Local["LOCAL WORKSPACE"]
+   process["Report processing · SheetJS / workers"] --> reports["KPI · RS · MP · Inne"]
+   obsada["Obsada · planning / staffing / history"] <--> browser["Local browser storage · drafts"]
+   process <--> browser
+   bot["MR. BOT · offline"]
+  end
+  profile["Profile sync"]
+  shared["Shared Obsada client · verified delta / full download"]
+  shared <--> obsada
+ end
+ bridge --> process
+ manual --> process
+ folder <--> obsada
+ subgraph Cloud["SUPABASE · optional cloud"]
+  auth["Auth · accounts / sessions"]
+  pg["PostgreSQL · access / revisions / presence"]
+  storage["Private Storage · authoritative XLSX versions"]
+ end
+ profile <--> auth
+ profile <--> pg
+ shared <--> pg
+ shared <--> storage
+ reports --> output["Excel / CSV / printing"]
+ obsada --> output
 ```
 
-**How to read the diagram:** The application is local-first. The left branch handles authorized WMS reports, manual imports, Obsada databases, local processing and exports. The right branch handles optional cloud authentication, profile preferences and device-session metadata via Supabase; it does not upload operational reports, employee records, photos or backups. Local profiles and guest mode do not require a cloud account. The diagram does not imply live WMS synchronization; exports depend on the module.
+The diagram distinguishes local report processing, local or shared Obsada, and cloud identity. Only the authorized shared workbook is published to private Storage; no live WMS synchronization is implied.
 
 **Set up the extension**
 

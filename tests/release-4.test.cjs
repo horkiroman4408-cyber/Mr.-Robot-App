@@ -4,17 +4,17 @@ const c=vm.createContext({window:{}});
 vm.runInContext(read('js/mrbot-knowledge.js'),c);
 vm.runInContext(read('js/mrbot-dialogue-data.js'),c);
 const docs=c.window.MRBOT_DOCS,dlg=c.window.MRBOT_DIALOGUES,cat=docs.find(a=>a.id==='accounts'),grp=dlg.find(a=>a.id==='accounts');
-assert.equal(cat.topics.length,7);assert.equal(grp.items.length,7);
+assert.equal(cat.topics.length,9);assert.equal(grp.items.length,11);
 for(const l of ['pl','ru','en','uk']){
  assert.ok(cat.title[l]&&grp.title[l]);
  for(const t of cat.topics){assert.ok(t.title[l]&&t.basic[l]&&t.tech[l]);for(const r of t.related)assert.ok(docs.find(d=>d.id===r.category)?.topics.some(x=>x.id===r.topic))}
  for(const q of grp.items){assert.ok(q.q[l]&&q.a[l].length===2);assert.ok(q.a[l].every(x=>x.length>40))}
 }
 const releases=vm.runInNewContext(read('js/changelog.js')+';CHANGELOG_ALL');
-assert.equal(releases[0].version,'4.0.0');assert.equal(releases[0].changes.length,34);
+assert.equal(releases[0].version,'4.1.0');assert.equal(releases[0].changes.length,12);
 assert.ok(releases.some(r=>r.version==='3.33.0'));
 for(const item of releases[0].changes){assert.ok(item.text);for(const l of ['ru','en','uk'])assert.ok(item.textI18n[l]);}
-for(const f of ['sw.js','index.html'])for(const js of ['changelog','mrbot','mrbot-knowledge','mrbot-dialogue-data','app'])assert.ok(read(f).includes('js/'+js+'.js?v=4.0.0'));
-for(const f of ['README.md','README.pl.md','README.ru.md']){assert.ok(read(f).includes('Version 4.0.0'));assert.ok(read(f).includes('Supabase Auth'));}
-assert.ok(read('docs/media/badges/version.svg').includes('4.0.0'));
-console.log('PASS 4.0 release metadata, 34 changes in 4 languages, 7 multilingual bot guides and dialogues, related links, README and PWA assets');
+for(const f of ['sw.js','index.html'])for(const js of ['changelog','mrbot','mrbot-knowledge','mrbot-dialogue-data','app'])assert.ok(read(f).includes('js/'+js+'.js?v=4.1.0'));
+for(const f of ['README.md','README.pl.md','README.ru.md']){assert.ok(read(f).includes('Version 4.1.0'));assert.ok(read(f).includes('Supabase Auth'));}
+assert.ok(read('docs/media/badges/version.svg').includes('4.1.0'));
+console.log('PASS 4.1 release metadata, 12 changes in 4 languages, multilingual bot guides and dialogues, related links, README and PWA assets');
