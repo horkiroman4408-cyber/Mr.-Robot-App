@@ -149,6 +149,15 @@ function create({reactive,language,personal,activate,deactivate}){
   },
   async removeFromDevice(){if(this.busy||!global.confirm(this.t('removeDeviceConfirm')))return;await this.logout()},
   get selected(){return !!this.profile&&personal.activeId==='cloud:'+this.profile.id},
+  // Reuse the active authenticated client. The shared workspace still performs
+  // its own server-side membership and active-session checks on every request.
+  async obsadaConnection(){
+   if(!this.selected||personal.gate||this.open)return null;
+   const gen=generation,id=this.profile?.id,connection=sdk();
+   const session=requireOK(await connection.auth.getSession()).session;
+   if(gen!==generation||!this.selected||personal.gate||this.profile?.id!==id||session?.user?.id!==id)return null;
+   return {client:connection,id};
+  },
   get currentDevice(){return deviceId},
   get currentEmail(){return user?.email||this.email},
   get hasUser(){return !!user||!!this.profile},

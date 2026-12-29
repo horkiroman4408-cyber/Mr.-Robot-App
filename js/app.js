@@ -86,12 +86,20 @@ async function openSettingsMemory(){
 
 
 const obsada=reactive(window.createMrObsada({reactive,computed,markRaw}));
-const obsadaPlan=reactive(window.MRObsadaPlanner.create({reactive,computed,roster:()=>employeeRoster.value,source:()=>obsada.state.model,sourceName:()=>obsada.state.fileName,language:()=>uiLanguage.value}));
+const localObsadaPlan=reactive(window.MRObsadaPlanner.create({reactive,computed,roster:()=>employeeRoster.value,source:()=>obsada.state.model,sourceName:()=>obsada.state.fileName,language:()=>uiLanguage.value}));
+const sharedObsadaPlan=ref(null);
+// Preserve the established component bindings. Only the active planner changes;
+// cloud mode has no access to the original local planner's IndexedDB or folder.
+const obsadaPlan=new Proxy({},{
+ get(_target,key){return (sharedObsadaPlan.value||localObsadaPlan)[key];},
+ set(_target,key,value){(sharedObsadaPlan.value||localObsadaPlan)[key]=value;return true;}
+});
 // Remember the last chosen Obsada (read-only staffing) date, shift and hour.
 // Planning uses the same underlying selection controls, but must not replace the
 // staffing-view preference when the user works on another date or shift.
 const OBSADA_VIEW_PREF_KEY='mrrobot-obsada-view-selection-v1';
 function restoreObsadaViewSelection(){
+ if(sharedObsadaPlan.value)return;
  let saved;
  try{saved=JSON.parse(window.localStorage.getItem(OBSADA_VIEW_PREF_KEY)||'null');}catch(_){return;}
  if(!saved||typeof saved!=='object')return;
@@ -107,12 +115,12 @@ Vue.watch(()=>obsada.state.tab,tab=>{
  if(tab==='today')restoreObsadaViewSelection();
 },{flush:'sync'});
 Vue.watch(()=>[obsadaPlan.state.day,obsadaPlan.state.shift,obsadaPlan.state.from],([day,shift,from])=>{
- if(obsada.state.tab!=='today'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!obsadaPlan.shifts.some(s=>s.value===shift)||!Number.isInteger(from)||from<0||from>=obsadaPlan.slots.length)return;
+ if(sharedObsadaPlan.value||obsada.state.tab!=='today'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!obsadaPlan.shifts.some(s=>s.value===shift)||!Number.isInteger(from)||from<0||from>=obsadaPlan.slots.length)return;
  try{window.localStorage.setItem(OBSADA_VIEW_PREF_KEY,JSON.stringify({day,shift,from}));}catch(_){/* Read-only view still works without persistent storage. */}
 },{immediate:true,flush:'post'});
 
 // Warn when local changes are not yet synchronized to the user's Excel file.
-window.addEventListener('beforeunload',event=>{if(obsadaPlan.state.dirty||obsadaPlan.state.busy||obsadaPlan.state.status==='BROWSER_SAVE_FAILED'){event.preventDefault();event.returnValue='';}});
+window.addEventListener('beforeunload',event=>{if(localObsadaPlan.state.dirty||localObsadaPlan.state.busy||localObsadaPlan.state.status==='BROWSER_SAVE_FAILED'||sharedObsadaPlan.value?.state.dirty||sharedObsadaPlan.value?.state.status==='BROWSER_SAVE_FAILED'){event.preventDefault();event.returnValue='';}});
 // Local Obsada history: imported verified monthly hours and unverified planned hours are never merged into a single factual total.
 Vue.watch(()=>obsada.state.tab,(tab,previous)=>{if(previous!==tab){if(tab==='history')obsada.state.source='all';else if(tab==='intelligence')obsada.state.source='verified';}});
 const obsadaHistoryOptions=reactive({sourceDetail:'all',planStatus:'all',showExcluded:false,selected:[]});
@@ -3316,11 +3324,89 @@ for(const [getter,setter,state] of [
  [()=>scalanieCopyClipboard,v=>scalanieCopyClipboard=v,'copy'],[()=>stockCopySelectedLoc,v=>stockCopySelectedLoc=v,'copy']
 ]){const original=getter();setter(function(...args){const value=original.apply(this,args);mrBotCue(state);return value;});}
 
+// Shared, authorized Obsada workspace. The base is the same XLSX workbook,
+// never a second reconstruction from user preferences.
+const obsadaCloudController=window.MRObsadaShared.create({
+ reactive,connect:()=>personal.cloud?.obsadaConnection(),
+ validate:bytes=>window.MRObsadaPlanner.readDatabase(window.XLSX,window.XLSX.read(bytes,{type:'array',cellDates:false})),
+ adopt(model){
+  const previous=sharedObsadaPlan.value;
+  const previousDay=previous?.state.day,previousPrintDay=previous?.state.printDay,previousShift=previous?.state.shift,previousReadonlyHour=previous?.readonlySelectedHour?.start;
+  previous?.disposeShared();
+  const next=reactive(window.MRObsadaPlanner.create({reactive,computed,roster:()=>employeeRoster.value,source:()=>null,sourceName:()=>'',language:()=>uiLanguage.value,
+   shared:{save:bytes=>obsadaCloudController.save(bytes),flush:()=>obsadaCloudController.flush()}}));
+  next.adoptSharedDatabase(model);
+  if(previousDay)next.state.day=previousDay;if(previousPrintDay)next.state.printDay=previousPrintDay;if(previousShift)next.state.shift=previousShift;
+  sharedObsadaPlan.value=next;
+  // Discard stale UI dialogs/selections, not any saved workbook data.
+  obsadaHistoryOptions.selected=[];obsadaHistoryFocus.date='';obsadaHistoryFocus.login='';
+  obsadaTeam.chooserOpen=false;obsadaTeam.selected=[];obsadaTeam.manualSelected=[];obsadaTeam.selectedTemplates=[];
+  if(obsada.state.tab==='planning'||obsada.state.tab==='today')next.enterPlanning();
+  if(previousReadonlyHour&&obsada.state.tab==='today')next.chooseReadonlyHour(previousReadonlyHour);
+ },
+ markSaved:()=>sharedObsadaPlan.value?.markSharedSaved(),
+ closeView(){sharedObsadaPlan.value?.disposeShared();sharedObsadaPlan.value=null;},
+ confirmDiscard:()=>window.confirm(eMsg('Niewysłane zmiany zostaną odłączone. Najpierw pobierz kopię XLSX. Przyjąć aktualną bazę wspólną?','Неотправленные изменения будут отброшены. Сначала скачай копию XLSX. Принять актуальную общую базу?','Unpublished changes will be discarded. Download your XLSX copy first. Use the current shared database?','Ненадіслані зміни буде відкинуто. Спочатку завантаж копію XLSX. Прийняти актуальну спільну базу?'))
+});
+const obsadaCloud=obsadaCloudController.state;
+const obsadaCloudPrefKey=()=>personal.activeId?'mrrobot.obsada.shared-mode:'+personal.activeId:'';
+function obsadaCloudPreference(){try{return localStorage.getItem(obsadaCloudPrefKey())==='1';}catch(_){return false;}}
+function obsadaCloudSetPreference(value){try{if(obsadaCloudPrefKey())localStorage.setItem(obsadaCloudPrefKey(),value?'1':'0');}catch(_){}}
+let obsadaCloudJoining=false;
+let obsadaCloudEntryId='';
+async function openObsadaCloud(){
+ if(obsadaCloudJoining||!personal.cloud?.selected||personal.gate||view.value!=='obsada')return;
+ obsadaCloudJoining=true;obsadaCloudEntryId=personal.activeId;
+ try{const joined=await obsadaCloudController.join();if(joined&&view.value==='obsada'&&personal.activeId===obsadaCloudEntryId&&!personal.gate){obsadaCloudSetPreference(true);if(!obsadaCloud.hasWorkbook)obsada.state.tab='today';}else if(joined)obsadaCloudController.disconnect();}
+ finally{obsadaCloudJoining=false;}
+}
+function closeObsadaCloud(){
+ if(obsadaCloud.dirty&&!window.confirm(eMsg('Zmiany nie są jeszcze w chmurze. Pozostaną jako szkic na tym urządzeniu, jeśli zapis lokalny się udał. Wrócić do bazy lokalnej?','Изменения ещё не в облаке. Они останутся черновиком на этом устройстве, если локальное сохранение удалось. Вернуться к локальной базе?','Changes are not in the cloud yet. They remain a draft on this device if local saving succeeded. Return to the local database?','Зміни ще не у хмарі. Вони залишаться чернеткою на цьому пристрої, якщо локальне збереження вдалося. Повернутися до локальної бази?')))return;
+ if(obsadaCloud.dirty&&obsadaCloud.cacheError)return;
+ obsadaCloudSetPreference(false);obsadaCloudController.disconnect();obsada.state.tab='planning';
+}
+async function obsadaCloudSeed(event){
+ const file=event.target.files?.[0];event.target.value='';
+ if(!file||!obsadaCloud.active||obsadaCloud.hasWorkbook||obsadaCloud.busy)return;
+ if(file.name!=='MrRobot_Obsada_Baza.xlsx'||file.size>window.MRObsadaShared.MAX){obsadaCloud.error='OBSADA_FILE_SIZE_OR_NAME';return;}
+ if(!window.confirm(eMsg('Udostępnić ten plik wszystkim dopuszczonym użytkownikom Obsada? Lokalny plik pozostanie bez zmian.','Сделать этот файл доступным всем допущенным пользователям Obsada? Локальный файл не изменится.','Share this file with all approved Obsada users? The local file stays unchanged.','Надати цей файл усім допущеним користувачам Obsada? Локальний файл не зміниться.')))return;
+ const id=personal.activeId;const bytes=await file.arrayBuffer();if(id!==personal.activeId||personal.gate||view.value!=='obsada'||!obsadaCloud.active)return;
+ await obsadaCloudController.initialize(bytes);if(obsadaCloud.hasWorkbook)obsada.state.tab='today';
+}
+async function obsadaCloudDownloadBackup(){
+ try{const bytes=await obsadaCloudController.readBackup();if(!bytes)return;
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const link=document.createElement('a');link.href=url;link.download='MrRobot_Obsada_Baza_conflict_backup.xlsx';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ }catch(_){obsadaCloud.error='OBSADA_BACKUP_FAILED';}
+}
+function obsadaCloudStatus(){
+ const labels={
+  local:eMsg('Baza lokalna','Локальная база','Local database','Локальна база'),
+  connecting:eMsg('Łączenie…','Подключение…','Connecting…','Підключення…'),
+  empty:eMsg('Brak wspólnej bazy','Общая база ещё не создана','Shared database not created','Спільну базу ще не створено'),
+  ready:eMsg('Zsynchronizowana','Синхронизировано','Synced','Синхронізовано'),
+  pending:eMsg('Zmiany oczekują','Ожидает отправки','Pending changes','Очікує надсилання'),
+  saving:eMsg('Zapisywanie…','Отправка…','Uploading…','Надсилання…'),
+  offline:eMsg('Brak połączenia / ponów','Нет связи / повторить','Connection lost / retry','Немає зв’язку / повторити'),
+  conflict:eMsg('Nowsza wersja w chmurze','В облаке новая версия','Newer cloud version','У хмарі новіша версія'),
+  denied:eMsg('Brak dostępu do wspólnej bazy','Нет доступа к общей базе','No access to shared database','Немає доступу до спільної бази'),
+  error:eMsg('Nie udało się otworzyć bazy','Не удалось открыть базу','Could not open database','Не вдалося відкрити базу')
+ };return labels[obsadaCloud.status]||labels.error;
+}
+watch(()=>[view.value,personal.activeId,personal.gate],([v,id,gate])=>{
+ if(v!=='obsada'&&id===obsadaCloudEntryId&&!gate&&obsadaCloud.dirty&&obsadaCloud.cacheError){view.value='obsada';return;}
+ if(v!=='obsada'||gate||!personal.cloud?.selected||((obsadaCloud.active||obsadaCloudJoining)&&id!==obsadaCloudEntryId)){
+  obsadaCloudController.disconnect();if(v==='obsada'&&(gate||id!==obsadaCloudEntryId))obsada.state.tab='planning';return;
+ }
+ if(obsadaCloudPreference()&&!obsadaCloud.active&&!obsadaCloudJoining)void openObsadaCloud();
+},{flush:'sync'});
+window.addEventListener('online',()=>{if(obsadaCloud.active){if(obsadaCloud.dirty)void obsadaCloudController.flush();else void obsadaCloudController.refresh();}});
+window.addEventListener('beforeunload',event=>{if(obsadaCloud.dirty||obsadaCloud.busy){event.preventDefault();event.returnValue='';}});
 // Give the application a chance to paint before restoring large saved workbooks.
 // Staggered restoration (above) keeps XLSX parsing off the critical startup path.
 requestAnimationFrame(()=>requestAnimationFrame(()=>{void mrRestoreFiles();}));
 
-return{personal,settingsSection,selectSettingsSection,stockIntelResetPreferences,stockIntelTab,stockIntelScope,stockIntelMp,stockIntelExcludeP,stockIntelExcludeS,stockIntelSearch,stockIntelExpanded,stockIntelT,stockIntelData,stockIntelVisibleRepeats,intelMdtTab,intelMdtProfileTab,intelMdtOperator,intelMdtLocation,intelMdtFilter,intelMdtQuery,intelMdtSort,intelMdtData,intelMdtT,intelMdtOpen,intelMdtShowOperator,intelMdtBack,intelMdtCurrentOperator,intelMdtOperators,intelMdtLocations,intelMdtSelectedLocation,intelMdtChooseLocation,intelMdtShowEmployee,intelAuditTab,intelAuditAnalysisMode,intelAuditGroup,intelAuditSearch,intelAuditRecountMode,intelAuditProduct,intelAuditPage,intelAuditT2,intelAuditHasRich,intelAuditGroupStats,intelAuditRecountRows,intelAuditFilteredProducts,intelAuditTotalPages,intelAuditVisibleProducts,intelAuditChosenProduct,intelAuditProductRelated,intelAuditCountArray,intelAuditProductNarrative,intelAuditSetTab,intelAuditSetAnalysis,intelAuditChooseAnalysisGroup,intelAuditSelectProduct,intelConsLoading,intelConsTab,intelConsScenario,intelConsMin,intelConsExpanded,intelConsNear,intelConsNearPercent,intelConsFragmented,intelConsBalanced,intelConsClusters,intelConsAlternative,intelConsConcentration,intelConsSimulation,intelConsT,INTEL_FMT_METRICS,intelFmtMetric,intelFmtT,intelFmtLabel,intelFmtDetails,intelAuditMetric,intelAuditInfo,intelAuditView,intelAuditScope,intelAuditVisibleMetrics,INTEL_AUDIT_METRICS,intelAuditLabel,intelAuditMetricValue,intelAuditSetScope,intelAuditChooseGroup,intelAuditT,intelAuditGroups,intelAuditDetail,intelAuditRows,intelPanel,intelT,intelClose,intelOpenKpi,intelOpenOverview,intelOpenRet,intelOpenGeekT1,intelOpenNv,intelRowsMode,intelPage,intelPageCount,intelVisibleRows,intelSelectRows,intelPageSize,mrIntel:window.MRIntelligence,mobileLite,uiLanguage,uiLanguages,currentTheme,tr,setLanguage,setTheme,openSettings,openBridgeSettings,closeSettings,goFromSettings,openSettingsMemory,openSettingsDataCenter,view,toast,showToast,startupPanel,introT,introWelcomeFeatures,startupChanges,settingsReleaseHighlights,introChangeLabel,introChangeSummary,dismissStartup,openStartupChangelog,latestChangelog,kpiMedal:medal,changelogAll,moduleLabels,isChangelogEntryNew,hasUnreadChangelog,unreadChangelogCount,
+return{personal,obsadaCloud,obsadaCloudController,openObsadaCloud,closeObsadaCloud,obsadaCloudSeed,obsadaCloudStatus,obsadaCloudDownloadBackup,settingsSection,selectSettingsSection,stockIntelResetPreferences,stockIntelTab,stockIntelScope,stockIntelMp,stockIntelExcludeP,stockIntelExcludeS,stockIntelSearch,stockIntelExpanded,stockIntelT,stockIntelData,stockIntelVisibleRepeats,intelMdtTab,intelMdtProfileTab,intelMdtOperator,intelMdtLocation,intelMdtFilter,intelMdtQuery,intelMdtSort,intelMdtData,intelMdtT,intelMdtOpen,intelMdtShowOperator,intelMdtBack,intelMdtCurrentOperator,intelMdtOperators,intelMdtLocations,intelMdtSelectedLocation,intelMdtChooseLocation,intelMdtShowEmployee,intelAuditTab,intelAuditAnalysisMode,intelAuditGroup,intelAuditSearch,intelAuditRecountMode,intelAuditProduct,intelAuditPage,intelAuditT2,intelAuditHasRich,intelAuditGroupStats,intelAuditRecountRows,intelAuditFilteredProducts,intelAuditTotalPages,intelAuditVisibleProducts,intelAuditChosenProduct,intelAuditProductRelated,intelAuditCountArray,intelAuditProductNarrative,intelAuditSetTab,intelAuditSetAnalysis,intelAuditChooseAnalysisGroup,intelAuditSelectProduct,intelConsLoading,intelConsTab,intelConsScenario,intelConsMin,intelConsExpanded,intelConsNear,intelConsNearPercent,intelConsFragmented,intelConsBalanced,intelConsClusters,intelConsAlternative,intelConsConcentration,intelConsSimulation,intelConsT,INTEL_FMT_METRICS,intelFmtMetric,intelFmtT,intelFmtLabel,intelFmtDetails,intelAuditMetric,intelAuditInfo,intelAuditView,intelAuditScope,intelAuditVisibleMetrics,INTEL_AUDIT_METRICS,intelAuditLabel,intelAuditMetricValue,intelAuditSetScope,intelAuditChooseGroup,intelAuditT,intelAuditGroups,intelAuditDetail,intelAuditRows,intelPanel,intelT,intelClose,intelOpenKpi,intelOpenOverview,intelOpenRet,intelOpenGeekT1,intelOpenNv,intelRowsMode,intelPage,intelPageCount,intelVisibleRows,intelSelectRows,intelPageSize,mrIntel:window.MRIntelligence,mobileLite,uiLanguage,uiLanguages,currentTheme,tr,setLanguage,setTheme,openSettings,openBridgeSettings,closeSettings,goFromSettings,openSettingsMemory,openSettingsDataCenter,view,toast,showToast,startupPanel,introT,introWelcomeFeatures,startupChanges,settingsReleaseHighlights,introChangeLabel,introChangeSummary,dismissStartup,openStartupChangelog,latestChangelog,kpiMedal:medal,changelogAll,moduleLabels,isChangelogEntryNew,hasUnreadChangelog,unreadChangelogCount,
 rsView,rsBasesOpen,mpView,mpLocationPrefixes,MP_LOCATION_PREFIXES,mpToggleLocationPrefix,scalanieState,SCALANIE_SHELF_OPTIONS,SCALANIE_ABC_OPTIONS,scalanieNeedEan,scalanieCanRun,scalanieRun,scalanieVisibleResults,scalanieDescriptionActiveCount,scalanieDescriptionVariants,scalanieDescriptionSelectAll,scalanieDescriptionToggle,scalaniePreVariants,scalaniePreSelectAll,scalaniePreToggle,scalaniePreExclude,scalaniePreRemove,scalaniePreClear,scalanieManualToggle,scalanieManualToggleAll,scalanieDescriptionExclude,scalanieDescriptionUndo,scalanieDescriptionClear,scalanieExportCSV,scalanieCopyClipboard,scalanieReset,
 scalanieTab,konsolidacja,konsolidacjaRun,konsolidacjaReset,konsolidacjaClearResult,konsolidacjaCopyEan,konsolidacjaToggle,konsolidacjaSelCount,konsolidacjaIsAllSel,konsolidacjaSelAll,konsolidacjaCopyCard,konsolidacjaIsStarted,konsolidacjaSetStarted,
 kpiTab,kpiStatsTab,kpiTopCountNorm,kpiTopCountItems,KPI_PROCESSES,kpiStatsView,kpiHasAnyReport,kpiStatsListLimit,kpiStatsGroupLabel,kpiAudit,kpiScalanie,kpiRozk,kpiNv,KPI_TABS,kpiTabLabel,kpiTabLoaded,kpiBasesOpen,kpiDec,kpiNadwe,kpiVas,kpiDecNormThreshold,kpiNadweNormThreshold,kpiVasNormThreshold,kpiOnDecFile,kpiOnDecDrop,kpiResetDec,kpiStatsDec,kpiDecTopByNorm,kpiDecTopByItems,kpiDecPeriod,kpiHasNadweSelection,kpiNadweFilterActive,kpiIsAllNadweShiftsActive,kpiAvailableNadweShifts,kpiClearNadweSelection,kpiToggleNadweShift,kpiSelectAllNadweShifts,kpiNadweFilteredByGroup,kpiNadweActiveGroupSummary,kpiNadweFiltered,kpiIsNadweBelow,kpiExportNadwe,kpiHasVasSelection,kpiVasFilterActive,kpiIsAllVasShiftsActive,kpiAvailableVasShifts,kpiClearVasSelection,kpiToggleVasShift,kpiSelectAllVasShifts,kpiVasFilteredByGroup,kpiVasActiveGroupSummary,kpiVasFiltered,kpiIsVasBelow,kpiExportVas,kpiHasDecSelection,kpiDecFilterActive,kpiIsAllDecShiftsActive,kpiAvailableDecShifts,kpiClearDecSelection,kpiToggleDecShift,kpiSelectAllDecShifts,kpiDecFilteredByGroup,kpiDecActiveGroupSummary,kpiDecFiltered,kpiIsDecBelow,kpiExportDec,

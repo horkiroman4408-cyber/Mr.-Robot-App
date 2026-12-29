@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
 <link rel="stylesheet" href="css/styles.css?v=3.33.1-release"><link rel="stylesheet" href="css/obsada-module.css?v=3.33.0-smart-modes-fix">
+<link rel="stylesheet" href="css/obsada-shared-cloud.css?v=4.0.0-shared-obsada1">
 <link rel="stylesheet" href="css/mrbot.css?v=3.33.1-mobile-fix1">
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
 <link rel="stylesheet" href="css/eclipse.css?v=3.33.0-eclipse-signature-card">
@@ -989,8 +990,8 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <div class="obsada-module w-full flex-1">
 <header class="px-6 pt-8 pb-5 max-w-6xl mx-auto w-full">
  <div class="obs-head">
-  <div class="obs-head-title"><button class="obs-back" @click="view='hub'" :aria-label="eMsg('Wróć','Назад','Back','Назад')">← {{ eMsg('Wróć','Назад','Back','Назад') }}</button><div class="obs-icon module-context-badge obs-context-badge" aria-hidden="true"><span class="mr-winter-hat" aria-hidden="true"></span><svg class="module-context-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11M15 9v11"/></svg></div><div><h1 class="obs-title">Obsada procesów</h1><div class="obs-sub">{{ eMsg('Planowanie, historia i analiza bazy lokalnej','Планирование, история и анализ локальной базы','Local planning, history and analysis','Планування, історія та аналіз локальної бази') }}</div></div></div>
-  <nav class="obs-tabs" :aria-label="eMsg('Widoki Obsada','Вкладки Obsada','Obsada views','Вкладки Obsada')">
+  <div class="obs-head-title"><button class="obs-back" @click="view='hub'" :aria-label="eMsg('Wróć','Назад','Back','Назад')">← {{ eMsg('Wróć','Назад','Back','Назад') }}</button><div class="obs-icon module-context-badge obs-context-badge" aria-hidden="true"><span class="mr-winter-hat" aria-hidden="true"></span><svg class="module-context-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11M15 9v11"/></svg></div><div><h1 class="obs-title">Obsada procesów</h1><div class="obs-sub">{{ eMsg('Planowanie, historia i analiza obsady','Планирование, история и анализ расстановки','Local planning, history and analysis','Планування, історія та аналіз локальної бази') }}</div></div></div>
+  <nav v-if="obsadaCloud.status!=='connecting' && (!obsadaCloud.active || obsadaCloud.hasWorkbook)" class="obs-tabs" :aria-label="eMsg('Widoki Obsada','Вкладки Obsada','Obsada views','Вкладки Obsada')">
    <button :class="{active:obsada.state.tab==='today'}" @click="obsada.state.tab='today'">{{ eMsg('Obsada','Расстановка','Staffing','Розподіл') }}</button>
    <button :class="{active:obsada.state.tab==='planning'}" @click="obsada.state.tab='planning'">{{ eMsg('Planowanie','Планирование','Planning','Планування') }}</button>
    <button :class="{active:obsada.state.tab==='nextday'}" @click="obsada.state.tab='nextday'">{{ eMsg('Plan na jutro','План на завтра','Tomorrow’s plan','План на завтра') }}</button>
@@ -1001,7 +1002,37 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
  </div>
 </header>
 <main class="px-6 pb-12 max-w-6xl mx-auto w-full space-y-5">
- <div class="obs-top-connection-row mr-obs-db-shell" id="obsada-local-database">
+ <section v-if="personal.cloud?.selected || obsadaCloud.active" class="mr-obs-cloud-card obs-surface" aria-label="Supabase · Obsada">
+  <div class="mr-obs-cloud-row">
+   <div class="mr-obs-db-identity"><span class="mr-obs-cloud-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 7 9a4.5 4.5 0 0 0 0 9Z"/><path d="m9 13 3 3 5-5"/></svg></span>
+    <div class="mr-obs-cloud-meta"><strong>{{ eMsg('Wspólna baza Obsada','Общая база Obsada','Shared Obsada database','Спільна база Obsada') }}</strong><span class="mr-obs-cloud-status" role="status"><i :class="obsadaCloud.status"></i>{{ obsadaCloudStatus() }}<template v-if="obsadaCloud.active && obsadaCloud.revision"> · {{ eMsg('Wersja','Версия','Revision','Версія') }} {{obsadaCloud.revision}}</template></span></div>
+   </div>
+   <div class="mr-obs-db-actions">
+    <button v-if="!obsadaCloud.active" class="mr-obs-db-button mr-obs-cloud-primary" type="button" :disabled="obsadaCloud.busy" @click="openObsadaCloud()">{{ eMsg('Otwórz wspólną bazę','Открыть общую базу','Open shared database','Відкрити спільну базу') }}</button>
+    <template v-else>
+     <button v-if="obsadaCloud.hasWorkbook" type="button" class="mr-obs-db-button" @click="obsadaPlan.download()">{{ eMsg('Pobierz XLSX','Скачать XLSX','Download XLSX','Завантажити XLSX') }}</button>
+     <button v-if="obsadaCloud.hasBackup" type="button" class="mr-obs-db-button" @click="obsadaCloudDownloadBackup()">{{ eMsg('Kopia konfliktu','Копия конфликта','Conflict backup','Копія конфлікту') }}</button>
+     <button v-if="obsadaCloud.status!=='conflict'" type="button" class="mr-obs-db-button" @click="obsadaCloud.dirty?obsadaCloudController.flush():obsadaCloudController.refresh()">{{ eMsg('Synchronizuj','Синхронизировать','Sync','Синхронізувати') }}</button>
+     <button type="button" class="mr-obs-db-button" :disabled="obsadaCloud.dirty && obsadaCloud.cacheError" @click="closeObsadaCloud()">{{ eMsg('Baza lokalna','Локальная база','Local database','Локальна база') }}</button>
+    </template>
+   </div>
+  </div>
+  <div v-if="obsadaCloud.active && !obsadaCloud.hasWorkbook && obsadaCloud.status==='empty'" class="mr-obs-cloud-detail">
+   <p>{{ eMsg('Wybierz istniejący plik MrRobot_Obsada_Baza.xlsx. Będzie używany przez wszystkich uprawnionych użytkowników. Lokalny plik nie zostanie zastąpiony.','Выбери существующий MrRobot_Obsada_Baza.xlsx. Его будут использовать все допущенные пользователи. Локальный файл не будет заменён.','Choose the existing MrRobot_Obsada_Baza.xlsx. All approved users will use it. The local file stays unchanged.','Вибери наявний MrRobot_Obsada_Baza.xlsx. Його використовуватимуть усі допущені користувачі. Локальний файл не буде замінено.') }}</p>
+   <label class="mr-obs-db-button mr-obs-db-file mr-obs-cloud-primary">{{ eMsg('Wybierz bazę XLSX','Выбрать базу XLSX','Choose XLSX database','Вибрати базу XLSX') }}<input type="file" accept=".xlsx" @change="obsadaCloudSeed($event)"></label>
+  </div>
+  <div v-if="obsadaCloud.status==='conflict'" class="mr-obs-cloud-detail mr-obs-cloud-alert" role="alert">
+   <strong>{{ eMsg('Nie nadpisano danych kolegi','Данные коллеги не перезаписаны','Colleague’s data was not overwritten','Дані колеги не перезаписано') }}</strong>
+   <p>{{ eMsg('Wspólna baza zmieniła się podczas Twojej pracy. Pobierz własną kopię XLSX, potem otwórz aktualną wersję.','Общая база изменилась во время твоей работы. Скачай свою копию XLSX, затем открой актуальную версию.','The shared database changed while you worked. Download your own XLSX copy, then open the current version.','Спільна база змінилася під час твоєї роботи. Завантаж власну копію XLSX, потім відкрий актуальну версію.') }}</p>
+   <button type="button" class="mr-obs-db-button" @click="obsadaCloudController.acceptRemote()">{{ eMsg('Otwórz aktualną wersję','Открыть актуальную версию','Open current version','Відкрити актуальну версію') }}</button>
+  </div>
+  <p v-if="obsadaCloud.cacheError" class="mr-obs-cloud-alert" role="alert">{{ eMsg('Nie zapisano szkicu w przeglądarce. Nie zamykaj aplikacji przed pobraniem kopii lub synchronizacją.','Черновик не сохранён в браузере. Не закрывай приложение до скачивания копии или синхронизации.','The browser draft could not be saved. Do not close the app before downloading a copy or syncing.','Чернетку не збережено у браузері. Не закривай застосунок до завантаження копії або синхронізації.') }}</p>
+  <p v-if="obsadaCloud.active && obsadaCloud.hasWorkbook && obsadaCloud.status==='ready'" class="mr-obs-cloud-note">{{ eMsg('Zmiany innych użytkowników pojawiają się automatycznie.','Изменения других пользователей появляются автоматически.','Other users’ changes appear automatically.','Зміни інших користувачів з’являються автоматично.') }}<template v-if="obsadaCloud.updatedAt"> · {{new Date(obsadaCloud.updatedAt).toLocaleTimeString(uiLanguage)}}</template></p>
+  <p v-if="obsadaCloud.error && obsadaCloud.status!=='denied' && obsadaCloud.status!=='conflict'" class="mr-obs-cloud-note" role="status">{{eMsg('Sprawdź połączenie lub plik.','Проверь соединение или файл.','Check the connection or file.','Перевір з’єднання або файл.')}}</p>
+  <p v-if="obsadaCloud.status==='denied'" class="mr-obs-cloud-note">{{ eMsg('Wymagany jest dostęp nadany przez administratora. Nadal możesz pracować lokalnie.','Нужен допуск администратора. Локальная работа по-прежнему доступна.','Administrator approval is required. Local work remains available.','Потрібен допуск адміністратора. Локальна робота залишається доступною.') }}</p>
+ </section>
+ <template v-if="obsadaCloud.status!=='connecting' && (!obsadaCloud.active || obsadaCloud.hasWorkbook)">
+ <div v-if="!obsadaCloud.active" class="obs-top-connection-row mr-obs-db-shell" id="obsada-local-database">
    <div class="mr-obs-db-bar">
      <div class="mr-obs-db-identity">
        <span class="mr-obs-db-icon" aria-hidden="true">▤</span>
@@ -1062,8 +1093,8 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 
    </div>
  </div>
-  <div v-if="obsadaBridge.error" class="obs-warning" role="alert">{{ obsadaBridge.error }}</div>
-  <div v-if="obsadaBridge.message" class="obs-bridge-ok" role="status">{{ obsadaBridge.message }}</div>
+  <div v-if="!obsadaCloud.active && obsadaBridge.error" class="obs-warning" role="alert">{{ obsadaBridge.error }}</div>
+  <div v-if="!obsadaCloud.active && obsadaBridge.message" class="obs-bridge-ok" role="status">{{ obsadaBridge.message }}</div>
  <transition name="obs-notice-fade">
   <div v-if="obsadaTransientNotice && (obsada.state.tab==='planning'||obsada.state.tab==='history'||obsada.state.tab==='today')" class="obs-flash-notice" role="status" aria-live="polite">
    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.5h.01"/></svg>
@@ -1071,10 +1102,10 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
    <button type="button" @click="dismissObsadaNotice" :aria-label="eMsg('Zamknij','Закрыть','Close','Закрити')" title="×">×</button>
   </div>
  </transition>
- <div v-if="obsada.state.model && obsada.state.model.issues.length && obsada.state.tab==='planning'" class="obs-warning"><strong>{{ eMsg('Uwagi do danych','Замечания к данным','Data warnings','Зауваження до даних') }}</strong><ul><li v-for="(issue,i) in obsada.state.model.issues" :key="i">{{ issue }}</li></ul></div>
+ <div v-if="!obsadaCloud.active && obsada.state.model && obsada.state.model.issues.length && obsada.state.tab==='planning'" class="obs-warning"><strong>{{ eMsg('Uwagi do danych','Замечания к данным','Data warnings','Зауваження до даних') }}</strong><ul><li v-for="(issue,i) in obsada.state.model.issues" :key="i">{{ issue }}</li></ul></div>
  <template v-if="obsada.state.tab==='today'">
  <section class="obs-surface obs-local-view">
-  <div class="obs-headline"><div><h2 class="obs-section-title">{{ eMsg('Obsada · zapis lokalny','Расстановка · локальная база','Staffing · local database','Розподіл · локальна база') }}</h2><p class="obs-quiet">{{ eMsg('Odczyt bez edycji. Zmiany wprowadzaj w Planowanie.','Только просмотр. Изменения вноси в Планировании.','Read-only. Edit assignments in Planning.','Лише перегляд. Змінюйте у Плануванні.') }}</p></div><span class="obs-pill obs-hour-status" :class="{'is-finished': obsadaPlan.readonlySelectedHour && obsadaPlan.readonlyRoster.count>0 && obsadaPlan.readonlySelectedHour.end<=obsadaPlan.clockNow}">{{ !obsadaPlan.readonlySelectedHour || !obsadaPlan.readonlyRoster.count ? eMsg('Brak przydziałów','Нет назначений','No assignments','Немає призначень') : obsadaPlan.readonlySelectedHour.end<=obsadaPlan.clockNow ? eMsg('Godzina zakończona','Час завершён','Hour ended','Година завершена') : eMsg('Planowany','Запланировано','Planned','Заплановано') }}</span></div>
+  <div class="obs-headline"><div><h2 class="obs-section-title">{{ obsadaCloud.active?eMsg('Obsada · baza wspólna','Расстановка · общая база','Staffing · shared database','Розподіл · спільна база'):eMsg('Obsada · zapis lokalny','Расстановка · локальная база','Staffing · local database','Розподіл · локальна база') }}</h2><p class="obs-quiet">{{ eMsg('Odczyt bez edycji. Zmiany wprowadzaj w Planowanie.','Только просмотр. Изменения вноси в Планировании.','Read-only. Edit assignments in Planning.','Лише перегляд. Змінюйте у Плануванні.') }}</p></div><span class="obs-pill obs-hour-status" :class="{'is-finished': obsadaPlan.readonlySelectedHour && obsadaPlan.readonlyRoster.count>0 && obsadaPlan.readonlySelectedHour.end<=obsadaPlan.clockNow}">{{ !obsadaPlan.readonlySelectedHour || !obsadaPlan.readonlyRoster.count ? eMsg('Brak przydziałów','Нет назначений','No assignments','Немає призначень') : obsadaPlan.readonlySelectedHour.end<=obsadaPlan.clockNow ? eMsg('Godzina zakończona','Час завершён','Hour ended','Година завершена') : eMsg('Planowany','Запланировано','Planned','Заплановано') }}</span></div>
   <div class="obs-plan-fields obs-readonly-date-field"><label>{{ eMsg('Data zmiany','Дата смены','Shift date','Дата зміни') }}<mr-obsada-date :lang="uiLanguage" v-model="obsadaPlan.state.day"></mr-obsada-date></label></div>
   <div class="obs-readonly-shifts"><span class="obs-quiet">{{ eMsg('Grafiki tego dnia','Графики этого дня','Schedules for this day','Графіки цього дня') }}</span><span class="obs-readonly-shift" v-for="item in obsadaPlan.readonlyDisplayShifts" :key="item.value">{{ item.label }} · {{ item.count }}</span></div>
   <div class="obs-plan-hourstrip obs-readonly-hourstrip"><button type="button" v-for="hour in obsadaPlan.readonlyTimeline" :key="hour.start" :class="{active:obsadaPlan.readonlySelectedHour?.start===hour.start}" :title="hour.shifts.map(code=>obsadaPlan.shifts.find(s=>s.value===code)?.label||code).join(' + ')" @click="obsadaPlan.chooseReadonlyHour(hour.start)">{{ hour.from }}</button></div>
@@ -1364,7 +1395,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
       </details>
       <div v-if="obsadaPlan.state.smartGoal==='smart' && obsadaPlan.state.smartExcluded.length" class="obs-smart-restore"><button type="button" @click="obsadaPlan.resetSmartPreview()">{{ eMsg('Przywróć pominięte propozycje','Вернуть пропущенные предложения','Restore skipped suggestions','Повернути пропущені пропозиції') }}</button></div>
       <p v-if="!obsadaPlan.smartSelectionSafe" class="obs-smart-note">{{ eMsg('Wybrane zmiany zależą od innych propozycji. Włącz powiązane grupy lub przelicz plan.','Выбранные изменения зависят от других предложений. Включи связанные группы или пересчитай план.','Selected changes depend on other groups. Include related groups or recalculate.','Обрані зміни залежать від інших груп. Увімкни пов’язані групи або перерахуй план.') }}</p>
-      <p v-if="obsadaPlan.state.smartNotice" role="status" class="obs-smart-note">{{ obsadaPlan.state.smartNotice==='applied'?eMsg('Zapisano zmiany lokalnie.','Изменения сохранены локально.','Changes saved locally.','Зміни збережено локально.'):obsadaPlan.state.smartNotice==='undo'?eMsg('Cofnięto zmiany.','Изменения отменены.','Changes undone.','Зміни скасовано.'):obsadaPlan.state.smartNotice==='save'?eMsg('Błąd zapisu lokalnego. Sprawdź bazę.','Ошибка локального сохранения. Проверь базу.','Local save failed. Check the database.','Помилка локального збереження. Перевір базу.'):eMsg('Plan zmienił się. Sprawdź propozycje ponownie.','План изменился. Проверь предложения заново.','Plan changed. Review suggestions again.','План змінився. Перевір пропозиції знову.') }}</p>
+      <p v-if="obsadaPlan.state.smartNotice" role="status" class="obs-smart-note">{{ obsadaPlan.state.smartNotice==='applied'?(obsadaCloud.active?eMsg('Zmiany przekazano do synchronizacji.','Изменения переданы на синхронизацию.','Changes queued for sync.','Зміни передано на синхронізацію.'):eMsg('Zapisano zmiany lokalnie.','Изменения сохранены локально.','Changes saved locally.','Зміни збережено локально.')):obsadaPlan.state.smartNotice==='undo'?eMsg('Cofnięto zmiany.','Изменения отменены.','Changes undone.','Зміни скасовано.'):obsadaPlan.state.smartNotice==='save'?eMsg('Błąd zapisu lokalnego. Sprawdź bazę.','Ошибка локального сохранения. Проверь базу.','Local save failed. Check the database.','Помилка локального збереження. Перевір базу.'):eMsg('Plan zmienił się. Sprawdź propozycje ponownie.','План изменился. Проверь предложения заново.','Plan changed. Review suggestions again.','План змінився. Перевір пропозиції знову.') }}</p>
       <div v-if="obsadaPlan.smartReviewPerson" class="obs-smart-review-overlay" @click.self="obsadaPlan.state.smartReview=''">
        <section class="obs-smart-review" role="dialog" aria-modal="true" :aria-label="eMsg('Karta pracownika','Карточка сотрудника','Employee details','Картка працівника')" tabindex="0" @vue:mounted="$event.el?.querySelector('button')?.focus()" @keydown.esc="obsadaPlan.state.smartReview=''" @keydown.tab="obsadaPlan.smartReviewTab($event)">
         <header><span class="obs-person-avatar">{{ obsada.personInitials(obsadaPlan.smartReviewPerson.name)||'•' }}</span><div><strong>{{ obsadaPlan.smartReviewPerson.login }}</strong><small>{{ obsadaPlan.smartReviewPerson.name }} · {{ obsadaPlan.smartReviewPerson.teamName }}</small></div><button type="button" @click="obsadaPlan.state.smartReview=''" :aria-label="eMsg('Zamknij','Закрыть','Close','Закрити')">×</button></header>
@@ -1524,8 +1555,8 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
  </section>
  <section v-else class="obs-surface">
   <div class="obs-headline"><div><h2 class="obs-section-title">{{ obsada.state.tab==='history'?eMsg('Historia procesów','История процессов','Process history','Історія процесів'):eMsg('Analiza · godziny pracy','Анализ · рабочие часы','Analysis · working hours','Аналіз · робочі години') }}</h2><p class="obs-quiet">{{ eMsg('Lokalna baza i historia z XLSX · plany odróżnione od pracy.','Локальная база и история XLSX · планы отдельно от работы.','Local database and XLSX history · plans are separate from work.','Локальна база та історія XLSX · плани окремо.') }}</p></div><span class="obs-pill">{{ obsadaPlan.state.importedHistory.length }} {{ eMsg('w bazie','в базе','in database','у базі') }}</span></div>
-  <div v-if="!obsadaPlan.state.importedHistory.length && obsada.state.model" class="obs-warning">{{ eMsg('Historia z wczytanego XLSX jest tymczasowo widoczna. Aby zachować ją w bazie, użyj Importuj historię.','История XLSX пока отображается временно. Для сохранения в базу импортируй её.','Loaded XLSX history is temporarily visible. Import it to keep it in the local database.','Історія XLSX поки тимчасова. Імпортуйте її до бази.') }} <button type="button" class="obs-bridge-small-btn" @click="obsadaPlan.importFromCurrent()">{{ eMsg('Importuj historię','Импортировать историю','Import history','Імпортувати історію') }}</button></div>
-  <div v-if="!obsadaPlan.state.importedHistory.length && !obsada.state.model" class="obs-plan-importhint"><p class="obs-quiet">{{ eMsg('Wczytaj plik historii lub otwórz Planowanie → Baza lokalna.','Загрузи файл истории или открой Планирование → Локальная база.','Load a history workbook or open Planning → Local database.','Завантажте книгу або відкрийте Планування → База.') }}</p><label class="obs-plan-import">{{ eMsg('Importuj historię z XLSX','Импорт истории из XLSX','Import history XLSX','Імпорт історії з XLSX') }}<input type="file" accept=".xlsx,.xls" @change="obsadaPlan.importHistoryFile($event)"></label></div>
+  <div v-if="!obsadaCloud.active && !obsadaPlan.state.importedHistory.length && obsada.state.model" class="obs-warning">{{ eMsg('Historia z wczytanego XLSX jest tymczasowo widoczna. Aby zachować ją w bazie, użyj Importuj historię.','История XLSX пока отображается временно. Для сохранения в базу импортируй её.','Loaded XLSX history is temporarily visible. Import it to keep it in the local database.','Історія XLSX поки тимчасова. Імпортуйте її до бази.') }} <button type="button" class="obs-bridge-small-btn" @click="obsadaPlan.importFromCurrent()">{{ eMsg('Importuj historię','Импортировать историю','Import history','Імпортувати історію') }}</button></div>
+  <div v-if="!obsadaCloud.active && !obsadaPlan.state.importedHistory.length && !obsada.state.model" class="obs-plan-importhint"><p class="obs-quiet">{{ eMsg('Wczytaj plik historii lub otwórz Planowanie → Baza lokalna.','Загрузи файл истории или открой Планирование → Локальная база.','Load a history workbook or open Planning → Local database.','Завантажте книгу або відкрийте Планування → База.') }}</p><label class="obs-plan-import">{{ eMsg('Importuj historię z XLSX','Импорт истории из XLSX','Import history XLSX','Імпорт історії з XLSX') }}<input type="file" accept=".xlsx,.xls" @change="obsadaPlan.importHistoryFile($event)"></label></div>
   <template v-if="obsada.state.tab==='intelligence'">
    <div class="obs-team-intel-controls obs-intel-minimal">
     <details class="obs-intel-minimal-filter" id="obs-intel-minimal-filters">
@@ -1610,6 +1641,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
   </template>
   </template><!-- legacy one-person/all report -->
  </section>
+ </template>
 </main>
 </div>
 </template>
@@ -4229,7 +4261,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/obsada.js?v=3.24.0-obsada-roster-20261113"></script>
 <script src="js/obsada-module.js?v=3.33.0-holiday"></script>
 <script src="js/obsada-merge.js?v=3.33.0-team-merge-fix"></script>
-<script src="js/obsada-planner.js?v=3.33.0-tomorrow-excel-fix"></script>
+<script src="js/obsada-planner.js?v=4.0.0-shared-obsada1"></script>
 <script src="js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1"></script>
 <script src="js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>
@@ -4238,9 +4270,10 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/holiday.js?v=3.33.0-entrance-tree-fix"></script>
 <script src="js/eclipse.js?v=3.33.0-eclipse-ambient-settings"></script>
 <script src="js/vendor-supabase.js?v=2.121.0"></script>
-<script src="js/cloud-account.js?v=cloud-test10"></script>
+<script src="js/cloud-account.js?v=cloud-shared-obsada1"></script>
 <script src="js/personal.js?v=4.0.0-profile-editor1"></script>
-<script src="js/app.js?v=4.0.0"></script>
+<script src="js/obsada-shared-cloud.js?v=4.0.0-shared-obsada1"></script>
+<script src="js/app.js?v=4.0.0-shared-obsada1"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
 <script src="js/mrbot-knowledge.js?v=4.0.0"></script>
 <script src="js/mrbot-dialogue-data.js?v=4.0.0"></script>

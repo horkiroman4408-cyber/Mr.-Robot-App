@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.0.0-profile-editor1-20261229';
+const CACHE_REVISION = 'v4.0.0-shared-obsada1-20261229';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -35,10 +35,11 @@ const PRECACHE_URLS = [
   'assets/holiday/snow-3.webp',
   'assets/holiday/snow-4.webp',
   'css/obsada-module.css?v=3.33.0-smart-modes-fix',
+  'css/obsada-shared-cloud.css?v=4.0.0-shared-obsada1',
   'js/obsada.js?v=3.24.0-obsada-roster-20261113',
   'js/obsada-module.js?v=3.33.0-holiday',
   'js/obsada-merge.js?v=3.33.0-team-merge-fix',
-  'js/obsada-planner.js?v=3.33.0-tomorrow-excel-fix',
+  'js/obsada-planner.js?v=4.0.0-shared-obsada1',
   'js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1',
   'js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1',
   './',
@@ -67,10 +68,11 @@ const PRECACHE_URLS = [
   'js/stock-intelligence.js',
   'js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1',
   'js/obsada-controls.js?v=3.26.1-source-help-1',
-  'js/app.js?v=4.0.0',
+  'js/obsada-shared-cloud.js?v=4.0.0-shared-obsada1',
+  'js/app.js?v=4.0.0-shared-obsada1',
   'js/personal.js?v=4.0.0-profile-editor1',
   'js/vendor-supabase.js?v=2.121.0',
-  'js/cloud-account.js?v=cloud-test10',
+  'js/cloud-account.js?v=cloud-shared-obsada1',
   'css/cloud-account.css?v=cloud-test10',
   'css/personal.css?v=4.0.0-profile-editor1',
   'css/mobile.css?v=3.33.1-mobile-fix1',

@@ -379,7 +379,7 @@ function smartImpact(input,groups){
  return {before:shortage(input.counts),after:shortage(after),stuck,remaining:stuck-moved.filter(w=>w.from&&w.streak>=input.threshold).length,people:moved.length,available:input.workers.filter(w=>!w.locked&&w.hours.length).length,staffingPreserved:[...new Set([...input.counts.keys(),...after.keys()])].every(k=>(input.counts.get(k)||0)===(after.get(k)||0))};
 }
 
-function create({reactive,computed,roster,source,sourceName,language}){
+function create({reactive,computed,roster,source,sourceName,language,shared=null}){
  // Display preferences are local UI settings, not part of the shared planning database.
  const TOMORROW_DISPLAY_KEY='mr_obsada_tomorrow_display_v1';
  const tomorrowDisplayDefaults={printShowShiftTime:true,printShowTeamCount:true,printShowTeamName:true};
@@ -1040,7 +1040,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
 
  const clock=reactive({now:Date.now()});
  let lastFinishedTick=finishedHourCount(state.records,clock.now);
- if(typeof root.setInterval==='function')root.setInterval(()=>{clock.now=Date.now();const count=finishedHourCount(state.records,clock.now);if(count!==lastFinishedTick){lastFinishedTick=count;if(state.active&&folderHandle)syncIfAllowed(true);}},60000);
+ const clockTimer=typeof root.setInterval==='function'?root.setInterval(()=>{clock.now=Date.now();const count=finishedHourCount(state.records,clock.now);if(count!==lastFinishedTick){lastFinishedTick=count;if(state.active&&folderHandle)syncIfAllowed(true);}},60000):null;
  const isConfirmed=computed(()=>state.records.some(r=>r.day===state.day&&r.shift===state.shift&&autoHourConfirmed(r,clock.now)));
  const finishedHours=computed(()=>state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&autoHourConfirmed(r,clock.now)).length);
  const futureHours=computed(()=>state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&!autoHourConfirmed(r,clock.now)).length);
@@ -1048,7 +1048,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
  const shiftStatus=computed(()=>futureHours.value===0&&finishedHours.value>0?'confirmed':finishedHours.value>0?'partial':'planned');
  // Automatic time-based classification is descriptive, not evidence of actual work.
  // A past assignment stays editable; changes are immediately reflected in the totals.
- function canEditShift(){return true;}
+ function canEditShift(){return !shared||state.active;}
  const team=computed(()=>{const group=getActiveGroup();return group?[...group.members].sort((a,b)=>a.localeCompare(b)):[];});
  const localAbsence=(login,day=state.day)=>state.importedStatuses.find(r=>r.source===ABSENCE_SOURCE&&r.date===day&&r.login===login&&ABSENCE_TYPES.has(r.status))?.status||'';
  const earlyExit=(login,day=state.day)=>state.importedStatuses.find(r=>r.source===ABSENCE_SOURCE&&r.date===day&&r.login===login&&r.status.startsWith(EARLY_EXIT_PREFIX))?.status.slice(EARLY_EXIT_PREFIX.length).split('~')[0]||'';
@@ -1395,6 +1395,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
  function snapshot(label){undoSnapshot={selectedTemplate:state.selectedTemplate,templateName:state.templateName,teamTemplates:JSON.parse(JSON.stringify(state.teamTemplates)),teamGroups:JSON.parse(JSON.stringify(state.teamGroups)),activeTeamId:state.activeTeamId,records:JSON.parse(JSON.stringify(state.records)),shiftTeams:JSON.parse(JSON.stringify(state.shiftTeams)),additionalProcesses:[...state.additionalProcesses],hiddenProcesses:[...state.hiddenProcesses],importedStatuses:JSON.parse(JSON.stringify(state.importedStatuses)),confirmations:JSON.parse(JSON.stringify(state.confirmations))};state.undoAvailable=true;state.undoLabel=label;}
  function restoreUndo(){if(!canEditShift()||!undoSnapshot)return false;const prior=undoSnapshot;undoSnapshot=null;state.undoAvailable=false;state.records=prior.records;state.teamTemplates=prior.teamTemplates;state.selectedTemplate=prior.selectedTemplate;state.templateName=prior.templateName;state.shiftTeams=prior.shiftTeams;state.teamGroups=prior.teamGroups||[];state.activeTeamId=prior.activeTeamId||'';state.additionalProcesses=prior.additionalProcesses;state.hiddenProcesses=prior.hiddenProcesses;state.importedStatuses=prior.importedStatuses;state.confirmations=prior.confirmations;save();return true;}
  async function save(){
+  if(shared&&!state.active)return false;
   const before=new Map(lastSavedRecords.map(r=>[[r.day,r.shift,r.slot,r.login].join('|'),r]));
   const after=new Map(state.records.map(r=>[[r.day,r.shift,r.slot,r.login].join('|'),r]));
   const removed=new Map(state.tombstones.map(t=>[t.key,t]));
@@ -1402,7 +1403,15 @@ function create({reactive,computed,roster,source,sourceName,language}){
   for(const k of before.keys())if(!after.has(k))removed.set(k,{key:k,at:now});
   for(const [k,r] of after)if(removed.has(k)&&Date.parse(r.updated||0)>=Date.parse(removed.get(k).at))removed.delete(k);
   state.tombstones=[...removed.values()];
-  revision++;state.dirty=true;state.pendingChanges++;state.status='LOCAL_SAVING';try{await put('records',JSON.parse(JSON.stringify({records:state.records,additionalProcesses:state.additionalProcesses,hiddenProcesses:state.hiddenProcesses,confirmations:state.confirmations,excludedHistory:state.excludedHistory,importedHistory:state.importedHistory,importedStatuses:state.importedStatuses,importedSource:state.importedSource,importedAt:state.importedAt,unrecognized:state.unrecognized,shiftTeams:state.shiftTeams,teamGroups:state.teamGroups,teamTemplates:state.teamTemplates,tombstones:state.tombstones,competencies:state.competencies,stanSnapshot:state.stanSnapshot})));state.lastBrowserSave=new Date().toISOString();await put('lastBrowserSave',state.lastBrowserSave);lastSavedRecords=JSON.parse(JSON.stringify(state.records));state.status='LOCAL_SAVED_NOT_EXPORTED';await syncIfAllowed();}catch(err){state.error=err.message||String(err);state.status='BROWSER_SAVE_FAILED';}}
+  revision++;state.dirty=true;state.pendingChanges++;state.status='LOCAL_SAVING';
+  if(shared){
+   try{const bytes=sharedWorkbookBytes();lastSavedRecords=JSON.parse(JSON.stringify(state.records));
+    const accepted=await shared.save(bytes);state.lastBrowserSave=new Date().toISOString();
+    if(!accepted&&state.dirty)state.status='BROWSER_SAVE_FAILED';else if(state.dirty)state.status='LOCAL_SAVED_NOT_EXPORTED';
+    return accepted;
+   }catch(err){state.error=err.message||String(err);state.status='BROWSER_SAVE_FAILED';return false;}
+  }
+  try{await put('records',JSON.parse(JSON.stringify({records:state.records,additionalProcesses:state.additionalProcesses,hiddenProcesses:state.hiddenProcesses,confirmations:state.confirmations,excludedHistory:state.excludedHistory,importedHistory:state.importedHistory,importedStatuses:state.importedStatuses,importedSource:state.importedSource,importedAt:state.importedAt,unrecognized:state.unrecognized,shiftTeams:state.shiftTeams,teamGroups:state.teamGroups,teamTemplates:state.teamTemplates,tombstones:state.tombstones,competencies:state.competencies,stanSnapshot:state.stanSnapshot})));state.lastBrowserSave=new Date().toISOString();await put('lastBrowserSave',state.lastBrowserSave);lastSavedRecords=JSON.parse(JSON.stringify(state.records));state.status='LOCAL_SAVED_NOT_EXPORTED';await syncIfAllowed();}catch(err){state.error=err.message||String(err);state.status='BROWSER_SAVE_FAILED';}}
  const templateNames=computed(()=>Object.keys(state.teamTemplates).sort((a,b)=>a.localeCompare(b,'pl')));
  function selectedWorkerProcess(login){return current.value.find(r=>r.login===login)?.process||'';}
  async function saveTeamTemplate(){const name=norm(state.templateName).replace(/\s+/g,' ');if(!name||name.length>80||!team.value.length)return false;
@@ -1754,7 +1763,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   state.error='';state.processFilter='';
   await save();return true;
  }
- async function seedFromSource(){if(!canEditShift())return false;const slot=slots.value[state.from];const matched=(source()?.intervals||[]).find(s=>s.start===minutes(slot?.from));if(!matched)return false;const people=matched.people||[];if(!people.length)return false;let overwrite=state.records.some(r=>r.day===state.day&&r.shift===state.shift&&r.slot===state.from);if(overwrite&&!root.confirm('Existing local assignments for this hour will be replaced. Continue?'))return false;snapshot('seed');state.records=state.records.filter(r=>!(r.day===state.day&&r.shift===state.shift&&r.slot===state.from));for(const p of people)state.records.push({day:state.day,shift:state.shift,slot:state.from,login:p.login,process:p.process,updated:new Date().toISOString()});await save();return true;}
+ async function seedFromSource(){if(shared)return false;if(!canEditShift())return false;const slot=slots.value[state.from];const matched=(source()?.intervals||[]).find(s=>s.start===minutes(slot?.from));if(!matched)return false;const people=matched.people||[];if(!people.length)return false;let overwrite=state.records.some(r=>r.day===state.day&&r.shift===state.shift&&r.slot===state.from);if(overwrite&&!root.confirm('Existing local assignments for this hour will be replaced. Continue?'))return false;snapshot('seed');state.records=state.records.filter(r=>!(r.day===state.day&&r.shift===state.shift&&r.slot===state.from));for(const p of people)state.records.push({day:state.day,shift:state.shift,slot:state.from,login:p.login,process:p.process,updated:new Date().toISOString()});await save();return true;}
  const importPreview=computed(()=>({entries:source()?.history?.length||0,statuses:source()?.statuses?.length||0,unexpected:source()?.unexpected?.length||0,sheets:(source()?.sheetNames||[]).filter(n=>/^(Styczeń|Luty|Marzec|Kwiecień|Maj|Czerwiec|Lipiec|Sierpień|Wrzesień|Październik|Listopad|Grudzień|Inne\s+\d{2})$/i.test(n))}));
  async function importFromModel(model,fileName,{silent=false}={}){
   const sheets=(model?.sheetNames||[]).filter(n=>/^(Styczeń|Luty|Marzec|Kwiecień|Maj|Czerwiec|Lipiec|Sierpień|Wrzesień|Październik|Listopad|Grudzień|Inne\s+\d{2})$/i.test(n));
@@ -1880,7 +1889,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   }catch(err){state.error=err.message||String(err);return false;}
  }
  function dismissStanReview(){state.stanChanges=[];state.stanNotice='STAN_REVIEW_DISMISSED';}
- async function syncFromSharePoint(model,fileName,day,shift){
+ async function syncFromSharePoint(model,fileName,day,shift){if(shared)return false;
   if(!model?.intervals||!Array.isArray(model.intervals))throw Error('INVALID_STAN');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!SHIFT_OPTIONS.some(s=>s[0]===shift))throw Error('STAN_DATE_SHIFT_REQUIRED');
   const stanData={updatedAt:new Date().toISOString(),day,shift,intervals:model.intervals.map(iv=>({label:norm(iv.label),people:(iv.people||[]).map(p=>({login:norm(p.login),process:norm(p.process)})).filter(p=>p.login&&p.process)}))};
@@ -1908,7 +1917,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
    return true;
   }catch(err){state.stanSnapshot=previous.stan;state.records=previous.records;state.shiftTeams=previous.teams;throw err;}
  }
- async function importFromCurrent(){try{return await importFromModel(source(),sourceName?.()||'SharePoint / STAN');}catch(err){state.error=err.message||String(err);return false;}}
+ async function importFromCurrent(){if(shared)return false;try{return await importFromModel(source(),sourceName?.()||'SharePoint / STAN');}catch(err){state.error=err.message||String(err);return false;}}
  async function importHistoryFile(event){const file=event.target?.files?.[0];if(event.target)event.target.value='';if(!file)return false;try{if(!/\.xlsx?$/i.test(file.name))throw Error('EXPECTED_XLSX');const wb=root.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const model=root.ObsadaParser.extract(wb,root.XLSX);return await importFromModel(model,file.name);}catch(err){state.error=err.message||String(err);return false;}}
  // Historia editor: imported rows stay in the source workbook and are excluded locally.
  // Plans are removed from the corresponding shift and immediately cease counting.
@@ -1957,8 +1966,8 @@ function create({reactive,computed,roster,source,sourceName,language}){
   return true;
  }
  async function ensureFolders(rootHandle){for(const name of ['OpenReports','SharePoint','Obsada','Import','Backup'])await rootHandle.getDirectoryHandle(name,{create:true});}
- async function getSharePointFolder(){const saved=await get('storageRoot');if(!saved)return null;if(await saved.queryPermission({mode:'read'})!=='granted')return null;return saved.getDirectoryHandle('SharePoint');}
- async function chooseFolder(){
+ async function getSharePointFolder(){if(shared)return false;const saved=await get('storageRoot');if(!saved)return null;if(await saved.queryPermission({mode:'read'})!=='granted')return null;return saved.getDirectoryHandle('SharePoint');}
+ async function chooseFolder(){if(shared)return false;
   if(writing||state.busy)return false;
   if(typeof root.showDirectoryPicker!=='function'){state.error='FOLDER_ACCESS_UNSUPPORTED';return false;}
   try{
@@ -1984,6 +1993,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   }catch(err){if(err?.name!=='AbortError')state.error=err.message||String(err);return false;}
  }
  async function syncIfAllowed(force=false){
+  if(shared)return shared.flush?.();
   if(writing){queued=true;return;}
   if(!folderHandle){state.status='LOCAL_SAVED_NOT_EXPORTED';return;}
   // Take the lock before the first await: two permission checks must never
@@ -2043,7 +2053,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   }catch(err){state.status='XLSX_FAILED';state.error=err.message||String(err);}
   finally{writing=false;state.busy=false;if(queued){queued=false;syncIfAllowed();}}
  }
- async function resolveConflictWithBackup(){
+ async function resolveConflictWithBackup(){if(shared)return false;
   if(state.status!=='EXTERNAL_CHANGES_DETECTED'||!folderHandle||state.busy||writing)return false;
   const locale=language?.()||'pl';
   const warning={
@@ -2084,6 +2094,26 @@ function create({reactive,computed,roster,source,sourceName,language}){
   await syncIfAllowed(true);
   return state.status==='XLSX_SYNCED';
  }
+ function sharedWorkbookBytes(){
+  const local=currentDatabase();
+  return root.XLSX.write(buildWorkbook(root.XLSX,local.records,local.history,local.statuses,local.shiftTeams,local.stan,local.hiddenProcesses,local.confirmations,local.excludedHistory,local.teamTemplates,local.tombstones,local.teamGroups,local.competencies),{type:'array',bookType:'xlsx'});
+ }
+ function adoptSharedDatabase(model){
+  if(!shared)throw Error('NOT_SHARED_PLANNER');
+  // The parsed/validated workbook is already complete. Never merge against
+  // stale browser data or write it to the original local database.
+  const clone=JSON.parse(JSON.stringify(model));
+  state.records=clone.records;state.importedHistory=clone.history;state.importedStatuses=clone.statuses;
+  state.shiftTeams=clone.shiftTeams;state.teamGroups=clone.teamGroups||[];state.teamTemplates=clone.teamTemplates;
+  state.stanSnapshot=clone.stan;state.hiddenProcesses=clone.hiddenProcesses;state.confirmations=clone.confirmations;
+  state.excludedHistory=clone.excludedHistory;state.tombstones=clone.tombstones;state.competencies=clone.competencies;
+  state.additionalProcesses=[];state.selectedLogin='';state.actionLogin='';state.actionSelected=[];state.activeTeamId='';
+  undoSnapshot=null;state.undoAvailable=false;state.undoLabel='';state.smartReview='';state.smartPinned=[];state.smartProtected=[];
+  state.dirty=false;state.pendingChanges=0;state.error='';state.status='CLOUD_SYNCED';state.active=true;
+  lastSavedRecords=JSON.parse(JSON.stringify(state.records));lastFinishedTick=finishedHourCount(state.records,Date.now());
+ }
+ function markSharedSaved(){if(shared){state.dirty=false;state.pendingChanges=0;state.status='CLOUD_SYNCED';state.error='';}}
+ function disposeShared(){if(shared&&clockTimer!==null&&typeof root.clearInterval==='function')root.clearInterval(clockTimer);if(shared)state.active=false;}
  function download(){const workbook=buildWorkbook(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups,state.competencies);root.XLSX.writeFile(workbook,FILE);}
  function mergeKindLabel(kind){
   const labels={assignment:['Przydział','Назначение','Assignment','Призначення'],history:['Historia','История','History','Історія'],statuses:['Status','Статус','Status','Статус'],shiftTeams:['Zmiana','Смена','Shift','Зміна'],teamTemplates:['Zespół','Команда','Team','Команда'],teamGroups:['Skład zespołu','Состав команды','Team roster','Склад команди'],teamMembership:['Pracownik w dwóch zespołach','Сотрудник в двух командах','Employee in two teams','Працівник у двох командах'],stan:['STAN','STAN','STAN','STAN'],competencies:['Kompetencja','Компетенция','Competency','Компетенція']};
@@ -2117,7 +2147,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
    return state.mergeFolderAccess==='granted';
   }catch(err){state.error=err.message||String(err);await checkMergeFolderAccess();return false;}
  }
- async function previewColleagueFile(event){
+ async function previewColleagueFile(event){if(shared)return false;
   const file=event?.target?.files?.[0];if(event?.target)event.target.value='';if(!file)return;
   state.mergeMessage='';state.error='';state.mergePreview=null;receivedFile=null;state.mergeFolderAccess='unknown';
   try{
@@ -2133,7 +2163,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
  }
  function cancelColleagueMerge(){receivedFile=null;state.mergePreview=null;state.mergeChoices={};state.mergeFileName='';}
  async function writeSafely(handle,bytes){const w=await handle.createWritable();try{await w.write(bytes);await w.close();}catch(e){await w.abort().catch(()=>{});throw e;}}
- async function applyColleagueMerge(){
+ async function applyColleagueMerge(){if(shared)return false;
   if(!receivedFile||state.mergeBusy)return false;
   if(!await checkMergeFolderAccess()){state.error=folderHandle?'FOLDER_PERMISSION_REQUIRED':'FOLDER_NOT_CONNECTED';return false;}
   state.mergeBusy=true;state.error='';
@@ -2172,6 +2202,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
   name.startsWith('Obsada_before_restore_')?'restore':
   name.startsWith('Obsada_before_STAN_')?'stan':'other';
  async function backupsRoot(mode='read'){
+  if(shared)throw Error('CLOUD_LOCAL_FOLDER_DISABLED');
   const dir=await get('storageRoot')||folderHandle;
   if(!dir){state.backupsAccess='missing';throw Error('BACKUP_FOLDER_NOT_CONNECTED');}
   if(typeof dir.queryPermission!=='function'){state.backupsAccess='unsupported';throw Error('BACKUP_FOLDER_UNSUPPORTED');}
@@ -2236,7 +2267,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
    await backupsRefresh();return true;
   }catch(err){state.backupsError=err.message||String(err);return false;}
  }
- async function backupsRestore(){
+ async function backupsRestore(){if(shared)return false;
   const token=previewBackupToken;
   if(!token||!state.backupPreview||state.backupPreview.name!==token.name||state.backupsBusy)return false;
   state.backupsError='';
@@ -2293,8 +2324,8 @@ function create({reactive,computed,roster,source,sourceName,language}){
   }catch(err){state.backupsError=err.message||String(err);return false;}
   finally{state.backupsBusy=false;}
  }
- async function importFile(event){const file=event.target.files?.[0];if(event.target)event.target.value='';if(!file)return;try{const wb=root.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const imported=readDatabase(root.XLSX,wb);const next=imported.records;if((state.records.length||state.importedHistory.length||state.importedStatuses.length||Object.keys(state.teamTemplates).length||state.competencies.length)&&!root.confirm(({pl:'Zastąpić bieżącą bazę plikiem Excel? Lokalne plany, historia, zespoły i kompetencje zostaną zastąpione.',ru:'Заменить текущую базу этим Excel? Локальные назначения, история, команды и компетенции будут заменены.',en:'Replace the current database with this Excel? Local plans, history, teams and competencies will be replaced.',uk:'Замінити поточну базу цим Excel? Локальні призначення, історію, команди та компетенції буде замінено.'}[language?.()]||'Replace the current database?')))return;state.records=next;state.importedHistory=imported.history;state.importedStatuses=imported.statuses;state.shiftTeams=imported.shiftTeams;state.teamGroups=imported.teamGroups||[];state.stanSnapshot=imported.stan;state.hiddenProcesses=imported.hiddenProcesses;state.confirmations=imported.confirmations;state.excludedHistory=imported.excludedHistory;state.teamTemplates=imported.teamTemplates;state.tombstones=imported.tombstones;state.competencies=imported.competencies;lastExportHash=fingerprint(next,imported.history,imported.statuses,imported.shiftTeams,imported.stan,imported.hiddenProcesses,imported.confirmations,imported.excludedHistory,imported.teamTemplates,imported.tombstones,imported.teamGroups,imported.competencies);await put('lastExportHash',lastExportHash);await save();state.status='LOCAL_IMPORTED';state.error='';}catch(err){state.error=err.message||String(err);}}
- async function init(){try{const saved=await get('records');if(saved){state.records=Array.isArray(saved.records)?saved.records.filter(validRecord):[];state.additionalProcesses=Array.isArray(saved.additionalProcesses)?saved.additionalProcesses:[];state.hiddenProcesses=Array.isArray(saved.hiddenProcesses)?saved.hiddenProcesses.map(processKey):[];state.confirmations=(saved.confirmations&&typeof saved.confirmations==='object')?saved.confirmations:{};state.excludedHistory=Array.isArray(saved.excludedHistory)?saved.excludedHistory.filter(x=>typeof x==='string'):[];state.teamTemplates=(saved.teamTemplates&&typeof saved.teamTemplates==='object'&&!Array.isArray(saved.teamTemplates))?saved.teamTemplates:{};state.tombstones=Array.isArray(saved.tombstones)?saved.tombstones:[];state.competencies=normalizeCompetencies(saved.competencies);state.importedHistory=Array.isArray(saved.importedHistory)?saved.importedHistory:[];state.importedStatuses=Array.isArray(saved.importedStatuses)?saved.importedStatuses:[];state.shiftTeams=(saved.shiftTeams&&typeof saved.shiftTeams==='object')?saved.shiftTeams:{};state.teamGroups=Array.isArray(saved.teamGroups)?saved.teamGroups:[];state.stanSnapshot=saved.stanSnapshot||null;state.importedSource=saved.importedSource||'';state.importedAt=saved.importedAt||'';state.unrecognized=Number(saved.unrecognized)||0;}lastExportHash=await get('lastExportHash')||null;state.lastExcelSync=await get('lastExcelSync')||'';state.lastBrowserSave=await get('lastBrowserSave')||'';folderHandle=await get('folder')||null;state.folderName=folderHandle?.name||'';state.dirty=state.lastBrowserSave&&(!state.lastExcelSync||state.lastBrowserSave>state.lastExcelSync);state.status='LOCAL_SAVED_NOT_EXPORTED';state.active=true;lastSavedRecords=JSON.parse(JSON.stringify(state.records));lastFinishedTick=finishedHourCount(state.records,Date.now());
+ async function importFile(event){if(shared)return false;const file=event.target.files?.[0];if(event.target)event.target.value='';if(!file)return;try{const wb=root.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const imported=readDatabase(root.XLSX,wb);const next=imported.records;if((state.records.length||state.importedHistory.length||state.importedStatuses.length||Object.keys(state.teamTemplates).length||state.competencies.length)&&!root.confirm(({pl:'Zastąpić bieżącą bazę plikiem Excel? Lokalne plany, historia, zespoły i kompetencje zostaną zastąpione.',ru:'Заменить текущую базу этим Excel? Локальные назначения, история, команды и компетенции будут заменены.',en:'Replace the current database with this Excel? Local plans, history, teams and competencies will be replaced.',uk:'Замінити поточну базу цим Excel? Локальні призначення, історію, команди та компетенції буде замінено.'}[language?.()]||'Replace the current database?')))return;state.records=next;state.importedHistory=imported.history;state.importedStatuses=imported.statuses;state.shiftTeams=imported.shiftTeams;state.teamGroups=imported.teamGroups||[];state.stanSnapshot=imported.stan;state.hiddenProcesses=imported.hiddenProcesses;state.confirmations=imported.confirmations;state.excludedHistory=imported.excludedHistory;state.teamTemplates=imported.teamTemplates;state.tombstones=imported.tombstones;state.competencies=imported.competencies;lastExportHash=fingerprint(next,imported.history,imported.statuses,imported.shiftTeams,imported.stan,imported.hiddenProcesses,imported.confirmations,imported.excludedHistory,imported.teamTemplates,imported.tombstones,imported.teamGroups,imported.competencies);await put('lastExportHash',lastExportHash);await save();state.status='LOCAL_IMPORTED';state.error='';}catch(err){state.error=err.message||String(err);}}
+ async function init(){if(shared)return;try{const saved=await get('records');if(saved){state.records=Array.isArray(saved.records)?saved.records.filter(validRecord):[];state.additionalProcesses=Array.isArray(saved.additionalProcesses)?saved.additionalProcesses:[];state.hiddenProcesses=Array.isArray(saved.hiddenProcesses)?saved.hiddenProcesses.map(processKey):[];state.confirmations=(saved.confirmations&&typeof saved.confirmations==='object')?saved.confirmations:{};state.excludedHistory=Array.isArray(saved.excludedHistory)?saved.excludedHistory.filter(x=>typeof x==='string'):[];state.teamTemplates=(saved.teamTemplates&&typeof saved.teamTemplates==='object'&&!Array.isArray(saved.teamTemplates))?saved.teamTemplates:{};state.tombstones=Array.isArray(saved.tombstones)?saved.tombstones:[];state.competencies=normalizeCompetencies(saved.competencies);state.importedHistory=Array.isArray(saved.importedHistory)?saved.importedHistory:[];state.importedStatuses=Array.isArray(saved.importedStatuses)?saved.importedStatuses:[];state.shiftTeams=(saved.shiftTeams&&typeof saved.shiftTeams==='object')?saved.shiftTeams:{};state.teamGroups=Array.isArray(saved.teamGroups)?saved.teamGroups:[];state.stanSnapshot=saved.stanSnapshot||null;state.importedSource=saved.importedSource||'';state.importedAt=saved.importedAt||'';state.unrecognized=Number(saved.unrecognized)||0;}lastExportHash=await get('lastExportHash')||null;state.lastExcelSync=await get('lastExcelSync')||'';state.lastBrowserSave=await get('lastBrowserSave')||'';folderHandle=await get('folder')||null;state.folderName=folderHandle?.name||'';state.dirty=state.lastBrowserSave&&(!state.lastExcelSync||state.lastBrowserSave>state.lastExcelSync);state.status='LOCAL_SAVED_NOT_EXPORTED';state.active=true;lastSavedRecords=JSON.parse(JSON.stringify(state.records));lastFinishedTick=finishedHourCount(state.records,Date.now());
    // Recheck the actual file before claiming a synchronized Excel after startup.
    if(folderHandle && typeof folderHandle.queryPermission==='function'){try{if(await folderHandle.queryPermission({mode:'readwrite'})==='granted')await syncIfAllowed(true);}catch(err){state.status='FOLDER_PERMISSION_REQUIRED';}}}catch(err){state.error=err.message||String(err);state.active=true;}}
  // Intelligence is a preview only; it uses the active team, not the combined
@@ -2435,7 +2466,7 @@ function create({reactive,computed,roster,source,sourceName,language}){
  function undoSmart(){if(state.undoLabel!=='smart-plan'||state.smartApplying)return false;const ok=restoreUndo();if(ok){resetSmartPreview();state.smartNotice='undo';}return ok;}
 
  init().then(()=>{if(planningEntryPending)enterPlanning();});
- return {workerExt,smartKey,smartProcessOptions,smartStaffingRows,smartTeamCount,smartMembers,smartMin,setSmartMin,smartToggle,resetSmartPreview,toggleSmart,smartActive,smartGroups,smartChosen,smartSummary,smartDiagnostics,smartRange,smartReviewTab,smartReviewMove,smartReviewGroup,smartReviewPerson,smartMark,smartIncoming,smartOutgoing,smartCards,smartSelectionSafe,smartReviewSafe,smartReviewSingleSafe,applySmart,undoSmart,competenceProcesses,competencePeople,competenceScopePeople,competenceRosterTotal,competenceProcessChoices,isCompetenceProcessSelected,toggleCompetenceProcess,selectAllCompetenceProcesses,clearCompetenceProcesses,removeCompetenceProcess,competenceVisibleProcesses,competencePages,competencePage,competencePagePeople,competenceCoverage,competenceLevel,competenceOrigin,isCompetenceProcess,competenceRecommendations,assignCompetenceRecommendation,competenceToday,competenceTodayTeams,competenceTeams,competenceTeamTotal,competenceScope,selectCompetenceTeam,setCompetence,toggleCompetence,mergeCompetenceLevel,exportCompetences,extensionEnd,extensionOptions,extensionProcess,actionSlots,openExtension,applyExtension,tomorrowPlan,tomorrowPlanAvailableShifts,saveTomorrowDisplayPrefs,printTomorrowPlan,openTomorrowPrint,exportTomorrowExcel,exportCandidates,exportVisiblePeople,exportVisibleAbsent,exportSelectedCount,exportWorkerChecked,exportPartChecked,setExportWorker,setExportPart,toggleVisibleExport,openTomorrowExport,closeTomorrowExport,confirmTomorrowExport,openProcessMenu,openProcessActions,removeProcessPerson,staffStatus,staffWorkingCount,isWorkerAbsentAt,canAssignPerson,state,templateNames,templateDraftCandidates,newTeamTemplate,addTemplateDraftMember,removeTemplateDraftMember,saveTemplateDraft,sharedTimeline,activeTeamShifts,dayTeams,chooseTemplateForManagement,selectDayShift,enterPlanning,leavePlanning,selectPlanningTeam,openDayTeamRoster,openDayTeamSchedule,closeDayTeamEditor,dayTeamSchedulePreview,changeDayTeamSchedule,setupDayTeam,removeDayTeam,chooseSharedHour,combinedAtHour,displayedAssignments,combinedScheduled,staffEntries,listedStaffEntries,visibleStaffEntries,staffTotal,staffAssignedCount,staffFreeCount,focusStaffEntry,dragStaffEntry,staffProcess,openStaffActions,removeStaffMember,combinedConflicts,foreignCount,assignmentContext,focusAssignment,addParallelTeam,confirmParallelTeamConflicts,cancelTeamConflicts,selectedWorkerProcess,saveTeamTemplate,loadTeamTemplate,deleteTeamTemplate,renameTeamTemplate,historyExclusionKey,isExcluded,toggleHistoryExclusion,removeHistoryPlan,manageHistoryRows,shifts,slots,teamKey,isConfirmed,finishedHours,futureHours,clockNow:computed(()=>clock.now),shiftHasEnded,shiftStatus,selectedSlot,current,readonlyRoster,readonlyDepartments,readonlyProcessChoices,isOtherDepartmentProcess,isFunctionalProcess,setOtherDepartmentProcess,setProcessDisplayGroup,restoreOtherDepartmentDefaults,startDepartmentDrag,endDepartmentDrag,leaveDepartmentDrop,dropDepartmentCard,readonlyTimeline,readonlyDisplayShifts,readonlySelectedHour,readonlyActiveShifts,chooseReadonlyHour,syncFromSharePoint,team,teamFree,teamCandidates,initialWorkers,listedWorkers,visibleWorkerList,unassigned,processes,processCatalog,existingProcess,processFilterExisting,processSuggestions,selectProcessSuggestion,processCards,currentPeopleCount,days,historyRows,importPreview,importFromCurrent,importHistoryFile,selectLogin,assign,remove,removeRange,chooseRemoval,confirmRemoval,openWorkerActions,toggleActionWorker,closeWorkerActions,applyDayStatus,markEarlyExit,markLateArrival,clearLateArrival,lateArrival,clearWorkerStatus,resumeWorker,removeFromSelectedHour,localAbsence,earlyExit,addTeamMember,removeTeamMember,restoreUndo,syncKind,canClose,syncTimeText,startDrag,drop,addProcess,hideProcess,seedFromSource,compareStanPlan,stanSelectedCount,selectStanReview,applyStanReview,dismissStanReview,chooseFolder,syncIfAllowed,resolveConflictWithBackup,download,importFile,getSharePointFolder,mergeKindLabel,previewColleagueFile,checkMergeFolderAccess,reconnectMergeFolder,applyColleagueMerge,cancelColleagueMerge,backupsRefresh,backupsPreview,backupsDownload,backupsRemove,backupsRestore};
+ return {workerExt,sharedWorkbookBytes,adoptSharedDatabase,markSharedSaved,disposeShared,smartKey,smartProcessOptions,smartStaffingRows,smartTeamCount,smartMembers,smartMin,setSmartMin,smartToggle,resetSmartPreview,toggleSmart,smartActive,smartGroups,smartChosen,smartSummary,smartDiagnostics,smartRange,smartReviewTab,smartReviewMove,smartReviewGroup,smartReviewPerson,smartMark,smartIncoming,smartOutgoing,smartCards,smartSelectionSafe,smartReviewSafe,smartReviewSingleSafe,applySmart,undoSmart,competenceProcesses,competencePeople,competenceScopePeople,competenceRosterTotal,competenceProcessChoices,isCompetenceProcessSelected,toggleCompetenceProcess,selectAllCompetenceProcesses,clearCompetenceProcesses,removeCompetenceProcess,competenceVisibleProcesses,competencePages,competencePage,competencePagePeople,competenceCoverage,competenceLevel,competenceOrigin,isCompetenceProcess,competenceRecommendations,assignCompetenceRecommendation,competenceToday,competenceTodayTeams,competenceTeams,competenceTeamTotal,competenceScope,selectCompetenceTeam,setCompetence,toggleCompetence,mergeCompetenceLevel,exportCompetences,extensionEnd,extensionOptions,extensionProcess,actionSlots,openExtension,applyExtension,tomorrowPlan,tomorrowPlanAvailableShifts,saveTomorrowDisplayPrefs,printTomorrowPlan,openTomorrowPrint,exportTomorrowExcel,exportCandidates,exportVisiblePeople,exportVisibleAbsent,exportSelectedCount,exportWorkerChecked,exportPartChecked,setExportWorker,setExportPart,toggleVisibleExport,openTomorrowExport,closeTomorrowExport,confirmTomorrowExport,openProcessMenu,openProcessActions,removeProcessPerson,staffStatus,staffWorkingCount,isWorkerAbsentAt,canAssignPerson,state,templateNames,templateDraftCandidates,newTeamTemplate,addTemplateDraftMember,removeTemplateDraftMember,saveTemplateDraft,sharedTimeline,activeTeamShifts,dayTeams,chooseTemplateForManagement,selectDayShift,enterPlanning,leavePlanning,selectPlanningTeam,openDayTeamRoster,openDayTeamSchedule,closeDayTeamEditor,dayTeamSchedulePreview,changeDayTeamSchedule,setupDayTeam,removeDayTeam,chooseSharedHour,combinedAtHour,displayedAssignments,combinedScheduled,staffEntries,listedStaffEntries,visibleStaffEntries,staffTotal,staffAssignedCount,staffFreeCount,focusStaffEntry,dragStaffEntry,staffProcess,openStaffActions,removeStaffMember,combinedConflicts,foreignCount,assignmentContext,focusAssignment,addParallelTeam,confirmParallelTeamConflicts,cancelTeamConflicts,selectedWorkerProcess,saveTeamTemplate,loadTeamTemplate,deleteTeamTemplate,renameTeamTemplate,historyExclusionKey,isExcluded,toggleHistoryExclusion,removeHistoryPlan,manageHistoryRows,shifts,slots,teamKey,isConfirmed,finishedHours,futureHours,clockNow:computed(()=>clock.now),shiftHasEnded,shiftStatus,selectedSlot,current,readonlyRoster,readonlyDepartments,readonlyProcessChoices,isOtherDepartmentProcess,isFunctionalProcess,setOtherDepartmentProcess,setProcessDisplayGroup,restoreOtherDepartmentDefaults,startDepartmentDrag,endDepartmentDrag,leaveDepartmentDrop,dropDepartmentCard,readonlyTimeline,readonlyDisplayShifts,readonlySelectedHour,readonlyActiveShifts,chooseReadonlyHour,syncFromSharePoint,team,teamFree,teamCandidates,initialWorkers,listedWorkers,visibleWorkerList,unassigned,processes,processCatalog,existingProcess,processFilterExisting,processSuggestions,selectProcessSuggestion,processCards,currentPeopleCount,days,historyRows,importPreview,importFromCurrent,importHistoryFile,selectLogin,assign,remove,removeRange,chooseRemoval,confirmRemoval,openWorkerActions,toggleActionWorker,closeWorkerActions,applyDayStatus,markEarlyExit,markLateArrival,clearLateArrival,lateArrival,clearWorkerStatus,resumeWorker,removeFromSelectedHour,localAbsence,earlyExit,addTeamMember,removeTeamMember,restoreUndo,syncKind,canClose,syncTimeText,startDrag,drop,addProcess,hideProcess,seedFromSource,compareStanPlan,stanSelectedCount,selectStanReview,applyStanReview,dismissStanReview,chooseFolder,syncIfAllowed,resolveConflictWithBackup,download,importFile,getSharePointFolder,mergeKindLabel,previewColleagueFile,checkMergeFolderAccess,reconnectMergeFolder,applyColleagueMerge,cancelColleagueMerge,backupsRefresh,backupsPreview,backupsDownload,backupsRemove,backupsRestore};
 }
 root.MRObsadaPlanner={create,buildSmartPlan,smartImpact,smartDiagnosis,isCompetenceProcess,normalizeCompetencies,competenceKey,scheduleChangePlan,assignFromHour,autoHourConfirmed,finishedHourCount,historyExclusionKey,processKey,findProcessMatch,makeSlots,recordSlot,extensionHours,sheetRows,readWorkbook,readDatabase,buildWorkbook,validRecord,applyAssignment,dropAssignments,localDate,replaceImported,absenceDates,updateLocalAbsences,cutAfterHour,simultaneousAssignments,shiftHourForTimestamp,combinedTimeline,rosterAtTimestamp,splitRosterDepartments};
 if(typeof module==='object'&&module.exports)module.exports=root.MRObsadaPlanner;
