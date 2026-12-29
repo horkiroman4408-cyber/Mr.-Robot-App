@@ -54,10 +54,13 @@
   }
   function newerState(){return !!(state.version&&state.latest&&state.check==='ok'&&compare(state.latest.version,state.version)>0);}
   function setText(el,text){if(el&&el.textContent!==text)el.textContent=text;}
+  let noticeStatus="";
   function draw(){
     const present=!!state.version;
     const status=present?tr('connected',{v:state.version}):tr('missing');
     const displayState=!present?'disconnected':newerState()?'update':state.check==='ok'?'connected':'unverified';
+    const noticeKey=displayState+':'+(state.latest?.version||'');
+    if(noticeKey!==noticeStatus){noticeStatus=noticeKey;document.dispatchEvent(new CustomEvent('mr-bridge-notification-status',{detail:{status:displayState,latest:state.latest?.version||''}}));}
     const displayLabels={
       pl:{connected:'Bridge połączony',update:'Aktualizacja Bridge',disconnected:'Bridge niepołączony',unverified:'Bridge połączony · bez weryfikacji'},
       ru:{connected:'Bridge подключён',update:'Обновление Bridge',disconnected:'Bridge не подключён',unverified:'Bridge подключён · нет проверки'},

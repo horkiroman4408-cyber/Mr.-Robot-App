@@ -35,7 +35,7 @@ test('dialog opening and closing never change working tab; closing resets activi
  const block=source.slice(source.indexOf('const obsadaActivityModal='),source.indexOf('watch(()=>obsadaCloud.revision',source.indexOf('const obsadaActivityModal=')));
  let resets=0,refreshes=0,focused='',locked=false;const watches=[];
  const ref=v=>({value:v}),view=ref('obsada'),personal={activeId:'a',gate:false,cloud:{selected:true,profile:{id:'a'}}};
- const ctx={ref,view,personal,obsada:{state:{tab:'planning'}},obsadaActivity:{reset:()=>resets++,refresh:()=>refreshes++},watch:(source,fn)=>watches.push({source,fn}),Vue:{nextTick:fn=>fn()},document:{getElementById:id=>({focus:()=>focused=id}),documentElement:{classList:{toggle:(name,active)=>locked=active}}}};
+ const ctx={ref,view,personal,closeNotifications(){},obsada:{state:{tab:'planning'}},obsadaActivity:{reset:()=>resets++,refresh:()=>refreshes++},watch:(source,fn)=>watches.push({source,fn}),Vue:{nextTick:fn=>fn()},document:{getElementById:id=>({focus:()=>focused=id}),documentElement:{classList:{toggle:(name,active)=>locked=active}}}};
  vm.createContext(ctx);vm.runInContext(block,ctx);vm.runInContext('openObsadaActivity()',ctx);
  assert.equal(vm.runInContext('obsadaActivityOpen()',ctx),true);assert.equal(ctx.obsada.state.tab,'planning');assert.equal(focused,'mr-activity-close');
  watches[0].fn(true);assert.ok(locked);assert.equal(refreshes,1);

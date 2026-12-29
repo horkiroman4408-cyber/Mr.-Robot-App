@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/team-admin.css?v=4.1.0-team-menu1">
 <link rel="stylesheet" href="css/obsada-version-history.css?v=4.2.0">
 <link rel="stylesheet" href="css/obsada-activity.css?v=4.2.0-activity-avatars">
+<link rel="stylesheet" href="css/notification-center.css?v=4.2.0-inbox1">
 <link rel="stylesheet" href="css/cloud-account.css?v=cloud-test10">
 <link rel="stylesheet" href="css/mobile.css?v=3.33.1-mobile-fix1">
 <script>/* Touch devices, including iPadOS desktop UA; desktop narrow windows stay desktop. */
@@ -373,6 +374,10 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
   <button type="button" class="mr-team-popover-all" @click="teamMenu=false;openSettings('team')">{{team.t('allColleagues')}}</button>
  </section>
 
+ <button id="mr-notification-trigger" type="button" class="mr-team-trigger mr-notification-trigger" @click="toggleNotifications()" :aria-expanded="notificationsOpen" aria-controls="mr-notification-panel" :aria-label="noticeText('title')+(notificationUnread?' · '+notificationUnread:'')" :title="noticeText('title')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+  <span v-if="notificationUnread" class="mr-notification-badge">{{notificationUnread>99?'99+':notificationUnread}}</span>
+ </button>
  <button id="mr-account-trigger" type="button" class="settings-entry mr-account-trigger" @click="teamMenu=false;personal.menu=!personal.menu" :aria-expanded="personal.menu" :aria-label="personal.t('profile')"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><span>{{personal.active?.name||personal.t('guestName')}}</span><span v-if="personal.active" class="mr-profile-dot" :class="personal.cloud?.selected?personal.cloud.statusKey:'local'" :title="personal.cloud?.selected?personal.cloud.t(personal.cloud.statusKey):personal.t('localProfile')" :aria-label="personal.cloud?.selected?personal.cloud.t(personal.cloud.statusKey):personal.t('localProfile')"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
  <div v-if="personal.menu" class="mr-account-menu"><div class="mr-account-head"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><strong>{{personal.fullName(personal.active)||personal.t('guestName')}}</strong><small>{{personal.roleLabel(personal.active)||personal.t('localShort')}}<template v-if="personal.active"> · {{personal.cloud?.selected?personal.cloud.t(personal.cloud.statusKey):personal.t('localProfile')}}</template></small></div></div>
  <button type="button" @click="personal.menu=false;openSettings()"><span class="mr-menu-symbol" aria-hidden="true">⚙</span><span>{{personal.t('settings')}}</span></button>
@@ -382,6 +387,48 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
  </div>
  </div>
 </div>
+<!-- MR-NOTIFICATION-CENTER -->
+<teleport to="body">
+ <transition name="mr-notification-slide">
+  <aside v-if="notificationsOpen&&!personal.gate" id="mr-notification-panel" class="mr-notification-panel" role="region" aria-labelledby="mr-notification-title" @keydown.esc.stop="closeNotifications(true)">
+   <header class="mr-notification-head">
+    <div><h2 id="mr-notification-title">{{noticeText('title')}}</h2><p>{{noticeText('subtitle')}}</p></div>
+    <div class="mr-notification-actions">
+     <button type="button" :title="noticeText('readAll')" :aria-label="noticeText('readAll')" :disabled="!notificationUnread" @click="markAllNotifications()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 12 4 4L17 6m-5 10 3 3 7-8"/></svg></button>
+     <button id="mr-notification-close" type="button" @click="closeNotifications(true)" :aria-label="noticeText('close')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+   </header>
+   <nav class="mr-notification-tabs" :aria-label="noticeText('title')">
+    <button type="button" :class="{active:notifications.s.filter==='all'}" :aria-pressed="notifications.s.filter==='all'" @click="notifications.s.filter='all'">{{noticeText('all')}}</button>
+    <button type="button" :class="{active:notifications.s.filter==='unread'}" :aria-pressed="notifications.s.filter==='unread'" @click="notifications.s.filter='unread'">{{noticeText('unread')}}<span v-if="notificationUnread"> · {{notificationUnread}}</span></button>
+   </nav>
+   <div class="mr-notification-scroll">
+    <div v-if="notifications.s.busy&&!visibleNotifications.length" class="mr-notification-empty" role="status">{{noticeText('loading')}}</div>
+    <p v-if="notifications.s.error==='failed'" class="mr-notification-note" role="status">{{noticeText('offline')}}</p>
+    <div v-if="!visibleNotifications.length&&!notifications.s.busy" class="mr-notification-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><strong>{{noticeText(notifications.s.filter==='unread'?'caughtUp':'empty')}}</strong></div>
+    <template v-for="(n,i) in visibleNotifications" :key="n.id">
+     <h3 v-if="i===0||obsadaActivityDay(n.date)!==obsadaActivityDay(visibleNotifications[i-1].date)" class="mr-notification-day">{{obsadaActivityDay(n.date)}}</h3>
+     <article class="mr-notification-item" :class="{unread:!notifications.isRead(n)}">
+      <button type="button" class="mr-notification-event" @click="openNotification(n)">
+       <span class="mr-notification-avatar" :data-source="n.source" aria-hidden="true">
+        <img v-if="n.source==='obsada'&&obsadaActivityAvatar(n)" :src="obsadaActivityAvatar(n)" alt="" loading="lazy" decoding="async">
+        <span v-else-if="n.source==='obsada'">{{(n.author||'?').slice(0,1).toUpperCase()}}</span>
+        <svg v-else-if="n.source==='sync'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 2 20h20L12 3zm0 6v5m0 3v1"/></svg>
+        <svg v-else-if="n.source==='bridge'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 15l6-6m-7 8-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m4 6a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg>
+        <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>
+       </span>
+       <span class="mr-notification-copy"><span class="mr-notification-meta"><strong>{{notificationAuthor(n)}}</strong><time>{{notificationTime(n.date)}}</time></span><span class="mr-notification-message">{{notificationTitle(n)}}</span><small>{{notificationDetail(n)}}</small></span>
+       <i v-if="!notifications.isRead(n)" class="mr-notification-dot" aria-hidden="true"></i>
+      </button>
+      <button v-if="!notifications.isRead(n)" class="mr-notification-read" type="button" @click="notifications.mark(n.id)" :aria-label="noticeText('markRead')" :title="noticeText('markRead')">✓</button>
+     </article>
+    </template>
+   </div>
+   <footer v-if="notificationCloudEligible" class="mr-notification-footer"><button type="button" @click="openNotificationHistory()">{{noticeText('history')}}</button></footer>
+  </aside>
+ </transition>
+</teleport>
+<!-- /MR-NOTIFICATION-CENTER -->
 <teleport to="body">
  <div v-if="personal.gate" class="mr-personal-overlay" :inert="!!personal.cloud?.open">
   <section id="mr-personal-dialog" role="dialog" aria-modal="true" :aria-label="personal.t('profile')" class="mr-personal-window" :class="{'mr-personal-wide':personal.gate==='form','mr-profile-editor-window':personal.gate==='form'&&personal.editing}">
@@ -1020,9 +1067,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
    <button :class="{active:obsada.state.tab==='planning'}" @click="obsada.state.tab='planning'">{{ eMsg('Planowanie','Планирование','Planning','Планування') }}</button>
    <button :class="{active:obsada.state.tab==='nextday'}" @click="obsada.state.tab='nextday'">{{ eMsg('Plan na jutro','План на завтра','Tomorrow’s plan','План на завтра') }}</button>
    <button :class="{active:obsada.state.tab==='competencies'}" @click="obsada.state.tab='competencies'">{{ eMsg('Umiejętności','Навыки','Skills','Навички') }}</button>
-   <button :class="{active:obsada.state.tab==='history'}" @click="obsada.state.tab='history'">{{ eMsg('Historia','История','History','Історія') }}</button>
-   <button v-if="personal.cloud?.selected" id="mr-activity-trigger" type="button" aria-haspopup="dialog" :aria-expanded="obsadaActivityModal" @click="openObsadaActivity()">{{eMsg('Zmiany','Изменения','Activity','Зміни')}}</button>
-   <button :class="{active:obsada.state.tab==='intelligence'}" @click="obsada.state.tab='intelligence'">{{ eMsg('Analiza','Анализ','Analysis','Аналіз') }}</button>
+   <button :class="{active:['intelligence','history'].includes(obsada.state.tab)}" @click="obsada.state.tab='intelligence'">{{ eMsg('Analiza','Анализ','Analysis','Аналіз') }}</button>
   </nav>
  </div>
 </header>
@@ -1082,6 +1127,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
     <div class="mr-obs-cloud-meta"><strong>{{ eMsg('Wspólna baza Obsada','Общая база Obsada','Shared Obsada database','Спільна база Obsada') }}</strong><span class="mr-obs-cloud-status" role="status"><i :class="obsadaCloud.status"></i>{{ obsadaCloudStatus() }}<template v-if="obsadaCloud.active && obsadaCloud.revision"> · {{ eMsg('Wersja','Версия','Revision','Версія') }} {{obsadaCloud.revision}}</template></span></div>
    </div>
    <div class="mr-obs-db-actions">
+    <button v-if="personal.cloud?.selected" id="mr-activity-trigger" class="mr-obs-db-button" type="button" aria-haspopup="dialog" :aria-expanded="obsadaActivityModal" @click="openObsadaActivity()">{{eMsg('Historia zmian','История изменений','Activity history','Історія змін')}}</button>
     <button v-if="!obsadaCloud.active" class="mr-obs-db-button mr-obs-cloud-primary" type="button" :disabled="obsadaCloud.busy" @click="openObsadaCloud()">{{ eMsg('Otwórz wspólną bazę','Открыть общую базу','Open shared database','Відкрити спільну базу') }}</button>
     <template v-else>
      <button v-if="obsadaCloud.hasWorkbook" type="button" class="mr-obs-db-button" @click="obsadaPlan.download()">{{ eMsg('Pobierz XLSX','Скачать XLSX','Download XLSX','Завантажити XLSX') }}</button>
@@ -1628,6 +1674,10 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
   </template>
  </section>
  <section v-else class="obs-surface">
+  <nav class="mr-obs-analysis-nav" :aria-label="eMsg('Widoki analizy','Разделы анализа','Analysis views','Розділи аналізу')">
+   <button type="button" :class="{active:obsada.state.tab==='intelligence'}" :aria-pressed="obsada.state.tab==='intelligence'" @click="obsada.state.tab='intelligence'">{{eMsg('Przegląd','Обзор','Overview','Огляд')}}</button>
+   <button type="button" :class="{active:obsada.state.tab==='history'}" :aria-pressed="obsada.state.tab==='history'" @click="obsada.state.tab='history'">{{eMsg('Historia procesów','История процессов','Process history','Історія процесів')}}</button>
+  </nav>
   <div class="obs-headline"><div><h2 class="obs-section-title">{{ obsada.state.tab==='history'?eMsg('Historia procesów','История процессов','Process history','Історія процесів'):eMsg('Analiza · godziny pracy','Анализ · рабочие часы','Analysis · working hours','Аналіз · робочі години') }}</h2><p class="obs-quiet">{{ eMsg('Baza i historia XLSX · plany odróżnione od pracy','База и история XLSX · планы отдельно от работы','Database and XLSX history · plans separate from work','База й історія XLSX · плани окремо від роботи') }}</p></div><span class="obs-pill">{{ obsadaPlan.state.importedHistory.length }} {{ eMsg('w bazie','в базе','in database','у базі') }}</span></div>
   <div v-if="!obsadaCloud.active && !obsadaPlan.state.importedHistory.length && obsada.state.model" class="obs-warning">{{ eMsg('Historia z wczytanego XLSX jest tymczasowo widoczna. Aby zachować ją w bazie, użyj Importuj historię.','История XLSX пока отображается временно. Для сохранения в базу импортируй её.','Loaded XLSX history is temporarily visible. Import it to keep it in the local database.','Історія XLSX поки тимчасова. Імпортуйте її до бази.') }} <button type="button" class="obs-bridge-small-btn" @click="obsadaPlan.importFromCurrent()">{{ eMsg('Importuj historię','Импортировать историю','Import history','Імпортувати історію') }}</button></div>
   <div v-if="!obsadaCloud.active && !obsadaPlan.state.importedHistory.length && !obsada.state.model" class="obs-plan-importhint"><p class="obs-quiet">{{ eMsg('Wczytaj plik historii lub otwórz Planowanie → Baza lokalna.','Загрузи файл истории или открой Планирование → Локальная база.','Load a history workbook or open Planning → Local database.','Завантажте книгу або відкрийте Планування → База.') }}</p><label class="obs-plan-import">{{ eMsg('Importuj historię z XLSX','Импорт истории из XLSX','Import history XLSX','Імпорт історії з XLSX') }}<input type="file" accept=".xlsx,.xls" @change="obsadaPlan.importHistoryFile($event)"></label></div>
@@ -4398,7 +4448,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=4.2.0-activity1"></script>
+<script src="js/changelog.js?v=4.2.0-inbox1"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>
@@ -4429,11 +4479,12 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/team-admin.js?v=4.1.1"></script>
 <script src="js/obsada-version-history.js?v=4.2.0"></script>
 <script src="js/obsada-activity.js?v=4.2.0-activity1"></script>
-<script src="js/app.js?v=4.2.0-activity-modal"></script>
+<script src="js/notification-center.js?v=4.2.0-inbox1"></script>
+<script src="js/app.js?v=4.2.0-inbox1"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
-<script src="js/mrbot-knowledge.js?v=4.2.0-activity-modal"></script>
-<script src="js/mrbot-dialogue-data.js?v=4.2.0-activity-modal"></script>
-<script src="js/bridge-setup.js?v=3.33.0-eclipse-ambient-settings"></script>
+<script src="js/mrbot-knowledge.js?v=4.2.0-inbox1"></script>
+<script src="js/mrbot-dialogue-data.js?v=4.2.0-inbox1"></script>
+<script src="js/bridge-setup.js?v=4.2.0-inbox1"></script>
 <script src="js/mrbot.js?v=4.1.0"></script>
 <script>
 /* Keep menu visibility local to DOM. The native popover is rendered in the
