@@ -15,7 +15,7 @@ function server(){
  let head={revision:0,object_path:null,updated_at:null};
  const objects=new Map(),members=new Set(['a','b']);
  let network=true,lost=false,uploadCount=0,downloadCount=0,deltaEnabled=true,deltaBytes=0,headReads=0;
- const deltas=new Map();
+ const deltas=new Map(),activityLog=new Map();
  const client=id=>({
   from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>{headReads++;if(!network)throw Error('offline');return {data:members.has(id)?{...head}:null};}})})}),
   channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>{},
@@ -23,14 +23,14 @@ function server(){
    async upload(path,blob){if(!network)throw Error('offline');if(!members.has(id))return {error:{code:'42501'}};if(objects.has(path))return {error:{message:'already exists',statusCode:'409'}};objects.set(path,await blob.arrayBuffer());uploadCount++;return {data:{path}}},
    async download(path){if(!network)throw Error('offline');if(!members.has(id))return {error:{code:'42501'}};downloadCount++;return {data:new Blob([objects.get(path)])}}
   })},
-  async rpc(name,{p_expected,p_path,p_delta,p_from,p_to}){if(!network)throw Error('offline');if(!members.has(id))return {error:{code:'42501'}};if(name!=='mr_obsada_publish'&&!deltaEnabled)return {error:{code:'PGRST202'}};if(name==='mr_obsada_get_deltas'){const data=[...deltas.values()].filter(x=>x.revision>p_from&&x.revision<=p_to);deltaBytes+=JSON.stringify(data).length;return {data:structuredClone(data)}};if(head.revision!==p_expected)return {error:{code:'40001',message:'OBSADA_REVISION_CONFLICT'}};head={revision:head.revision+1,object_path:p_path,updated_at:new Date().toISOString()};if(name==='mr_obsada_publish_delta')deltas.set(head.revision,{revision:head.revision,object_path:p_path,delta:structuredClone(p_delta)});if(lost){lost=false;throw Error('response lost');}return {data:head.revision};}
+  async rpc(name,{p_expected,p_path,p_delta,p_from,p_to,p_summary}){if(!network)throw Error('offline');if(!members.has(id))return {error:{code:'42501'}};if(name!=='mr_obsada_publish'&&!deltaEnabled)return {error:{code:'PGRST202'}};if(name==='mr_obsada_get_deltas'){const data=[...deltas.values()].filter(x=>x.revision>p_from&&x.revision<=p_to);deltaBytes+=JSON.stringify(data).length;return {data:structuredClone(data)}};if(head.revision!==p_expected)return {error:{code:'40001',message:'OBSADA_REVISION_CONFLICT'}};head={revision:head.revision+1,object_path:p_path,updated_at:new Date().toISOString()};if(name==='mr_obsada_publish_activity')activityLog.set(head.revision,structuredClone(p_summary));if((name==='mr_obsada_publish_delta'||name==='mr_obsada_publish_activity')&&p_delta)deltas.set(head.revision,{revision:head.revision,object_path:p_path,delta:structuredClone(p_delta)});if(lost){lost=false;throw Error('response lost');}return {data:head.revision};}
  });
- return {client,members,get head(){return head},get headReads(){return headReads},get uploadCount(){return uploadCount},get downloadCount(){return downloadCount},get deltaBytes(){return deltaBytes},deltas,objects,disableDelta(){deltaEnabled=false},enableDelta(){deltaEnabled=true},offline(){network=false},online(){network=true},loseResponse(){lost=true}};
+ return {client,members,get head(){return head},get headReads(){return headReads},get uploadCount(){return uploadCount},get downloadCount(){return downloadCount},get deltaBytes(){return deltaBytes},deltas,objects,activityLog,disableDelta(){deltaEnabled=false},enableDelta(){deltaEnabled=true},offline(){network=false},online(){network=true},loseResponse(){lost=true}};
 }
 let counter=0;
-function viewer(s,id,localCache=cache()){
+function viewer(s,id,localCache=cache(),summarize=null){
  let model=null,saved=0;
- const c=api.create({connect:async()=>({client:s.client(id),id}),validate:parse,adopt:m=>{model=m},markSaved:()=>saved++,closeView:()=>{model=null},cache:localCache,uuid:()=>String(++counter),setTimer:()=>0,clearTimer(){},setIntervalFn:()=>0,clearIntervalFn(){},confirmDiscard:()=>true});
+ const c=api.create({connect:async()=>({client:s.client(id),id}),validate:parse,summarize,adopt:m=>{model=m},markSaved:()=>saved++,closeView:()=>{model=null},cache:localCache,uuid:()=>String(++counter),setTimer:()=>0,clearTimer(){},setIntervalFn:()=>0,clearIntervalFn(){},confirmDiscard:()=>true});
  return {c,get model(){return model},get saved(){return saved},cache:localCache};
 }
 test('real XLSX is uploaded unchanged, other approved editor downloads latest, unauthorized account cannot see data',async()=>{
@@ -168,4 +168,20 @@ test('adaptive polling, realtime events, offline and foreground recovery, batche
  assert.equal(s.head.revision,0);assert.equal(await c.flush(),true);assert.equal(s.head.revision,1);
  assert.equal(parse(s.objects.get(s.head.object_path)).records[0].process,'PACK');
  c.disconnect();n=s.headReads;event();status('SUBSCRIBED');tick();await settle();assert.equal(s.headReads,n);
+});
+
+test('activity summary describes only confirmed XLSX revision; conflict and lost response never create duplicates',async()=>{
+ const {summarize}=require('../js/obsada-activity.js'),{compare}=require('../js/obsada-version-history.js');
+ const fn=(a,b)=>summarize(a,b,compare),s=server(),a=viewer(s,'a',cache(),fn),b=viewer(s,'b',cache(),fn);
+ await a.c.join();await a.c.initialize(bytes('P001','AUDIT'));await a.c.flush();await b.c.join();
+ await a.c.save(bytes('P001','PACK'));await b.c.save(bytes('P001','PICK'));assert.equal(s.activityLog.size,1);
+ s.loseResponse();assert.equal(await a.c.flush(),false);assert.equal(s.activityLog.size,2);
+ assert.equal(await a.c.flush(),true);assert.equal(s.activityLog.size,2);
+ assert.equal(s.activityLog.get(2).rows[0].before,'AUDIT');assert.equal(s.activityLog.get(2).rows[0].after,'PACK');
+ assert.equal(await b.c.flush(),false);assert.equal(s.activityLog.size,2);assert.equal(s.head.revision,2);
+});
+test('old backend fallback publishes workbook even without activity endpoint',async()=>{
+ const s=server(),a=viewer(s,'a',cache(),()=>({v:1,counts:{},rows:[],other:[]}));s.disableDelta();
+ await a.c.join();await a.c.initialize(bytes('P001','AUDIT'));assert.equal(await a.c.flush(),true);
+ assert.equal(s.head.revision,1);assert.equal(s.activityLog.size,0);
 });

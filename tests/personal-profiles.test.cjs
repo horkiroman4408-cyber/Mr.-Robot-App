@@ -105,7 +105,7 @@ function fixture(snapshot=new Map()){
  assert.doesNotMatch(css,/background-size:100% 100vh/);
  const changelog=fs.readFileSync(path.join(__dirname,'../js/changelog.js'),'utf8');
  const releases=vm.runInNewContext(changelog+';CHANGELOG_ALL');
- assert.equal(releases[0].version,'4.2.0');assert.equal(releases[0].changes.length,4);
+ assert.equal(releases[0].version,'4.2.0');assert.equal(releases[0].changes.length,6);
  const app=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
  const start=app.indexOf('function settingsReleaseHighlights(entry){'),end=app.indexOf('\nfunction introChangeLabel',start);
  assert.ok(start>=0&&end>start);

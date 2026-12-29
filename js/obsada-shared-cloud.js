@@ -75,9 +75,10 @@ function createCache(){
  async function tx(id,mode,fn){const db=await open();try{return await new Promise((resolve,reject)=>{const t=db.transaction('drafts',mode),r=fn(t.objectStore('drafts'));let data;r.onsuccess=()=>{data=r.result};t.oncomplete=()=>resolve(data);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}finally{db.close();}}
  return {read:id=>tx(id,'readonly',s=>s.get(id)),write:(id,d)=>tx(id,'readwrite',s=>d?s.put(d,id):s.delete(id))};
 }
-function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=createCache(),uuid=()=>root.crypto.randomUUID(),setTimer=(fn,ms)=>setTimeout(fn,ms),clearTimer=id=>clearTimeout(id),setIntervalFn=(fn,ms)=>setInterval(fn,ms),clearIntervalFn=id=>clearInterval(id),confirmDiscard=()=>false,now=()=>Date.now(),visible=()=>root.document?.visibilityState!=='hidden',online=()=>root.navigator?.onLine!==false}){
+function create({reactive=x=>x,connect,validate,summarize=null,adopt,markSaved,closeView,cache=createCache(),uuid=()=>root.crypto.randomUUID(),setTimer=(fn,ms)=>setTimeout(fn,ms),clearTimer=id=>clearTimeout(id),setIntervalFn=(fn,ms)=>setInterval(fn,ms),clearIntervalFn=id=>clearInterval(id),confirmDiscard=()=>false,now=()=>Date.now(),visible=()=>root.document?.visibilityState!=='hidden',online=()=>root.navigator?.onLine!==false}){
  const state=reactive({active:false,hasWorkbook:false,status:'local',revision:0,updatedAt:'',dirty:false,cacheError:false,hasBackup:false,error:'',busy:false});
  let client=null,account='',epoch=0,head=null,baseline=null,pending=null,channel=null,interval=null,timer=null,operation=null,cacheTail=Promise.resolve();
+ const models=new WeakMap();
  let realtime=false,lastCheck=-Infinity,queuedRemote=false,batchStart=null;
  const current=t=>epoch===t&&!!client&&state.active;
  const recordError=e=>{state.error=String(e?.message||e||'unknown');state.status=isConflict(e)?'conflict':isDenied(e)?'denied':'offline';};
@@ -104,13 +105,21 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
   }
   return readWorkbook(h,c);
  }
- function remember(h,bytes){baseline={revision:h.revision,bytes};}
+ function remember(h,bytes,model){baseline={revision:h.revision,bytes,model};}
  async function publish(c,sent,t){
   let delta=null;
   if(baseline?.revision===sent.base){
    try{delta=await makeDelta(baseline.bytes,sent.bytes);}catch(_){/* optimization only */}
   }
   if(!current(t))throw Error('OBSADA_DISCONNECTED');
+  if(summarize){
+   let summary=null;
+   try{if(baseline?.revision===sent.base)summary=summarize(baseline.model||validate(baseline.bytes),models.get(sent)||validate(sent.bytes));else if(sent.base===0)summary=summarize({},models.get(sent)||validate(sent.bytes));}catch(_){/* activity metadata remains optional */}
+   if(!current(t))throw Error('OBSADA_DISCONNECTED');
+   const r=await c.rpc('mr_obsada_publish_activity',{p_expected:sent.base,p_path:sent.path,p_delta:delta,p_summary:summary});
+   if(!r?.error)return ok(r);
+   if(r.error.code!=='PGRST202'&&r.error.code!=='42883')throw r.error;
+  }
   if(delta){
    const r=await c.rpc('mr_obsada_publish_delta',{p_expected:sent.base,p_path:sent.path,p_delta:delta});
    if(!r?.error)return ok(r);
@@ -172,9 +181,9 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
    let draft=null;try{draft=await cache.read(account);const backup=await cache.read(account+'|conflict-backup');if(current(t))state.hasBackup=!!backup?.bytes;}catch(_){state.cacheError=true;}
    if(!current(t))return false;
    if(draft?.bytes&&Number.isSafeInteger(draft.base)){
-    const model=validate(checkBytes(draft.bytes));adopt(model);pending=draft;state.dirty=true;state.hasWorkbook=true;state.status=draft.base===h.revision?'pending':'conflict';
+    const model=validate(checkBytes(draft.bytes));adopt(model);pending=draft;models.set(draft,model);state.dirty=true;state.hasWorkbook=true;state.status=draft.base===h.revision?'pending':'conflict';
    }else if(h.path){
-    const data=await readWorkbook(h);if(!current(t))return false;adopt(data.model);remember(h,data.bytes);state.hasWorkbook=true;state.status='ready';
+    const data=await readWorkbook(h);if(!current(t))return false;adopt(data.model);remember(h,data.bytes,data.model);state.hasWorkbook=true;state.status='ready';
    }else state.status='empty';
    if(!current(t))return false;
    channel=client.channel('mr-obsada-shared-head-'+uuid()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'mr_obsada_shared_head',filter:'id=eq.main'},()=>requestRemote(t)).subscribe(status=>{
@@ -192,8 +201,8 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
  // running replace only the local draft; the earlier upload remains immutable.
  async function save(bytes){
   if(!state.active||!client||!state.hasWorkbook)return false;
-  checkBytes(bytes);validate(bytes);
-  const old=pending;pending={bytes:bytes.slice(0),base:old?.base??head.revision,path:null};
+  checkBytes(bytes);const model=validate(bytes);
+  const old=pending;pending={bytes:bytes.slice(0),base:old?.base??head.revision,path:null};models.set(pending,model);
   state.dirty=true;if(state.status!=='conflict')state.status='pending';
   const t=epoch;const persisted=await persist();if(current(t)&&state.status!=='conflict')schedule();return persisted;
  }
@@ -216,6 +225,8 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
      setHead(remote);
     }else{
      if(remote.revision!==sent.base){setHead(remote);state.status='conflict';return false;}
+     if(summarize&&sent.base>0&&baseline?.revision!==sent.base){try{const baseData=await readWorkbook(remote,c);if(current(t))remember(remote,baseData.bytes,baseData.model);}catch(_){/* no details, still publish */}}
+     if(!current(t))return false;
      // Store the unique path in the draft before sending it.
      if(!sent.path){sent.path='main/'+id+'/'+uuid()+'/'+FILE;await persist();}
      if(!current(t))return false;
@@ -227,7 +238,7 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
      if(next!==sent.base+1)throw Error('OBSADA_INVALID_REVISION');
      setHead({revision:next,path:sent.path,updatedAt:new Date().toISOString()});
     }
-    remember(head,sent.bytes);
+    remember(head,sent.bytes,models.get(sent));
     if(pending===sent){pending=null;state.dirty=false;markSaved();state.status='ready';}
     else{pending.base=head.revision;pending.path=null;state.status='pending';}
     await persist();return true;
@@ -242,13 +253,13 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
    try{
     const remote=normalize(await fetchHead(c));if(!current(t))return false;if(!remote){disconnect({status:'denied'});return false;}
     if(pending){
-     if(pending.path&&remote.path===pending.path&&remote.revision===pending.base+1){setHead(remote);remember(remote,pending.bytes);pending=null;state.dirty=false;markSaved();state.status='ready';await persist();}
+     if(pending.path&&remote.path===pending.path&&remote.revision===pending.base+1){setHead(remote);remember(remote,pending.bytes,models.get(pending));pending=null;state.dirty=false;markSaved();state.status='ready';await persist();}
      else if(remote.revision!==pending.base){setHead(remote);state.status='conflict';}
      else if(state.status!=='conflict'){state.status='pending';if(timer===null)schedule();}
      return true;
     }
     if(remote.revision!==head?.revision||(!state.hasWorkbook&&remote.path)){
-     if(remote.path){const data=await readLatest(remote,c);if(!current(t)||pending)return false;adopt(data.model);remember(remote,data.bytes);state.hasWorkbook=true;}
+     if(remote.path){const data=await readLatest(remote,c);if(!current(t)||pending)return false;adopt(data.model);remember(remote,data.bytes,data.model);state.hasWorkbook=true;}
      setHead(remote);
     }
     state.status=remote.path?'ready':'empty';state.error='';return true;
@@ -265,7 +276,7 @@ function create({reactive=x=>x,connect,validate,adopt,markSaved,closeView,cache=
     const data=await readWorkbook(remote,c);if(!current(t)||pending!==original)return false;
     // Preserve the unsent workbook as a separate recoverable local backup.
     await cacheWrite(account+'|conflict-backup',original);if(!current(t)||pending!==original)return false;state.hasBackup=true;
-    adopt(data.model);remember(remote,data.bytes);pending=null;setHead(remote);state.hasWorkbook=true;state.dirty=false;state.status='ready';await persist();return true;
+    adopt(data.model);remember(remote,data.bytes,data.model);pending=null;setHead(remote);state.hasWorkbook=true;state.dirty=false;state.status='ready';await persist();return true;
    }catch(e){if(current(t))recordError(e);return false;}
   })();operation=task;try{return await task;}finally{finish(task,t);}
  }
