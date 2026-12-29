@@ -14,13 +14,13 @@ test('feed filters server-side, normalizes historic entries and clears when swit
 });
 test('activity dialog compiles and static PWA assets are wired',()=>{
  const html=fs.readFileSync(require.resolve('../index.html'),'utf8'),sw=fs.readFileSync(require.resolve('../sw.js'),'utf8');
- for(const url of ['js/obsada-activity.js?v=4.2.0-activity1','css/obsada-activity.css?v=4.2.0-activity-modal','js/obsada-shared-cloud.js?v=4.2.0-activity1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
+ for(const url of ['js/obsada-activity.js?v=4.2.0-activity1','css/obsada-activity.css?v=4.2.0-activity-avatars','js/obsada-shared-cloud.js?v=4.2.0-activity1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
  const decode=s=>s.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
  const document={createElement(){return {set innerHTML(s){this.textContent=decode(s);this.children=[{getAttribute:()=>decode(s.match(/^<div foo="(.*)">$/s)?.[1]||'')}];}}}};
  const ctx={document,console};vm.createContext(ctx);vm.runInContext(fs.readFileSync(require.resolve('../js/vue.global.js'),'utf8'),ctx);
  const panel=html.slice(html.indexOf('<!-- MR-OBSADA-ACTIVITY-MODAL -->'),html.indexOf('<!-- /MR-OBSADA-ACTIVITY-MODAL -->'));
  assert.ok(panel.includes('role="dialog" aria-modal="true"'));assert.ok(panel.includes('@click.self="closeObsadaActivity()"'));assert.ok(panel.includes('obsadaActivityKeydown($event)'));
- assert.ok(panel.includes('obsadaActivity.s.events'));assert.equal(typeof ctx.Vue.compile(panel),'function');
+ assert.ok(panel.includes('obsadaActivity.s.events'));assert.ok(panel.includes('obsadaActivityAvatar(event)'));assert.ok(panel.includes('mr-activity-avatar-initial'));assert.ok(panel.includes('mr-activity-icon'));assert.equal(typeof ctx.Vue.compile(panel),'function');
 });
 
 test('activity has one navigation entry, process history stays separate',()=>{

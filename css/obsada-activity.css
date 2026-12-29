@@ -25,12 +25,16 @@ html.mr-activity-modal-open,html.mr-activity-modal-open body{overflow:hidden!imp
 .mr-activity-item+.mr-activity-day{margin-top:22px}
 .mr-activity-item{display:flex;align-items:flex-start;gap:11px;padding:15px 0;border-bottom:1px solid var(--mr-p-border);min-width:0}
 .mr-activity-day+.mr-activity-item{padding-top:7px}
-.mr-activity-icon{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--mr-p-accent) 13%,var(--mr-p-surface));color:var(--mr-p-accent)}
-.mr-activity-icon svg{width:20px;height:20px}
-.mr-activity-icon[data-kind=assignment]{color:#39ab91;background:rgba(39,155,128,.14)}
-.mr-activity-icon[data-kind=team]{color:#729be0;background:rgba(93,143,214,.15)}
-.mr-activity-icon[data-kind=planning]{color:#a696e8;background:rgba(147,114,221,.15)}
-.mr-activity-icon[data-kind=restore]{color:#d39c5d;background:rgba(210,150,80,.15)}
+.mr-activity-avatar{width:38px;height:38px;flex:0 0 38px;position:relative;display:grid;place-items:center;border-radius:50%;background:var(--mr-p-well);border:1px solid var(--mr-p-border);color:var(--mr-p-muted);box-sizing:border-box}
+.mr-activity-avatar-initial{font-weight:700;font-size:15px;line-height:1}
+.mr-activity-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.mr-activity-avatar img[hidden]{display:none}
+.mr-activity-icon{position:absolute;right:-4px;bottom:-3px;width:19px;height:19px;border:2px solid var(--mr-p-surface);box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--mr-p-accent) 15%,var(--mr-p-well));color:var(--mr-p-accent)}
+.mr-activity-icon svg{width:11px;height:11px}
+.mr-activity-icon[data-kind=assignment]{color:#39ab91;background:color-mix(in srgb,#279b80 18%,var(--mr-p-well))}
+.mr-activity-icon[data-kind=team]{color:#729be0;background:color-mix(in srgb,#5d8fd6 18%,var(--mr-p-well))}
+.mr-activity-icon[data-kind=planning]{color:#a696e8;background:color-mix(in srgb,#9372dd 18%,var(--mr-p-well))}
+.mr-activity-icon[data-kind=restore]{color:#d39c5d;background:color-mix(in srgb,#d29650 18%,var(--mr-p-well))}
 .mr-activity-body{flex:1;min-width:0;display:grid;gap:5px}
 .mr-activity-name{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .mr-activity-name strong{font-size:14px;font-weight:700;overflow-wrap:anywhere}
@@ -49,5 +53,5 @@ html.mr-activity-modal-open,html.mr-activity-modal-open body{overflow:hidden!imp
 .mr-activity-note{font-size:12px;color:var(--mr-p-muted);margin:0;overflow-wrap:anywhere}
 .mr-activity-content>.mr-obs-db-button{align-self:center}
 .mr-activity .obs-warning{color:var(--mr-p-text);border:1px solid var(--mr-p-border);background:var(--mr-p-well);border-radius:9px;padding:10px 12px;font-size:13px}
-@media(max-width:600px){.mr-activity-overlay{padding:10px}.mr-activity-modal{max-height:92vh;max-height:92dvh;border-radius:16px}.mr-activity-head{display:grid;grid-template-columns:1fr auto;gap:8px;padding:16px 14px 12px}.mr-activity-head h2{font-size:17px}.mr-activity-head .obs-quiet{font-size:12px}.mr-activity-actions{flex-wrap:wrap;justify-content:flex-end;max-width:144px}.mr-activity-content{padding:0 14px 16px}.mr-activity-item{gap:9px;padding:13px 0}.mr-activity-icon{width:32px;height:32px;flex-basis:32px}.mr-activity-icon svg{width:18px;height:18px}.mr-activity-filters select{max-width:145px;font-size:11px}}
+@media(max-width:600px){.mr-activity-overlay{padding:10px}.mr-activity-modal{max-height:92vh;max-height:92dvh;border-radius:16px}.mr-activity-head{display:grid;grid-template-columns:1fr auto;gap:8px;padding:16px 14px 12px}.mr-activity-head h2{font-size:17px}.mr-activity-head .obs-quiet{font-size:12px}.mr-activity-actions{flex-wrap:wrap;justify-content:flex-end;max-width:144px}.mr-activity-content{padding:0 14px 16px}.mr-activity-item{gap:9px;padding:13px 0}.mr-activity-avatar{width:32px;height:32px;flex-basis:32px}.mr-activity-icon{width:17px;height:17px}.mr-activity-icon svg{width:10px;height:10px}.mr-activity-filters select{max-width:145px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.mr-activity-modal{animation:none}}

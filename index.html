@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="css/personal.css?v=4.0.0-profile-editor1">
 <link rel="stylesheet" href="css/team-admin.css?v=4.1.0-team-menu1">
 <link rel="stylesheet" href="css/obsada-version-history.css?v=4.2.0">
-<link rel="stylesheet" href="css/obsada-activity.css?v=4.2.0-activity-modal">
+<link rel="stylesheet" href="css/obsada-activity.css?v=4.2.0-activity-avatars">
 <link rel="stylesheet" href="css/cloud-account.css?v=cloud-test10">
 <link rel="stylesheet" href="css/mobile.css?v=3.33.1-mobile-fix1">
 <script>/* Touch devices, including iPadOS desktop UA; desktop narrow windows stay desktop. */
@@ -1044,8 +1044,12 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
    <template v-for="(event,i) in obsadaActivity.s.events" :key="event.revision">
     <h3 v-if="i===0||obsadaActivityDay(event.published_at)!==obsadaActivityDay(obsadaActivity.s.events[i-1].published_at)" class="mr-activity-day">{{obsadaActivityDay(event.published_at)}}</h3>
     <article class="mr-activity-item">
-     <span class="mr-activity-icon" :data-kind="obsadaActivityKind(event)" aria-hidden="true">
+     <span class="mr-activity-avatar" aria-hidden="true">
+      <span class="mr-activity-avatar-initial">{{(event.author||'?').slice(0,1).toUpperCase()}}</span>
+      <img v-if="obsadaActivityAvatar(event)" :src="obsadaActivityAvatar(event)" alt="" loading="lazy" decoding="async" @error="$event.target.hidden=true" @load="$event.target.hidden=false">
+      <span class="mr-activity-icon" :data-kind="obsadaActivityKind(event)" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><template v-if="obsadaActivityKind(event)==='assignment'"><path d="M4 8h15l-4-4M20 16H5l4 4"/></template><template v-else-if="obsadaActivityKind(event)==='team'"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></template><template v-else-if="obsadaActivityKind(event)==='planning'"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4"/></template><template v-else-if="obsadaActivityKind(event)==='restore'"><path d="M3 11a9 9 0 1 1 3 7M3 4v7h7m2-4v5l3 2"/></template><template v-else><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></template></svg>
+     </span>
      </span>
      <div class="mr-activity-body">
       <div class="mr-activity-name"><strong>{{event.author||eMsg('Nieznany autor','Автор неизвестен','Unknown author','Автор невідомий')}}</strong><span class="mr-activity-time">{{new Date(event.published_at).toLocaleTimeString(uiLanguage,{hour:'2-digit',minute:'2-digit'})}}</span></div>
