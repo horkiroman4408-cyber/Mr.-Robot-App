@@ -2,7 +2,7 @@
 .mr-notification-trigger{position:relative;min-width:42px}
 .mr-notification-trigger svg{width:20px;height:20px}
 .mr-notification-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;display:grid;place-items:center;border-radius:20px;background:#d96779;color:#fff;font-size:10px;font-weight:750;border:1px solid var(--mr-p-surface);font-variant-numeric:tabular-nums}
-.mr-notification-panel{position:fixed;top:max(76px,calc(env(safe-area-inset-top) + 60px));right:max(18px,env(safe-area-inset-right));z-index:2147481850;width:min(408px,calc(100vw - 36px));max-height:calc(100vh - 98px);max-height:calc(100dvh - 98px);display:flex;flex-direction:column;min-width:0;box-sizing:border-box;border:1px solid var(--mr-p-border);border-radius:24px;color:var(--mr-p-text);background:var(--mr-p-surface);background:color-mix(in srgb,var(--mr-p-surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 18px 56px var(--mr-p-shadow),0 0 0 1px #00000006;overflow:hidden;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.mr-notification-panel{position:fixed;top:max(76px,calc(env(safe-area-inset-top) + 60px));right:max(18px,env(safe-area-inset-right));z-index:2147482500;width:min(408px,calc(100vw - 36px));max-height:calc(100vh - 98px);max-height:calc(100dvh - 98px);display:flex;flex-direction:column;min-width:0;box-sizing:border-box;border:1px solid var(--mr-p-border);border-radius:24px;color:var(--mr-p-text);background:var(--mr-p-surface);background:color-mix(in srgb,var(--mr-p-surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 18px 56px var(--mr-p-shadow),0 0 0 1px #00000006;overflow:hidden;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .mr-notification-slide-enter-active,.mr-notification-slide-leave-active{transition:transform .23s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
 .mr-notification-slide-enter-from,.mr-notification-slide-leave-to{transform:translateX(32px);opacity:0}
 .mr-notification-head{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 19px 12px}
@@ -79,7 +79,7 @@
 .mr-notification-detail-state p{margin:0;color:var(--mr-p-muted)}
 .mr-notification-detail-state button{justify-self:start;padding:5px 10px;border:1px solid var(--mr-p-border);border-radius:7px;background:var(--mr-p-surface);color:var(--mr-p-accent)}
 /* In-app banner: one visible card, no backdrop and no layout shift. */
-.mr-notification-toast{position:fixed;top:max(76px,calc(env(safe-area-inset-top) + 60px));right:max(18px,env(safe-area-inset-right));z-index:2147481845;width:min(360px,calc(100vw - 28px));max-height:calc(100dvh - 100px);box-sizing:border-box;display:flex;align-items:flex-start;gap:3px;padding:10px;background:var(--mr-p-surface);background:color-mix(in srgb,var(--mr-p-surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--mr-p-border);border-radius:19px;box-shadow:0 12px 40px var(--mr-p-shadow);color:var(--mr-p-text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.mr-notification-toast{position:fixed;top:max(76px,calc(env(safe-area-inset-top) + 60px));right:max(18px,env(safe-area-inset-right));z-index:2147482490;width:min(360px,calc(100vw - 28px));max-height:calc(100dvh - 100px);box-sizing:border-box;display:flex;align-items:flex-start;gap:3px;padding:10px;background:var(--mr-p-surface);background:color-mix(in srgb,var(--mr-p-surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--mr-p-border);border-radius:19px;box-shadow:0 12px 40px var(--mr-p-shadow);color:var(--mr-p-text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .mr-notification-toast-main{flex:1;display:flex;align-items:flex-start;gap:10px;min-width:0;padding:3px 4px;border:0;border-radius:12px;background:none;color:inherit;text-align:left;font:inherit;white-space:normal;cursor:pointer}
 .mr-notification-toast-main:hover{background:color-mix(in srgb,var(--mr-p-accent) 6%,transparent)}
 .mr-notification-toast-copy{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
@@ -91,3 +91,12 @@
 .mr-notification-popup-enter-from,.mr-notification-popup-leave-to{transform:translateX(32px);opacity:0}
 @media(max-width:600px){.mr-notification-toast{right:12px;top:max(12px,calc(env(safe-area-inset-top) + 8px));width:calc(100vw - 24px);max-height:calc(100dvh - 24px);backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--mr-p-surface)}}
 @media(prefers-reduced-motion:reduce){.mr-notification-popup-enter-active,.mr-notification-popup-leave-active{transition:none}}
+
+/* Unified app feedback, with accessible shape + color for severity. */
+.mr-notification-avatar[data-source=app][data-level=error]{background:color-mix(in srgb,#df6073 18%,var(--mr-p-surface));color:#df6073}
+.mr-notification-avatar[data-source=app][data-level=warning]{background:color-mix(in srgb,#d59640 18%,var(--mr-p-surface));color:#bf862e}
+.mr-notification-avatar[data-source=app][data-level=success]{background:color-mix(in srgb,#35a779 18%,var(--mr-p-surface));color:#35a779}
+.mr-notification-avatar[data-source=app][data-level=info]{background:color-mix(in srgb,var(--mr-p-accent) 15%,var(--mr-p-surface));color:var(--mr-p-accent)}
+.mr-notification-toast[data-level=error]{border-color:color-mix(in srgb,#df6073 55%,var(--mr-p-border))}
+.mr-notification-toast-copy>span:not(.mr-notification-toast-link){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.mr-notification-app-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:0;padding:12px;border:1px solid var(--mr-p-border);border-radius:12px;background:var(--mr-p-well)}

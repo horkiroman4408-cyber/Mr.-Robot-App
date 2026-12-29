@@ -30,7 +30,7 @@ test('global panel compiles, analysis subnavigation preserves history and full j
  const nav=html.slice(html.indexOf('<nav v-if="obsadaCloud.status'),html.indexOf('</nav>',html.indexOf('<nav v-if="obsadaCloud.status')));
  assert.ok(!nav.includes("obsada.state.tab='history'"));assert.ok(!nav.includes('openObsadaActivity()'));assert.ok(nav.includes("['intelligence','history']"));
  assert.ok(html.includes('mr-obs-analysis-nav'));assert.ok(html.includes('@click="obsada.state.tab=\'history\'"'));assert.ok(html.includes('mr-obs-db-actions">\n    <button v-if="personal.cloud?.selected" id="mr-activity-trigger"'));
- for(const url of ['js/notification-center.js?v=4.2.0-notice-compact','css/notification-center.css?v=4.2.0-notice-compact','js/bridge-setup.js?v=4.2.0-inbox1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
+ for(const url of ['js/notification-center.js?v=4.2.1-unified-notices','css/notification-center.css?v=4.2.1-unified-notices','js/bridge-setup.js?v=4.2.0-inbox1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
 });
 test('denied RPC clears remote feed and local system notifications stay independent',async()=>{
  const f=fixture();f.rows([row(1)]);await f.box.refresh();assert.equal(f.box.events().length,1);f.box.put({id:'local:1',source:'release'});
@@ -79,4 +79,38 @@ test('compact details merge only contiguous matching assignments, preserve date/
  assert.equal(groupDetailRows([{...base,shift:'22-06',slot:1},{...base,shift:'22-06',slot:2}])[0].range,'23:00–01:00');
  assert.equal(groupDetailRows([{...base,slot:null},{...base,slot:null}]).length,2);
  assert.equal(rows.length,8);
+});
+test('application feedback routes to the inbox, is private, deduplicated briefly and opens directly',async()=>{
+ const f=fixture();
+ const success=f.box.notify('Skopiowano do schowka',{module:'kpi'});
+ assert.equal(success.severity,'success');assert.equal(success.module,'kpi');
+ const error=f.box.notify('Не удалось загрузить файл',{module:'obsada'});
+ assert.equal(error.severity,'error');assert.equal(f.box.unread(),2);
+ assert.equal(f.box.notify('Не удалось загрузить файл',{module:'obsada'}).id,error.id);
+ assert.equal(f.box.unread(),2);assert.equal(f.newEvents.length,2);
+ assert.equal(await f.box.openDetail(error),true);assert.equal(f.box.s.detail.event.message,'Не удалось загрузить файл');assert.equal(f.calls(),0);
+ assert.equal(f.box.unread(),1);assert.ok([...f.mem.values()].every(s=>!s.includes('загрузить')&&!s.includes('schowka')));
+ f.tick(6000);assert.notEqual(f.box.notify('Не удалось загрузить файл',{module:'obsada'}).id,error.id);
+ f.id('new');f.box.sync();assert.equal(f.box.events().length,0);assert.equal(f.box.s.detail.event,null);
+ f.id('');f.box.sync();assert.equal(f.box.notify('No active profile'),null);
+});
+test('multilingual classification, explicit overrides and error popup priority',()=>{
+ const {severity}=require('../js/notification-center.js');
+ for(const text of ['Błąd czytania pliku','Ошибка загрузки','Failed to import','Не вдалося зберегти'])assert.equal(severity(text),'error');
+ for(const text of ['Wybierz okres','Выбери файл','Choose a file','Оберіть файл'])assert.equal(severity(text),'warning');
+ for(const text of ['Skopiowano','Сохранено','Downloaded','Збережено'])assert.equal(severity(text),'success');
+ assert.equal(severity('Progress'),'info');assert.equal(severity('Saved','error'),'error');
+ let duration;const pop=createPopup({setTimer:(fn,ms)=>{duration=ms;return 1},clearTimer:()=>{}});
+ pop.offer([{id:'ok',severity:'success'}]);
+ pop.offer([{id:'error',severity:'error'}]);assert.equal(pop.s.event.id,'error');assert.equal(pop.s.extra,1);assert.equal(duration,10000);
+ pop.offer([{id:'info',severity:'info'}]);assert.equal(pop.s.event.id,'error');assert.equal(pop.s.extra,2);
+});
+test('global legacy feedback uses center, old bottom toast removed, contextual validation preserved',()=>{
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8'),app=fs.readFileSync(require.resolve('../js/app.js'),'utf8');
+ assert.doesNotMatch(html,/v-if="toast"|class="mr-app-toast/);
+ assert.match(app,/function showToast\(msg,level\)\{return appNoticeSink/);
+ assert.match(app,/notifications\.notify\(translated/);
+ assert.match(html,/personal\.cloud\.error/);assert.match(html,/obsadaPlan\.state\.error/);
+ assert.match(html,/mr-notification-app-body/);assert.match(html,/notificationSeverity\(n\)/);
+ assert.match(app,/watchAppFeedback\(\(\)=>obsadaBridge\.error/);
 });

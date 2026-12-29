@@ -1,10 +1,21 @@
 /* Lightweight per-profile inbox. Only read markers are persisted, never notification payloads. */
 (function(root){
 'use strict';
-const LIMIT=30,READ_LIMIT=256,INTERVAL=60000;
+const LIMIT=100,READ_LIMIT=256,INTERVAL=60000;
+const LEVELS=new Set(["error","warning","success","info"]);
+function severity(message,preferred){
+ if(LEVELS.has(preferred))return preferred;
+ const t=String(message||"").toLowerCase();
+ if(/(?:błąd|błęd|nie udał|nie można|nie znaleziono|nieprawidł|ошиб|не удалось|не найден|невозможно|неверн|помил|не вдалося|не знайден|невірн|\berror\b|\bfailed\b|invalid|could not|cannot|unable to|not found|denied)/u.test(t))return "error";
+ if(/(?:^|[:·]\s*)(?:brak|nie zaznacz|wybierz|wklej|zezwól|нет|не выбран|выбери|встав|разреш|немає|оберіть|вибер|дозволь|no |select |choose |allow |please )/u.test(t))return "warning";
+ if(/(?:skopiowano|zapisano|gotowe|wyeksportowano|załadowano|wczytano|usunięto|pobrano|скопирован|сохранен|сохранён|готово|выгружен|загружен|удален|удалён|скачан|скопійован|збережен|завантажен|видален|copied|saved|exported|loaded|removed|downloaded|ready|success)/u.test(t))return "success";
+ return "info";
+}
+function eventSeverity(e){return e?.severity||({conflict:"warning",syncError:"error",syncReady:"success",bridgeDisconnected:"warning"}[e?.kind])||"info";}
 function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true,online=()=>true,storage,now=()=>Date.now(),onNew=()=>{}}){
  const s=reactive({profile:'',remote:[],local:[],read:[],floor:null,busy:false,error:'',filter:'all',detail:{event:null,data:null,busy:false,error:''}});
- let epoch=0,last=-Infinity,seenRevision=null,detailTicket=0;
+ let epoch=0,last=-Infinity,seenRevision=null,detailTicket=0,appSequence=0;
+ const appInstance=Math.random().toString(36).slice(2);
  const key=id=>'mrrobot.notification-read:v1:'+id;
  function persist(){if(!s.profile)return;try{storage?.setItem(key(s.profile),JSON.stringify({floor:s.floor,read:s.read.slice(-READ_LIMIT)}));}catch(_){}}
  function sync(){
@@ -21,6 +32,16 @@ function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true
   if(old)return;
   s.local=[{...event,date:event.date||new Date(now()).toISOString()},...s.local].slice(0,LIMIT);
   if(!isRead(s.local[0]))emitNew([s.local[0]]);
+  return s.local[0];
+ }
+ // Application feedback is private to the active profile and kept in memory.
+ function notify(message,{module="hub",level}={}){
+  sync();if(!s.profile||message==null)return null;
+  const text=String(message).trim().slice(0,4000);if(!text)return null;
+  const type=severity(text,level);
+  const same=s.local.find(x=>x.source==="app"&&x.module===module&&x.message===text&&x.severity===type&&now()-Date.parse(x.date)<5000);
+  if(same)return same;
+  return put({id:"app:"+appInstance+":"+(++appSequence),source:"app",kind:"app",module,message:text,severity:type});
  }
  function remove(id){s.local=s.local.filter(e=>e.id!==id);}
  function clearRemote(){epoch++;last=-Infinity;s.remote=[];s.busy=false;s.error='';if(s.detail.event?.source==='obsada')closeDetail();}
@@ -76,7 +97,7 @@ function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true
   finally{if(t===detailTicket)s.detail.busy=false;}
  }
  function events(){return [...s.remote,...s.local].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0)||Number(b.revision||0)-Number(a.revision||0));}
- return {s,sync,put,remove,refresh,clearRemote,mark,markAll,isRead,events,openDetail,closeDetail,unread:()=>events().filter(e=>!isRead(e)).length};
+ return {s,sync,put,notify,remove,refresh,clearRemote,mark,markAll,isRead,events,openDetail,closeDetail,unread:()=>events().filter(e=>!isRead(e)).length};
 }
 // Presentation only: coalesce consecutive hourly assignments with identical
 // employee, shift date, shift, operation and before/after process.
@@ -109,12 +130,16 @@ function createPopup({reactive=x=>x,setTimer=setTimeout,clearTimer=clearTimeout,
  function arm(){stop();if(!s.event||paused)return;deadline=now()+remaining;timer=setTimer(dismiss,remaining);}
  function offer(events){
   if(!Array.isArray(events)||!events.length)return;
-  if(s.event){s.extra+=events.length;return;}
-  s.event=events[0];s.extra=Math.max(0,events.length-1);remaining=duration;arm();
+  const first=events.find(e=>eventSeverity(e)==="error")||events[0];
+  if(s.event){
+   if(eventSeverity(first)==="error"&&eventSeverity(s.event)!=="error"){s.extra+=events.length;s.event=first;remaining=Math.max(duration,10000);arm();}
+   else s.extra+=events.length;return;
+  }
+  s.event=first;s.extra=Math.max(0,events.length-1);remaining=eventSeverity(first)==="error"?Math.max(duration,10000):duration;arm();
  }
  function pause(){if(!s.event||paused)return;paused=true;remaining=Math.max(0,deadline-now());stop();}
  function resume(){if(!paused)return;paused=false;arm();}
  return {s,offer,dismiss,pause,resume};
 }
-root.MRNotificationCenter={create,createPopup,groupDetailRows};if(typeof module==='object'&&module.exports)module.exports=root.MRNotificationCenter;
+root.MRNotificationCenter={create,createPopup,groupDetailRows,severity,eventSeverity};if(typeof module==='object'&&module.exports)module.exports=root.MRNotificationCenter;
 })(typeof window==='undefined'?globalThis:window);

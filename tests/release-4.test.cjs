@@ -11,10 +11,10 @@ for(const l of ['pl','ru','en','uk']){
  for(const q of grp.items){assert.ok(q.q[l]&&q.a[l].length===2);assert.ok(q.a[l].every(x=>x.length>40))}
 }
 const releases=vm.runInNewContext(read('js/changelog.js')+';CHANGELOG_ALL');
-assert.equal(releases[0].version,'4.2.1');assert.equal(releases[0].changes.length,6);
+assert.equal(releases[0].version,'4.2.1');assert.equal(releases[0].changes.length,7);
 assert.ok(releases.some(r=>r.version==='3.33.0'));
 for(const item of releases[0].changes){assert.ok(item.text);for(const l of ['ru','en','uk'])assert.ok(item.textI18n[l]);}
 for(const f of ['sw.js','index.html'])for(const js of ['changelog','mrbot','mrbot-knowledge','mrbot-dialogue-data','app'])assert.ok(read(f).includes('js/'+js+'.js?v='+(['app','changelog','mrbot-knowledge','mrbot-dialogue-data'].includes(js)?'4.2.1':'4.1.0')));
 for(const f of ['README.md','README.pl.md','README.ru.md']){assert.ok(read(f).includes('Version 4.2.1'));assert.ok(read(f).includes('Supabase Auth'));}
 assert.ok(read('docs/media/badges/version.svg').includes('4.2.1'));
-console.log('PASS 4.2.1 release metadata, 6 changes in 4 languages, multilingual bot guides and dialogues, related links, README and PWA assets');
+console.log('PASS 4.2.1 release metadata, 7 changes in 4 languages, multilingual bot guides and dialogues, related links, README and PWA assets');

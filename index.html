@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/team-admin.css?v=4.1.0-team-menu1">
 <link rel="stylesheet" href="css/obsada-version-history.css?v=4.2.0">
 <link rel="stylesheet" href="css/obsada-activity.css?v=4.2.0-activity-avatars">
-<link rel="stylesheet" href="css/notification-center.css?v=4.2.0-notice-compact">
+<link rel="stylesheet" href="css/notification-center.css?v=4.2.1-unified-notices">
 <link rel="stylesheet" href="css/cloud-account.css?v=cloud-test10">
 <link rel="stylesheet" href="css/mobile.css?v=3.33.1-mobile-fix1">
 <script>/* Touch devices, including iPadOS desktop UA; desktop narrow windows stay desktop. */
@@ -411,8 +411,9 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
      <h3 v-if="i===0||obsadaActivityDay(n.date)!==obsadaActivityDay(visibleNotifications[i-1].date)" class="mr-notification-day">{{obsadaActivityDay(n.date)}}</h3>
      <article class="mr-notification-item" :class="{unread:!notifications.isRead(n)}">
       <button type="button" class="mr-notification-event" :data-notice-id="n.id" @click="openNotification(n)">
-       <span class="mr-notification-avatar" :data-source="n.source" aria-hidden="true">
-        <img v-if="n.source==='obsada'&&obsadaActivityAvatar(n)" :src="obsadaActivityAvatar(n)" alt="" loading="lazy" decoding="async">
+       <span class="mr-notification-avatar" :data-source="n.source" :data-level="notificationSeverity(n)" aria-hidden="true">
+        <svg v-if="n.source==='app'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path v-if="notificationSeverity(n)==='success'" d="m5 12 4 4 10-10"/><path v-else-if="notificationSeverity(n)==='error'" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 5v5m0 3v.1"/><path v-else-if="notificationSeverity(n)==='warning'" d="M12 3 2 20h20L12 3zm0 6v5m0 3v.1"/><path v-else d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 8v5m0-8v.1"/></svg>
+        <img v-else-if="n.source==='obsada'&&obsadaActivityAvatar(n)" :src="obsadaActivityAvatar(n)" alt="" loading="lazy" decoding="async">
         <span v-else-if="n.source==='obsada'">{{(n.author||'?').slice(0,1).toUpperCase()}}</span>
         <svg v-else-if="n.source==='sync'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 2 20h20L12 3zm0 6v5m0 3v1"/></svg>
         <svg v-else-if="n.source==='bridge'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 15l6-6m-7 8-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m4 6a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg>
@@ -435,13 +436,14 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
     </header>
     <div class="mr-notification-scroll mr-notification-detail-scroll">
      <div class="mr-notification-detail-author">
-      <span class="mr-notification-avatar" :data-source="notifications.s.detail.event.source" aria-hidden="true">
-       <span>{{notificationAuthor(notifications.s.detail.event).slice(0,1).toUpperCase()}}</span>
+      <span class="mr-notification-avatar" :data-source="notifications.s.detail.event.source" :data-level="notificationSeverity(notifications.s.detail.event)" aria-hidden="true">
+       <svg v-if="notifications.s.detail.event.source==='app'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path v-if="notificationSeverity(notifications.s.detail.event)==='success'" d="m5 12 4 4 10-10"/><path v-else-if="notificationSeverity(notifications.s.detail.event)==='error'" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 5v5m0 3v.1"/><path v-else-if="notificationSeverity(notifications.s.detail.event)==='warning'" d="M12 3 2 20h20L12 3zm0 6v5m0 3v.1"/><path v-else d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 8v5m0-8v.1"/></svg><span v-else>{{notificationAuthor(notifications.s.detail.event).slice(0,1).toUpperCase()}}</span>
        <img v-if="notifications.s.detail.event.source==='obsada'&&obsadaActivityAvatar(notifications.s.detail.event)" :src="obsadaActivityAvatar(notifications.s.detail.event)" alt="" @error="$event.target.hidden=true" @load="$event.target.hidden=false">
       </span>
       <div><strong>{{notificationAuthor(notifications.s.detail.event)}}</strong><small>{{obsadaActivityDay(notifications.s.detail.event.date)}} · {{notificationTime(notifications.s.detail.event.date)}}</small></div>
      </div>
-     <h3 class="mr-notification-detail-action">{{notificationTitle(notifications.s.detail.event)}}</h3>
+     <h3 class="mr-notification-detail-action">{{notifications.s.detail.event.source==='app'?noticeText(notificationSeverity(notifications.s.detail.event)):notificationTitle(notifications.s.detail.event)}}</h3>
+     <p v-if="notifications.s.detail.event.source==='app'" class="mr-notification-app-body">{{notificationTitle(notifications.s.detail.event)}}</p>
      <template v-if="notifications.s.detail.event.source==='obsada'">
       <p v-if="notifications.s.detail.busy" class="mr-notification-note" role="status">{{noticeText('loading')}}</p>
       <div v-else-if="notifications.s.detail.error" class="mr-notification-detail-state" role="status">
@@ -469,17 +471,17 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
       </template>
      </template>
     </div>
-    <footer class="mr-notification-footer"><button type="button" @click="openNotificationTarget(notifications.s.detail.event)">{{noticeText('openModule')}}</button></footer>
+    <footer v-if="notifications.s.detail.event.source!=='app'" class="mr-notification-footer"><button type="button" @click="openNotificationTarget(notifications.s.detail.event)">{{noticeText('openModule')}}</button></footer>
    </template>
   </aside>
  </transition>
 </teleport>
 <teleport to="body">
  <transition name="mr-notification-popup">
-  <aside v-if="notificationPopup.s.event&&!personal.gate&&!notificationsOpen" class="mr-notification-toast" role="region" :aria-label="noticeText('title')" @mouseenter="notificationPopupHold('hover',true)" @mouseleave="notificationPopupHold('hover',false)" @focusin="notificationPopupHold('focus',true)" @focusout="notificationPopupHold('focus',$event.currentTarget.contains($event.relatedTarget))">
+  <aside v-if="notificationPopup.s.event&&!personal.gate&&!notificationsOpen" class="mr-notification-toast" :data-level="notificationSeverity(notificationPopup.s.event)" role="region" :aria-label="noticeText('title')" @mouseenter="notificationPopupHold('hover',true)" @mouseleave="notificationPopupHold('hover',false)" @focusin="notificationPopupHold('focus',true)" @focusout="notificationPopupHold('focus',$event.currentTarget.contains($event.relatedTarget))">
    <button type="button" class="mr-notification-toast-main" @click="openNotification(notificationPopup.s.event)">
-    <span class="mr-notification-avatar" :data-source="notificationPopup.s.event.source" aria-hidden="true">
-     <span>{{notificationAuthor(notificationPopup.s.event).slice(0,1).toUpperCase()}}</span>
+    <span class="mr-notification-avatar" :data-source="notificationPopup.s.event.source" :data-level="notificationSeverity(notificationPopup.s.event)" aria-hidden="true">
+     <svg v-if="notificationPopup.s.event.source==='app'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path v-if="notificationSeverity(notificationPopup.s.event)==='success'" d="m5 12 4 4 10-10"/><path v-else-if="notificationSeverity(notificationPopup.s.event)==='error'" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 5v5m0 3v.1"/><path v-else-if="notificationSeverity(notificationPopup.s.event)==='warning'" d="M12 3 2 20h20L12 3zm0 6v5m0 3v.1"/><path v-else d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 8v5m0-8v.1"/></svg><span v-else>{{notificationAuthor(notificationPopup.s.event).slice(0,1).toUpperCase()}}</span>
      <img v-if="notificationPopup.s.event.source==='obsada'&&obsadaActivityAvatar(notificationPopup.s.event)" :src="obsadaActivityAvatar(notificationPopup.s.event)" alt="" @error="$event.target.hidden=true" @load="$event.target.hidden=false">
     </span>
     <span class="mr-notification-toast-copy" aria-live="polite">
@@ -1280,7 +1282,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
    </div>
  </div>
   <div v-if="!obsadaCloud.active && obsadaBridge.error" class="obs-warning" role="alert">{{ obsadaBridge.error }}</div>
-  <div v-if="!obsadaCloud.active && obsadaBridge.message" class="obs-bridge-ok" role="status">{{ obsadaBridge.message }}</div>
+  
  <transition name="obs-notice-fade">
   <div v-if="obsadaTransientNotice && (obsada.state.tab==='planning'||obsada.state.tab==='history'||obsada.state.tab==='today')" class="obs-flash-notice" role="status" aria-live="polite">
    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.5h.01"/></svg>
@@ -4510,11 +4512,11 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
  </template><p v-else class="employee-calendar-unavailable">{{ eMsg('Wczytaj ponownie aktualny Grafik pracowników, aby zobaczyć dni miesiąca.','Загрузите актуальный график сотрудников заново, чтобы увидеть дни месяца.','Reload the current employee roster to display the monthly schedule.','Завантажте актуальний графік працівників повторно, щоб побачити дні місяця.') }}</p>
 </section></div></div>
 
-<transition name="toast"><div v-if="toast" class="mr-app-toast fixed bottom-8 right-8 bg-slate-900/85 backdrop-blur-xl text-white px-6 py-3.5 rounded-3xl shadow-2xl text-sm z-50 flex items-center gap-2 font-medium"><span>✓</span><span>{{ tr(toast) }}</span></div></transition>
+
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=4.2.1"></script>
+<script src="js/changelog.js?v=4.2.1-unified-notices"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>
@@ -4545,11 +4547,11 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/team-admin.js?v=4.1.1"></script>
 <script src="js/obsada-version-history.js?v=4.2.0"></script>
 <script src="js/obsada-activity.js?v=4.2.0-activity1"></script>
-<script src="js/notification-center.js?v=4.2.0-notice-compact"></script>
-<script src="js/app.js?v=4.2.1"></script>
+<script src="js/notification-center.js?v=4.2.1-unified-notices"></script>
+<script src="js/app.js?v=4.2.1-unified-notices"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
-<script src="js/mrbot-knowledge.js?v=4.2.1"></script>
-<script src="js/mrbot-dialogue-data.js?v=4.2.1"></script>
+<script src="js/mrbot-knowledge.js?v=4.2.1-unified-notices"></script>
+<script src="js/mrbot-dialogue-data.js?v=4.2.1-unified-notices"></script>
 <script src="js/bridge-setup.js?v=4.2.0-inbox1"></script>
 <script src="js/mrbot.js?v=4.1.0"></script>
 <script>
