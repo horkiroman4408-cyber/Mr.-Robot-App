@@ -47,3 +47,47 @@
 .mr-obs-analysis-nav button:focus-visible{outline:2px solid var(--mr-p-accent);outline-offset:2px}
 @media(max-width:600px){.mr-notification-panel{top:0;right:0;width:100%;height:100vh;height:100dvh;max-height:none;border:0;border-radius:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background:var(--mr-p-surface);backdrop-filter:none;-webkit-backdrop-filter:none}.mr-notification-scroll{flex:1}.mr-notification-trigger{min-width:34px}}
 @media(prefers-reduced-motion:reduce){.mr-notification-slide-enter-active,.mr-notification-slide-leave-active{transition:none}}
+
+/* Details stay within the drawer; the selected event never replaces the working module. */
+.mr-notification-detail-head{align-items:center}
+.mr-notification-detail-head>div:nth-child(2){flex:1;min-width:0}
+.mr-notification-detail-head h2{font-size:17px}
+.mr-notification-back,.mr-notification-toast-close{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;padding:0;border:1px solid var(--mr-p-border);border-radius:50%;background:var(--mr-p-well);color:var(--mr-p-text);cursor:pointer}
+.mr-notification-back svg,.mr-notification-toast-close svg{width:17px;height:17px}
+.mr-notification-detail-scroll{gap:10px;padding:8px 18px 18px}
+.mr-notification-detail-scroll>*{flex:0 0 auto}
+.mr-notification-detail-author{display:flex;align-items:center;gap:12px;padding:12px 0}
+.mr-notification-detail-author .mr-notification-avatar{flex:0 0 48px;width:48px;height:48px}
+.mr-notification-avatar{position:relative}
+.mr-notification-avatar img{position:absolute;inset:0}
+.mr-notification-avatar img[hidden]{display:none}
+.mr-notification-detail-author>div{display:grid;gap:3px;min-width:0}
+.mr-notification-detail-author strong{font-size:15px;overflow-wrap:anywhere}
+.mr-notification-detail-author small,.mr-notification-detail-revision{font-size:12px;color:var(--mr-p-muted)}
+.mr-notification-detail-action{font-size:16px;font-weight:700;margin:0 0 4px;overflow-wrap:anywhere}
+.mr-notification-detail-counts,.mr-notification-detail-process{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.mr-notification-detail-counts:empty{display:none}
+.mr-notification-detail-counts span,.mr-notification-detail-process span{padding:4px 8px;border-radius:6px;background:var(--mr-p-well);color:var(--mr-p-text);font-size:12px;font-weight:600;overflow-wrap:anywhere;max-width:100%}
+.mr-notification-detail-counts .count-added,.mr-notification-detail-process .after{background:color-mix(in srgb,#32a878 20%,var(--mr-p-well))}
+.mr-notification-detail-counts .count-removed,.mr-notification-detail-process .removed{background:color-mix(in srgb,#d56677 20%,var(--mr-p-well))}
+.mr-notification-detail-counts .count-changed{background:color-mix(in srgb,var(--mr-p-accent) 15%,var(--mr-p-well))}
+.mr-notification-detail-change,.mr-notification-detail-state{display:grid;gap:7px;min-width:0;padding:12px;border:1px solid var(--mr-p-border);background:var(--mr-p-well);border-radius:12px;font-size:13px}
+.mr-notification-detail-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 9px}
+.mr-notification-detail-row strong{overflow-wrap:anywhere}
+.mr-notification-detail-row time{font-size:11px;color:var(--mr-p-muted)}
+.mr-notification-detail-process svg{width:14px;height:14px;color:var(--mr-p-muted);flex:none}
+.mr-notification-detail-state p{margin:0;color:var(--mr-p-muted)}
+.mr-notification-detail-state button{justify-self:start;padding:5px 10px;border:1px solid var(--mr-p-border);border-radius:7px;background:var(--mr-p-surface);color:var(--mr-p-accent)}
+/* In-app banner: one visible card, no backdrop and no layout shift. */
+.mr-notification-toast{position:fixed;top:max(76px,calc(env(safe-area-inset-top) + 60px));right:max(18px,env(safe-area-inset-right));z-index:2147481845;width:min(360px,calc(100vw - 28px));max-height:calc(100dvh - 100px);box-sizing:border-box;display:flex;align-items:flex-start;gap:3px;padding:10px;background:var(--mr-p-surface);background:color-mix(in srgb,var(--mr-p-surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--mr-p-border);border-radius:19px;box-shadow:0 12px 40px var(--mr-p-shadow);color:var(--mr-p-text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.mr-notification-toast-main{flex:1;display:flex;align-items:flex-start;gap:10px;min-width:0;padding:3px 4px;border:0;border-radius:12px;background:none;color:inherit;text-align:left;font:inherit;white-space:normal;cursor:pointer}
+.mr-notification-toast-main:hover{background:color-mix(in srgb,var(--mr-p-accent) 6%,transparent)}
+.mr-notification-toast-copy{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.mr-notification-toast-copy small{color:var(--mr-p-muted);font-size:11px}
+.mr-notification-toast-link{font-weight:650;font-size:12px;color:var(--mr-p-accent)}
+.mr-notification-toast-close{flex-basis:27px;width:27px;height:27px}
+.mr-notification-toast-main:focus-visible,.mr-notification-toast-close:focus-visible{outline:2px solid var(--mr-p-accent);outline-offset:2px}
+.mr-notification-popup-enter-active,.mr-notification-popup-leave-active{transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.mr-notification-popup-enter-from,.mr-notification-popup-leave-to{transform:translateX(32px);opacity:0}
+@media(max-width:600px){.mr-notification-toast{right:12px;top:max(12px,calc(env(safe-area-inset-top) + 8px));width:calc(100vw - 24px);max-height:calc(100dvh - 24px);backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--mr-p-surface)}}
+@media(prefers-reduced-motion:reduce){.mr-notification-popup-enter-active,.mr-notification-popup-leave-active{transition:none}}

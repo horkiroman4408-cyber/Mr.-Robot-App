@@ -1,10 +1,10 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 require('../js/obsada-activity.js');
-const {create}=require('../js/notification-center.js');
-function fixture(){let t=Date.parse('2026-12-29T20:00:00Z'),id='a',allowed=true,shown=true,calls=0,rows=[],err=null;const mem=new Map();
+const {create,createPopup}=require('../js/notification-center.js');
+function fixture(){let t=Date.parse('2026-12-29T20:00:00Z'),id='a',allowed=true,shown=true,calls=0,rows=[],err=null;const mem=new Map(),newEvents=[];
  const client={rpc:async()=>{calls++;return {data:{events:rows},error:err}}};
- const box=create({profile:()=>id?'cloud:'+id:'',cloudId:()=>id,eligible:()=>allowed,visible:()=>shown,now:()=>t,storage:{getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)},connect:async()=>({client,id})});
- return {box,client,mem,rows:v=>rows=v,tick:(ms=120001)=>t+=ms,id:v=>id=v,allowed:v=>allowed=v,shown:v=>shown=v,err:v=>err=v,calls:()=>calls};
+ const box=create({onNew:events=>newEvents.push(events),profile:()=>id?'cloud:'+id:'',cloudId:()=>id,eligible:()=>allowed,visible:()=>shown,now:()=>t,storage:{getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)},connect:async()=>({client,id})});
+ return {box,client,mem,newEvents,rows:v=>rows=v,tick:(ms=120001)=>t+=ms,id:v=>id=v,allowed:v=>allowed=v,shown:v=>shown=v,err:v=>err=v,calls:()=>calls};
 }
 const row=(revision,actor_id='b')=>({revision,actor_id,author:'Colleague',published_at:'2026-12-29T19:00:00Z',summary:{v:1,counts:{changed:1,added:0,removed:0},rows:[{login:'PRIVATE',type:'changed'}],other:[]}});
 test('recent activity starts quietly, new colleague activity unread, no own activity or private row payload',async()=>{
@@ -30,7 +30,7 @@ test('global panel compiles, analysis subnavigation preserves history and full j
  const nav=html.slice(html.indexOf('<nav v-if="obsadaCloud.status'),html.indexOf('</nav>',html.indexOf('<nav v-if="obsadaCloud.status')));
  assert.ok(!nav.includes("obsada.state.tab='history'"));assert.ok(!nav.includes('openObsadaActivity()'));assert.ok(nav.includes("['intelligence','history']"));
  assert.ok(html.includes('mr-obs-analysis-nav'));assert.ok(html.includes('@click="obsada.state.tab=\'history\'"'));assert.ok(html.includes('mr-obs-db-actions">\n    <button v-if="personal.cloud?.selected" id="mr-activity-trigger"'));
- for(const url of ['js/notification-center.js?v=4.2.0-inbox1','css/notification-center.css?v=4.2.0-inbox-cardfix','js/bridge-setup.js?v=4.2.0-inbox1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
+ for(const url of ['js/notification-center.js?v=4.2.0-notice-details','css/notification-center.css?v=4.2.0-notice-details','js/bridge-setup.js?v=4.2.0-inbox1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
 });
 test('denied RPC clears remote feed and local system notifications stay independent',async()=>{
  const f=fixture();f.rows([row(1)]);await f.box.refresh();assert.equal(f.box.events().length,1);f.box.put({id:'local:1',source:'release'});
@@ -42,4 +42,31 @@ test('notification cards retain intrinsic height; only the list scrolls in the c
  for(const cls of ['head','tabs','day','item','footer'])assert.match(css,new RegExp('\\.mr-notification-'+cls+'\\{[^}]*flex:0 0 auto'));
  assert.match(css,/\.mr-notification-scroll\{[^}]*flex:1 1 auto;overflow-y:auto;overflow-x:hidden;min-height:0/);
  assert.match(css,/\.mr-notification-event\{[^}]*height:auto;min-width:0;min-height:0;[^}]*white-space:normal/);
+});
+test('popups only for newer colleague events, not first refresh, own writes or repeat refresh',async()=>{
+ const f=fixture();f.rows([row(4),row(3,'a')]);await f.box.refresh();assert.equal(f.newEvents.length,0);
+ f.rows([row(8),row(7),row(6,'a'),row(4)]);f.tick();await f.box.refresh();assert.equal(f.newEvents.length,1);assert.deepEqual(f.newEvents[0].map(x=>x.revision),[8,7]);
+ f.tick();await f.box.refresh();assert.equal(f.newEvents.length,1);
+});
+test('selected event is fetched lazily by revision, no adjacent event fallback, cancellation on identity change',async()=>{
+ const f=fixture();f.rows([row(8),row(7)]);await f.box.refresh();
+ assert.equal(f.box.s.detail.data,null);assert.equal(f.box.s.remote[1].summary.rows,undefined);
+ let args;f.client.rpc=async(name,q)=>{args=q;return {data:{events:[row(7),row(6)]}}};
+ const selected=f.box.s.remote[1];assert.equal(await f.box.openDetail(selected),true);
+ assert.equal(args.p_before,8);assert.equal(args.p_since,null);assert.equal(f.box.s.detail.data.revision,7);assert.equal(f.box.s.detail.data.summary.rows[0].login,'PRIVATE');assert.ok(f.box.isRead(selected));
+ f.box.closeDetail();assert.equal(f.box.s.detail.data,null);
+ f.client.rpc=async()=>({data:{events:[row(6)]}});assert.equal(await f.box.openDetail(selected),false);assert.equal(f.box.s.detail.error,'missing');assert.equal(f.box.s.detail.data,null);
+ let resolve;f.client.rpc=()=>new Promise(r=>resolve=r);const old=f.box.openDetail(selected);await Promise.resolve();f.id('other');f.box.sync();resolve({data:{events:[row(7)]}});await old;assert.equal(f.box.s.detail.data,null);assert.equal(f.box.s.detail.event,null);
+});
+test('popup groups bursts, pauses timeout, resumes remaining duration, dismiss never marks read',()=>{
+ let time=0,timer=null,delay=0;const popup=createPopup({now:()=>time,setTimer:(fn,ms)=>{timer=fn;delay=ms;return 1},clearTimer:()=>{timer=null}});
+ popup.offer([{id:'a'},{id:'b'}]);assert.equal(popup.s.event.id,'a');assert.equal(popup.s.extra,1);assert.equal(delay,6000);
+ time=2000;popup.pause();assert.equal(timer,null);popup.offer([{id:'c'}]);assert.equal(popup.s.extra,2);assert.equal(popup.s.event.id,'a');
+ time=8000;popup.resume();assert.equal(delay,4000);timer();assert.equal(popup.s.event,null);assert.equal(popup.s.extra,0);
+});
+test('clicking inbox item or popup opens detail, never navigates the working module',()=>{
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8'),app=fs.readFileSync(require.resolve('../js/app.js'),'utf8');
+ const block=app.slice(app.indexOf('function openNotification(n){'),app.indexOf('function backToNotifications()'));
+ assert.ok(block.includes('notifications.openDetail(n)'));assert.ok(!block.includes('view.value='));assert.ok(!block.includes('openNotificationHistory()'));
+ assert.ok(html.includes('@click="openNotification(notificationPopup.s.event)"'));assert.ok(html.includes('@click="openNotification(n)"'));assert.ok(html.includes('notifications.s.detail.data.summary.rows'));assert.ok(html.includes('@click="openNotificationTarget(notifications.s.detail.event)"'));
 });

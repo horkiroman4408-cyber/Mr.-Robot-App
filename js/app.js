@@ -3408,7 +3408,7 @@ const obsadaActivityModal=ref(false);
 const obsadaActivityOpen=()=>view.value==='obsada'&&obsadaActivityModal.value&&!!personal.cloud?.selected&&!personal.gate;
 function openObsadaActivity(){
  if(view.value!=='obsada'||!personal.cloud?.selected||personal.gate||obsadaActivityModal.value)return;
- closeNotifications();
+ closeNotifications();dismissNotificationPopup();
  obsadaActivityModal.value=true;
  Vue.nextTick(()=>document.getElementById('mr-activity-close')?.focus());
 }
@@ -3454,7 +3454,14 @@ const notificationsOpen=ref(false);
 const notificationProfile=()=>personal.gate?'':(personal.cloud?.selected&&personal.cloud.profile?.id?'cloud:'+personal.cloud.profile.id:'local:'+(personal.activeId||'guest'));
 const notificationCloudId=()=>personal.cloud?.selected&&!personal.gate?personal.cloud.profile?.id||'':'';
 const notificationCloudEligible=computed(()=>!!notificationCloudId()&&team.s.id===notificationCloudId()&&team.s.ready&&(team.s.member||team.s.owner));
-const notifications=window.MRNotificationCenter.create({reactive,profile:notificationProfile,cloudId:notificationCloudId,eligible:()=>notificationCloudEligible.value,connect:()=>personal.cloud?.obsadaConnection(),visible:()=>document.visibilityState!=='hidden',online:()=>navigator.onLine!==false,storage:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)}});
+const notificationPopup=window.MRNotificationCenter.createPopup({reactive});
+let notificationPopupHover=false,notificationPopupFocus=false;
+function dismissNotificationPopup(){notificationPopupHover=false;notificationPopupFocus=false;notificationPopup.dismiss();}
+function notificationPopupHold(kind,active){if(kind==='hover')notificationPopupHover=active;else notificationPopupFocus=active;if(notificationPopupHover||notificationPopupFocus)notificationPopup.pause();else notificationPopup.resume();}
+function offerNotificationPopup(events){
+ if(!notificationsOpen.value&&!personal.gate&&!personal.cloud?.open&&!obsadaActivityOpen()&&view.value!=='settings'&&document.visibilityState!=='hidden')notificationPopup.offer(events);
+}
+const notifications=window.MRNotificationCenter.create({reactive,onNew:offerNotificationPopup,profile:notificationProfile,cloudId:notificationCloudId,eligible:()=>notificationCloudEligible.value,connect:()=>personal.cloud?.obsadaConnection(),visible:()=>document.visibilityState!=='hidden',online:()=>navigator.onLine!==false,storage:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)}});
 const noticeLabels={
  title:['Powiadomienia','Уведомления','Notifications','Сповіщення'],
  subtitle:['Aktywność Mr. Robot','Активность Mr. Robot','Mr. Robot activity','Активність Mr. Robot'],
@@ -3473,6 +3480,21 @@ const noticeLabels={
  bridgeUpdate:['Dostępna aktualizacja Bridge','Доступно обновление Bridge','Bridge update available','Доступне оновлення Bridge'],
  bridgeDisconnected:['Utracono połączenie z Bridge','Потеряно подключение к Bridge','Bridge disconnected','Втрачено з’єднання з Bridge'],
  release:['Nowa wersja Mr. Robot','Новая версия Mr. Robot','New Mr. Robot version','Нова версія Mr. Robot'],
+ detailTitle:['Szczegóły powiadomienia','Детали уведомления','Notification details','Деталі сповіщення'],
+ back:['Wróć','Назад','Back','Назад'],
+ viewChange:['Zobacz zmiany','Посмотреть изменения','View changes','Переглянути зміни'],
+ viewNotice:['Zobacz szczegóły','Посмотреть детали','View details','Переглянути деталі'],
+ moreNotice:['Więcej powiadomień','Других уведомлений','More notifications','Інших сповіщень'],
+ missing:['Nie znaleziono tej rewizji.','Эта версия больше не доступна.','This revision is no longer available.','Ця версія більше не доступна.'],
+ detailOffline:['Połącz się z internetem, aby zobaczyć szczegóły.','Для просмотра деталей подключись к интернету.','Connect to the internet to view details.','Підключіться до інтернету, щоб переглянути деталі.'],
+ denied:['Brak dostępu do wspólnej bazy.','Нет доступа к общей базе.','No access to the shared database.','Немає доступу до спільної бази.'],
+ detailFailed:['Nie udało się pobrać szczegółów.','Не удалось загрузить детали.','Could not load details.','Не вдалося завантажити деталі.'],
+ noDetails:['Szczegóły tej publikacji są niedostępne.','Детали этой публикации недоступны.','Details of this publication are unavailable.','Деталі цієї публікації недоступні.'],
+ limited:['Pokazano do 50 zmian. Liczniki obejmują wszystkie.','Показано до 50 изменений. Счётчики учитывают все.','Showing up to 50 changes. Counts include all.','Показано до 50 змін. Лічильники враховують усі.'],
+ other:['Inne zmiany','Другие изменения','Other changes','Інші зміни'],
+ retry:['Ponów','Повторить','Retry','Повторити'],
+ openModule:['Otwórz moduł','Открыть модуль','Open module','Відкрити модуль'],
+ version:['Wersja bazy','Версия базы','Database revision','Версія бази'],
  added:['Dodano','Добавлено','Added','Додано'],changed:['Zmieniono','Изменено','Changed','Змінено'],removed:['Usunięto','Удалено','Removed','Видалено']
 };
 function noticeText(k){return eMsg(...(noticeLabels[k]||[k,k,k,k]));}
@@ -3487,10 +3509,10 @@ function notificationDetail(n){
  return n.version?'v'+n.version:'';
 }
 function notificationTime(date){const d=new Date(date);return Number.isFinite(d.getTime())?d.toLocaleTimeString(uiLanguage.value,{hour:'2-digit',minute:'2-digit'}):'';}
-function closeNotifications(focus=false){if(!notificationsOpen.value)return;notificationsOpen.value=false;if(focus)Vue.nextTick(()=>document.getElementById('mr-notification-trigger')?.focus());}
+function closeNotifications(focus=false){if(!notificationsOpen.value)return;notificationsOpen.value=false;notifications.closeDetail();if(focus)Vue.nextTick(()=>document.getElementById('mr-notification-trigger')?.focus());}
 function toggleNotifications(){
  if(notificationsOpen.value){closeNotifications(true);return;}
- closeTeamMenu();personal.menu=false;notifications.sync();notificationsOpen.value=true;
+ closeTeamMenu();personal.menu=false;dismissNotificationPopup();notifications.sync();notifications.closeDetail();notificationsOpen.value=true;
  void notifications.refresh(true);
  Vue.nextTick(()=>document.getElementById('mr-notification-close')?.focus());
 }
@@ -3502,9 +3524,19 @@ function openNotificationHistory(){
  Vue.nextTick(()=>openObsadaActivity());
 }
 function openNotification(n){
- notifications.mark(n.id);closeNotifications();
- if(n.source==='obsada'){openNotificationHistory();return;}
- if(n.source==='sync'){if(view.value!=='obsada'){view.value='obsada';obsada.state.tab='planning';}return;}
+ if(!n||personal.gate)return;
+ closeTeamMenu();personal.menu=false;dismissNotificationPopup();notifications.sync();
+ notificationsOpen.value=true;void notifications.openDetail(n);
+ Vue.nextTick(()=>document.getElementById('mr-notification-back')?.focus());
+}
+function backToNotifications(){
+ const id=notifications.s.detail.event?.id;notifications.closeDetail();
+ Vue.nextTick(()=>{const items=document.querySelectorAll('#mr-notification-panel [data-notice-id]');const item=[...items].find(x=>x.dataset.noticeId===id);(item||document.getElementById('mr-notification-close'))?.focus();});
+}
+function retryNotificationDetail(){if(notifications.s.detail.event)void notifications.openDetail(notifications.s.detail.event);}
+function openNotificationTarget(n){
+ if(!n)return;closeNotifications();
+ if(n.source==='obsada'||n.source==='sync'){if(view.value!=='obsada'){view.value='obsada';obsada.state.tab='planning';}return;}
  if(n.source==='bridge'){openBridgeSettings();return;}
  if(n.source==='release'){view.value='changelog';window.scrollTo(0,0);}
 }
@@ -3523,15 +3555,16 @@ function syncBridgeNotice(){
 function syncReleaseNotice(){
  if(latestChangelog&&hasUnreadChangelog.value)notifications.put({id:'release:'+latestChangelog.version,source:'release',kind:'release',version:latestChangelog.version});
 }
-watch(notificationProfile,()=>{notifications.sync();closeNotifications();syncReleaseNotice();syncBridgeNotice();scheduleNotificationCheck();},{immediate:true,flush:'sync'});
-watch(notificationCloudEligible,(eligible)=>{if(!eligible){notifications.clearRemote();clearTimeout(notificationTimer);}else scheduleNotificationCheck();},{immediate:true,flush:'sync'});
+watch(notificationProfile,()=>{dismissNotificationPopup();notifications.sync();closeNotifications();syncReleaseNotice();syncBridgeNotice();scheduleNotificationCheck();},{immediate:true,flush:'sync'});
+watch(notificationCloudEligible,(eligible)=>{if(!eligible){notifications.clearRemote();if(notificationPopup.s.event?.source==='obsada')dismissNotificationPopup();clearTimeout(notificationTimer);}else scheduleNotificationCheck();},{immediate:true,flush:'sync'});
+watch(()=>notifications.s.error,error=>{if(error==='denied'&&notificationPopup.s.event?.source==='obsada')dismissNotificationPopup();},{flush:'sync'});
 watch(hasUnreadChangelog,unread=>{if(unread)syncReleaseNotice();else if(latestChangelog&&notifications.s.local.some(e=>e.id==='release:'+latestChangelog.version))notifications.mark('release:'+latestChangelog.version);});
-watch(()=>[personal.menu,teamMenu.value,personal.cloud?.open,view.value],([menu,peers,cloud,v])=>{if(menu||peers||cloud||v==='settings')closeNotifications();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&notificationsOpen.value){e.preventDefault();closeNotifications(true);}});
+watch(()=>[personal.menu,teamMenu.value,personal.cloud?.open,view.value],([menu,peers,cloud,v])=>{if(menu||peers||cloud||v==='settings'){closeNotifications();dismissNotificationPopup();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&notificationsOpen.value){e.preventDefault();if(notifications.s.detail.event)backToNotifications();else closeNotifications(true);}});
 window.addEventListener('online',()=>scheduleNotificationCheck());
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')scheduleNotificationCheck();});
-setInterval(()=>{if(!obsadaActivityOpen())void notifications.refresh();},120000);
-watch(()=>obsadaCloud.revision,(rev,old)=>{if(rev&&rev!==old)scheduleNotificationCheck(false,2000);});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')scheduleNotificationCheck();else dismissNotificationPopup();});
+setInterval(()=>{if(!obsadaActivityOpen())void notifications.refresh();},60000);
+watch(()=>obsadaCloud.revision,(rev,old)=>{if(rev&&rev!==old)scheduleNotificationCheck(true,2000);});
 let lastSyncStatus='';
 watch(()=>[obsadaCloud.active,obsadaCloud.status,obsadaCloud.revision],([active,status,rev])=>{
  if(!active&&status!=='denied'&&status!=='error'){lastSyncStatus='';return;}
@@ -3608,7 +3641,7 @@ window.addEventListener('beforeunload',event=>{if(obsadaCloud.dirty||obsadaCloud
 // Staggered restoration (above) keeps XLSX parsing off the critical startup path.
 requestAnimationFrame(()=>requestAnimationFrame(()=>{void mrRestoreFiles();}));
 
-return{personal,notifications,notificationsOpen,notificationUnread,visibleNotifications,noticeText,notificationAuthor,notificationTitle,notificationDetail,notificationTime,notificationCloudEligible,toggleNotifications,closeNotifications,markAllNotifications,openNotification,openNotificationHistory,obsadaActivity,obsadaActivityModal,openObsadaActivity,closeObsadaActivity,obsadaActivityKeydown,obsadaActivityKind,obsadaActivityDay,obsadaActivityTitle,obsadaActivityHour,obsadaActivityAvatar,obsadaVersions,showObsadaVersionPreview,dataCenterTab,selectDataCenterTab,openObsadaVersionHistory,obsadaVersionDate,obsadaVersionError,obsadaVersionGroup,localObsadaPlan,team,teamPeers,teamOnline,teamHere,teamMenu,teamSortedPeers,toggleTeamMenu,obsadaCloud,obsadaCloudController,openObsadaCloud,closeObsadaCloud,obsadaCloudSeed,obsadaCloudStatus,obsadaCloudDownloadBackup,settingsSection,selectSettingsSection,stockIntelResetPreferences,stockIntelTab,stockIntelScope,stockIntelMp,stockIntelExcludeP,stockIntelExcludeS,stockIntelSearch,stockIntelExpanded,stockIntelT,stockIntelData,stockIntelVisibleRepeats,intelMdtTab,intelMdtProfileTab,intelMdtOperator,intelMdtLocation,intelMdtFilter,intelMdtQuery,intelMdtSort,intelMdtData,intelMdtT,intelMdtOpen,intelMdtShowOperator,intelMdtBack,intelMdtCurrentOperator,intelMdtOperators,intelMdtLocations,intelMdtSelectedLocation,intelMdtChooseLocation,intelMdtShowEmployee,intelAuditTab,intelAuditAnalysisMode,intelAuditGroup,intelAuditSearch,intelAuditRecountMode,intelAuditProduct,intelAuditPage,intelAuditT2,intelAuditHasRich,intelAuditGroupStats,intelAuditRecountRows,intelAuditFilteredProducts,intelAuditTotalPages,intelAuditVisibleProducts,intelAuditChosenProduct,intelAuditProductRelated,intelAuditCountArray,intelAuditProductNarrative,intelAuditSetTab,intelAuditSetAnalysis,intelAuditChooseAnalysisGroup,intelAuditSelectProduct,intelConsLoading,intelConsTab,intelConsScenario,intelConsMin,intelConsExpanded,intelConsNear,intelConsNearPercent,intelConsFragmented,intelConsBalanced,intelConsClusters,intelConsAlternative,intelConsConcentration,intelConsSimulation,intelConsT,INTEL_FMT_METRICS,intelFmtMetric,intelFmtT,intelFmtLabel,intelFmtDetails,intelAuditMetric,intelAuditInfo,intelAuditView,intelAuditScope,intelAuditVisibleMetrics,INTEL_AUDIT_METRICS,intelAuditLabel,intelAuditMetricValue,intelAuditSetScope,intelAuditChooseGroup,intelAuditT,intelAuditGroups,intelAuditDetail,intelAuditRows,intelPanel,intelT,intelClose,intelOpenKpi,intelOpenOverview,intelOpenRet,intelOpenGeekT1,intelOpenNv,intelRowsMode,intelPage,intelPageCount,intelVisibleRows,intelSelectRows,intelPageSize,mrIntel:window.MRIntelligence,mobileLite,uiLanguage,uiLanguages,currentTheme,tr,setLanguage,setTheme,openSettings,openBridgeSettings,closeSettings,goFromSettings,openSettingsMemory,openSettingsDataCenter,view,toast,showToast,startupPanel,introT,introWelcomeFeatures,startupChanges,settingsReleaseHighlights,introChangeLabel,introChangeSummary,dismissStartup,openStartupChangelog,latestChangelog,kpiMedal:medal,changelogAll,moduleLabels,isChangelogEntryNew,hasUnreadChangelog,unreadChangelogCount,
+return{personal,notifications,notificationPopup,notificationPopupHold,dismissNotificationPopup,backToNotifications,retryNotificationDetail,openNotificationTarget,notificationsOpen,notificationUnread,visibleNotifications,noticeText,notificationAuthor,notificationTitle,notificationDetail,notificationTime,notificationCloudEligible,toggleNotifications,closeNotifications,markAllNotifications,openNotification,openNotificationHistory,obsadaActivity,obsadaActivityModal,openObsadaActivity,closeObsadaActivity,obsadaActivityKeydown,obsadaActivityKind,obsadaActivityDay,obsadaActivityTitle,obsadaActivityHour,obsadaActivityAvatar,obsadaVersions,showObsadaVersionPreview,dataCenterTab,selectDataCenterTab,openObsadaVersionHistory,obsadaVersionDate,obsadaVersionError,obsadaVersionGroup,localObsadaPlan,team,teamPeers,teamOnline,teamHere,teamMenu,teamSortedPeers,toggleTeamMenu,obsadaCloud,obsadaCloudController,openObsadaCloud,closeObsadaCloud,obsadaCloudSeed,obsadaCloudStatus,obsadaCloudDownloadBackup,settingsSection,selectSettingsSection,stockIntelResetPreferences,stockIntelTab,stockIntelScope,stockIntelMp,stockIntelExcludeP,stockIntelExcludeS,stockIntelSearch,stockIntelExpanded,stockIntelT,stockIntelData,stockIntelVisibleRepeats,intelMdtTab,intelMdtProfileTab,intelMdtOperator,intelMdtLocation,intelMdtFilter,intelMdtQuery,intelMdtSort,intelMdtData,intelMdtT,intelMdtOpen,intelMdtShowOperator,intelMdtBack,intelMdtCurrentOperator,intelMdtOperators,intelMdtLocations,intelMdtSelectedLocation,intelMdtChooseLocation,intelMdtShowEmployee,intelAuditTab,intelAuditAnalysisMode,intelAuditGroup,intelAuditSearch,intelAuditRecountMode,intelAuditProduct,intelAuditPage,intelAuditT2,intelAuditHasRich,intelAuditGroupStats,intelAuditRecountRows,intelAuditFilteredProducts,intelAuditTotalPages,intelAuditVisibleProducts,intelAuditChosenProduct,intelAuditProductRelated,intelAuditCountArray,intelAuditProductNarrative,intelAuditSetTab,intelAuditSetAnalysis,intelAuditChooseAnalysisGroup,intelAuditSelectProduct,intelConsLoading,intelConsTab,intelConsScenario,intelConsMin,intelConsExpanded,intelConsNear,intelConsNearPercent,intelConsFragmented,intelConsBalanced,intelConsClusters,intelConsAlternative,intelConsConcentration,intelConsSimulation,intelConsT,INTEL_FMT_METRICS,intelFmtMetric,intelFmtT,intelFmtLabel,intelFmtDetails,intelAuditMetric,intelAuditInfo,intelAuditView,intelAuditScope,intelAuditVisibleMetrics,INTEL_AUDIT_METRICS,intelAuditLabel,intelAuditMetricValue,intelAuditSetScope,intelAuditChooseGroup,intelAuditT,intelAuditGroups,intelAuditDetail,intelAuditRows,intelPanel,intelT,intelClose,intelOpenKpi,intelOpenOverview,intelOpenRet,intelOpenGeekT1,intelOpenNv,intelRowsMode,intelPage,intelPageCount,intelVisibleRows,intelSelectRows,intelPageSize,mrIntel:window.MRIntelligence,mobileLite,uiLanguage,uiLanguages,currentTheme,tr,setLanguage,setTheme,openSettings,openBridgeSettings,closeSettings,goFromSettings,openSettingsMemory,openSettingsDataCenter,view,toast,showToast,startupPanel,introT,introWelcomeFeatures,startupChanges,settingsReleaseHighlights,introChangeLabel,introChangeSummary,dismissStartup,openStartupChangelog,latestChangelog,kpiMedal:medal,changelogAll,moduleLabels,isChangelogEntryNew,hasUnreadChangelog,unreadChangelogCount,
 rsView,rsBasesOpen,mpView,mpLocationPrefixes,MP_LOCATION_PREFIXES,mpToggleLocationPrefix,scalanieState,SCALANIE_SHELF_OPTIONS,SCALANIE_ABC_OPTIONS,scalanieNeedEan,scalanieCanRun,scalanieRun,scalanieVisibleResults,scalanieDescriptionActiveCount,scalanieDescriptionVariants,scalanieDescriptionSelectAll,scalanieDescriptionToggle,scalaniePreVariants,scalaniePreSelectAll,scalaniePreToggle,scalaniePreExclude,scalaniePreRemove,scalaniePreClear,scalanieManualToggle,scalanieManualToggleAll,scalanieDescriptionExclude,scalanieDescriptionUndo,scalanieDescriptionClear,scalanieExportCSV,scalanieCopyClipboard,scalanieReset,
 scalanieTab,konsolidacja,konsolidacjaRun,konsolidacjaReset,konsolidacjaClearResult,konsolidacjaCopyEan,konsolidacjaToggle,konsolidacjaSelCount,konsolidacjaIsAllSel,konsolidacjaSelAll,konsolidacjaCopyCard,konsolidacjaIsStarted,konsolidacjaSetStarted,
 kpiTab,kpiStatsTab,kpiTopCountNorm,kpiTopCountItems,KPI_PROCESSES,kpiStatsView,kpiHasAnyReport,kpiStatsListLimit,kpiStatsGroupLabel,kpiAudit,kpiScalanie,kpiRozk,kpiNv,KPI_TABS,kpiTabLabel,kpiTabLoaded,kpiBasesOpen,kpiDec,kpiNadwe,kpiVas,kpiDecNormThreshold,kpiNadweNormThreshold,kpiVasNormThreshold,kpiOnDecFile,kpiOnDecDrop,kpiResetDec,kpiStatsDec,kpiDecTopByNorm,kpiDecTopByItems,kpiDecPeriod,kpiHasNadweSelection,kpiNadweFilterActive,kpiIsAllNadweShiftsActive,kpiAvailableNadweShifts,kpiClearNadweSelection,kpiToggleNadweShift,kpiSelectAllNadweShifts,kpiNadweFilteredByGroup,kpiNadweActiveGroupSummary,kpiNadweFiltered,kpiIsNadweBelow,kpiExportNadwe,kpiHasVasSelection,kpiVasFilterActive,kpiIsAllVasShiftsActive,kpiAvailableVasShifts,kpiClearVasSelection,kpiToggleVasShift,kpiSelectAllVasShifts,kpiVasFilteredByGroup,kpiVasActiveGroupSummary,kpiVasFiltered,kpiIsVasBelow,kpiExportVas,kpiHasDecSelection,kpiDecFilterActive,kpiIsAllDecShiftsActive,kpiAvailableDecShifts,kpiClearDecSelection,kpiToggleDecShift,kpiSelectAllDecShifts,kpiDecFilteredByGroup,kpiDecActiveGroupSummary,kpiDecFiltered,kpiIsDecBelow,kpiExportDec,

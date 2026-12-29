@@ -1,15 +1,15 @@
 /* Lightweight per-profile inbox. Only read markers are persisted, never notification payloads. */
 (function(root){
 'use strict';
-const LIMIT=30,READ_LIMIT=256,INTERVAL=120000;
-function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true,online=()=>true,storage,now=()=>Date.now()}){
- const s=reactive({profile:'',remote:[],local:[],read:[],floor:null,busy:false,error:'',filter:'all'});
- let epoch=0,last=-Infinity;
+const LIMIT=30,READ_LIMIT=256,INTERVAL=60000;
+function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true,online=()=>true,storage,now=()=>Date.now(),onNew=()=>{}}){
+ const s=reactive({profile:'',remote:[],local:[],read:[],floor:null,busy:false,error:'',filter:'all',detail:{event:null,data:null,busy:false,error:''}});
+ let epoch=0,last=-Infinity,seenRevision=null,detailTicket=0;
  const key=id=>'mrrobot.notification-read:v1:'+id;
  function persist(){if(!s.profile)return;try{storage?.setItem(key(s.profile),JSON.stringify({floor:s.floor,read:s.read.slice(-READ_LIMIT)}));}catch(_){}}
  function sync(){
   const id=profile()||'';if(s.profile===id)return;
-  epoch++;last=-Infinity;let saved={};if(id)try{saved=JSON.parse(storage?.getItem(key(id))||'{}')||{};}catch(_){}
+  epoch++;last=-Infinity;seenRevision=null;closeDetail();let saved={};if(id)try{saved=JSON.parse(storage?.getItem(key(id))||'{}')||{};}catch(_){}
   Object.assign(s,{profile:id,remote:[],local:[],read:Array.isArray(saved.read)?saved.read.filter(x=>typeof x==='string').slice(-READ_LIMIT):[],floor:Number.isSafeInteger(saved.floor)&&saved.floor>=0?saved.floor:null,busy:false,error:'',filter:'all'});
  }
  function isRead(e){return s.read.includes(e.id)||(e.source==='obsada'&&e.revision<=Number(s.floor||0));}
@@ -20,9 +20,11 @@ function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true
   const old=s.local.find(x=>x.id===event.id);
   if(old)return;
   s.local=[{...event,date:event.date||new Date(now()).toISOString()},...s.local].slice(0,LIMIT);
+  if(!isRead(s.local[0]))emitNew([s.local[0]]);
  }
  function remove(id){s.local=s.local.filter(e=>e.id!==id);}
- function clearRemote(){epoch++;last=-Infinity;s.remote=[];s.busy=false;s.error='';}
+ function clearRemote(){epoch++;last=-Infinity;s.remote=[];s.busy=false;s.error='';if(s.detail.event?.source==='obsada')closeDetail();}
+ function emitNew(events){if(events.length&&visible())try{onNew(events);}catch(_){}}
  async function refresh(force=false){
   sync();const id=cloudId();
   if(!s.profile||!id||!eligible()||!visible()||!online()||s.busy)return false;
@@ -40,12 +42,57 @@ function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true
    const normalize=root.MRObsadaActivity?.normalized||((e)=>e);
    // No employee-level details in the inbox; full audit log is available separately.
    s.remote=all.filter(e=>e.actor_id!==id).map(e=>{const n=normalize(e);return {id:'obsada:'+e.revision,revision:e.revision,source:'obsada',date:e.published_at,author:e.author||'',avatar:e.avatar,restored_from:e.restored_from,summary:n.summary?{counts:n.summary.counts,other:n.summary.other}:null};});
+   const previous=seenRevision;seenRevision=Math.max(seenRevision||0,...all.map(x=>x.revision));
+   if(previous!==null)emitNew(s.remote.filter(e=>e.revision>previous&&!isRead(e)));
    return true;
-  }catch(e){if(valid()){s.error=e?.code==='42501'?'denied':'failed';if(s.error==='denied')s.remote=[];}return false;}
+  }catch(e){if(valid()){s.error=e?.code==='42501'?'denied':'failed';if(s.error==='denied'){s.remote=[];if(s.detail.event?.source==='obsada')closeDetail();}}return false;}
   finally{if(t===epoch)s.busy=false;}
  }
+ // The existing authorized activity RPC supports an exclusive revision cursor.
+ // Start immediately before the selected revision, and never display a neighboring revision.
+ function closeDetail(){detailTicket++;Object.assign(s.detail,{event:null,data:null,busy:false,error:''});}
+ async function openDetail(event){
+  sync();closeDetail();if(!s.profile||!event?.id)return false;
+  const n=events().find(x=>x.id===event.id);if(!n)return false;
+  if(n.source==='obsada'&&(!eligible()||!cloudId()))return false;
+  s.detail.event=n;mark(n.id);
+  if(n.source!=='obsada')return true;
+  const id=cloudId(),owner=s.profile,revision=n.revision,t=++detailTicket;
+  if(!Number.isSafeInteger(revision)||revision<1||revision>=Number.MAX_SAFE_INTEGER){s.detail.error='missing';return false;}
+  if(!online()){s.detail.error='offline';return false;}
+  s.detail.busy=true;
+  const valid=()=>t===detailTicket&&owner===profile()&&owner===s.profile&&id===cloudId()&&eligible();
+  try{
+   const c=await connect();if(!valid())return false;
+   if(c?.id!==id){s.detail.error='denied';return false;}
+   const r=await c.client.rpc('mr_obsada_activity',{p_before:revision+1,p_author:null,p_kind:'all',p_since:null});
+   if(!valid())return false;
+   if(r?.error)throw r.error;
+   const exact=(Array.isArray(r?.data?.events)?r.data.events:[]).find(e=>e.revision===revision);
+   if(!exact){s.detail.error='missing';return false;}
+   const normalize=root.MRObsadaActivity?.normalized||((e)=>e);
+   s.detail.data=normalize(exact);return true;
+  }catch(e){if(valid()){if(e?.code==='42501'){s.remote=[];closeDetail();s.error='denied';}else s.detail.error='failed';}return false;}
+  finally{if(t===detailTicket)s.detail.busy=false;}
+ }
  function events(){return [...s.remote,...s.local].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0)||Number(b.revision||0)-Number(a.revision||0));}
- return {s,sync,put,remove,refresh,clearRemote,mark,markAll,isRead,events,unread:()=>events().filter(e=>!isRead(e)).length};
+ return {s,sync,put,remove,refresh,clearRemote,mark,markAll,isRead,events,openDetail,closeDetail,unread:()=>events().filter(e=>!isRead(e)).length};
 }
-root.MRNotificationCenter={create};if(typeof module==='object'&&module.exports)module.exports=root.MRNotificationCenter;
+// Single compact toast, grouped follow-ups, no automatic read marking.
+function createPopup({reactive=x=>x,setTimer=setTimeout,clearTimer=clearTimeout,now=()=>Date.now(),duration=6000}={}){
+ const s=reactive({event:null,extra:0});
+ let timer=null,deadline=0,remaining=duration,paused=false;
+ function stop(){if(timer!==null)clearTimer(timer);timer=null;}
+ function dismiss(){stop();s.event=null;s.extra=0;paused=false;remaining=duration;}
+ function arm(){stop();if(!s.event||paused)return;deadline=now()+remaining;timer=setTimer(dismiss,remaining);}
+ function offer(events){
+  if(!Array.isArray(events)||!events.length)return;
+  if(s.event){s.extra+=events.length;return;}
+  s.event=events[0];s.extra=Math.max(0,events.length-1);remaining=duration;arm();
+ }
+ function pause(){if(!s.event||paused)return;paused=true;remaining=Math.max(0,deadline-now());stop();}
+ function resume(){if(!paused)return;paused=false;arm();}
+ return {s,offer,dismiss,pause,resume};
+}
+root.MRNotificationCenter={create,createPopup};if(typeof module==='object'&&module.exports)module.exports=root.MRNotificationCenter;
 })(typeof window==='undefined'?globalThis:window);
