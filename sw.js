@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.2.1-unified-notices-20261229';
+const CACHE_REVISION = 'v4.2.1-notification-pro-20261229';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -54,7 +54,7 @@ const PRECACHE_URLS = [
   'js/xlsx.js',
   'js/vue.global.js',
   'js/data/shifts.js',
-  'js/changelog.js?v=4.2.1-unified-notices',
+  'js/changelog.js?v=4.2.1-notification-pro',
   'js/workers/kpi.js?v=3.29.1-kpi',
   'js/workers/tote.js',
   'js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108',
@@ -73,8 +73,9 @@ const PRECACHE_URLS = [
   'js/team-admin.js?v=4.1.1',
   'js/obsada-version-history.js?v=4.2.0',
   'js/obsada-activity.js?v=4.2.0-activity1',
-  'js/notification-center.js?v=4.2.1-unified-notices',
-  'js/app.js?v=4.2.1-unified-notices',
+  'js/notification-catalog.js?v=4.2.1-notification-pro',
+  'js/notification-center.js?v=4.2.1-notification-pro',
+  'js/app.js?v=4.2.1-notification-pro',
   'js/personal.js?v=4.1.0',
   'js/vendor-supabase.js?v=2.121.0',
   'js/cloud-account.js?v=4.1.1',
@@ -83,14 +84,14 @@ const PRECACHE_URLS = [
   'css/team-admin.css?v=4.1.0-team-menu1',
   'css/obsada-version-history.css?v=4.2.0',
   'css/obsada-activity.css?v=4.2.0-activity-avatars',
-  'css/notification-center.css?v=4.2.1-unified-notices',
+  'css/notification-center.css?v=4.2.1-notification-pro',
   'css/mobile.css?v=3.33.1-mobile-fix1',
   'js/hub-signature.js?v=3.33.0-eclipse-reference',
   'css/hub-signature.css?v=3.33.0-holiday-fix8',
   'js/bridge-setup.js?v=4.2.0-inbox1',
-  'js/mrbot-dialogue-data.js?v=4.2.1-unified-notices',
+  'js/mrbot-dialogue-data.js?v=4.2.1-notification-pro',
   'js/mrbot.js?v=4.1.0',
-  'js/mrbot-knowledge.js?v=4.2.1-unified-notices',
+  'js/mrbot-knowledge.js?v=4.2.1-notification-pro',
   'assets/mrbot-pet/wait.webp',
   'assets/mrbot-pet/stretch.webp',
   'assets/mrbot-pet/sit.webp',

@@ -30,7 +30,7 @@ test('global panel compiles, analysis subnavigation preserves history and full j
  const nav=html.slice(html.indexOf('<nav v-if="obsadaCloud.status'),html.indexOf('</nav>',html.indexOf('<nav v-if="obsadaCloud.status')));
  assert.ok(!nav.includes("obsada.state.tab='history'"));assert.ok(!nav.includes('openObsadaActivity()'));assert.ok(nav.includes("['intelligence','history']"));
  assert.ok(html.includes('mr-obs-analysis-nav'));assert.ok(html.includes('@click="obsada.state.tab=\'history\'"'));assert.ok(html.includes('mr-obs-db-actions">\n    <button v-if="personal.cloud?.selected" id="mr-activity-trigger"'));
- for(const url of ['js/notification-center.js?v=4.2.1-unified-notices','css/notification-center.css?v=4.2.1-unified-notices','js/bridge-setup.js?v=4.2.0-inbox1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
+ for(const url of ['js/notification-center.js?v=4.2.1-notification-pro','css/notification-center.css?v=4.2.1-notification-pro','js/bridge-setup.js?v=4.2.0-inbox1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
 });
 test('denied RPC clears remote feed and local system notifications stay independent',async()=>{
  const f=fixture();f.rows([row(1)]);await f.box.refresh();assert.equal(f.box.events().length,1);f.box.put({id:'local:1',source:'release'});
@@ -108,9 +108,55 @@ test('multilingual classification, explicit overrides and error popup priority',
 test('global legacy feedback uses center, old bottom toast removed, contextual validation preserved',()=>{
  const html=fs.readFileSync(require.resolve('../index.html'),'utf8'),app=fs.readFileSync(require.resolve('../js/app.js'),'utf8');
  assert.doesNotMatch(html,/v-if="toast"|class="mr-app-toast/);
- assert.match(app,/function showToast\(msg,level\)\{return appNoticeSink/);
- assert.match(app,/notifications\.notify\(translated/);
+ assert.match(app,/function showToast\(msg,level,code\)\{return appNoticeSink/);
+ assert.match(app,/notifications\.notify\(tr\(original\)/);
  assert.match(html,/personal\.cloud\.error/);assert.match(html,/obsadaPlan\.state\.error/);
  assert.match(html,/mr-notification-app-body/);assert.match(html,/notificationSeverity\(n\)/);
  assert.match(app,/watchAppFeedback\(\(\)=>obsadaBridge\.error/);
+});
+test('catalog explains real Obsada, Bridge, Excel and account errors in four languages; unknown stays unknown',()=>{
+ const c=require('../js/notification-catalog.js');
+ for(const code of ['TEAM_ROSTER_CONFLICT','LOCAL_CHANGED_REPREVIEW_FILE','INVALID_LOCAL_RECORD','OBSADA_ACCESS_DENIED','PRINT_POPUP_BLOCKED','BRIDGE_NOT_RESPONDING','RS_SHEET_NOT_FOUND','badCode','invalid','rate','offline','BACKUP_UNSYNCED_CHANGES']){
+  const diagnostic=c.diagnose(code,'error',code);
+  assert.notEqual(diagnostic.key,'UNKNOWN');assert.equal(diagnostic.technical,code);
+  for(const lang of ['pl','ru','en','uk']){const d=c.describe({diagnostic},lang);assert.ok(d.title.length>2&&d.cause.length>10&&d.action.length>10);}
+ }
+ assert.equal(c.diagnose('Błąd czytania pliku','error').key,'FILE_READ');
+ assert.equal(c.diagnose('AUDYT GEEK: brak wymaganych kolumn','error').key,'COLUMNS');
+ assert.equal(c.diagnose('WEIRD_PRIVATE_CODE','error','WEIRD_PRIVATE_CODE').key,'UNKNOWN');
+ assert.equal(c.diagnose('WEIRD_PRIVATE_CODE','error','WEIRD_PRIVATE_CODE').technical,'');
+});
+test('local history survives reload for 7 days, never persists raw message or unknown code, no cross-profile leakage',()=>{
+ const f=fixture();const privateMessage='Błąd czytania pliku employee PRIVATE_PERSON';
+ const e=f.box.notify(privateMessage,{module:'kpi',code:'PRIVATE_TOKEN'});assert.equal(e.severity,'error');
+ f.box.notify(privateMessage,{module:'kpi',code:'PRIVATE_TOKEN'});assert.equal(f.box.events()[0].repeat,2);
+ f.box.mark(e.id);
+ assert.ok([...f.mem.values()].every(s=>!s.includes('PRIVATE_PERSON')&&!s.includes('PRIVATE_TOKEN')&&!s.includes('Błąd czytania')));
+ f.id('b');f.box.sync();assert.equal(f.box.events().length,0);
+ f.id('a');f.box.sync();const restored=f.box.events()[0];assert.equal(restored.id,e.id);assert.equal(restored.message,undefined);assert.equal(restored.diagnostic.key,'FILE_READ');assert.equal(restored.restored,true);assert.ok(f.box.isRead(restored));
+ f.tick(8*86400000);assert.equal(f.box.events().length,0);
+});
+test('search, category and clear read operate locally and do not remove unread activity or contact the server',async()=>{
+ const f=fixture();f.rows([row(4)]);await f.box.refresh();f.rows([row(5),row(4)]);f.tick();await f.box.refresh();
+ const error=f.box.notify('Błąd czytania pliku',{module:'kpi'});const success=f.box.notify('Skopiowano',{module:'rs'});
+ f.box.s.category='error';assert.deepEqual(f.box.filtered().map(e=>e.id),[error.id]);
+ f.box.s.category='team';assert.equal(f.box.filtered().length,2);
+ f.box.s.category='all';f.box.s.query='kpi';assert.deepEqual(f.box.filtered(e=>e.module).map(e=>e.id),[error.id]);
+ f.box.s.query='';f.box.mark(success.id);const before=f.calls();assert.equal(f.box.dismissRead(),2);assert.equal(f.calls(),before);
+ assert.deepEqual(f.box.events().map(e=>e.id).sort(),[error.id,'obsada:5'].sort());
+ f.id('other');f.box.sync();f.id('a');f.box.sync();assert.equal(f.box.events().length,1);assert.equal(f.box.events()[0].id,error.id);
+});
+test('system history retains safe revision and release metadata without raw payload and does not replay banners',()=>{
+ const f=fixture();f.box.put({id:'sync:error:41',source:'sync',kind:'syncError',revision:41,message:'PRIVATE_TOKEN'});f.box.put({id:'release:4.2.1',source:'release',kind:'release',version:'4.2.1'});
+ assert.ok([...f.mem.values()].every(s=>!s.includes('PRIVATE_TOKEN')));
+ const offered=f.newEvents.length;f.id('b');f.box.sync();assert.equal(f.box.events().length,0);f.id('a');f.box.sync();
+ assert.ok(f.box.events().some(e=>e.source==='sync'&&e.revision===41));assert.ok(f.box.events().some(e=>e.version==='4.2.1'));
+ assert.equal(f.newEvents.length,offered);
+});
+test('notification center has no duplicate full Obsada journal entry; full journal stays in Obsada, individual events still open without navigation',()=>{
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8'),app=fs.readFileSync(require.resolve('../js/app.js'),'utf8');
+ const center=html.slice(html.indexOf('<!-- MR-NOTIFICATION-CENTER -->'),html.indexOf('<!-- /MR-NOTIFICATION-CENTER -->'));
+ assert.doesNotMatch(center,/openNotificationHistory/);assert.doesNotMatch(app,/function openNotificationHistory/);
+ assert.equal(html.split('@click="openObsadaActivity()"').length-1,1);
+ assert.ok(center.includes('@click="openNotification(n)"'));
 });

@@ -1,49 +1,80 @@
-/* Lightweight per-profile inbox. Only read markers are persisted, never notification payloads. */
+/* Per-profile inbox. Persistent history contains safe catalog metadata only; raw messages never leave memory. */
 (function(root){
 'use strict';
-const LIMIT=100,READ_LIMIT=256,INTERVAL=60000;
+const LIMIT=100,READ_LIMIT=256,INTERVAL=60000,RETENTION=7*86400000;
+const catalog=root.MRNotificationCatalog||(typeof module==="object"&&module.exports?require("./notification-catalog.js"):null);
+const MODULES=new Set(["hub","settings","obsada","kpi","rs","mp","tote","audyt","mdt","stock","inne","kreseczki","artltt","przestoje","changelog","employees","profile","bridge","cloud","pracownicy"]);
 const LEVELS=new Set(["error","warning","success","info"]);
 function severity(message,preferred){
  if(LEVELS.has(preferred))return preferred;
  const t=String(message||"").toLowerCase();
- if(/(?:błąd|błęd|nie udał|nie można|nie znaleziono|nieprawidł|ошиб|не удалось|не найден|невозможно|неверн|помил|не вдалося|не знайден|невірн|\berror\b|\bfailed\b|invalid|could not|cannot|unable to|not found|denied)/u.test(t))return "error";
+ if(/(?:błąd|błęd|nie udał|nie zapisano|nie można|nie znaleziono|nieprawidł|ошиб|не сохран|не удалось|не найден|невозможно|неверн|помил|не вдалося|не знайден|невірн|\berror\b|\bfailed\b|invalid|could not|not saved|cannot|unable to|not found|denied)/u.test(t))return "error";
  if(/(?:^|[:·]\s*)(?:brak|nie zaznacz|wybierz|wklej|zezwól|нет|не выбран|выбери|встав|разреш|немає|оберіть|вибер|дозволь|no |select |choose |allow |please )/u.test(t))return "warning";
  if(/(?:skopiowano|zapisano|gotowe|wyeksportowano|załadowano|wczytano|usunięto|pobrano|скопирован|сохранен|сохранён|готово|выгружен|загружен|удален|удалён|скачан|скопійован|збережен|завантажен|видален|copied|saved|exported|loaded|removed|downloaded|ready|success)/u.test(t))return "success";
  return "info";
 }
 function eventSeverity(e){return e?.severity||({conflict:"warning",syncError:"error",syncReady:"success",bridgeDisconnected:"warning"}[e?.kind])||"info";}
 function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true,online=()=>true,storage,now=()=>Date.now(),onNew=()=>{}}){
- const s=reactive({profile:'',remote:[],local:[],read:[],floor:null,busy:false,error:'',filter:'all',detail:{event:null,data:null,busy:false,error:''}});
+ const s=reactive({profile:'',remote:[],local:[],read:[],floor:null,busy:false,error:'',filter:'all',category:'all',query:'',dismissed:[],detail:{event:null,data:null,busy:false,error:''}});
  let epoch=0,last=-Infinity,seenRevision=null,detailTicket=0,appSequence=0;
  const appInstance=Math.random().toString(36).slice(2);
  const key=id=>'mrrobot.notification-read:v1:'+id;
- function persist(){if(!s.profile)return;try{storage?.setItem(key(s.profile),JSON.stringify({floor:s.floor,read:s.read.slice(-READ_LIMIT)}));}catch(_){}}
+ const historyKey=id=>'mrrobot.notification-history:v1:'+id;
+ const safeModule=m=>MODULES.has(m)?m:'hub';
+ function safeHistory(e){
+  if(!e||!Number.isFinite(Date.parse(e.date))||Date.parse(e.date)<now()-RETENTION||Date.parse(e.date)>now()+60000)return null;
+  const systemKinds={sync:['conflict','syncError','syncReady'],bridge:['bridgeUpdate','bridgeDisconnected'],release:['release']};
+  const isApp=e.source==='app';
+  if(isApp?(!/^app:[a-z0-9]+:\d+$/.test(e.id||'')||!LEVELS.has(e.severity)):(!systemKinds[e.source]?.includes(e.kind)||! /^(sync|bridge|release):[a-zA-Z0-9:.-]{1,140}$/.test(e.id||'')))return null;
+  const level=LEVELS.has(eventSeverity(e))?eventSeverity(e):'info';
+  const known=catalog?.hasKey(e.diagnostic?.key)?e.diagnostic.key:catalog?.diagnose('',level,e.kind)?.key;
+  const diagnostic={key:known||({error:'UNKNOWN',warning:'WARNING',success:'DONE',info:'INFO'}[level]),technical:catalog?.safeCode(e.diagnostic?.technical)||''};
+  const result={id:e.id,source:e.source,kind:isApp?'app':e.kind,module:safeModule(e.module),severity:level,diagnostic,date:e.date,repeat:Math.min(999,Math.max(1,Number(e.repeat)||1))};
+  if(!isApp){if(Number.isSafeInteger(e.revision)&&e.revision>=0)result.revision=e.revision;if(/^\d+\.\d+\.\d+$/.test(e.version||''))result.version=e.version; if(!e.diagnostic)delete result.diagnostic;}
+  return result;
+ }
+ function loadHistory(id){try{const list=JSON.parse(storage?.getItem(historyKey(id))||'[]');return Array.isArray(list)?list.slice(0,LIMIT).map(safeHistory).filter(Boolean).map(e=>({...e,restored:e.source==='app'})):[];}catch(_){return [];}}
+ function saveHistory(){if(!s.profile)return;try{storage?.setItem(historyKey(s.profile),JSON.stringify(s.local.map(safeHistory).filter(Boolean).slice(0,LIMIT)));}catch(_){}}
+
+ function persist(){if(!s.profile)return;try{storage?.setItem(key(s.profile),JSON.stringify({floor:s.floor,read:s.read.slice(-READ_LIMIT),dismissed:s.dismissed.slice(-READ_LIMIT)}));}catch(_){}}
  function sync(){
   const id=profile()||'';if(s.profile===id)return;
   epoch++;last=-Infinity;seenRevision=null;closeDetail();let saved={};if(id)try{saved=JSON.parse(storage?.getItem(key(id))||'{}')||{};}catch(_){}
-  Object.assign(s,{profile:id,remote:[],local:[],read:Array.isArray(saved.read)?saved.read.filter(x=>typeof x==='string').slice(-READ_LIMIT):[],floor:Number.isSafeInteger(saved.floor)&&saved.floor>=0?saved.floor:null,busy:false,error:'',filter:'all'});
+  Object.assign(s,{profile:id,remote:[],local:id?loadHistory(id):[],read:Array.isArray(saved.read)?saved.read.filter(x=>typeof x==='string').slice(-READ_LIMIT):[],floor:Number.isSafeInteger(saved.floor)&&saved.floor>=0?saved.floor:null,busy:false,error:'',filter:'all',category:'all',query:'',dismissed:Array.isArray(saved.dismissed)?saved.dismissed.filter(x=>typeof x==='string').slice(-READ_LIMIT):[]});
  }
  function isRead(e){return s.read.includes(e.id)||(e.source==='obsada'&&e.revision<=Number(s.floor||0));}
  function mark(id){if(!s.read.includes(id)){s.read=[...s.read,id].slice(-READ_LIMIT);persist();}}
  function markAll(){const rev=Math.max(s.floor||0,...s.remote.map(x=>x.revision));s.floor=rev||s.floor;for(const e of s.local)if(!s.read.includes(e.id))s.read.push(e.id);s.read=s.read.slice(-READ_LIMIT);persist();}
  function put(event){
-  sync();if(!s.profile||!event?.id)return;
+  sync();if(!s.profile||!event?.id||s.dismissed.includes(event.id))return;
   const old=s.local.find(x=>x.id===event.id);
   if(old)return;
   s.local=[{...event,date:event.date||new Date(now()).toISOString()},...s.local].slice(0,LIMIT);
+  saveHistory();
   if(!isRead(s.local[0]))emitNew([s.local[0]]);
   return s.local[0];
  }
  // Application feedback is private to the active profile and kept in memory.
- function notify(message,{module="hub",level}={}){
+ function notify(message,{module="hub",level,code,original}={}){
   sync();if(!s.profile||message==null)return null;
   const text=String(message).trim().slice(0,4000);if(!text)return null;
-  const type=severity(text,level);
+  const initial=severity(text,level||(code&&!catalog?.safeCode(code)?"error":undefined));const diagnostic=catalog?.diagnose(text,initial,code,original)||{key:"INFO",technical:""};
+  const type=LEVELS.has(level)?level:(catalog?.level?.(diagnostic.key)||initial);module=safeModule(module);
   const same=s.local.find(x=>x.source==="app"&&x.module===module&&x.message===text&&x.severity===type&&now()-Date.parse(x.date)<5000);
-  if(same)return same;
-  return put({id:"app:"+appInstance+":"+(++appSequence),source:"app",kind:"app",module,message:text,severity:type});
+  if(same){same.repeat=Math.min(999,(same.repeat||1)+1);saveHistory();return same;}
+  return put({id:"app:"+appInstance+":"+(++appSequence),source:"app",kind:"app",module,message:text,severity:type,diagnostic,repeat:1});
  }
- function remove(id){s.local=s.local.filter(e=>e.id!==id);}
+ function remove(id){s.local=s.local.filter(e=>e.id!==id);saveHistory();}
+ function dismissRead(){
+  const read=events().filter(isRead);const ids=new Set(read.map(e=>e.id));
+  s.dismissed=[...new Set([...s.dismissed,...read.filter(e=>e.source!=='app').map(e=>e.id)])].slice(-READ_LIMIT);
+  s.local=s.local.filter(e=>!ids.has(e.id));if(ids.has(s.detail.event?.id))closeDetail();saveHistory();persist();return read.length;
+ }
+ function filtered(searchText=()=>'',list=events()){
+  const term=s.query.trim().toLocaleLowerCase();
+  return list.filter(e=>(s.filter!=='unread'||!isRead(e))&&(s.category==='all'||(s.category==='team'?e.source==='obsada':s.category==='system'?e.source!=='obsada'&&e.source!=='app':s.category===eventSeverity(e)&&e.source!=='obsada'))&&(!term||String(searchText(e)).toLocaleLowerCase().includes(term)));
+ }
+
  function clearRemote(){epoch++;last=-Infinity;s.remote=[];s.busy=false;s.error='';if(s.detail.event?.source==='obsada')closeDetail();}
  function emitNew(events){if(events.length&&visible())try{onNew(events);}catch(_){}}
  async function refresh(force=false){
@@ -64,7 +95,7 @@ function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true
    // No employee-level details in the inbox; full audit log is available separately.
    s.remote=all.filter(e=>e.actor_id!==id).map(e=>{const n=normalize(e);return {id:'obsada:'+e.revision,revision:e.revision,source:'obsada',date:e.published_at,author:e.author||'',avatar:e.avatar,restored_from:e.restored_from,summary:n.summary?{counts:n.summary.counts,other:n.summary.other}:null};});
    const previous=seenRevision;seenRevision=Math.max(seenRevision||0,...all.map(x=>x.revision));
-   if(previous!==null)emitNew(s.remote.filter(e=>e.revision>previous&&!isRead(e)));
+   if(previous!==null)emitNew(s.remote.filter(e=>e.revision>previous&&!isRead(e)&&!s.dismissed.includes(e.id)));
    return true;
   }catch(e){if(valid()){s.error=e?.code==='42501'?'denied':'failed';if(s.error==='denied'){s.remote=[];if(s.detail.event?.source==='obsada')closeDetail();}}return false;}
   finally{if(t===epoch)s.busy=false;}
@@ -96,8 +127,8 @@ function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true
   }catch(e){if(valid()){if(e?.code==='42501'){s.remote=[];closeDetail();s.error='denied';}else s.detail.error='failed';}return false;}
   finally{if(t===detailTicket)s.detail.busy=false;}
  }
- function events(){return [...s.remote,...s.local].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0)||Number(b.revision||0)-Number(a.revision||0));}
- return {s,sync,put,notify,remove,refresh,clearRemote,mark,markAll,isRead,events,openDetail,closeDetail,unread:()=>events().filter(e=>!isRead(e)).length};
+ function events(){return [...s.remote,...s.local].filter(e=>!s.dismissed.includes(e.id)&&(e.source==='obsada'||Date.parse(e.date)>=now()-RETENTION)).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0)||Number(b.revision||0)-Number(a.revision||0));}
+ return {s,sync,put,notify,remove,dismissRead,filtered,refresh,clearRemote,mark,markAll,isRead,events,openDetail,closeDetail,unread:()=>events().filter(e=>!isRead(e)).length};
 }
 // Presentation only: coalesce consecutive hourly assignments with identical
 // employee, shift date, shift, operation and before/after process.
