@@ -1035,7 +1035,6 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
    <div class="mr-obs-db-actions">
     <button v-if="!obsadaCloud.active" class="mr-obs-db-button mr-obs-cloud-primary" type="button" :disabled="obsadaCloud.busy" @click="openObsadaCloud()">{{ eMsg('Otwórz wspólną bazę','Открыть общую базу','Open shared database','Відкрити спільну базу') }}</button>
     <template v-else>
-     <button v-if="obsadaCloud.hasWorkbook" type="button" class="mr-obs-db-button" @click="obsada.state.tab='activity'">{{eMsg('Historia zmian','История изменений','Activity history','Історія змін')}}</button>
      <button v-if="obsadaCloud.hasWorkbook" type="button" class="mr-obs-db-button" @click="obsadaPlan.download()">{{ eMsg('Pobierz XLSX','Скачать XLSX','Download XLSX','Завантажити XLSX') }}</button>
      <button v-if="obsadaCloud.hasBackup" type="button" class="mr-obs-db-button" @click="obsadaCloudDownloadBackup()">{{ eMsg('Kopia konfliktu','Копия конфликта','Conflict backup','Копія конфлікту') }}</button>
      <button v-if="obsadaCloud.status!=='conflict'" type="button" class="mr-obs-db-button" @click="obsadaCloud.dirty?obsadaCloudController.flush():obsadaCloudController.refresh()">{{ eMsg('Synchronizuj','Синхронизировать','Sync','Синхронізувати') }}</button>

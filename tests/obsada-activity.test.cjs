@@ -21,3 +21,9 @@ test('activity tab compiles and static PWA assets are wired',()=>{
  const panel=html.slice(html.indexOf('<section v-else-if="obsada.state.tab===\'activity\'"'),html.indexOf('<section v-else class="obs-surface">',html.indexOf('<section v-else-if="obsada.state.tab===\'activity\'"'))).replace('v-else-if="obsada.state.tab===\'activity\'"','v-if="true"');
  assert.ok(panel.includes('obsadaActivity.s.events'));assert.equal(typeof ctx.Vue.compile(panel),'function');
 });
+
+test('activity has one navigation entry, process history stays separate',()=>{
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ assert.equal(html.split("@click=\"obsada.state.tab='activity'\"").length-1,1);
+ assert.ok(html.includes("@click=\"obsada.state.tab='history'\""));
+});
