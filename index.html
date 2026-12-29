@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
 <link rel="stylesheet" href="css/eclipse.css?v=3.33.0-eclipse-signature-card">
 <link rel="stylesheet" href="css/personal.css?v=4.0.0-profile-editor1">
+<link rel="stylesheet" href="css/team-admin.css?v=4.0.0-team1">
 <link rel="stylesheet" href="css/cloud-account.css?v=cloud-test10">
 <link rel="stylesheet" href="css/mobile.css?v=3.33.1-mobile-fix1">
 <script>/* Touch devices, including iPadOS desktop UA; desktop narrow windows stay desktop. */
@@ -350,9 +351,16 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 </head><body><div id="app" v-cloak class="relative min-h-full flex flex-col" style="z-index:10;">
 <div v-if="view!=='settings'&&!personal.gate" class="theme-toolbar mr-account-area" :class="{'mr-account-open':personal.menu}">
  <div class="mr-account-anchor">
+ <button v-if="team.s.id" type="button" class="mr-team-trigger" @click="personal.menu=false;openSettings('team')" :title="team.t('team')" :aria-label="team.t('team')+' · '+teamOnline.length+' '+team.t('online')">
+  <span v-if="teamHere.length" class="mr-team-mini-avatars"><span v-for="p in teamHere" :key="p.id" class="mr-personal-avatar"><img v-if="personal.avatarSrc({preset:team.avatar(p)})" :src="personal.avatarSrc({preset:team.avatar(p)})" alt=""><span v-else>{{team.name(p).slice(0,1)}}</span></span></span>
+  <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></svg>
+  <span class="mr-team-trigger-count">{{teamOnline.length}}</span>
+ </button>
+
  <button id="mr-account-trigger" type="button" class="settings-entry mr-account-trigger" @click="personal.menu=!personal.menu" :aria-expanded="personal.menu" :aria-label="personal.t('profile')"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><span>{{personal.active?.name||personal.t('guestName')}}</span><span v-if="personal.active" class="mr-profile-dot" :class="personal.cloud?.selected?personal.cloud.statusKey:'local'" :title="personal.cloud?.selected?personal.cloud.t(personal.cloud.statusKey):personal.t('localProfile')" :aria-label="personal.cloud?.selected?personal.cloud.t(personal.cloud.statusKey):personal.t('localProfile')"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
  <div v-if="personal.menu" class="mr-account-menu"><div class="mr-account-head"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><strong>{{personal.fullName(personal.active)||personal.t('guestName')}}</strong><small>{{personal.roleLabel(personal.active)||personal.t('localShort')}}<template v-if="personal.active"> · {{personal.cloud?.selected?personal.cloud.t(personal.cloud.statusKey):personal.t('localProfile')}}</template></small></div></div>
  <button type="button" @click="personal.menu=false;openSettings()"><span class="mr-menu-symbol" aria-hidden="true">⚙</span><span>{{personal.t('settings')}}</span></button>
+ <button v-if="team.s.owner" type="button" @click="personal.menu=false;openSettings('admin')"><span class="mr-menu-symbol" aria-hidden="true">♢</span><span>Mr. Robot Admin</span></button>
  <button type="button" @click="personal.choose()"><span class="mr-menu-symbol" aria-hidden="true">⇄</span><span>{{personal.t('switch')}}</span></button>
  <button v-if="personal.active" type="button" @click="personal.signOut()"><span class="mr-menu-symbol" aria-hidden="true">↪</span><span>{{personal.t('logout')}}</span></button>
  </div>
@@ -3354,6 +3362,8 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
         </svg>
        </span><span>{{personal.t(k)}}</span><span class="mr-mobile-settings-arrow" aria-hidden="true">›</span>
       </button>
+      <button v-if="team.s.id" type="button" :aria-current="settingsSection==='team'?'page':null" @click="selectSettingsSection('team')"><span class="mr-personal-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></svg></span><span>{{team.t('team')}}</span></button>
+      <button v-if="team.s.owner" type="button" :aria-current="settingsSection==='admin'?'page':null" @click="selectSettingsSection('admin')"><span class="mr-personal-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3 8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"/></svg></span><span>Mr. Robot Admin</span></button>
      </nav>
     </div>
    </aside>
@@ -3376,6 +3386,49 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
       <button v-if="personal.active&&!personal.cloud?.selected" type="button" class="mr-profile-danger" @click="personal.deleteLocal(personal.active.id)">{{personal.t('deleteLocal')}}</button>
      </div><p class="mr-personal-note">{{personal.cloud?.selected?personal.cloud.t('scope'):personal.t('shared')}}</p>
     </section>
+    <section v-if="settingsSection==='team'&&team.s.id" class="settings-card glass-strong mr-team-panel">
+     <header class="mr-team-heading"><div><h2>{{team.t('team')}}</h2><p>{{teamOnline.length}} {{team.t('online')}} · {{team.t('onlineNote')}}</p></div><button class="mr-team-button" type="button" @click="team.refresh()" :disabled="team.s.loading||team.s.busy">{{team.t('refresh')}}</button></header>
+     <p v-if="team.s.error" class="mr-personal-error" role="alert">{{team.t('error')}}</p>
+     <p v-else-if="!team.s.ready" class="mr-personal-note">{{team.t('load')}}</p>
+     <p v-else-if="!team.s.member" class="mr-personal-note">{{team.t('noAccess')}}</p>
+     <template v-else>
+      <label class="mr-team-privacy"><input type="checkbox" :checked="team.s.sharing" :disabled="team.s.busy||team.s.loading" @change="team.visibility($event.target.checked)"><span><strong>{{team.t('share')}}</strong><small>{{team.t('privacy')}}</small></span></label>
+      <div v-if="!teamPeers.length" class="mr-team-empty">{{team.t('empty')}}</div>
+      <div v-for="p in [...teamPeers].sort((a,b)=>Number(b.online)-Number(a.online))" :key="p.id" class="mr-team-person">
+       <span class="mr-personal-avatar mr-team-avatar"><img v-if="personal.avatarSrc({preset:team.avatar(p)})" :src="personal.avatarSrc({preset:team.avatar(p)})" alt=""><span v-else>{{team.name(p).slice(0,1)}}</span><i :class="{online:p.online}"></i></span>
+       <div class="mr-team-person-copy"><strong>{{team.name(p)}}</strong><small>{{p.online?team.labelModule(p.module):p.seen_at?team.t('lastSeen')+': '+team.date(p.seen_at):team.t('offline')}}</small></div>
+       <span class="mr-team-status" :class="{online:p.online}">{{team.t(p.online?'online':'offline')}}</span>
+      </div>
+     </template>
+    </section>
+    <section v-if="settingsSection==='admin'&&team.s.id&&team.s.owner" class="settings-card glass-strong mr-team-panel">
+     <header class="mr-team-heading"><div><h2>Mr. Robot Admin</h2><p>{{team.t('owner')}} · {{personal.fullName(personal.active)}}</p></div><button class="mr-team-button" type="button" @click="team.refresh()" :disabled="team.s.loading||team.s.busy">{{team.t('refresh')}}</button></header>
+     <p v-if="team.s.error" class="mr-personal-error" role="alert">{{team.t('error')}}</p>
+     <p v-else-if="!team.s.adminReady" class="mr-personal-note">{{team.t('load')}}</p>
+     <template v-else>
+      <div class="mr-team-stats"><div><strong>{{team.s.adminPeople.length}}</strong><small>{{team.t('users')}}</small></div><div><strong>{{team.s.adminPeople.filter(p=>p.online).length}}</strong><small>{{team.t('online')}}</small></div><div><strong>{{team.s.adminPeople.filter(p=>!p.member).length}}</strong><small>{{team.t('pending')}}</small></div></div>
+      <div class="mr-team-tabs" role="group" :aria-label="team.t('admin')"><button v-for="tab in ['users','access','activity']" :key="tab" type="button" :aria-pressed="team.s.tab===tab" @click="team.s.tab=tab">{{team.t(tab)}}</button></div>
+      <template v-if="team.s.tab==='users'||team.s.tab==='access'">
+       <div v-for="p in team.s.adminPeople" :key="p.id" class="mr-team-person mr-team-admin-person">
+        <span class="mr-personal-avatar mr-team-avatar"><img v-if="personal.avatarSrc({preset:team.avatar(p)})" :src="personal.avatarSrc({preset:team.avatar(p)})" alt=""><span v-else>{{team.name(p).slice(0,1)}}</span><i :class="{online:p.online}"></i></span>
+        <div class="mr-team-person-copy"><strong>{{team.name(p)}}<span v-if="p.owner" class="mr-team-owner">{{team.t('owner')}}</span></strong><small>{{p.email}}</small>
+         <small v-if="team.s.tab==='users'">{{p.sharing?(p.online?team.t('online')+' · '+team.labelModule(p.module):team.t('offline')):team.t('hidden')}}<template v-if="p.sharing&&p.seen_at&&!p.online"> · {{team.date(p.seen_at)}}</template></small>
+         <small v-if="team.s.tab==='users'">{{team.t('registrations')}}: {{team.date(p.created_at)}} · {{team.t('sessions')}}: {{p.sessions}}</small>
+         <small v-if="!p.confirmed">{{team.t('unconfirmed')}}</small>
+         <span class="mr-team-status" :class="{online:p.member}">{{team.t(p.member?'member':'noMember')}}</span>
+        </div>
+        <button v-if="team.s.tab==='access'&&!p.owner" class="mr-team-button" :class="{danger:p.member}" type="button" :disabled="team.s.busy||team.s.loading||(!p.member&&!p.confirmed)" @click="team.changeAccess(p,!p.member)">{{team.t(p.member?'revoke':'grant')}}</button>
+        <small v-else-if="team.s.tab==='access'&&p.owner" class="mr-team-owner">{{team.t('selfProtected')}}</small>
+       </div>
+      </template>
+      <template v-else>
+       <div v-if="team.s.lastUpdate" class="mr-team-last"><h3>{{team.t('lastUpdate')}}</h3><strong>{{team.name(team.s.lastUpdate)}}</strong><small>{{team.date(team.s.lastUpdate.updated_at)}} · #{{team.s.lastUpdate.revision}}</small></div>
+       <h3>{{team.t('audit')}}</h3><p v-if="!team.s.audit.length" class="mr-team-empty">{{team.t('auditEmpty')}}</p>
+       <div v-for="(a,i) in team.s.audit" :key="i" class="mr-team-log"><div><strong>{{a.email||a.target}}</strong><small>{{team.date(a.at)}}</small></div><span class="mr-team-status" :class="{online:a.granted}">{{team.t(a.granted?'granted':'revoked')}}</span></div>
+      </template>
+     </template>
+    </section>
+    <section v-else-if="settingsSection==='admin'" class="settings-card glass-strong mr-team-panel"><p class="mr-personal-note">{{team.t(team.s.error?'error':'load')}}</p><button class="mr-team-button" @click="team.refresh()">{{team.t('refresh')}}</button></section>
   <div class="settings-preferences" v-show="['appearance','language','bridge'].includes(settingsSection)">
    <section id="settings-appearance" v-show="settingsSection==='appearance'" class="settings-card glass-strong">
     <div class="settings-card-heading"><h2>{{ tr('Motyw aplikacji') }}</h2><p>{{ tr('Wybierz wygląd, w którym pracuje Ci się wygodniej.') }}</p></div>
@@ -4273,7 +4326,8 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/cloud-account.js?v=cloud-shared-obsada1"></script>
 <script src="js/personal.js?v=4.0.0-profile-editor1"></script>
 <script src="js/obsada-shared-cloud.js?v=4.0.0-shared-obsada2"></script>
-<script src="js/app.js?v=4.0.0-shared-obsada1"></script>
+<script src="js/team-admin.js?v=4.0.0-team1"></script>
+<script src="js/app.js?v=4.0.0-team1"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
 <script src="js/mrbot-knowledge.js?v=4.0.0"></script>
 <script src="js/mrbot-dialogue-data.js?v=4.0.0"></script>
