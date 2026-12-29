@@ -41,6 +41,8 @@ function fixture(snapshot=new Map()){
  f.p.choose();f.p.start();f.p.draft.name='Anna';f.p.selectTheme('cashmere');f.p.selectLanguage('en');f.p.next();await f.p.save();assert.equal(list.length,2);assert.equal(f.window.MRPersonal.activeName(),'Anna');
  const secondRefresh=fixture(f.snapshot);await delay();assert.equal(secondRefresh.p.gate,'');assert.equal(secondRefresh.window.MRPersonal.activeName(),'Anna');
  f.p.signOut();assert.equal(f.p.gate,'choose');assert.equal(f.window.MRPersonal.activeName(),'');const signedOutRefresh=fixture(f.snapshot);await delay();assert.equal(signedOutRefresh.p.gate,'choose');assert.equal(signedOutRefresh.window.MRPersonal.activeName(),'');f.p.selectEntryLanguage('uk');assert.equal(f.p.entryLanguage,'uk');assert.equal(list.find(x=>x.id===first).lang,'ru');f.p.guest();assert.equal(f.window.MRI18N.language,'uk');f.p.choose();f.p.enter(first);assert.equal(f.root.dataset.theme,'evergreen');assert.equal(f.window.MRI18N.language,'ru');
+ // The local editor previews changes immediately, but cancelling restores saved preferences.
+ f.p.start(true);assert.equal(f.p.editing,true);f.p.selectPreset('character-5');f.p.selectTheme('titan');f.p.selectLanguage('pl');assert.equal(f.root.dataset.theme,'titan');assert.equal(f.window.MRI18N.language,'pl');assert.equal(f.p.draft.preset,'character-5');f.p.cancel();assert.equal(f.p.gate,'');assert.equal(f.root.dataset.theme,'evergreen');assert.equal(f.window.MRI18N.language,'ru');assert.equal(f.p.active.preset,'character-4');assert.equal(list.find(x=>x.id===first).preset,'character-4');
  f.p.start(true);f.p.draft.name='Roman';await f.p.save();assert.equal(list.length,2);assert.equal(f.window.MRPersonal.activeName(),'Roman');
  const editRefresh=fixture(f.snapshot);await delay();assert.equal(editRefresh.window.MRPersonal.activeName(),'Roman');assert.equal(editRefresh.p.gate,'');
  const stale=fixture(new Map([['mrrobot-personal-entry-v1','profile:missing']]));await delay();assert.equal(stale.p.gate,'choose');assert.equal(stale.snapshot.has('mrrobot-personal-entry-v1'),false);
@@ -62,7 +64,16 @@ function fixture(snapshot=new Map()){
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage\{[^}]*grid-template:minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
  assert.match(css,/\.mr-personal-logo \.mr-hub-wordmark-stage>svg\{[^}]*grid-area:1 \/ 1/);
  assert.match(html,/personal\.gate==='welcome'\|\|personal\.gate==='choose'[\s\S]*?class="mr-personal-entry-language"[^]*?personal\.selectEntryLanguage\(\$event\)/);
- for(const url of ['css/personal.css?v=4.0.0-account-menu1','js/personal.js?v=4.0.0-avatars9','js/changelog.js?v=4.0.0','js/app.js?v=4.0.0']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ for(const url of ['css/personal.css?v=4.0.0-profile-editor1','js/personal.js?v=4.0.0-profile-editor1','js/changelog.js?v=4.0.0','js/app.js?v=4.0.0']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ // The editor is a presentation-only redesign; cloud and local save paths are unchanged.
+ for(const code of ['ru','pl','en','uk']){f.window.MRI18N.set(code);assert.notEqual(f.p.t('avatarChoose'),'avatarChoose');assert.notEqual(f.p.t('profilePreview'),'profilePreview')}
+ const cloudEditor=html.slice(html.indexOf('<template v-else-if="personal.cloud.screen===\'edit\'">'),html.indexOf('<template v-else-if="personal.cloud.screen===\'account\'">'));
+ const localEditor=html.slice(html.indexOf('<template v-else-if="personal.gate===\'form\'&&personal.editing">'),html.indexOf('<template v-else-if="personal.gate===\'form\'">'));
+ for(const editor of [cloudEditor,localEditor]){assert.ok(editor.includes('mr-profile-editor-grid'));assert.ok(editor.includes('mr-profile-editor-portrait'));assert.ok(editor.includes('personal.options'));assert.ok(editor.includes('mr-profile-editor-footer'));assert.ok(editor.includes('personal.palettes'));assert.ok(editor.includes('personal.languages'))}
+ assert.ok(cloudEditor.includes('@submit.prevent="personal.cloud.save()"'));assert.ok(cloudEditor.includes('personal.avatarSrc(personal.cloud.draft)'));assert.ok(cloudEditor.includes('personal.cloud.draft.preset=a.id'));
+ assert.ok(localEditor.includes('@submit.prevent="personal.next()"'));assert.ok(localEditor.includes('personal.avatarSrc(personal.draft)'));assert.ok(localEditor.includes('personal.selectPreset(a.id)'));assert.ok(localEditor.includes('personal.upload('));assert.ok(localEditor.includes('personal.selectLanguage($event)'));
+ assert.match(css,/grid-template-areas:"gallery preview" "gallery fields"/);
+ assert.match(css,/grid-template-areas:"preview" "gallery" "fields"/);
  assert.match(css,/\.mr-personal-settings-layout\{[^}]*align-items:stretch/);
  assert.match(html,/class="theme-toolbar mr-account-area" :class="\{'mr-account-open':personal\.menu\}"/);
  assert.match(html,/class="mr-account-anchor"[\s\S]*?id="mr-account-trigger"[\s\S]*?class="mr-account-menu"/);

@@ -162,3 +162,55 @@ html[data-theme=titan] body::before{content:"";position:fixed;inset:0;z-index:0;
 @media print{html[data-theme=titan] body::before{display:none}}
 html[data-theme=titan] #app .mr-hub-main .app-card{background:linear-gradient(145deg,#2c3037,#25292f);border-color:var(--mr-p-border)}
 html[data-theme=titan] #app .mr-hub-main .app-card:hover{border-color:color-mix(in srgb,var(--mr-p-accent) 35%,var(--mr-p-border))}
+
+/* Profile editor only. Keep the chooser, account security and the local creation wizard unchanged. */
+.mr-personal-window.mr-profile-editor-window{width:min(930px,100%);max-width:930px}
+.mr-profile-editor-window .mr-personal-body{padding:24px 28px 25px}
+.mr-profile-editor-window .mr-personal-body .mr-profile-editor-title{text-align:left;margin:0 0 20px;font-size:27px;line-height:1.2;letter-spacing:-.035em}
+.mr-profile-editor-window .mr-cloud-body{gap:0}
+.mr-profile-editor-form{display:grid;gap:0;min-width:0}
+.mr-profile-editor-grid{display:grid;grid-template-columns:minmax(0,294px) minmax(0,1fr);grid-template-areas:"gallery preview" "gallery fields";gap:20px 29px;align-items:start;min-width:0}
+.mr-profile-editor-gallery{grid-area:gallery;padding-right:24px;border-right:1px solid var(--mr-p-border);align-self:stretch;min-width:0}
+.mr-profile-editor-window .mr-profile-editor-label{margin:0 0 12px;color:var(--mr-p-text);font-size:13px;font-weight:650;line-height:1.35}
+.mr-profile-editor-window .mr-profile-editor-gallery .mr-personal-avatar-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;max-width:none}
+.mr-profile-editor-gallery .mr-personal-avatar-choice{position:relative;padding:5px;min-width:0;transition:border-color .15s,background-color .15s}
+.mr-profile-editor-gallery .mr-personal-avatar-choice:hover,.mr-profile-editor-gallery .mr-personal-avatar-choice[aria-pressed=true]{background:color-mix(in srgb,var(--mr-p-accent) 9%,transparent)}
+.mr-profile-editor-gallery .mr-personal-avatar-choice .mr-personal-avatar{width:100%;height:auto;max-width:none;border-radius:50%;aspect-ratio:1}
+.mr-profile-editor-selected{display:none;position:absolute;bottom:1px;right:1px;width:20px;height:20px;align-items:center;justify-content:center;border-radius:50%;background:var(--mr-p-button);color:var(--mr-p-btntext);border:2px solid var(--mr-p-surface);font-size:12px;line-height:1;font-weight:750}
+.mr-profile-editor-gallery .mr-personal-avatar-choice[aria-pressed=true] .mr-profile-editor-selected{display:flex}
+.mr-profile-editor-gallery .mr-personal-avatar-actions{justify-content:flex-start;margin:12px 0 0;gap:5px}
+.mr-profile-editor-preview{grid-area:preview;display:flex;align-items:center;gap:22px;border:1px solid var(--mr-p-border);border-radius:16px;padding:17px 19px;min-width:0;min-height:190px;background:linear-gradient(112deg,color-mix(in srgb,var(--mr-p-accent) 5%,var(--mr-p-well)),var(--mr-p-well))}
+.mr-profile-editor-preview .mr-profile-editor-portrait{width:157px;height:157px;flex:none;font-size:44px;box-shadow:0 5px 16px var(--mr-p-shadow)}
+.mr-profile-editor-preview-copy{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.mr-profile-editor-preview-copy small,.mr-profile-editor-preview-copy>span{font-size:12px;color:var(--mr-p-muted);font-weight:500}
+.mr-profile-editor-preview-copy strong{font-size:21px;font-weight:720;color:var(--mr-p-text);line-height:1.2}
+.mr-profile-editor-fields{grid-area:fields;display:grid;gap:15px;align-content:start;min-width:0}
+.mr-profile-editor-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.mr-profile-editor-fields label{min-width:0;display:grid;gap:6px;font-size:13px;font-weight:620}
+.mr-profile-editor-fields .mr-profile-editor-label{margin:0 0 7px}
+.mr-profile-editor-window .mr-profile-editor-fields .mr-personal-theme-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.mr-profile-editor-window .mr-profile-editor-fields .mr-personal-theme-sample{height:42px}
+.mr-profile-editor-footer{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--mr-p-border)}
+.mr-profile-editor-back{min-width:105px;min-height:44px;border:1px solid var(--mr-p-border);border-radius:11px;background:var(--mr-p-well);color:var(--mr-p-text);padding:10px 20px;font-weight:650!important;cursor:pointer}
+.mr-profile-editor-footer .mr-personal-primary{width:auto;min-width:182px}
+.mr-profile-editor-window .mr-cloud-body>.mr-personal-error,.mr-profile-editor-window .mr-cloud-body>.mr-cloud-status,.mr-profile-editor-window .mr-cloud-body>.mr-personal-note{margin-top:12px}
+@media(max-width:720px){
+ .mr-profile-editor-window .mr-personal-body{padding:19px 17px}
+ .mr-profile-editor-window .mr-personal-body .mr-profile-editor-title{font-size:25px;margin-bottom:17px}
+ .mr-profile-editor-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "gallery" "fields";gap:20px}
+ .mr-profile-editor-gallery{padding:0 0 18px;border:0;border-bottom:1px solid var(--mr-p-border)}
+ .mr-profile-editor-window .mr-profile-editor-gallery .mr-personal-avatar-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:none}
+ .mr-profile-editor-gallery .mr-personal-avatar-choice{padding:3px}
+ .mr-profile-editor-selected{width:16px;height:16px;font-size:10px}
+ .mr-profile-editor-preview{padding:14px;min-height:142px;gap:15px}
+ .mr-profile-editor-preview .mr-profile-editor-portrait{width:114px;height:114px;font-size:32px}
+ .mr-profile-editor-preview-copy strong{font-size:19px}
+ .mr-profile-editor-footer .mr-personal-primary{flex:2;min-width:0}
+ .mr-profile-editor-back{flex:1;min-width:0}
+}
+@media(max-width:350px){
+ .mr-profile-editor-names{grid-template-columns:minmax(0,1fr)}
+ .mr-profile-editor-window .mr-profile-editor-gallery .mr-personal-avatar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .mr-profile-editor-window .mr-profile-editor-fields .mr-personal-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.mr-profile-editor-gallery .mr-personal-avatar-choice{transition:none}}

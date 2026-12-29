@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/mrbot.css?v=3.33.1-mobile-fix1">
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
 <link rel="stylesheet" href="css/eclipse.css?v=3.33.0-eclipse-signature-card">
-<link rel="stylesheet" href="css/personal.css?v=4.0.0-account-menu1">
+<link rel="stylesheet" href="css/personal.css?v=4.0.0-profile-editor1">
 <link rel="stylesheet" href="css/cloud-account.css?v=cloud-test10">
 <link rel="stylesheet" href="css/mobile.css?v=3.33.1-mobile-fix1">
 <script>/* Touch devices, including iPadOS desktop UA; desktop narrow windows stay desktop. */
@@ -359,7 +359,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 </div>
 <teleport to="body">
  <div v-if="personal.gate" class="mr-personal-overlay" :inert="!!personal.cloud?.open">
-  <section id="mr-personal-dialog" role="dialog" aria-modal="true" :aria-label="personal.t('profile')" class="mr-personal-window" :class="{'mr-personal-wide':personal.gate==='form'}">
+  <section id="mr-personal-dialog" role="dialog" aria-modal="true" :aria-label="personal.t('profile')" class="mr-personal-window" :class="{'mr-personal-wide':personal.gate==='form','mr-profile-editor-window':personal.gate==='form'&&personal.editing}">
    <div class="mr-personal-logo"><span id="mr-personal-signature" class="mr-hub-wordmark-stage" aria-label="Mr. Robot">Mr. Robot</span></div>
    <div class="mr-personal-body">
     <div v-if="personal.gate==='loading'" class="mr-personal-loading" role="status">{{personal.t('loading')}}</div>
@@ -389,6 +389,29 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
      <button v-else type="button" class="mr-personal-primary" data-initial-focus @click="personal.start()" :disabled="personal.busy">{{personal.t('createLocal')}}</button>
      <button type="button" class="mr-personal-quiet" @click="personal.guest()" :disabled="personal.busy||personal.cloud?.busy">{{personal.t('guest')}}</button>
      <p class="mr-personal-note">{{personal.cloud?personal.t('profileTypesNote'):personal.t('shared')}}</p>
+    </template>
+    <template v-else-if="personal.gate==='form'&&personal.editing">
+     <h2 class="mr-profile-editor-title">{{personal.t('edit')}}</h2>
+     <form class="mr-profile-editor-form" @submit.prevent="personal.next()">
+      <div class="mr-profile-editor-grid">
+        <div class="mr-profile-editor-preview">
+          <span class="mr-personal-avatar mr-profile-editor-portrait"><img v-if="personal.avatarSrc(personal.draft)" :src="personal.avatarSrc(personal.draft)" alt=""><span v-else>{{personal.emoji(personal.draft)||personal.initials(personal.draft)||'•'}}</span></span>
+          <div class="mr-profile-editor-preview-copy"><small>{{personal.t('profilePreview')}}</small><strong>{{personal.fullName(personal.draft)||personal.t('profile')}}</strong><span v-if="personal.roleLabel(personal.draft)">{{personal.roleLabel(personal.draft)}}</span></div>
+        </div>
+        <div class="mr-profile-editor-gallery">
+          <h3 class="mr-profile-editor-label">{{personal.t('avatarChoose')}}</h3>
+          <div class="mr-personal-avatar-grid" role="group" :aria-label="personal.t('avatarChoose')"><button v-for="a in personal.options" :key="a.id" type="button" class="mr-personal-avatar-choice" :aria-label="personal.presetLabel(a)" :title="personal.presetLabel(a)" :aria-pressed="personal.draft.preset===a.id&&!personal.draft.photo" @click="personal.selectPreset(a.id)"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc({preset:a.id})" :src="personal.avatarSrc({preset:a.id})" alt=""><span v-else>{{a.emoji}}</span></span><span class="mr-profile-editor-selected" aria-hidden="true">✓</span></button></div>
+          <div class="mr-personal-avatar-actions"><button type="button" class="mr-personal-link" @click="personal.selectPreset('')">{{personal.t('initials')}}</button><label class="mr-personal-import">{{personal.t('ownPhoto')}}<input type="file" accept="image/*" @change="personal.upload($event.target.files[0]);$event.target.value=''"></label></div>
+        </div>
+        <div class="mr-personal-fields mr-profile-editor-fields">
+          <div class="mr-profile-editor-names"><label><span>{{personal.t('name')}} *</span><input data-initial-focus v-model="personal.draft.name" maxlength="45" required autocomplete="given-name" :placeholder="personal.t('name')"></label><label><span>{{personal.t('surname')}}</span><input v-model="personal.draft.surname" maxlength="45" autocomplete="family-name" :placeholder="personal.t('surname')"></label></div>
+          <label><span>{{personal.t('role')}}</span><mr-personal-picker :options="personal.roleChoices" v-model="personal.draft.role" :label="personal.t('role')"></mr-personal-picker></label>
+          <div class="mr-profile-editor-theme"><h3 class="mr-profile-editor-label">{{personal.t('theme')}}</h3><div class="mr-personal-theme-grid" role="group" :aria-label="personal.t('theme')"><button v-for="p in personal.palettes" :key="p[0]" type="button" :aria-pressed="personal.draft.theme===p[0]" :data-personal-theme="p[0]" :style="{'--ps-bg':p[2],'--ps-side':p[3],'--ps-accent':p[4]}" @click="personal.selectTheme(p[0])"><span class="mr-personal-theme-sample"><i></i><span><b></b><b></b><b></b></span></span><strong>{{p[1]}}</strong></button></div></div>
+          <label><span>{{personal.t('language')}}</span><mr-personal-picker :options="personal.languages" :model-value="personal.draft.lang" @update:model-value="personal.selectLanguage($event)" :label="personal.t('language')"></mr-personal-picker></label>
+        </div>
+      </div>
+      <div class="mr-profile-editor-footer"><button type="button" class="mr-profile-editor-back" @click="personal.cancel()" :disabled="personal.busy">{{personal.t('back')}}</button><button type="submit" class="mr-personal-primary" :disabled="personal.busy||!personal.draft.name.trim()">{{personal.t('save')}}</button></div>
+     </form>
     </template>
     <template v-else-if="personal.gate==='form'">
      <div class="mr-personal-steps"><button type="button" class="mr-personal-back" @click="personal.cancel()" :disabled="personal.busy">← {{personal.t('back')}}</button><span v-if="!personal.editing" class="mr-personal-step-dots"><b></b><i></i></span><span>{{personal.t('profileStep')}}</span></div>
@@ -426,7 +449,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 </teleport>
 <teleport to="body">
  <div v-if="personal.cloud?.open" class="mr-personal-overlay mr-cloud-overlay" @keydown.esc.stop="personal.cloud.close()">
- <section class="mr-personal-window mr-cloud-window" role="dialog" aria-modal="true" :aria-label="personal.cloud.t(personal.cloud.screen==='addProfile'?'chooseProfileType':'cloud')" tabindex="-1">
+ <section class="mr-personal-window mr-cloud-window" :class="{'mr-profile-editor-window':personal.cloud.screen==='edit'}" role="dialog" aria-modal="true" :aria-label="personal.cloud.t(personal.cloud.screen==='addProfile'?'chooseProfileType':'cloud')" tabindex="-1">
   <header class="mr-cloud-header"><span v-if="personal.cloud.screen!=='addProfile'" class="mr-cloud-mark" aria-hidden="true">☁</span><strong>{{personal.cloud.t(personal.cloud.screen==='addProfile'?'createProfile':'cloud')}}</strong><button class="mr-cloud-close" type="button" :aria-label="personal.cloud.t('close')" @click="personal.cloud.close()" :disabled="personal.cloud.busy||personal.cloud.isRecovery">×</button></header>
   <div class="mr-personal-body mr-cloud-body">
    <template v-if="personal.cloud.screen==='addProfile'">
@@ -473,16 +496,26 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
     <h2>{{personal.cloud.t('confirmation')}}</h2><button class="mr-personal-primary" @click="personal.cloud.nav(personal.cloud.hasUser?'account':'login')">{{personal.t('back')}}</button>
    </template>
    <template v-else-if="personal.cloud.screen==='edit'">
-    <h2>{{personal.t('edit')}}</h2>
-    <form class="mr-cloud-form" @submit.prevent="personal.cloud.save()">
-     <div class="mr-personal-avatar-grid"><button v-for="a in personal.options" :key="a.id" type="button" class="mr-personal-avatar-choice" :aria-label="personal.presetLabel(a)" :aria-pressed="personal.cloud.draft.preset===a.id" @click="personal.cloud.draft.preset=a.id"><span class="mr-personal-avatar"><img :src="personal.avatarSrc({preset:a.id})" alt=""></span></button></div>
-     <div class="mr-cloud-names"><label>{{personal.t('name')}}<input v-model.trim="personal.cloud.draft.name" maxlength="45" required autocomplete="given-name"></label><label>{{personal.t('surname')}}<input v-model.trim="personal.cloud.draft.surname" maxlength="45" autocomplete="family-name"></label></div>
-     <label>{{personal.t('role')}}<select v-model="personal.cloud.draft.role"><option v-for="r in personal.roleChoices" :value="r[0]">{{r[1]}}</option></select></label>
-     <span>{{personal.t('theme')}}</span><div class="mr-personal-theme-grid"><button v-for="p in personal.palettes" :key="p[0]" type="button" :aria-pressed="personal.cloud.draft.theme===p[0]" :style="{'--ps-bg':p[2],'--ps-side':p[3],'--ps-accent':p[4]}" @click="personal.cloud.draft.theme=p[0]"><span class="mr-personal-theme-sample"><i></i><span><b></b><b></b><b></b></span></span><strong>{{p[1]}}</strong></button></div>
-     <label>{{personal.t('language')}}<select v-model="personal.cloud.draft.lang"><option v-for="l in personal.languages" :value="l[0]">{{l[1]}}</option></select></label>
-     <button class="mr-personal-primary" :disabled="personal.cloud.busy">{{personal.t('save')}}</button>
+    <h2 class="mr-profile-editor-title">{{personal.t('edit')}}</h2>
+    <form class="mr-cloud-form mr-profile-editor-form" @submit.prevent="personal.cloud.save()">
+      <div class="mr-profile-editor-grid">
+        <div class="mr-profile-editor-preview">
+          <span class="mr-personal-avatar mr-profile-editor-portrait"><img v-if="personal.avatarSrc(personal.cloud.draft)" :src="personal.avatarSrc(personal.cloud.draft)" alt=""><span v-else>{{personal.emoji(personal.cloud.draft)||personal.initials(personal.cloud.draft)||'•'}}</span></span>
+          <div class="mr-profile-editor-preview-copy"><small>{{personal.t('profilePreview')}}</small><strong>{{personal.fullName(personal.cloud.draft)||personal.t('profile')}}</strong><span v-if="personal.roleLabel(personal.cloud.draft)">{{personal.roleLabel(personal.cloud.draft)}}</span></div>
+        </div>
+        <div class="mr-profile-editor-gallery">
+          <h3 class="mr-profile-editor-label">{{personal.t('avatarChoose')}}</h3>
+          <div class="mr-personal-avatar-grid" role="group" :aria-label="personal.t('avatarChoose')"><button v-for="a in personal.options" :key="a.id" type="button" class="mr-personal-avatar-choice" :aria-label="personal.presetLabel(a)" :title="personal.presetLabel(a)" :aria-pressed="personal.cloud.draft.preset===a.id" @click="personal.cloud.draft.preset=a.id"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc({preset:a.id})" :src="personal.avatarSrc({preset:a.id})" alt=""><span v-else>{{a.emoji}}</span></span><span class="mr-profile-editor-selected" aria-hidden="true">✓</span></button></div>
+        </div>
+        <div class="mr-profile-editor-fields">
+          <div class="mr-profile-editor-names"><label>{{personal.t('name')}}<input v-model.trim="personal.cloud.draft.name" maxlength="45" required autocomplete="given-name"></label><label>{{personal.t('surname')}}<input v-model.trim="personal.cloud.draft.surname" maxlength="45" autocomplete="family-name"></label></div>
+          <label>{{personal.t('role')}}<select v-model="personal.cloud.draft.role"><option v-for="r in personal.roleChoices" :value="r[0]">{{r[1]}}</option></select></label>
+          <div class="mr-profile-editor-theme"><h3 class="mr-profile-editor-label">{{personal.t('theme')}}</h3><div class="mr-personal-theme-grid" role="group" :aria-label="personal.t('theme')"><button v-for="p in personal.palettes" :key="p[0]" type="button" :aria-pressed="personal.cloud.draft.theme===p[0]" :data-personal-theme="p[0]" :style="{'--ps-bg':p[2],'--ps-side':p[3],'--ps-accent':p[4]}" @click="personal.cloud.draft.theme=p[0]"><span class="mr-personal-theme-sample"><i></i><span><b></b><b></b><b></b></span></span><strong>{{p[1]}}</strong></button></div></div>
+          <label>{{personal.t('language')}}<select v-model="personal.cloud.draft.lang"><option v-for="l in personal.languages" :value="l[0]">{{l[1]}}</option></select></label>
+        </div>
+      </div>
+      <div class="mr-profile-editor-footer"><button v-if="personal.cloud.profile" type="button" class="mr-profile-editor-back" @click="personal.cloud.nav('account')" :disabled="personal.cloud.busy">{{personal.t('back')}}</button><button type="submit" class="mr-personal-primary" :disabled="personal.cloud.busy">{{personal.t('save')}}</button></div>
     </form>
-    <button v-if="personal.cloud.profile" class="mr-personal-quiet" @click="personal.cloud.nav('account')">{{personal.t('back')}}</button>
    </template>
    <template v-else-if="personal.cloud.screen==='account'">
     <div v-if="personal.cloud.profile" class="mr-personal-preview"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.cloud.profile)" :src="personal.avatarSrc(personal.cloud.profile)" alt=""></span><div><strong>{{personal.fullName(personal.cloud.profile)}}</strong><small>{{personal.cloud.currentEmail}}</small></div></div>
@@ -4206,7 +4239,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/eclipse.js?v=3.33.0-eclipse-ambient-settings"></script>
 <script src="js/vendor-supabase.js?v=2.121.0"></script>
 <script src="js/cloud-account.js?v=cloud-test10"></script>
-<script src="js/personal.js?v=4.0.0-avatars9"></script>
+<script src="js/personal.js?v=4.0.0-profile-editor1"></script>
 <script src="js/app.js?v=4.0.0"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
 <script src="js/mrbot-knowledge.js?v=4.0.0"></script>
