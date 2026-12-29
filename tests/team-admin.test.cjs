@@ -39,7 +39,7 @@ test('account switch while old owner response in flight cannot leak admin data',
 test('all four locales plus PWA assets, actual template bindings and private SQL guards',()=>{
  const f=fixture();for(const lang of ['pl','ru','en','uk']){f.lang(lang);for(const k of ['team','privacy','owner','grant','revoke','activity','error','onlineNote'])assert.notEqual(f.c.t(k),k);}
  const html=fs.readFileSync(require.resolve('../index.html'),'utf8'),sw=fs.readFileSync(require.resolve('../sw.js'),'utf8'),sql=fs.readFileSync(require.resolve('../supabase/team_admin_setup.sql'),'utf8');
- for(const url of ['js/team-admin.js?v=4.1.0','css/team-admin.css?v=4.0.0-team1','js/app.js?v=4.1.0']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
+ for(const url of ['js/team-admin.js?v=4.1.0-team-menu1','css/team-admin.css?v=4.1.0-team-menu1','js/app.js?v=4.1.0-team-menu1']){assert.ok(html.includes(url));assert.ok(sw.includes(url));}
  assert.match(html,/settingsSection==='admin'&&team.s.id&&team.s.owner/);
  assert.match(sql,/mr_team_private.is_owner\(who\)/);assert.match(sql,/public.mr_session_active\(\) is not true/);assert.match(sql,/revoke all on all tables in schema mr_team_private/);
  assert.match(sql,/on delete cascade/);assert.match(sql,/interval '90 seconds'/);assert.doesNotMatch(html,/team\.visibility/);assert.doesNotMatch(html,/horkiroman4408@gmail.com/);
@@ -52,4 +52,32 @@ test('new Vue panels and toolbar compile using the existing app Vue version',()=
  const panels=html.slice(html.indexOf('<section v-if="settingsSection===\'team\''),html.indexOf('<div class="settings-preferences"'));
  const toolbar=html.slice(html.indexOf('<div v-if="view!==\'settings\''),html.indexOf('<teleport to="body">'));
  assert.ok(panels.length>1000&&toolbar.length>1000);assert.equal(typeof ctx.Vue.compile(panels),'function');assert.equal(typeof ctx.Vue.compile(toolbar),'function');
+});
+test('quick team menu keeps module open, sorts peers, closes cleanly and exposes all locales',async()=>{
+ const vm=require('node:vm');const callbacks={};let focused=false,refreshes=0;
+ const ctx=vm.createContext({console});
+ vm.runInContext(fs.readFileSync(require.resolve('../js/vue.global.js'),'utf8'),ctx);
+ ctx.document={addEventListener:(name,fn)=>callbacks[name]=fn,getElementById:()=>({focus:()=>focused=true})};
+ vm.runInContext(`
+ const {ref,reactive,computed,watch}=Vue;
+ const view=ref('obsada'),personal=reactive({gate:'',menu:false,cloud:{open:false}});
+ const team={s:reactive({id:'mine',loading:false,busy:false,people:[{id:'mine',online:true},{id:'a',name:'A',online:false,seen_at:'2026-12-29T11:00:00Z'},{id:'b',name:'B',online:true,module:'obsada',seen_at:'2026-12-29T12:00:00Z'},{id:'c',name:'C',online:false,seen_at:'2026-12-29T13:00:00Z'}]}),name:p=>p.name,refresh:()=>{refreshCount++;return Promise.resolve()}};
+ let refreshCount=0;
+ `,ctx);
+ const source=fs.readFileSync(require.resolve('../js/app.js'),'utf8');
+ const start=source.indexOf('const teamPeers=computed'),end=source.indexOf('let teamRefreshTimer=',start);
+ vm.runInContext(source.slice(start,end),ctx);
+ const get=code=>vm.runInContext(code,ctx);
+ assert.equal(get('teamMenu.value'),false);
+ get('toggleTeamMenu()');assert.equal(get('teamMenu.value'),true);assert.equal(get('view.value'),'obsada');
+ assert.equal(get('refreshCount'),1);assert.equal(get('teamSortedPeers.value.map(p=>p.id).join()'),'b,c,a');
+ callbacks.pointerdown({target:{closest:()=>true}});assert.equal(get('teamMenu.value'),true);
+ callbacks.pointerdown({target:{closest:()=>null}});assert.equal(get('teamMenu.value'),false);
+ get('toggleTeamMenu()');callbacks.keydown({key:'Escape',preventDefault(){}});await get('Vue.nextTick()');assert.equal(focused,true);assert.equal(get('teamMenu.value'),false);
+ get('toggleTeamMenu();personal.menu=true');assert.equal(get('teamMenu.value'),false);
+ get('toggleTeamMenu();view.value="kpi"');assert.equal(get('teamMenu.value'),false);
+ get('toggleTeamMenu();team.s.id=""');assert.equal(get('teamMenu.value'),false);
+ const f=fixture();for(const lang of ['pl','ru','en','uk']){f.lang(lang);assert.notEqual(f.c.t('allColleagues'),'allColleagues')}
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ assert.match(html,/id="mr-team-popover"/);assert.match(html,/teamMenu=false;openSettings\('team'\)/);assert.match(html,/aria-expanded="teamMenu"/);assert.match(html,/teamSortedPeers/);assert.match(html,/team\.labelModule\(p\.module\)/);assert.match(html,/team\.date\(p\.seen_at\)/);
 });

@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const labels={
+ allColleagues:['Wszyscy koledzy','Все коллеги','All colleagues','Усі колеги'],
  team:['Koledzy','Коллеги','Colleagues','Колеги'],admin:['Mr. Robot Admin','Mr. Robot Admin','Mr. Robot Admin','Mr. Robot Admin'],
  online:['Online','В сети','Online','У мережі'],offline:['Offline','Не в сети','Offline','Не в мережі'],
  

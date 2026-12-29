@@ -75,7 +75,7 @@ function fixture(snapshot=new Map()){
  assert.match(css,/grid-template-areas:"gallery preview" "gallery fields"/);
  assert.match(css,/grid-template-areas:"preview" "gallery" "fields"/);
  assert.match(css,/\.mr-personal-settings-layout\{[^}]*align-items:stretch/);
- assert.match(html,/class="theme-toolbar mr-account-area" :class="\{'mr-account-open':personal\.menu\}"/);
+ assert.match(html,/class="theme-toolbar mr-account-area" :class="\{'mr-account-open':personal\.menu\|\|teamMenu\}"/);
  assert.match(html,/class="mr-account-anchor"[\s\S]*?id="mr-account-trigger"[\s\S]*?class="mr-account-menu"/);
  assert.match(css,/#app>\.mr-account-area\.mr-account-open\{z-index:110\}/);
  assert.match(css,/\.mr-account-anchor\{position:relative/);

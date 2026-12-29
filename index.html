@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pl" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><title>Mr. Robot v4.0.0</title><meta name="author" content="Raman Horki"><meta name="copyright" content="© 2026 Mr. Robot · Made by Raman Horki · LPP">
+<!DOCTYPE html><html lang="pl" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><title>Mr. Robot v4.1.0</title><meta name="author" content="Raman Horki"><meta name="copyright" content="© 2026 Mr. Robot · Made by Raman Horki · LPP">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Mr. Robot — Centrum narzędzi operacyjnych. Lokalne przetwarzanie raportów i opcjonalne konta w chmurze.">
@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
 <link rel="stylesheet" href="css/eclipse.css?v=3.33.0-eclipse-signature-card">
 <link rel="stylesheet" href="css/personal.css?v=4.0.0-profile-editor1">
-<link rel="stylesheet" href="css/team-admin.css?v=4.0.0-team1">
+<link rel="stylesheet" href="css/team-admin.css?v=4.1.0-team-menu1">
 <link rel="stylesheet" href="css/cloud-account.css?v=cloud-test10">
 <link rel="stylesheet" href="css/mobile.css?v=3.33.1-mobile-fix1">
 <script>/* Touch devices, including iPadOS desktop UA; desktop narrow windows stay desktop. */
@@ -349,15 +349,29 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 @media(prefers-reduced-motion:reduce){#app .obs-plan-person-menu-wrap .obs-plan-process-popup{transition:none!important}}
 </style>
 </head><body><div id="app" v-cloak class="relative min-h-full flex flex-col" style="z-index:10;">
-<div v-if="view!=='settings'&&!personal.gate" class="theme-toolbar mr-account-area" :class="{'mr-account-open':personal.menu}">
+<div v-if="view!=='settings'&&!personal.gate" class="theme-toolbar mr-account-area" :class="{'mr-account-open':personal.menu||teamMenu}">
  <div class="mr-account-anchor">
- <button v-if="team.s.id" type="button" class="mr-team-trigger" @click="personal.menu=false;openSettings('team')" :title="team.t('team')" :aria-label="team.t('team')+' · '+teamOnline.length+' '+team.t('online')">
+ <button v-if="team.s.id" type="button" id="mr-team-trigger" class="mr-team-trigger" @click="toggleTeamMenu()" :aria-expanded="teamMenu" aria-controls="mr-team-popover" :title="team.t('team')" :aria-label="team.t('team')+' · '+teamOnline.length+' '+team.t('online')">
   <span v-if="teamHere.length" class="mr-team-mini-avatars"><span v-for="p in teamHere" :key="p.id" class="mr-personal-avatar"><img v-if="personal.avatarSrc({preset:team.avatar(p)})" :src="personal.avatarSrc({preset:team.avatar(p)})" alt=""><span v-else>{{team.name(p).slice(0,1)}}</span></span></span>
   <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></svg>
   <span class="mr-team-trigger-count">{{teamOnline.length}}</span>
  </button>
+ <section v-if="teamMenu&&team.s.id" id="mr-team-popover" class="mr-team-popover" role="region" :aria-label="team.t('team')">
+  <header class="mr-team-popover-head"><strong>{{team.t('team')}}</strong><span v-if="team.s.ready&&team.s.member" class="mr-team-popover-count"><i :class="{online:teamOnline.length>0}"></i>{{teamOnline.length}} {{team.t('online')}}</span></header>
+  <p v-if="team.s.error" class="mr-team-popover-message" role="status">{{team.t('error')}}</p>
+  <p v-else-if="!team.s.ready" class="mr-team-popover-message" role="status">{{team.t('load')}}</p>
+  <p v-else-if="!team.s.member" class="mr-team-popover-message">{{team.t('noAccess')}}</p>
+  <p v-else-if="!teamPeers.length" class="mr-team-popover-message">{{team.t('empty')}}</p>
+  <div v-else class="mr-team-popover-list">
+   <div v-for="p in teamSortedPeers" :key="p.id" class="mr-team-popover-row">
+    <span class="mr-personal-avatar mr-team-avatar"><img v-if="personal.avatarSrc({preset:team.avatar(p)})" :src="personal.avatarSrc({preset:team.avatar(p)})" alt=""><span v-else>{{team.name(p).slice(0,1)}}</span><i :class="{online:p.online}"></i></span>
+    <div class="mr-team-popover-person"><strong>{{team.name(p)}}</strong><small v-if="p.online">{{team.t('online')}}<template v-if="p.module"> · {{team.labelModule(p.module)}}</template></small><small v-else>{{team.t('offline')}}<template v-if="p.seen_at"> · {{team.date(p.seen_at)}}</template></small></div>
+   </div>
+  </div>
+  <button type="button" class="mr-team-popover-all" @click="teamMenu=false;openSettings('team')">{{team.t('allColleagues')}}</button>
+ </section>
 
- <button id="mr-account-trigger" type="button" class="settings-entry mr-account-trigger" @click="personal.menu=!personal.menu" :aria-expanded="personal.menu" :aria-label="personal.t('profile')"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><span>{{personal.active?.name||personal.t('guestName')}}</span><span v-if="personal.active" class="mr-profile-dot" :class="personal.cloud?.selected?personal.cloud.statusKey:'local'" :title="personal.cloud?.selected?personal.cloud.t(personal.cloud.statusKey):personal.t('localProfile')" :aria-label="personal.cloud?.selected?personal.cloud.t(personal.cloud.statusKey):personal.t('localProfile')"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+ <button id="mr-account-trigger" type="button" class="settings-entry mr-account-trigger" @click="teamMenu=false;personal.menu=!personal.menu" :aria-expanded="personal.menu" :aria-label="personal.t('profile')"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><span>{{personal.active?.name||personal.t('guestName')}}</span><span v-if="personal.active" class="mr-profile-dot" :class="personal.cloud?.selected?personal.cloud.statusKey:'local'" :title="personal.cloud?.selected?personal.cloud.t(personal.cloud.statusKey):personal.t('localProfile')" :aria-label="personal.cloud?.selected?personal.cloud.t(personal.cloud.statusKey):personal.t('localProfile')"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
  <div v-if="personal.menu" class="mr-account-menu"><div class="mr-account-head"><span class="mr-personal-avatar"><img v-if="personal.avatarSrc(personal.active)" :src="personal.avatarSrc(personal.active)" alt=""><span v-else>{{personal.emoji(personal.active)||personal.initials(personal.active)||'•'}}</span></span><div><strong>{{personal.fullName(personal.active)||personal.t('guestName')}}</strong><small>{{personal.roleLabel(personal.active)||personal.t('localShort')}}<template v-if="personal.active"> · {{personal.cloud?.selected?personal.cloud.t(personal.cloud.statusKey):personal.t('localProfile')}}</template></small></div></div>
  <button type="button" @click="personal.menu=false;openSettings()"><span class="mr-menu-symbol" aria-hidden="true">⚙</span><span>{{personal.t('settings')}}</span></button>
  <button v-if="team.s.owner" type="button" @click="personal.menu=false;openSettings('admin')"><span class="mr-menu-symbol" aria-hidden="true">♢</span><span>Mr. Robot Admin</span></button>
@@ -4326,8 +4340,8 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/cloud-account.js?v=4.1.0"></script>
 <script src="js/personal.js?v=4.1.0"></script>
 <script src="js/obsada-shared-cloud.js?v=4.0.0-shared-obsada2"></script>
-<script src="js/team-admin.js?v=4.1.0"></script>
-<script src="js/app.js?v=4.1.0"></script>
+<script src="js/team-admin.js?v=4.1.0-team-menu1"></script>
+<script src="js/app.js?v=4.1.0-team-menu1"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
 <script src="js/mrbot-knowledge.js?v=4.1.0"></script>
 <script src="js/mrbot-dialogue-data.js?v=4.1.0"></script>
