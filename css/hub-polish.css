@@ -1,0 +1,26 @@
+/* HUB: a feature hint must paint above its own card decorations and adjacent cards.
+   The seasonal artwork stays intact; avoid escalating the global overlay stack. */
+@media (hover: hover) and (pointer: fine) {
+  #app .mr-hub-three-column > .app-card[data-app]:has(.obsada-wide-feature[open]) {
+    position: relative;
+    z-index: 30 !important;
+  }
+  #app .mr-hub-three-column > .app-card[data-app] > :is(.obsada-wide-features,.mr-hub-tile-features):has(.obsada-wide-feature[open]) {
+    position: relative;
+    z-index: 4;
+  }
+  #app .mr-hub-three-column .obsada-wide-feature[open] {
+    z-index: 12;
+  }
+  #app .mr-hub-three-column .obsada-wide-feature[open] > .obsada-wide-feature-popover {
+    z-index: 30;
+  }
+  /* Opaque seasonal hint surface keeps even underlying white snow legible at any position. */
+  html[data-theme="evergreen"] #app .mr-hub-three-column > .app-card[data-app] .obsada-wide-feature[open] > .obsada-wide-feature-popover {
+    background: var(--mr-modal-surface,#23352f);
+  }
+}
+html[data-theme="evergreen"] #app .mr-hub-three-column > .app-card[data-app] > .mr-winter-cap {
+  z-index: 1;
+  pointer-events: none;
+}
