@@ -5,31 +5,13 @@ const entries={"FILE_READ":{"level":"error","title":["Nie można odczytać pliku
 const levelFallback={error:'UNKNOWN',warning:'WARNING',success:'DONE',info:'INFO'};
 const has=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
 const safeCode=code=>typeof code==='string'&&(has(aliases,code)||has(entries,code))?code:'';
-const rules=[
- ['RS_SHEET',/arkusza RS z kolumnami|лист RS со столбцами|RS sheet with|аркуш RS зі стовпцями/i],
- ['COLUMNS',/brak wymaganych kolumn|missing (?:required )?columns?|required columns missing|отсутству\w* (?:обязательн\w* )?столбц|не хватает .*столбц|бракує .*стовпц/i],
- ['FILE_READ',/błąd czytania pliku|ошибка чтения файла|could not read (?:the )?file|file read error|помилка читання файлу/i],
- ['WORKER',/błąd modułu Excel|ошибка модуля Excel|Excel module (?:error|failed)|помилка модуля Excel/i],
- ['COPY',/nie (?:udało się|można) skopiować|не удалось скопировать|copy failed|could not copy|не вдалося скопіювати/i],
- ['PRINT',/zezwól na (?:otwieranie )?wyskakujące|разреши.*всплывающие|allow pop-ups|дозволь.*спливні/i],
- ['PNG',/nie udało się zapisać PNG|не удалось сохранить PNG|could not save PNG|не вдалося зберегти PNG/i],
- ['NO_DATA',/brak danych|brak wierszy|nie znaleziono lokalizacji|нет данных|нет строк|no (?:matching )?data|no rows|немає даних/i],
- ['SELECT',/^(?:wybierz|wklej|zaznacz|nie zaznaczono|brak wybranych|najpierw wczytaj|выбери|встав|выдели|не выбраны|сначала загрузи|choose|select|paste|load .* first|обери|вибери|встав|спочатку завантаж)/i],
- ['INPUT',/próg analizy|minimalna liczba lokalizacji|порог анализа|минимальн.*локализ|analysis threshold|minimum.*locations/i],
- ['COPIED',/^(?:skopiowano|скопировано|copied|скопійовано)/i],
- ['EXPORTED',/^(?:wygenerowano|wyeksportowano|pobrano|сгенерирован|выгружен|скачан|generated|exported|downloaded|згенеровано|експортовано|завантажено файл)/i],
- ['IMPORTED',/^(?:wczytano|załadowano|загружен|imported|loaded|імпортовано)/i],
- ['SAVED',/^(?:zapisano|сохранен|сохранён|saved|збережено)/i],
- ['REMOVED',/^(?:usunięto|pamięć przeglądarki wyczyszczona|удален|удалён|removed|deleted|видалено)/i]
-];
-function diagnose(message,level,code,original=''){
- const raw=String(message||'');const source=String(original||'');
- let technical=safeCode(code);
- if(!technical){const m=(source+' '+raw).match(/\b[A-Z][A-Z_0-9]{3,}\b/g)||[];technical=m.find(x=>has(aliases,x))||'';}
+// Diagnostics are selected only by explicit machine-readable codes.
+entries.ANALYZED={level:'success',title:['Analiza zakończona','Анализ завершён','Analysis completed','Аналіз завершено'],cause:['','','',''],action:['','','','']};
+function codeLevel(code){const key=safeCode(code);return key?entries[aliases[key]||key]?.level:undefined;}
+function diagnose(message,level,code){
+ const technical=safeCode(code);
  const known=technical?(aliases[technical]||technical):'';
- if(known&&has(entries,known))return {key:known,technical};
- for(const [key,re] of rules)if(re.test(source)||re.test(raw))return {key,technical:''};
- return {key:levelFallback[level]||'INFO',technical:''};
+ return {key:known||levelFallback[level]||'INFO',technical:technical===known?'':technical};
 }
 function describe(event,lang='pl'){
  const i={pl:0,ru:1,en:2,uk:3}[lang]??0;
@@ -38,6 +20,6 @@ function describe(event,lang='pl'){
  const technical=safeCode(event?.diagnostic?.technical);
  return {title:item.title[i],cause:exact[technical]?.[i]||item.cause[i],action:item.action[i],technical};
 }
-root.MRNotificationCatalog={diagnose,describe,safeCode,hasKey:k=>has(entries,k),level:k=>entries[k]?.level,keys:Object.keys(entries),knownCodes:Object.keys(aliases)};
+root.MRNotificationCatalog={diagnose,describe,safeCode,codeLevel,hasKey:k=>has(entries,k),level:k=>entries[k]?.level,keys:Object.keys(entries),knownCodes:Object.keys(aliases)};
 if(typeof module==='object'&&module.exports)module.exports=root.MRNotificationCatalog;
 })(typeof window==='undefined'?globalThis:window);

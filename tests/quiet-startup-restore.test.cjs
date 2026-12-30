@@ -13,7 +13,7 @@ for(const name of ['kpiOnAuditFile','kpiOnScalanieFile','kpiOnRozkFile','kpiOnNv
 assert.match(source,/h\(\{target:\{files:\[file\]\},__mrRestore:true,__mrSilentRestore:true\}\)/);
 assert.match(source,/handler\(\{target:\{files:\[file\]\},__mrRestore:true\}\)/);
 assert.doesNotMatch(source,/showToast\(`💾 Przywrócono z przeglądarki/);
-assert.match(getFunction('geekOnFile'),/showToast\('AUDYT GEEK: brak wymaganych kolumn'\)/);
+assert.match(getFunction('geekOnFile'),/showToast\('AUDYT GEEK: brak wymaganych kolumn','error','COLUMNS'\)/);
 // Exercise the actual asynchronous STOCK success/error paths with stub I/O.
 const messages=[],workers=[],timeouts=[],stock={progress:{}};
 const context=vm.createContext({
@@ -22,7 +22,7 @@ const context=vm.createContext({
  markRaw:v=>v,showToast:msg=>messages.push(msg),mrRobotDisposeWorker(){},
  setTimeout:fn=>timeouts.push(fn),console
 });
-const helper=source.match(/function mrLoadSuccess\(event,msg\)\{[^}]*\}/)[0];
+const helper=source.match(/function mrLoadSuccess\(event,msg,report\)\{[^}]*\}/)[0];
 vm.runInContext(helper+'\n'+getFunction('stockOnFile'),context);
 const restore={target:{files:[{name:'restored.xlsx'}]},__mrRestore:true,__mrSilentRestore:true};
 const manual={target:{files:[{name:'manual.xlsx'}]}};

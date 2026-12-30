@@ -5,13 +5,15 @@ const LIMIT=100,READ_LIMIT=256,INTERVAL=60000,RETENTION=7*86400000;
 const catalog=root.MRNotificationCatalog||(typeof module==="object"&&module.exports?require("./notification-catalog.js"):null);
 const MODULES=new Set(["hub","settings","obsada","kpi","rs","mp","tote","audyt","mdt","stock","inne","kreseczki","artltt","przestoje","changelog","employees","profile","bridge","cloud","pracownicy"]);
 const LEVELS=new Set(["error","warning","success","info"]);
-function severity(message,preferred){
- if(LEVELS.has(preferred))return preferred;
- const t=String(message||"").toLowerCase();
- if(/(?:błąd|błęd|nie udał|nie zapisano|nie można|nie znaleziono|nieprawidł|ошиб|не сохран|не удалось|не найден|невозможно|неверн|помил|не вдалося|не знайден|невірн|\berror\b|\bfailed\b|invalid|could not|not saved|cannot|unable to|not found|denied)/u.test(t))return "error";
- if(/(?:^|[:·]\s*)(?:brak|nie zaznacz|wybierz|wklej|zezwól|нет|не выбран|выбери|встав|разреш|немає|оберіть|вибер|дозволь|no |select |choose |allow |please )/u.test(t))return "warning";
- if(/(?:skopiowano|zapisano|gotowe|wyeksportowano|załadowano|wczytano|usunięto|pobrano|скопирован|сохранен|сохранён|готово|выгружен|загружен|удален|удалён|скачан|скопійован|збережен|завантажен|видален|copied|saved|exported|loaded|removed|downloaded|ready|success)/u.test(t))return "success";
- return "info";
+// The originating operation owns its severity; message content is display-only.
+function severity(_message,preferred){return LEVELS.has(preferred)?preferred:'info';}
+const REPORT_TARGETS=new Set(['kpi-dec','kpi-audit','kpi-scalanie','kpi-rozk','kpi-nv','kpi-roster','rs-tote','rs-geek','mp-audit','mp-mdt','mp-stock','przestoje']);
+const METRICS=new Set(['records','rows','employees','companies','processes','shiftAB','shiftCD','nadwe','vas','totes','correct','incorrect','shortage','surplus','overflow','damage','discrepancyRate','compartments']);
+function reportDetails(report){
+ if(!report||!REPORT_TARGETS.has(report.target))return undefined;
+ const metrics={};
+ for(const [key,value] of Object.entries(report.metrics||{}))if(METRICS.has(key)&&typeof value==='number'&&Number.isFinite(value)&&value>=0)metrics[key]=value;
+ return {target:report.target,name:String(report.name||'').slice(0,100),file:String(report.file||'').slice(0,260),metrics};
 }
 function eventSeverity(e){return e?.severity||({conflict:"warning",syncError:"error",syncReady:"success",bridgeDisconnected:"warning"}[e?.kind])||"info";}
 function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true,online=()=>true,storage,now=()=>Date.now(),onNew=()=>{}}){
@@ -30,6 +32,7 @@ function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true
   const known=catalog?.hasKey(e.diagnostic?.key)?e.diagnostic.key:catalog?.diagnose('',level,e.kind)?.key;
   const diagnostic={key:known||({error:'UNKNOWN',warning:'WARNING',success:'DONE',info:'INFO'}[level]),technical:catalog?.safeCode(e.diagnostic?.technical)||''};
   const result={id:e.id,source:e.source,kind:isApp?'app':e.kind,module:safeModule(e.module),severity:level,diagnostic,date:e.date,repeat:Math.min(999,Math.max(1,Number(e.repeat)||1))};
+  if(isApp&&REPORT_TARGETS.has(e.target||e.report?.target))result.target=e.target||e.report.target;
   if(!isApp){if(Number.isSafeInteger(e.revision)&&e.revision>=0)result.revision=e.revision;if(/^\d+\.\d+\.\d+$/.test(e.version||''))result.version=e.version; if(!e.diagnostic)delete result.diagnostic;}
   return result;
  }
@@ -55,14 +58,14 @@ function create({reactive=x=>x,connect,profile,cloudId,eligible,visible=()=>true
   return s.local[0];
  }
  // Application feedback is private to the active profile and kept in memory.
- function notify(message,{module="hub",level,code,original}={}){
+ function notify(message,{module="hub",level,code,report}={}){
   sync();if(!s.profile||message==null)return null;
   const text=String(message).trim().slice(0,4000);if(!text)return null;
-  const initial=severity(text,level||(code&&!catalog?.safeCode(code)?"error":undefined));const diagnostic=catalog?.diagnose(text,initial,code,original)||{key:"INFO",technical:""};
-  const type=LEVELS.has(level)?level:(catalog?.level?.(diagnostic.key)||initial);module=safeModule(module);
-  const same=s.local.find(x=>x.source==="app"&&x.module===module&&x.message===text&&x.severity===type&&now()-Date.parse(x.date)<5000);
+  const type=severity(text,level);const diagnostic=catalog?.diagnose("",type,code)||{key:"INFO",technical:""};
+  const details=reportDetails(report);module=safeModule(module);
+  const same=s.local.find(x=>x.source==="app"&&x.module===module&&x.message===text&&x.severity===type&&x.diagnostic?.key===diagnostic.key&&JSON.stringify(x.report)===JSON.stringify(details)&&now()-Date.parse(x.date)<5000);
   if(same){same.repeat=Math.min(999,(same.repeat||1)+1);saveHistory();return same;}
-  return put({id:"app:"+appInstance+":"+(++appSequence),source:"app",kind:"app",module,message:text,severity:type,diagnostic,repeat:1});
+  return put({id:"app:"+appInstance+":"+(++appSequence),source:"app",kind:"app",module,message:text,severity:type,diagnostic,report:details,repeat:1});
  }
  function remove(id){s.local=s.local.filter(e=>e.id!==id);saveHistory();}
  function dismissRead(){

@@ -121,3 +121,10 @@
 .mr-notification-technical .mr-notification-app-body{margin-top:8px;max-height:220px;overflow:auto}
 .mr-notification-copy-details{border:1px solid var(--mr-p-border);border-radius:10px;background:var(--mr-p-well);padding:9px;color:var(--mr-p-accent)!important;font-size:12px!important;font-weight:650}
 @media(max-width:600px){.mr-notification-tools{margin-inline:14px}.mr-notification-tools input,.mr-notification-tools select{font-size:16px}}
+
+/* Compact operation results, no redundant technical section on success. */
+.mr-notification-report-file{font-size:12px;margin:0;color:var(--mr-p-muted);overflow-wrap:anywhere}
+.mr-notification-report-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}
+.mr-notification-report-metrics>div{padding:9px 10px;border:1px solid var(--mr-p-border);border-radius:10px;background:var(--mr-p-well);min-width:0}
+.mr-notification-report-metrics dt{font-size:11px;color:var(--mr-p-muted);overflow-wrap:anywhere}
+.mr-notification-report-metrics dd{margin:4px 0 0;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;color:var(--mr-p-text)}

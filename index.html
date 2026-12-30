@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/team-admin.css?v=4.1.0-team-menu1">
 <link rel="stylesheet" href="css/obsada-version-history.css?v=4.2.0">
 <link rel="stylesheet" href="css/obsada-activity.css?v=4.2.0-activity-avatars">
-<link rel="stylesheet" href="css/notification-center.css?v=4.2.1-notification-pro">
+<link rel="stylesheet" href="css/notification-center.css?v=4.2.1-notification-typed">
 <link rel="stylesheet" href="css/cloud-account.css?v=cloud-test10">
 <link rel="stylesheet" href="css/mobile.css?v=3.33.1-mobile-fix1">
 <script>/* Touch devices, including iPadOS desktop UA; desktop narrow windows stay desktop. */
@@ -423,7 +423,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
         <svg v-else-if="n.source==='bridge'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 15l6-6m-7 8-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m4 6a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg>
         <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>
        </span>
-       <span class="mr-notification-copy"><span class="mr-notification-meta"><strong>{{notificationAuthor(n)}}</strong><time>{{notificationTime(n.date)}}</time></span><span class="mr-notification-message">{{notificationTitle(n)}}</span><small>{{notificationDetail(n)}}<template v-if="n.repeat>1"> · {{noticeText('repeat')}} {{n.repeat}}</template></small></span>
+       <span class="mr-notification-copy"><span class="mr-notification-meta"><strong>{{notificationAuthor(n)}}</strong><time>{{notificationTime(n.date)}}</time></span><span class="mr-notification-message">{{notificationTitle(n)}}</span><small>{{notificationSummary(n)}}<template v-if="n.repeat>1"> · {{noticeText('repeat')}} {{n.repeat}}</template></small></span>
        <i v-if="!notifications.isRead(n)" class="mr-notification-dot" aria-hidden="true"></i>
       </button>
       <button v-if="!notifications.isRead(n)" class="mr-notification-read" type="button" @click="notifications.mark(n.id)" :aria-label="noticeText('markRead')" :title="noticeText('markRead')">✓</button>
@@ -447,6 +447,14 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
       <div><strong>{{notificationAuthor(notifications.s.detail.event)}}</strong><small>{{obsadaActivityDay(notifications.s.detail.event.date)}} · {{notificationTime(notifications.s.detail.event.date)}}</small></div>
      </div>
      <h3 class="mr-notification-detail-action">{{notificationTitle(notifications.s.detail.event)}}</h3>
+     <template v-if="notifications.s.detail.event.report">
+      <p v-if="notifications.s.detail.event.report.file" class="mr-notification-report-file">{{notifications.s.detail.event.report.file}}</p>
+      <dl class="mr-notification-report-metrics" v-if="notificationReportMetrics(notifications.s.detail.event).length">
+       <div v-for="metric in notificationReportMetrics(notifications.s.detail.event)" :key="metric.key"><dt>{{metric.label}}</dt><dd>{{metric.value}}</dd></div>
+      </dl>
+     </template>
+     <p v-if="!notificationHasExplanation(notifications.s.detail.event)&&notifications.s.detail.event.repeat>1" class="mr-notification-note">{{noticeText('repeat')}}: {{notifications.s.detail.event.repeat}}</p>
+     <p v-if="!notificationHasExplanation(notifications.s.detail.event)&&notifications.s.detail.event.restored" class="mr-notification-note">{{noticeText('retained')}}</p>
      <template v-if="notificationHasExplanation(notifications.s.detail.event)">
       <div v-if="notificationExplanation(notifications.s.detail.event).cause" class="mr-notification-guide">
        <strong>{{noticeText('cause')}}</strong><p>{{notificationExplanation(notifications.s.detail.event).cause}}</p>
@@ -504,7 +512,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
      <img v-if="notificationPopup.s.event.source==='obsada'&&obsadaActivityAvatar(notificationPopup.s.event)" :src="obsadaActivityAvatar(notificationPopup.s.event)" alt="" @error="$event.target.hidden=true" @load="$event.target.hidden=false">
     </span>
     <span class="mr-notification-toast-copy"  :aria-live="notificationSeverity(notificationPopup.s.event)==='error'?'assertive':'polite'">
-     <small>{{notificationDetail(notificationPopup.s.event)}} · {{notificationTime(notificationPopup.s.event.date)}}</small>
+     <small>{{notificationSummary(notificationPopup.s.event)}} · {{notificationTime(notificationPopup.s.event.date)}}</small>
      <strong>{{notificationAuthor(notificationPopup.s.event)}}</strong>
      <span>{{notificationTitle(notificationPopup.s.event)}}</span>
      <span class="mr-notification-toast-link">{{noticeText(notificationPopup.s.event.source==='obsada'?'viewChange':'viewNotice')}}</span>
@@ -4536,7 +4544,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=4.2.1-notification-pro"></script>
+<script src="js/changelog.js?v=4.2.1-notification-typed"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>
@@ -4567,12 +4575,12 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/team-admin.js?v=4.1.1"></script>
 <script src="js/obsada-version-history.js?v=4.2.0"></script>
 <script src="js/obsada-activity.js?v=4.2.0-activity1"></script>
-<script src="js/notification-catalog.js?v=4.2.1-notification-pro"></script>
-<script src="js/notification-center.js?v=4.2.1-notification-pro"></script>
-<script src="js/app.js?v=4.2.1-notification-pro"></script>
+<script src="js/notification-catalog.js?v=4.2.1-notification-typed"></script>
+<script src="js/notification-center.js?v=4.2.1-notification-typed"></script>
+<script src="js/app.js?v=4.2.1-notification-typed"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
-<script src="js/mrbot-knowledge.js?v=4.2.1-notification-pro"></script>
-<script src="js/mrbot-dialogue-data.js?v=4.2.1-notification-pro"></script>
+<script src="js/mrbot-knowledge.js?v=4.2.1-notification-typed"></script>
+<script src="js/mrbot-dialogue-data.js?v=4.2.1-notification-typed"></script>
 <script src="js/bridge-setup.js?v=4.2.0-inbox1"></script>
 <script src="js/mrbot.js?v=4.1.0"></script>
 <script>
