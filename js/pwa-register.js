@@ -96,9 +96,40 @@
   var reg = null;
   var reloading = false;
   var userRequestedUpdate = false; // only reload the page if THIS page asked for it
+  var pageBuild = document.querySelector('meta[name="mr-app-build"]')?.content || '';
+  var inspectedWorker = null;
+  var waitingBuild = null;
+  var queryGeneration = 0;
+  function startupActive() { return !!window.MRStartupModalActive?.(); }
+  function hidePill() { pill.style.display = 'none'; }
+  function pendingWorker() { return reg && reg.waiting && navigator.serviceWorker.controller ? reg.waiting : null; }
+  function inspectWorker(worker) {
+    return new Promise(function (resolve) {
+      if (!window.MessageChannel) { resolve(''); return; }
+      var channel = new MessageChannel();
+      var settled = false;
+      function finish(build) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        channel.port1.close();
+        resolve(build || '');
+      }
+      var timer = setTimeout(function () { finish(''); }, 900);
+      channel.port1.onmessage = function (event) {
+        finish(event.data && event.data.type === 'VERSION' ? event.data.build : '');
+      };
+      try { worker.postMessage({type:'GET_VERSION'}, [channel.port2]); }
+      catch (e) { finish(''); }
+    });
+  }
+  window.addEventListener('mr-startup-modal-change', function () {
+    if (startupActive()) { if (updateState !== 'updating') hidePill(); }
+    else if (updateState !== 'success') watchWaiting();
+  });
 
   function showPill() {
-    if (dismissed || updateState === 'success') return;
+    if (dismissed || updateState === 'success' || startupActive() || !pendingWorker() || waitingBuild === null || (pageBuild && waitingBuild === pageBuild)) return;
     refreshTexts();
     pill.style.display = 'flex';
   }
@@ -120,14 +151,15 @@
         setUpdateState('retry');
       }
     } else {
-      location.reload();
+      hidePill(); // The pending worker may have activated in another tab. Never reload just for a stale card.
     }
   });
 
   // Reload only when this page requested the update (user clicked).
   // First install / claim, or an update accepted in another tab, must not reload.
   navigator.serviceWorker.addEventListener('controllerchange', function () {
-    if (reloading || !userRequestedUpdate) return;
+    if (reloading) return;
+    if (!userRequestedUpdate) { inspectedWorker=null; waitingBuild=null; queryGeneration++; hidePill(); watchWaiting(); return; }
     reloading = true;
     clearTimeout(updateTimer);
     // Only a controller change following an explicit user request is a
@@ -154,6 +186,7 @@
   }
 
   function showSuccess(afterReload) {
+    if (afterReload && startupActive()) { hidePill(); setUpdateState('ready'); return; }
     setUpdateState('success');
     pill.style.display = 'flex';
     successTimer = setTimeout(finishSuccess, afterReload ? 5000 : 1600);
@@ -170,7 +203,7 @@
     } catch (e) { return false; }
   }
 
-  if (consumeSuccess()) {
+  if (consumeSuccess() && !startupActive()) {
     // Start the full display duration after the reloaded page has loaded.
     setUpdateState('success');
     if (document.readyState === 'complete') showSuccess(true);
@@ -178,7 +211,24 @@
   }
 
   function watchWaiting() {
-    if (reg && reg.waiting && navigator.serviceWorker.controller) showPill();
+    if (updateState === 'success' || updateState === 'updating') return;
+    var worker = pendingWorker();
+    if (!worker) {
+      inspectedWorker=null; waitingBuild=null; queryGeneration++;
+      if (updateState === 'ready' || updateState === 'retry') hidePill();
+      return;
+    }
+    if (worker === inspectedWorker) { if (waitingBuild !== null) showPill(); return; }
+    inspectedWorker=worker; waitingBuild=null; hidePill();
+    var generation=++queryGeneration;
+    inspectWorker(worker).then(function(build){
+      if (generation !== queryGeneration || pendingWorker() !== worker) return;
+      waitingBuild=build;
+      // The page already uses this exact build. Let the service worker activate normally
+      // when old tabs close; do not interrupt a current report or announce it twice.
+      if (pageBuild && build === pageBuild) { hidePill(); return; }
+      showPill();
+    });
   }
 
   // Keep the current report untouched. Only check for updates while online.
@@ -204,7 +254,7 @@
       var w = reg.installing;
       if (!w) return;
       w.addEventListener('statechange', function () {
-        if (w.state === 'installed' && navigator.serviceWorker.controller) showPill();
+        if (w.state === 'installed' && navigator.serviceWorker.controller) { watchWaiting(); setTimeout(watchWaiting,0); }
       });
     });
     // Check immediately after registration, then every 15 minutes.

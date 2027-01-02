@@ -6,6 +6,7 @@ const app=read('js/app.js'),html=read('index.html'),css=read('css/styles.css');
 const start=app.indexOf('const MODULE_LABELS='),end=app.indexOf('function median',start);
 const {labels,filter,counts,kind,keys}=vm.runInNewContext(app.slice(start,end)+';({labels:MODULE_LABELS,filter:clFilterEntries,counts:clCounts,kind:clType,keys:clModuleKeys})');
 const releases=vm.runInNewContext(read('js/changelog.js')+';CHANGELOG_ALL');
+const presentation=vm.runInNewContext(read('js/changelog.js')+';CHANGELOG_PRESENTATION');
 const copy=JSON.stringify(releases);
 const update=releases.find(r=>r.version==='4.2.5'),releaseIndex=releases.indexOf(update),total=releases.reduce((n,r)=>n+r.changes.length,0);
 test('all 126 versions and 615 changes preceding 4.2.5 remain filterable',()=>{
@@ -56,13 +57,23 @@ test('the actual Vue release-history template compiles and renders filtered vers
  const start=html.indexOf('<div class="changelog-era current">',html.indexOf('<template v-else-if="view === \'changelog\'">'));
  const fragment=html.slice(start,html.indexOf('</main>',start));
  const render=context.Vue.compile(fragment,{onError:e=>{throw e}});
- const mock={tr:s=>String(s),clWord:s=>s,clLabel:k=>labels[k].label,clType:kind,clCounts:counts,clChip:k=>({background:labels[k].color,color:labels[k].fg}),clModule:'rs',clKind:'fix',clModuleOptions:keys(releases),clFiltered:filter(releases,'rs','fix'),clTotal:filter(releases,'rs','fix').reduce((n,r)=>n+r.matched.length,0),clActiveFilter:true,clReset(){},clToggle(){},clIsOpen:()=>true,isChangelogEntryNew:()=>false,uiLanguage:'en',latestChangelog:releases[0],moduleLabels:labels};
+ const opts=vm.runInNewContext(app.slice(app.indexOf('function clPreview('),app.indexOf('const startupChanges='))+';({clPreview,clPreviewSide,clText,clHeading})',{CHANGELOG_PRESENTATION:presentation,uiLanguage:{value:'en'},tr:s=>String(s)});
+ const mock={...opts,tr:s=>String(s),clWord:s=>s,clLabel:k=>labels[k].label,clType:kind,clCounts:counts,clChip:k=>({background:labels[k].color,color:labels[k].fg}),clModule:'rs',clKind:'fix',clModuleOptions:keys(releases),clFiltered:filter(releases,'rs','fix'),clTotal:filter(releases,'rs','fix').reduce((n,r)=>n+r.matched.length,0),clActiveFilter:true,clReset(){},clToggle(){},clIsOpen:()=>true,isChangelogEntryNew:()=>false,uiLanguage:'en',latestChangelog:releases[0],moduleLabels:labels};
  const vnode=render.call(mock,mock,[]);
  assert.ok(vnode);
  function visit(v,out){if(Array.isArray(v)){for(const x of v)visit(x,out);return;}if(!v||typeof v!=='object')return;out.push(v);visit(v.children,out);}
  const nodes=[];visit(vnode,nodes);
  assert.equal(nodes.filter(n=>String(n.props?.class||'').includes('cl-release-toggle')).length,mock.clFiltered.length);
  assert.equal(nodes.filter(n=>String(n.props?.class||'').includes('cl-change-meta')).length,mock.clTotal);
+ // Render every version in each locale, including the 152 data-driven comparisons.
+ for(const language of ['pl','ru','en','uk']){
+  const localized=vm.runInNewContext(app.slice(app.indexOf('function clPreview('),app.indexOf('const startupChanges='))+';({clPreview,clPreviewSide,clText,clHeading})',{CHANGELOG_PRESENTATION:presentation,uiLanguage:{value:language},tr:v=>String(v)});
+  const all={...mock,...localized,uiLanguage:language,clModule:'',clKind:'',clActiveFilter:false,clFiltered:filter(releases,'',''),clTotal:total};
+  const allNodes=[];visit(render.call(all,all,[]),allNodes);
+  assert.equal(allNodes.filter(n=>String(n.props?.class||'').includes('cl-visual-comparison')).length,Object.keys(presentation).length,language);
+  assert.equal(allNodes.filter(n=>String(n.props?.class||'').includes('cl-change-meta')).length,total,language);
+ }
+
 });
 test('release expansion state follows filters, supports toggling and resets cleanly',async()=>{
  const context=vm.createContext({console});
@@ -77,4 +88,16 @@ test('release expansion state follows filters, supports toggling and resets clea
  model.clReset();await model.nextTick();assert.equal(model.clTotal.value,total);assert.equal(model.clIsOpen(older),false);
  model.clModule.value='obsada';await model.nextTick();model.view.value='hub';await model.nextTick();
  assert.equal(model.clModule.value,'');assert.equal(model.clKind.value,'');
+});
+
+test('historical comparisons are localized and attached only to real changes',()=>{
+ const historic=Object.keys(presentation).filter(k=>!k.startsWith('4.2.5:'));
+ assert.ok(historic.length>=150);assert.ok(new Set(historic.map(k=>k.split(':')[0])).size>=60);
+ const allowed=['panel','flow','status','theme','calendar','cloud','table','print','list','grid'];
+ for(const [key,p] of Object.entries(presentation)){
+  const [v,i]=key.split(':');assert.ok(releases.find(r=>r.version===v)?.changes[Number(i)],key);assert.ok(allowed.includes(p.kind),key);
+  for(const s of ['before','after'])for(const lang of ['pl','ru','en','uk']){assert.ok(p[s][lang][0],key+' '+lang);assert.ok(p[s][lang].length<=2);}
+ }
+ const raw=read('js/changelog.js');const old=JSON.stringify(releases.slice(releaseIndex+1));
+ assert.equal(require('node:crypto').createHash('sha256').update(old).digest('hex'),'fe6db250ef0066d24f7de937211da9af94a716557162c7ebffb1316411498bdc');
 });

@@ -17,7 +17,9 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.2.5-20270102-release-history';
+const CACHE_REVISION = 'v4.2.5-20270102-history-enriched';
+// Keep APP_BUILD aligned with index.html mr-app-build on every UI release.
+const APP_BUILD = '4.2.5-history-20270102-2';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -201,7 +203,9 @@ self.addEventListener('message', (event) => {
     self.skipWaiting();
   }
   if (event.data && event.data.type === 'GET_VERSION') {
-    if (event.source) event.source.postMessage({ type: 'VERSION', revision: CACHE_REVISION });
+    const info = { type: 'VERSION', revision: CACHE_REVISION, build: APP_BUILD };
+    if (event.ports && event.ports[0]) event.ports[0].postMessage(info);
+    else if (event.source) event.source.postMessage(info);
   }
 });
 

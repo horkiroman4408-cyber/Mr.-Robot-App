@@ -113,3 +113,7 @@ python3 -m http.server 8000
 - SharePoint: кнопка прямого refresh Obsada не представлена в текущем интерфейсе, но проверка Bridge выполняется при запуске и событии готовности расширения. Настройки папки остаются доступны. `obsadaBridgeRefresh` и связанные методы сохранены до отдельной проверки всей связки PWA + установленное расширение; существующие тесты фиксируют ручной режим без таймера и проверку завершения загрузки.
 - Контрастность: `theme-contrast.css` содержит только адресные цветовые исправления. `theme-contrast.test.cjs` проверяет коэффициент WCAG 4.5:1 для заданных сочетаний на характерных поверхностях всех шести тем; это не замена браузерному аудиту всех состояний и составных фонов.
 
+
+### PWA release announcement coordination
+
+The HTML mr-app-build meta tag and APP_BUILD in sw.js must have the same **new value for every app-shell delivery**, including same-version hotfixes. The deploy workflow can still replace CACHE_REVISION with its content hash. The waiting worker reports the build over a message port; an already-loaded identical build does not show a second update prompt. An unknown or different waiting build is offered after dismissing the startup modal, without auto-reloading reports. Release notices remain in the inbox rather than showing an additional popup.
