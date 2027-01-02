@@ -4,14 +4,13 @@ const path=require('node:path');
 const planner=require('../js/obsada-planner.js');
 const old=global.setInterval;global.setInterval=()=>0;
 let p;try{p=planner.create({reactive:x=>x,computed:fn=>({get value(){return fn();}}),roster:()=>[],source:()=>({intervals:[],history:[]}),sourceName:()=>'',language:()=> 'ru'});}finally{global.setInterval=old;}
-p.state.stanChanges=[{id:'1',past:true,choice:'mine'},{id:'2',past:false,choice:'mine'},{id:'3',past:false,choice:'stan'}];
-p.selectStanReview('future');assert.deepEqual(p.state.stanChanges.map(x=>x.choice),['mine','stan','stan']);assert.equal(p.stanSelectedCount.value,2);
-p.selectStanReview('none');assert.equal(p.stanSelectedCount.value,0);
+for(const name of ['compareStanPlan','applyStanReview','selectStanReview','dismissStanReview','syncFromSharePoint','stanSelectedCount'])assert.equal(p[name],undefined,name);
+for(const name of ['stanChanges','stanReviewDay','stanReviewShift','stanNotice','stanDate','stanShift'])assert.equal(name in p.state,false,name);
+assert.equal(p.state.stanSnapshot,null,'legacy persisted snapshot field retained');
 p.state.processFilter='AUDYT';assert.equal(p.processFilterExisting.value,'');
 const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8');
 assert(html.includes('obs-plan-unified-process'));
 assert(!html.includes('class="obs-plan-add"'));
-// The STAN review panel is no longer rendered in index.html (4.2.1); the
-// quick-selection logic above stays covered through the planner API.
+// No obsolete review UI or API remains in the PWA.
 assert(!html.includes('v-model="row.choice"'));
-console.log('PASS: STAN quick selection, no automatic past changes, one process field');
+console.log('PASS: retired STAN review absent, legacy snapshot retained, one process field');

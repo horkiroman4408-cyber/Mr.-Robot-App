@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pl" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><title>Mr. Robot v4.2.5</title><meta name="mr-app-build" content="4.2.5-history-20270102-3"><meta name="author" content="Raman Horki"><meta name="copyright" content="© 2026 Mr. Robot · Made by Raman Horki · LPP">
+<!DOCTYPE html><html lang="pl" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><title>Mr. Robot v4.2.6</title><meta name="mr-app-build" content="4.2.6-20270102-categories"><meta name="author" content="Raman Horki"><meta name="copyright" content="© 2026 Mr. Robot · Made by Raman Horki · LPP">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Mr. Robot — Centrum narzędzi operacyjnych. Lokalne przetwarzanie raportów i opcjonalne konta w chmurze.">
@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=317-clean-corners"><link rel="shortcut icon" href="icons/favicon.ico?v=317-clean-corners">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=317-clean-corners">
 <style>[v-cloak]{display:none!important}</style>
-<link rel="stylesheet" href="css/styles.css?v=3.33.1-release"><link rel="stylesheet" href="css/obsada-module.css?v=3.33.0-smart-modes-fix">
+<link rel="stylesheet" href="css/styles.css?v=4.2.6"><link rel="stylesheet" href="css/obsada-module.css?v=4.2.6">
 <link rel="stylesheet" href="css/obsada-shared-cloud.css?v=4.0.0-shared-obsada1">
 <link rel="stylesheet" href="css/mrbot.css?v=3.33.1-mobile-fix1">
 <link rel="stylesheet" href="css/hub-signature.css?v=3.33.0-holiday-fix8">
@@ -176,7 +176,7 @@
 <style>
 .obs-tomorrow-grid.has-absent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:12px;align-items:start}
 .obs-tomorrow-grid.has-absent.is-one{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}
-/* Absence preview header colors are theme-aware in css/obsada-module.css?v=3.33.0-smart-modes-fix */
+/* Absence preview header colors are theme-aware in css/obsada-module.css?v=4.2.6 */
 @media(max-width:850px){.obs-tomorrow-grid.has-absent,.obs-tomorrow-grid.has-absent.is-one{grid-template-columns:1fr}}
 </style>
 <style>
@@ -4006,6 +4006,14 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <div v-if="currentTheme==='evergreen'" class="mr-holiday-tree mr-release-tree" aria-hidden="true"><div class="mr-release-tree-window"><div class="mr-release-tree-image" data-tree-image="loading"><img src="assets/holiday/evergreen-tree-hq.webp" alt="" width="793" height="1983" decoding="async" draggable="false" @load="$event.currentTarget.parentElement.dataset.treeImage='ready'" @error="if ($event.currentTarget.dataset.fallback==='1') { $event.currentTarget.parentElement.dataset.treeImage='missing'; } else { $event.currentTarget.dataset.fallback='1'; $event.currentTarget.src='assets/holiday/evergreen-tree.webp'; }"><svg viewBox="0 0 793 1983" class="mr-release-tree-glints" aria-hidden="true" focusable="false"><circle cx="390" cy="251" r="5" class="mr-release-glint" style="--phase:-0.00s" fill="#ffe5ab"/><circle cx="365" cy="298" r="5" class="mr-release-glint" style="--phase:-0.73s" fill="#ffe5ab"/><circle cx="342" cy="385" r="5" class="mr-release-glint" style="--phase:-1.46s" fill="#ffe5ab"/><circle cx="314" cy="539" r="5" class="mr-release-glint" style="--phase:-2.19s" fill="#ffe5ab"/><circle cx="349" cy="582" r="5" class="mr-release-glint" style="--phase:-2.92s" fill="#ffe5ab"/><circle cx="288" cy="646" r="5" class="mr-release-glint" style="--phase:-3.65s" fill="#ffe5ab"/><circle cx="329" cy="794" r="5" class="mr-release-glint" style="--phase:-4.38s" fill="#ffe5ab"/><circle cx="245" cy="880" r="5" class="mr-release-glint" style="--phase:-5.11s" fill="#ffe5ab"/><circle cx="317" cy="920" r="5" class="mr-release-glint" style="--phase:-5.84s" fill="#ffe5ab"/><circle cx="290" cy="1083" r="5" class="mr-release-glint" style="--phase:-6.57s" fill="#ffe5ab"/><circle cx="207" cy="1226" r="5" class="mr-release-glint" style="--phase:-7.30s" fill="#ffe5ab"/><circle cx="228" cy="1277" r="5" class="mr-release-glint" style="--phase:-8.03s" fill="#ffe5ab"/><circle cx="188" cy="1417" r="5" class="mr-release-glint" style="--phase:-8.76s" fill="#ffe5ab"/><circle cx="170" cy="1518" r="5" class="mr-release-glint" style="--phase:-9.49s" fill="#ffe5ab"/><circle cx="318" cy="1579" r="5" class="mr-release-glint" style="--phase:-10.22s" fill="#ffe5ab"/><circle cx="225" cy="1700" r="5" class="mr-release-glint" style="--phase:-10.95s" fill="#ffe5ab"/></svg></div></div></div>
 <div class="changelog-era current"><span>{{ tr(683) }}</span></div>
 <div class="cl-toolbar glass-strong">
+ <div class="cl-release-filters" role="group" :aria-label="clWord('releaseCategory')">
+  <div class="cl-release-filter-row">
+   <button v-for="category in ['','featured']" :key="category" type="button" class="cl-release-filter" :class="{'is-active':clReleaseCategory===category || (category==='featured' && clReleaseCategories.includes(clReleaseCategory))}" :aria-pressed="clReleaseCategory===category || (category==='featured' && clReleaseCategories.includes(clReleaseCategory))" @click="clReleaseCategory=category">{{ clWord(category||'allVersions') }}</button>
+  </div>
+  <div class="cl-release-filter-row cl-category-filter-row">
+   <button v-for="category in clReleaseCategories" :key="category" type="button" class="cl-release-filter cl-category-filter" :data-release-kind="category" :class="{'is-active':clReleaseCategory===category}" :aria-pressed="clReleaseCategory===category" @click="clReleaseCategory=category"><i aria-hidden="true" class="cl-category-dot"></i>{{ clWord(category) }}</button>
+  </div>
+ </div>
  <div class="cl-filter-grid">
   <label><span>{{ clWord('module') }}</span><select v-model="clModule"><option value="">{{ clWord('allModules') }}</option><option v-for="key in clModuleOptions" :key="key" :value="key">{{ clLabel(key) }}</option></select></label>
   <label><span>{{ clWord('type') }}</span><select v-model="clKind"><option value="">{{ clWord('allTypes') }}</option><option v-for="key in ['new','upd','fix']" :key="key" :value="key">{{ clWord(key) }}</option></select></label>
@@ -4013,10 +4021,15 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
  <div class="cl-toolbar-bottom"><span aria-live="polite">{{ clWord('versions') }}: <b>{{ clFiltered.length }}</b> · {{ clWord('results') }}: <b>{{ clTotal }}</b></span><button v-if="clActiveFilter" type="button" class="cl-reset" @click="clReset">{{ clWord('reset') }}</button></div>
 </div>
 <div v-if="!clFiltered.length" class="cl-empty glass-strong" role="status">{{ clWord('empty') }}</div>
-<div v-for="(entry,idx) in clFiltered" :key="entry.version" :lang="uiLanguage" class="changelog-entry cl-release" :class="{'float-up':idx<4,'cl-open':clIsOpen(entry)}" :style="idx<4 ? {animationDelay:(idx*.06)+'s'} : null">
+<div v-for="(entry,idx) in clFiltered" :key="entry.version" :lang="uiLanguage" class="changelog-entry cl-release" :class="{'float-up':idx<4,'cl-open':clIsOpen(entry),'cl-featured':clIsFeatured(entry)}" :data-release-kind="clFeaturedKind(entry)||null" :style="idx<4 ? {animationDelay:(idx*.06)+'s'} : null">
  <button type="button" class="cl-release-toggle" :aria-expanded="clIsOpen(entry)" :aria-controls="'cl-release-'+entry.version" @click="clToggle(entry)">
-  <span class="changelog-entry-header"><span class="changelog-version">v{{ entry.version }}</span><span v-if="isChangelogEntryNew(entry)" class="changelog-fresh">{{ tr(685) }}</span><span class="changelog-date">{{ entry.date }}</span><span class="changelog-count">{{ clWord('results') }}: {{ entry.matched.length }}</span></span>
+  <span class="changelog-entry-header"><span class="changelog-version">v{{ entry.version }}</span><span v-if="clIsFeatured(entry)" class="cl-major-badge"><i aria-hidden="true" class="cl-category-dot"></i>{{ clWord(clFeaturedKind(entry)) }}</span><span v-if="isChangelogEntryNew(entry)" class="changelog-fresh">{{ tr(685) }}</span><span class="changelog-date">{{ entry.date }}</span><span class="changelog-count">{{ clWord('results') }}: {{ entry.matched.length }}</span></span>
   <span class="cl-title-line"><span class="changelog-title">{{ (entry.titleI18n && entry.titleI18n[uiLanguage]) || tr(entry.title) }}</span><svg class="cl-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+  <span v-if="clIsFeatured(entry) && !clIsOpen(entry) && clFeaturedHighlights(entry).length" class="cl-featured-highlights">
+   <span v-for="feature in clFeaturedHighlights(entry)" :key="feature.index" class="cl-featured-highlight">
+    <i aria-hidden="true" :style="{background:(moduleLabels[feature.module]||moduleLabels.ui).color}"></i><span>{{ feature.label }}</span>
+   </span>
+  </span>
   <span class="cl-counts"><span v-for="(count,key) in clCounts(entry.matched.map(item=>item.change))" v-show="count" :key="key" class="cl-count-chip" :data-kind="key">{{ clWord(key) }} <b>{{ count }}</b></span></span>
  </button>
  <div v-if="clIsOpen(entry)" :id="'cl-release-'+entry.version" class="changelog-changes">
@@ -4580,7 +4593,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 </div>
 
 <script src="js/data/shifts.js"></script>
-<script src="js/changelog.js?v=4.2.2"></script>
+<script src="js/changelog.js?v=4.2.6"></script>
 <script src="js/workers/kpi.js?v=3.29.1-kpi"></script>
 <script src="js/workers/tote.js"></script>
 <script src="js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108"></script>
@@ -4596,7 +4609,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/obsada.js?v=3.24.0-obsada-roster-20261113"></script>
 <script src="js/obsada-module.js?v=3.33.0-holiday"></script>
 <script src="js/obsada-merge.js?v=3.33.0-team-merge-fix"></script>
-<script src="js/obsada-planner.js?v=4.2.1"></script>
+<script src="js/obsada-planner.js?v=4.2.6"></script>
 <script src="js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1"></script>
 <script src="js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1"></script>
 <script src="js/obsada-controls.js?v=3.26.1-source-help-1"></script>
@@ -4614,7 +4627,7 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <script src="js/obsada-activity.js?v=4.2.0-activity1"></script>
 <script src="js/notification-catalog.js?v=4.2.1-notification-typed"></script>
 <script src="js/notification-center.js?v=4.2.1-notification-typed"></script>
-<script src="js/app.js?v=4.2.2"></script>
+<script src="js/app.js?v=4.2.6"></script>
 <script src="js/pwa-register.js?v=3.33.0-themed-update-card-fix3"></script>
 <script src="js/mrbot-knowledge.js?v=4.2.2"></script>
 <script src="js/mrbot-dialogue-data.js?v=4.2.2"></script>

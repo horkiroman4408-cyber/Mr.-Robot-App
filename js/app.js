@@ -288,87 +288,22 @@ function obsadaTeamDayStatus(value){
 }
 function obsadaTeamOpenEmployee(login){employeeOpen(login);}
 
-// SharePoint Bridge: only explicit refresh, downloads through Excel Online.
-// Browser security requires a one-time folder grant to read the downloaded workbook.
-const obsadaBridge=reactive({busy:false,setupBusy:false,error:'',message:'',connected:false,sourceConfigured:false,editing:false,link:'',folderName:'',permissionGranted:false,permissionPending:false});
+// Folder MrRobot: retain the existing folder picker and legacy saved-folder fallback.
+const obsadaBridge=reactive({setupBusy:false,error:'',message:'',folderName:''});
 const spErrorText=code=>{
  const translations={
-  BRIDGE_NOT_CONNECTED:['Nie wykryto Bridge 0.3.29. Zaktualizuj rozszerzenie.','Bridge не найден. Обнови расширение.','Bridge not detected. Update the extension.','Bridge не знайдено. Оновіть розширення.'],
-  BRIDGE_NOT_RESPONDING:['Bridge nie odpowiada. Przeładuj rozszerzenie i stronę.','Bridge не отвечает. Перезагрузи расширение и страницу.','Bridge is not responding. Reload the extension and page.','Bridge не відповідає. Перезавантажте розширення та сторінку.'],
-  SHAREPOINT_LINK_NOT_SAVED_IN_BRIDGE:['Najpierw zapisz link SharePoint.','Сначала сохрани ссылку SharePoint.','Save the SharePoint link first.','Спершу збережіть посилання SharePoint.'],
-  INVALID_SHAREPOINT_LINK:['Wklej prawidłowy link https://lppsa-my.sharepoint.com/…','Вставь корректную ссылку https://lppsa-my.sharepoint.com/…','Enter a valid https://lppsa-my.sharepoint.com/… link','Вставте правильне посилання https://lppsa-my.sharepoint.com/…'],
   FOLDER_ACCESS_UNSUPPORTED:['Ta przeglądarka nie obsługuje dostępu do folderu.','Браузер не поддерживает выбор папки.','This browser does not support folder access.','Браузер не підтримує доступ до папки.'],
   WYBIERZ_FOLDER_MRROBOT_SHAREPOINT:['Wybierz folder Downloads/MrRobot/SharePoint.','Выбери папку Downloads/MrRobot/SharePoint.','Select Downloads/MrRobot/SharePoint.','Виберіть папку Downloads/MrRobot/SharePoint.'],
-  SHAREPOINT_FOLDER_FILE_NOT_FOUND:['Nie znaleziono nowego XLSX w wybranym folderze. Wybierz Downloads/MrRobot/SharePoint.','Новый XLSX не найден в выбранной папке. Выбери Downloads/MrRobot/SharePoint.','New XLSX not found in the selected folder. Select Downloads/MrRobot/SharePoint.','Новий XLSX не знайдено у вибраній папці. Виберіть Downloads/MrRobot/SharePoint.'],
   FOLDER_PERMISSION_REQUIRED:['Udziel zgody na odczyt folderu.','Разреши чтение папки.','Allow read access to the folder.','Дозвольте читання папки.'],
-  BRAK_ZGODY_SHAREPOINT:['Zezwól rozszerzeniu na SharePoint w jego oknie.','Разреши SharePoint в окне Bridge.','Grant SharePoint access in the Bridge popup.','Надайте доступ до SharePoint у Bridge.'],
-  ZAPISZ_LINK_SHAREPOINT:['Zapisz link SharePoint.','Сохрани ссылку SharePoint.','Save the SharePoint link.','Збережіть посилання SharePoint.'],
-  EXCEL_UI_MANUAL_DOWNLOAD_REQUIRED:['Excel Online nie pozwolił Bridge uruchomić pobierania. Otwórz skoroszyt w Edge, zaczekaj aż się załaduje i ponów próbę.','Bridge не смог запустить скачивание в Excel Online. Открой файл в Edge, дождись загрузки Excel и повтори.','Bridge could not start Excel Online download. Open the workbook in Edge, wait for it to load and retry.','Bridge не зміг запустити завантаження Excel Online. Відкрийте файл в Edge, дочекайтеся завантаження та повторіть.'],
-  POBIERANIE_JUZ_TRWA:['Pobieranie jest już uruchomione. Poczekaj na wynik.','Загрузка уже выполняется. Дождись результата.','A download is already running. Wait for the result.','Завантаження вже виконується. Дочекайтеся результату.'],
-  DOWNLOAD_TIMEOUT:['Nie udało się pobrać pliku na czas.','Время скачивания истекло.','Download timed out.','Час завантаження вичерпано.'],
-  STALE_DOWNLOAD_NOT_REPLACED:['Pobrany plik nie został zastąpiony.','Скачанный файл не обновился.','The downloaded file was not replaced.','Завантажений файл не оновився.']
  };
  const raw=String(code||'');
- const kind=/(SCRIPT_NOT_ALLOWED_OR_EXCEL_LOADING|MAIN_FRAME_SCRIPT_BLOCKED|IFRAME_PERMISSION_OR_LOADING|FILE_MENU_NOT_FOUND|EXCEL_UI_NOT_FOUND)/.test(raw)?'EXCEL_UI_MANUAL_DOWNLOAD_REQUIRED':raw;
- const value=translations[kind];return value?value[["pl","ru","en","uk"].indexOf(uiLanguage.value)]||value[0]:raw.replace(/https?:\/\/\S+/g,'[URL]').slice(0,120);
+ const value=translations[raw];return value?value[["pl","ru","en","uk"].indexOf(uiLanguage.value)]||value[0]:raw.replace(/https?:\/\/\S+/g,'[URL]').slice(0,120);
 };
 const SP_FOLDER_DB='mrrobot-obsada-sharepoint-folder';
 function spFolderDatabase(){return new Promise((resolve,reject)=>{const req=indexedDB.open(SP_FOLDER_DB,1);req.onupgradeneeded=()=>req.result.createObjectStore('handles');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
-let spCachedFolder=null;
 async function spFolderGet(){const db=await spFolderDatabase();try{return await new Promise((resolve,reject)=>{const req=db.transaction('handles').objectStore('handles').get('downloadFolder');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}finally{db.close();}}
-async function spFolderPut(handle){spCachedFolder=handle;const db=await spFolderDatabase();try{await new Promise((resolve,reject)=>{const tx=db.transaction('handles','readwrite');tx.objectStore('handles').put(handle,'downloadFolder');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}finally{db.close();}}
-spFolderGet().then(handle=>{spCachedFolder=handle;obsadaBridge.folderName=handle?.name==='SharePoint'?'':(handle?.name||'');}).catch(()=>{});
-function spAskBridge(type,timeout=15000,payload={}){
- const nonce='sp-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
- return new Promise((resolve,reject)=>{
-  let timer;const cleanup=()=>{clearTimeout(timer);window.removeEventListener('message',answer);};
-  function answer(ev){if(ev.source!==window||ev.origin!==location.origin||ev.data?.type!==type+'_RESULT'||ev.data.nonce!==nonce)return;cleanup();resolve(ev.data.result);}
-  window.addEventListener('message',answer);
-  timer=setTimeout(()=>{cleanup();reject(new Error('BRIDGE_NOT_RESPONDING'));},timeout);
-  window.postMessage({type,nonce,...payload},location.origin);
- });
-}
-async function obsadaBridgeCheck(){
- try{const r=await spAskBridge('MR_SP_SOURCE_STATUS');obsadaBridge.connected=!!r?.ok;obsadaBridge.sourceConfigured=!!r?.configured;obsadaBridge.permissionGranted=!!r?.permissionGranted;}
- catch(_){obsadaBridge.connected=false;obsadaBridge.sourceConfigured=false;obsadaBridge.permissionGranted=false;}
-}
-async function obsadaBridgePermissionOpen(){
- if(obsadaBridge.permissionPending)return;
- obsadaBridge.error='';
- try{
-  const response=await spAskBridge('MR_SP_PERMISSION_OPEN');
-  if(!response?.ok)throw Error(response?.error||'BRIDGE_NOT_RESPONDING');
-  obsadaBridge.permissionPending=true;
-  obsadaBridge.message=eMsg('Potwierdź dostęp w małym oknie Edge.','Подтверди доступ в небольшом окне Edge.','Confirm access in the small Edge window.','Підтвердьте доступ у вікні Edge.');
-  // Poll only during this explicit setup flow; no background file polling.
-  for(let i=0;i<40;i++){
-   await new Promise(resolve=>setTimeout(resolve,1250));
-   const status=await spAskBridge('MR_SP_SOURCE_STATUS').catch(()=>null);
-   if(status?.ok&&status.permissionGranted){
-    obsadaBridge.permissionGranted=true;
-    obsadaBridge.message=eMsg('Dostęp SharePoint włączony. Możesz odświeżać dane.','Доступ SharePoint разрешён. Теперь можно обновлять данные.','SharePoint access granted. You can refresh data.','Доступ SharePoint надано. Можна оновлювати дані.');
-    break;
-   }
-  }
- }catch(e){obsadaBridge.error=spErrorText(e?.message||e);}
- finally{obsadaBridge.permissionPending=false;}
-}
-function spValidLink(value){try{const u=new URL(value.trim());return u.protocol==='https:'&&u.hostname==='lppsa-my.sharepoint.com'&&!u.username&&!u.password;}catch{return false;}}
-async function obsadaBridgeSaveSource(){
- if(obsadaBridge.setupBusy)return;
- if(!spValidLink(obsadaBridge.link)){obsadaBridge.error=spErrorText('INVALID_SHAREPOINT_LINK');return;}
- obsadaBridge.setupBusy=true;obsadaBridge.error='';obsadaBridge.message='';
- try{const r=await spAskBridge('MR_SP_SOURCE_SAVE',15000,{url:obsadaBridge.link.trim()});if(!r?.ok)throw Error(r?.error||'BRIDGE_NOT_RESPONDING');obsadaBridge.sourceConfigured=true;obsadaBridge.connected=true;obsadaBridge.link='';obsadaBridge.editing=false;obsadaBridge.message=eMsg('Źródło zapisane w Bridge.','Ссылка сохранена в Bridge.','Source saved in Bridge.','Джерело збережено у Bridge.');await obsadaBridgeCheck();if(!obsadaBridge.permissionGranted)obsadaBridgePermissionOpen();}
- catch(e){obsadaBridge.error=spErrorText(e.message);}
- finally{obsadaBridge.setupBusy=false;}
-}
-async function obsadaBridgeClearSource(){
- if(obsadaBridge.setupBusy||!obsadaBridge.sourceConfigured)return;
- obsadaBridge.setupBusy=true;obsadaBridge.error='';obsadaBridge.message='';
- try{const r=await spAskBridge('MR_SP_SOURCE_CLEAR');if(!r?.ok)throw Error(r?.error||'BRIDGE_NOT_RESPONDING');obsadaBridge.sourceConfigured=false;obsadaBridge.editing=true;obsadaBridge.link='';obsadaBridge.message=eMsg('Link usunięty.','Ссылка удалена.','Link removed.','Посилання видалено.');}
- catch(e){obsadaBridge.error=spErrorText(e.message);}
- finally{obsadaBridge.setupBusy=false;}
-}
+async function spFolderPut(handle){const db=await spFolderDatabase();try{await new Promise((resolve,reject)=>{const tx=db.transaction('handles','readwrite');tx.objectStore('handles').put(handle,'downloadFolder');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}finally{db.close();}}
+spFolderGet().then(handle=>{obsadaBridge.folderName=handle?.name==='SharePoint'?'':(handle?.name||'');}).catch(()=>{});
 function documentOpenReportsFolder(){document.dispatchEvent(new CustomEvent('mr-bridge-openreports-folder-pick'));}
 async function obsadaBridgeChooseFolder(){
  obsadaBridge.error='';
@@ -386,66 +321,6 @@ async function obsadaBridgeChooseFolder(){
   obsadaBridge.message=eMsg('Połączono MrRobot i utworzono brakujące podfoldery.','MrRobot подключён, недостающие подпапки созданы.','MrRobot connected; missing subfolders created.','MrRobot підключено, відсутні підпапки створено.');
  }catch(e){if(e?.name!=='AbortError')obsadaBridge.error=spErrorText(e.message);}
 }
-async function obsadaBridgeRefresh(){
- if(obsadaBridge.busy||obsada.state.loading)return;
- if(!obsadaPlan.state.stanDate || !obsadaPlan.state.stanShift){obsadaBridge.error=eMsg('Wybierz datę i grafik STAN przed synchronizacją.','Перед синхронизацией выбери дату и график STAN.','Select the STAN date and shift before syncing.','Перед синхронізацією оберіть дату й графік STAN.');return;}
- if(!obsadaBridge.connected){obsadaBridge.error=spErrorText('BRIDGE_NOT_CONNECTED');return;}
- if(!obsadaBridge.sourceConfigured){obsadaBridge.editing=true;obsadaBridge.error=spErrorText('SHAREPOINT_LINK_NOT_SAVED_IN_BRIDGE');return;}
- if(!obsadaBridge.permissionGranted){await obsadaBridgePermissionOpen();return;}
- obsadaBridge.busy=true;obsadaBridge.error='';obsadaBridge.message='';
- try{
-  // Request the folder in the click call stack, before awaiting the extension.
-  let handle=spCachedFolder || await obsadaPlan.getSharePointFolder();
-  if(handle && !spCachedFolder)await spFolderPut(handle);
-  if(!handle){
-   throw Error(eMsg('Najpierw przygotuj foldery MrRobot przez Folder SharePoint.','Сначала создай папки MrRobot кнопкой «Папка SharePoint».','First set up MrRobot folders with the SharePoint folder button.','Спочатку підготуйте папки MrRobot кнопкою «Папка SharePoint».'));
-  }
-  if(handle.queryPermission && await handle.queryPermission({mode:'read'})!=='granted'){
-   if(!handle.requestPermission||await handle.requestPermission({mode:'read'})!=='granted')throw Error('FOLDER_PERMISSION_REQUIRED');
-  }
-  const source=await spAskBridge('MR_SP_SOURCE_STATUS');
-  obsadaBridge.connected=!!source?.ok;obsadaBridge.sourceConfigured=!!source?.configured;
-  if(!source?.ok)throw Error('BRIDGE_NOT_CONNECTED');
-  if(!source.configured)throw Error('SHAREPOINT_LINK_NOT_SAVED_IN_BRIDGE');
-  const start=await spAskBridge('MR_SP_JOB_START',80000);
-  if(!start?.ok)throw Error(start?.error||start?.detail||'DOWNLOAD_NOT_STARTED');
-  obsadaBridge.message='Pobieranie XLSX…';
-  let done=false;let started=0;
-  for(let i=0;i<120;i++){
-   await new Promise(r=>setTimeout(r,1000));
-   const r=await spAskBridge('MR_SP_JOB_STATUS');
-   if(!r?.ok)throw Error(r?.error||'DOWNLOAD_STATUS_FAILED');
-   const job=r.job||{};
-   if(job.state==='failed'||job.state==='manual_required')throw Error(job.error||'DOWNLOAD_FAILED');
-   if(job.state==='complete'){done=true;started=Number(job.started||0);break;}
-  }
-  if(!done)throw Error('DOWNLOAD_TIMEOUT');
-  let fileHandle;
-  try{fileHandle=await handle.getFileHandle('Grafik procesowy (godziny).xlsx');}
-  catch(e){if(e?.name==='NotFoundError')throw Error('SHAREPOINT_FOLDER_FILE_NOT_FOUND');throw e;}
-  const file=await fileHandle.getFile();
-  if(started&&file.lastModified<started-2500)throw Error('STALE_DOWNLOAD_NOT_REPLACED');
-  if(file.size<4||file.size>80*1024*1024)throw Error('INVALID_FILE_SIZE');
-  const bytes=new Uint8Array(await file.slice(0,4).arrayBuffer());
-  if(bytes[0]!==80||bytes[1]!==75||bytes[2]!==3||bytes[3]!==4)throw Error('NOT_XLSX');
-  const ok=await obsada.loadFile(file,{keepSelection:true});
-  if(!ok)throw Error(obsada.state.error||'INVALID_STAN');
-  await obsadaPlan.syncFromSharePoint(obsada.state.model,file.name,obsadaPlan.state.stanDate,obsadaPlan.state.stanShift);
-  obsadaBridge.message=eMsg('SharePoint pobrany. STAN i historia zapisane w bazie przeglądarki; sprawdź osobno stan Excel.','SharePoint обновлён: STAN и история сохранены в браузере. Отдельно проверь запись Excel.','SharePoint refreshed: STAN and history stored locally. Check Excel sync separately.','SharePoint оновлено: STAN та історію збережено локально. Окремо перевірте Excel.');
- }catch(e){obsadaBridge.error=spErrorText(e?.message||e);}
- finally{obsadaBridge.busy=false;}
-}
-async function obsadaManualSyncFile(event){
- const file=event?.target?.files?.[0];if(event?.target)event.target.value='';if(!file)return;
- obsadaBridge.error='';obsadaBridge.message='';
- const ok=await obsada.loadFile(file,{keepSelection:true});
- if(!ok){obsadaBridge.error=obsada.state.error||'INVALID_XLSX';return;}
- if(!obsadaPlan.state.stanDate || !obsadaPlan.state.stanShift){obsadaBridge.error=eMsg('Wybierz datę i grafik STAN.','Выбери дату и график STAN.','Select STAN date and shift.','Оберіть дату й графік STAN.');return;}
- try{await obsadaPlan.syncFromSharePoint(obsada.state.model,file.name,obsadaPlan.state.stanDate,obsadaPlan.state.stanShift);obsadaBridge.message=eMsg('Plik ręczny zsynchronizowany z bazą lokalną.','Файл вручную синхронизирован с локальной базой.','Manual file synchronized locally.','Файл синхронізовано з локальною базою.');}
- catch(err){obsadaBridge.error=String(err.message||err);}
-}
-document.addEventListener('mr-openreports-bridge-ready',()=>obsadaBridgeCheck());
-setTimeout(obsadaBridgeCheck,900);
 
 const view=ref('hub');const mobileLite=!!window.MR_MOBILE_LITE;
 // Visual-only marker for theme-specific module accents; it does not affect application logic.
@@ -499,15 +374,16 @@ function clCompare(a,b){
  return 0;
 }
 const latestChangelog=changelogAll.reduce((a,b)=>!a||clCompare(b.version,a.version)>0?b:a,null);
-const clModule=ref(''),clKind=ref(''),clExpanded=ref({});
+const clModule=ref(''),clKind=ref(''),clReleaseCategory=ref(''),clExpanded=ref({});
+const clReleaseCategories=['generation','major','milestone','special'];
 const clModuleOptions=clModuleKeys(changelogAll);
-const clFiltered=computed(()=>clFilterEntries(changelogAll,clModule.value,clKind.value));
+const clFiltered=computed(()=>clFilterEntries(changelogAll,clModule.value,clKind.value).filter(entry=>!clReleaseCategory.value||(clReleaseCategory.value==='featured'?clIsFeatured(entry):clFeaturedKind(entry)===clReleaseCategory.value)));
 const clTotal=computed(()=>clFiltered.value.reduce((sum,entry)=>sum+entry.matched.length,0));
-const clActiveFilter=computed(()=>Boolean(clModule.value||clKind.value));
-function clIsOpen(entry){return clExpanded.value[entry.version]??(clActiveFilter.value||entry.version===latestChangelog?.version);}
+const clActiveFilter=computed(()=>Boolean(clModule.value||clKind.value||clReleaseCategory.value));
+function clIsOpen(entry){return clExpanded.value[entry.version]??(Boolean(clModule.value||clKind.value)||entry.version===latestChangelog?.version);}
 function clToggle(entry){clExpanded.value={...clExpanded.value,[entry.version]:!clIsOpen(entry)};}
-function clReset(){clModule.value='';clKind.value='';clExpanded.value={};}
-watch([clModule,clKind],()=>{clExpanded.value={};});
+function clReset(){clModule.value='';clKind.value='';clReleaseCategory.value='';clExpanded.value={};}
+watch([clModule,clKind,clReleaseCategory],()=>{clExpanded.value={};});
 watch(view,()=>clReset());
 const clWords={
  allModules:['Wszystkie moduły','Все модули','All modules','Усі модулі'],
@@ -516,6 +392,13 @@ const clWords={
  reset:['Wyczyść filtry','Сбросить фильтры','Clear filters','Скинути фільтри'],
  results:['Zmiany','Изменения','Changes','Зміни'],versions:['Wersje','Версии','Versions','Версії'],
  empty:['Brak zmian dla wybranych filtrów.','Нет изменений по выбранным фильтрам.','No changes match these filters.','Немає змін за вибраними фільтрами.'],
+ releaseCategory:['Rodzaj wydania','Категория релиза','Release category','Категорія випуску'],
+ allVersions:['Wszystkie wersje','Все версии','All versions','Усі версії'],
+ featured:['Ważne wydania','Значимые релизы','Significant releases','Значущі випуски'],
+ generation:['Nowe pokolenie','Новое поколение','New generation','Нове покоління'],
+ milestone:['Kamień milowy','Историческая веха','Historical milestone','Історична віха'],
+ special:['Edycja specjalna','Специальное издание','Special edition','Спеціальне видання'],
+ major:['Duże wydanie','Крупное обновление','Major release','Великий випуск'],
  latest:['Najnowsza wersja','Последняя версия','Latest version','Остання версія'],
  before:['Przed','До','Before','До'],after:['Po','После','After','Після'],
  illustration:['Schemat zmiany','Схема изменения','Illustrative comparison','Схема зміни'],
@@ -529,6 +412,13 @@ const clWords={
 function clWord(key){return clWords[key]?.[Math.max(0,['pl','ru','en','uk'].indexOf(uiLanguage.value))]||key;}
 function clLabel(key){return ['ui','inne','system','docs'].includes(key)?clWord(key):(moduleLabels[key]?.label||key);}
 function clChip(key){const m=moduleLabels[key]||moduleLabels.ui;return {background:m.color,color:m.fg};}
+function clIsFeatured(entry){return Object.prototype.hasOwnProperty.call(CHANGELOG_FEATURED_RELEASES,entry.version);}
+function clFeaturedKind(entry){return CHANGELOG_FEATURED_RELEASES[entry.version]?.kind||'';}
+function clFeaturedHighlights(entry){
+ const items=CHANGELOG_FEATURED_RELEASES[entry.version]?.highlights||[];
+ const lang=Math.max(0,['pl','ru','en','uk'].indexOf(uiLanguage.value));
+ return items.flatMap(item=>{const match=entry.matched.find(c=>c.index===item.index);return match?[{index:item.index,label:item.labels[lang],module:match.change.module}]:[];});
+}
 function clPreview(version,index){return CHANGELOG_PRESENTATION[version+':'+index]||null;}
 function clPreviewMarkup(version,index,side){return renderChangelogPreview(clPreview(version,index),side,uiLanguage.value);}
 function clHeading(change){return change.headingI18n?.[uiLanguage.value]||change.headingI18n?.pl||'';}
@@ -3789,7 +3679,7 @@ window.addEventListener('beforeunload',event=>{if(obsadaCloud.dirty||obsadaCloud
 // Staggered restoration (above) keeps XLSX parsing off the critical startup path.
 requestAnimationFrame(()=>requestAnimationFrame(()=>{void mrRestoreFiles();}));
 
-return{personal,notifications,notificationSummary,notificationReportMetrics,notificationCanOpen,notificationExplanation,notificationHasExplanation,notificationCopyState,copyNotificationDetails,clearReadNotifications,notificationSeverity,notificationDetailRows,notificationPopup,notificationPopupHold,dismissNotificationPopup,backToNotifications,retryNotificationDetail,openNotificationTarget,notificationsOpen,notificationUnread,visibleNotifications,noticeText,notificationAuthor,notificationTitle,notificationDetail,notificationTime,notificationCloudEligible,toggleNotifications,closeNotifications,markAllNotifications,openNotification,obsadaActivity,obsadaActivityModal,openObsadaActivity,closeObsadaActivity,obsadaActivityKeydown,obsadaActivityKind,obsadaActivityDay,obsadaActivityTitle,obsadaActivityHour,obsadaActivityAvatar,obsadaVersions,showObsadaVersionPreview,dataCenterTab,selectDataCenterTab,openObsadaVersionHistory,obsadaVersionDate,obsadaVersionError,obsadaVersionGroup,localObsadaPlan,team,teamPeers,teamOnline,teamHere,teamMenu,teamSortedPeers,toggleTeamMenu,obsadaCloud,obsadaCloudController,openObsadaCloud,closeObsadaCloud,obsadaCloudSeed,obsadaCloudStatus,obsadaCloudDownloadBackup,settingsSection,selectSettingsSection,stockIntelResetPreferences,stockIntelTab,stockIntelScope,stockIntelMp,stockIntelExcludeP,stockIntelExcludeS,stockIntelSearch,stockIntelExpanded,stockIntelT,stockIntelData,stockIntelVisibleRepeats,intelMdtTab,intelMdtProfileTab,intelMdtOperator,intelMdtLocation,intelMdtFilter,intelMdtQuery,intelMdtSort,intelMdtData,intelMdtT,intelMdtOpen,intelMdtShowOperator,intelMdtBack,intelMdtCurrentOperator,intelMdtOperators,intelMdtLocations,intelMdtSelectedLocation,intelMdtChooseLocation,intelMdtShowEmployee,intelAuditTab,intelAuditAnalysisMode,intelAuditGroup,intelAuditSearch,intelAuditRecountMode,intelAuditProduct,intelAuditPage,intelAuditT2,intelAuditHasRich,intelAuditGroupStats,intelAuditRecountRows,intelAuditFilteredProducts,intelAuditTotalPages,intelAuditVisibleProducts,intelAuditChosenProduct,intelAuditProductRelated,intelAuditCountArray,intelAuditProductNarrative,intelAuditSetTab,intelAuditSetAnalysis,intelAuditChooseAnalysisGroup,intelAuditSelectProduct,intelConsLoading,intelConsTab,intelConsScenario,intelConsMin,intelConsExpanded,intelConsNear,intelConsNearPercent,intelConsFragmented,intelConsBalanced,intelConsClusters,intelConsAlternative,intelConsConcentration,intelConsSimulation,intelConsT,INTEL_FMT_METRICS,intelFmtMetric,intelFmtT,intelFmtLabel,intelFmtDetails,intelAuditMetric,intelAuditInfo,intelAuditView,intelAuditScope,intelAuditVisibleMetrics,INTEL_AUDIT_METRICS,intelAuditLabel,intelAuditMetricValue,intelAuditSetScope,intelAuditChooseGroup,intelAuditT,intelAuditGroups,intelAuditDetail,intelAuditRows,intelPanel,intelT,intelClose,intelOpenKpi,intelOpenOverview,intelOpenRet,intelOpenGeekT1,intelOpenNv,intelRowsMode,intelPage,intelPageCount,intelVisibleRows,intelSelectRows,intelPageSize,mrIntel:window.MRIntelligence,mobileLite,uiLanguage,uiLanguages,currentTheme,tr,setLanguage,setTheme,openSettings,openBridgeSettings,closeSettings,goFromSettings,openSettingsMemory,openSettingsDataCenter,view,showToast,startupPanel,introT,introWelcomeFeatures,startupChanges,settingsReleaseHighlights,introChangeLabel,introChangeSummary,dismissStartup,openStartupChangelog,latestChangelog,kpiMedal:medal,changelogAll,moduleLabels,clModule,clKind,clModuleOptions,clFiltered,clTotal,clActiveFilter,clIsOpen,clToggle,clReset,clWord,clLabel,clChip,clPreview,clPreviewMarkup,clHeading,clType,clCounts,isChangelogEntryNew,hasUnreadChangelog,unreadChangelogCount,
+return{personal,notifications,notificationSummary,notificationReportMetrics,notificationCanOpen,notificationExplanation,notificationHasExplanation,notificationCopyState,copyNotificationDetails,clearReadNotifications,notificationSeverity,notificationDetailRows,notificationPopup,notificationPopupHold,dismissNotificationPopup,backToNotifications,retryNotificationDetail,openNotificationTarget,notificationsOpen,notificationUnread,visibleNotifications,noticeText,notificationAuthor,notificationTitle,notificationDetail,notificationTime,notificationCloudEligible,toggleNotifications,closeNotifications,markAllNotifications,openNotification,obsadaActivity,obsadaActivityModal,openObsadaActivity,closeObsadaActivity,obsadaActivityKeydown,obsadaActivityKind,obsadaActivityDay,obsadaActivityTitle,obsadaActivityHour,obsadaActivityAvatar,obsadaVersions,showObsadaVersionPreview,dataCenterTab,selectDataCenterTab,openObsadaVersionHistory,obsadaVersionDate,obsadaVersionError,obsadaVersionGroup,localObsadaPlan,team,teamPeers,teamOnline,teamHere,teamMenu,teamSortedPeers,toggleTeamMenu,obsadaCloud,obsadaCloudController,openObsadaCloud,closeObsadaCloud,obsadaCloudSeed,obsadaCloudStatus,obsadaCloudDownloadBackup,settingsSection,selectSettingsSection,stockIntelResetPreferences,stockIntelTab,stockIntelScope,stockIntelMp,stockIntelExcludeP,stockIntelExcludeS,stockIntelSearch,stockIntelExpanded,stockIntelT,stockIntelData,stockIntelVisibleRepeats,intelMdtTab,intelMdtProfileTab,intelMdtOperator,intelMdtLocation,intelMdtFilter,intelMdtQuery,intelMdtSort,intelMdtData,intelMdtT,intelMdtOpen,intelMdtShowOperator,intelMdtBack,intelMdtCurrentOperator,intelMdtOperators,intelMdtLocations,intelMdtSelectedLocation,intelMdtChooseLocation,intelMdtShowEmployee,intelAuditTab,intelAuditAnalysisMode,intelAuditGroup,intelAuditSearch,intelAuditRecountMode,intelAuditProduct,intelAuditPage,intelAuditT2,intelAuditHasRich,intelAuditGroupStats,intelAuditRecountRows,intelAuditFilteredProducts,intelAuditTotalPages,intelAuditVisibleProducts,intelAuditChosenProduct,intelAuditProductRelated,intelAuditCountArray,intelAuditProductNarrative,intelAuditSetTab,intelAuditSetAnalysis,intelAuditChooseAnalysisGroup,intelAuditSelectProduct,intelConsLoading,intelConsTab,intelConsScenario,intelConsMin,intelConsExpanded,intelConsNear,intelConsNearPercent,intelConsFragmented,intelConsBalanced,intelConsClusters,intelConsAlternative,intelConsConcentration,intelConsSimulation,intelConsT,INTEL_FMT_METRICS,intelFmtMetric,intelFmtT,intelFmtLabel,intelFmtDetails,intelAuditMetric,intelAuditInfo,intelAuditView,intelAuditScope,intelAuditVisibleMetrics,INTEL_AUDIT_METRICS,intelAuditLabel,intelAuditMetricValue,intelAuditSetScope,intelAuditChooseGroup,intelAuditT,intelAuditGroups,intelAuditDetail,intelAuditRows,intelPanel,intelT,intelClose,intelOpenKpi,intelOpenOverview,intelOpenRet,intelOpenGeekT1,intelOpenNv,intelRowsMode,intelPage,intelPageCount,intelVisibleRows,intelSelectRows,intelPageSize,mrIntel:window.MRIntelligence,mobileLite,uiLanguage,uiLanguages,currentTheme,tr,setLanguage,setTheme,openSettings,openBridgeSettings,closeSettings,goFromSettings,openSettingsMemory,openSettingsDataCenter,view,showToast,startupPanel,introT,introWelcomeFeatures,startupChanges,settingsReleaseHighlights,introChangeLabel,introChangeSummary,dismissStartup,openStartupChangelog,latestChangelog,kpiMedal:medal,changelogAll,moduleLabels,clModule,clKind,clReleaseCategory,clReleaseCategories,clModuleOptions,clFiltered,clTotal,clActiveFilter,clIsOpen,clToggle,clReset,clWord,clLabel,clChip,clIsFeatured,clFeaturedKind,clFeaturedHighlights,clPreview,clPreviewMarkup,clHeading,clType,clCounts,isChangelogEntryNew,hasUnreadChangelog,unreadChangelogCount,
 rsView,rsBasesOpen,mpView,mpLocationPrefixes,MP_LOCATION_PREFIXES,mpToggleLocationPrefix,scalanieState,SCALANIE_SHELF_OPTIONS,SCALANIE_ABC_OPTIONS,scalanieNeedEan,scalanieCanRun,scalanieRun,scalanieVisibleResults,scalanieDescriptionActiveCount,scalanieDescriptionVariants,scalanieDescriptionSelectAll,scalanieDescriptionToggle,scalaniePreVariants,scalaniePreSelectAll,scalaniePreToggle,scalaniePreExclude,scalaniePreRemove,scalaniePreClear,scalanieManualToggle,scalanieManualToggleAll,scalanieDescriptionExclude,scalanieDescriptionUndo,scalanieDescriptionClear,scalanieExportCSV,scalanieCopyClipboard,scalanieReset,
 scalanieTab,konsolidacja,konsolidacjaRun,konsolidacjaReset,konsolidacjaClearResult,konsolidacjaCopyEan,konsolidacjaToggle,konsolidacjaSelCount,konsolidacjaIsAllSel,konsolidacjaSelAll,konsolidacjaCopyCard,konsolidacjaIsStarted,konsolidacjaSetStarted,
 kpiTab,kpiStatsTab,kpiTopCountNorm,kpiTopCountItems,KPI_PROCESSES,kpiStatsView,kpiHasAnyReport,kpiStatsListLimit,kpiStatsGroupLabel,kpiAudit,kpiScalanie,kpiRozk,kpiNv,KPI_TABS,kpiTabLabel,kpiTabLoaded,kpiBasesOpen,kpiDec,kpiNadwe,kpiVas,kpiDecNormThreshold,kpiNadweNormThreshold,kpiVasNormThreshold,kpiOnDecFile,kpiOnDecDrop,kpiResetDec,kpiStatsDec,kpiDecTopByNorm,kpiDecTopByItems,kpiDecPeriod,kpiHasNadweSelection,kpiNadweFilterActive,kpiIsAllNadweShiftsActive,kpiAvailableNadweShifts,kpiClearNadweSelection,kpiToggleNadweShift,kpiSelectAllNadweShifts,kpiNadweFilteredByGroup,kpiNadweActiveGroupSummary,kpiNadweFiltered,kpiIsNadweBelow,kpiExportNadwe,kpiHasVasSelection,kpiVasFilterActive,kpiIsAllVasShiftsActive,kpiAvailableVasShifts,kpiClearVasSelection,kpiToggleVasShift,kpiSelectAllVasShifts,kpiVasFilteredByGroup,kpiVasActiveGroupSummary,kpiVasFiltered,kpiIsVasBelow,kpiExportVas,kpiHasDecSelection,kpiDecFilterActive,kpiIsAllDecShiftsActive,kpiAvailableDecShifts,kpiClearDecSelection,kpiToggleDecShift,kpiSelectAllDecShifts,kpiDecFilteredByGroup,kpiDecActiveGroupSummary,kpiDecFiltered,kpiIsDecBelow,kpiExportDec,
@@ -3831,6 +3721,6 @@ mdtFilteredPolki11,mdtFilteredAllSelected,mdtToggleLoc,mdtSelectAll11,mdtClearSe
 stock,stockOnFile,stockOnDrop,stockReset,stockStats,stockPeriodsGrouped,stockTogglePeriod,stockClearPeriods,stockGenerate,stockFilteredLoc,stockAllLocSelected,stockToggleLoc,stockSelectAllLoc,stockCopySelectedLoc,
 przestoje,przestojeOnFile,przestojeOnDrop,przestojeReset,przestojeReport,fmtPrzestoj,fmtDateTime,przestojColor,
 kreseczki,kreseczkiGenerate,kreseczkiClear,kreseczkiSaveSvg,kreseczkiSavePng,kreseczkiPrint,artltt,artlttPreview,artlttRun,artlttClear,artlttDownload,artlttDownloadAll,geek,geekRetMode,geekListOptions,geekSelCount,geekT1,geekSelectAll,geekGroups,geekFilterNote,geekOpSelectAll,geekOpOptions,geekOpSelCount,geekGroupsFiltered,geekPct,geekOnFile,geekOnDrop,geekReset,geekCopyT1,geekCopyT1Values,geekCopyT2,geekCopyGroup,geekCopyList,
-kpiAuditFilterActive,kpiScalanieFilterActive,kpiRozkFilterActive,kpiNvFilterActive,mrSaved,mrSavedList,mrSavedTitle,mrClearAllSaved,mrRestore,mrRestoreStats,mrRestoreActive,mrRestoreText,mrRestoreStatus,mrRestorePercent,mrMobileText,mrMobileCanRestore,mrRestoreOneMobile,mrManualRestore,mrMemoryItems,mrMemoryBytes,mrMemorySize,mrMemoryDate,mrMemoryRemove,pracownicyFmtDate,pracownicy,pracownicyMohito,anyPracownicyLoaded,pracownicyMohitoOnFile,pracownicyMohitoOnDrop,pracownicyMohitoReset,pracownicySetPeriod,pracownicyOnFile,pracownicyOnDrop,pracownicyReset,employeeSearch,employeeMatches,employeeRoster,employeeTraining,employeeCurrentRows,employeeCurrent,employeeSelected,employeeProfile,employeeProfileTab,employeeProfileFields,employeeFilter,employeeFilteredTraining,employeeTrainingMinutes,employeeResignations,employeeTrainerName,employeeCalendarMonth,employeeSchedule,employeeCalendarLegend,employeeProcessUsesCloud,employeeProcessCloudState,employeeProcessCloudMessage,employeeProcessRefresh,employeeProcessDay,employeeProcessIntervals,employeeProcessSelectedDay,employeeProcessNearby,employeeProcessCalendarDays,employeeProcessCalendarLabels,employeeProcessShiftGroups,employeeProcessBrowseIndex,employeeProcessBrowseItems,employeeProcessBrowse,employeeProcessFocus,employeeProcessGoDay,employeeProcessToday,employeeProcessDayMove,employeeOpen,employeeClose,employeeOnTrainingFile,employeeClearTraining,eDate,eTime,eDuration,eText,eMsg,obsada,obsadaPlan,obsadaHistoryAll,obsadaHistoryReconciliationVisible,obsadaHistoryFocus,obsadaHistoryGoToDiscrepancy,obsadaHistoryMonths,obsadaHistoryEmployees,obsadaHistoryProcesses,obsadaHistoryReport,obsadaHistoryTable,obsadaHistoryDisplayProcess,obsadaHistoryImportedProcessHours,obsadaHistoryPlanProcessHours,obsadaHistoryVerifiedProcessHours,obsadaHistoryPercent,obsadaTeam,obsadaTeamCandidates,obsadaTeamSummary,obsadaTeamReconciliationVisible,obsadaTeamSelectTemplate,obsadaTeamRemoveTemplate,obsadaTeamClear,obsadaTeamDayStatus,obsadaTeamToggle,obsadaTeamPreset,obsadaTeamMovePeriod,obsadaTeamPeriodLabel,obsadaTeamAddShift,obsadaTeamOpenEmployee,obsadaHistoryOptions,obsadaHistoryRowKey,obsadaHistorySelect,obsadaHistoryManage,obsadaHistoryManageSelected,obsadaBridge,obsadaBridgeRefresh,obsadaManualSyncFile,obsadaBridgeCheck,obsadaBridgeSaveSource,obsadaBridgeClearSource,obsadaBridgeChooseFolder,documentOpenReportsFolder,obsadaBridgePermissionOpen,kpiAttrOpts,kpiToggleAttr,kpiClearAttr,kpiToggleBrand,kpiBrandOptions,kpiIdentity,pracownicyKpiLookup};
+kpiAuditFilterActive,kpiScalanieFilterActive,kpiRozkFilterActive,kpiNvFilterActive,mrSaved,mrSavedList,mrSavedTitle,mrClearAllSaved,mrRestore,mrRestoreStats,mrRestoreActive,mrRestoreText,mrRestoreStatus,mrRestorePercent,mrMobileText,mrMobileCanRestore,mrRestoreOneMobile,mrManualRestore,mrMemoryItems,mrMemoryBytes,mrMemorySize,mrMemoryDate,mrMemoryRemove,pracownicyFmtDate,pracownicy,pracownicyMohito,anyPracownicyLoaded,pracownicyMohitoOnFile,pracownicyMohitoOnDrop,pracownicyMohitoReset,pracownicySetPeriod,pracownicyOnFile,pracownicyOnDrop,pracownicyReset,employeeSearch,employeeMatches,employeeRoster,employeeTraining,employeeCurrentRows,employeeCurrent,employeeSelected,employeeProfile,employeeProfileTab,employeeProfileFields,employeeFilter,employeeFilteredTraining,employeeTrainingMinutes,employeeResignations,employeeTrainerName,employeeCalendarMonth,employeeSchedule,employeeCalendarLegend,employeeProcessUsesCloud,employeeProcessCloudState,employeeProcessCloudMessage,employeeProcessRefresh,employeeProcessDay,employeeProcessIntervals,employeeProcessSelectedDay,employeeProcessNearby,employeeProcessCalendarDays,employeeProcessCalendarLabels,employeeProcessShiftGroups,employeeProcessBrowseIndex,employeeProcessBrowseItems,employeeProcessBrowse,employeeProcessFocus,employeeProcessGoDay,employeeProcessToday,employeeProcessDayMove,employeeOpen,employeeClose,employeeOnTrainingFile,employeeClearTraining,eDate,eTime,eDuration,eText,eMsg,obsada,obsadaPlan,obsadaHistoryAll,obsadaHistoryReconciliationVisible,obsadaHistoryFocus,obsadaHistoryGoToDiscrepancy,obsadaHistoryMonths,obsadaHistoryEmployees,obsadaHistoryProcesses,obsadaHistoryReport,obsadaHistoryTable,obsadaHistoryDisplayProcess,obsadaHistoryImportedProcessHours,obsadaHistoryPlanProcessHours,obsadaHistoryVerifiedProcessHours,obsadaHistoryPercent,obsadaTeam,obsadaTeamCandidates,obsadaTeamSummary,obsadaTeamReconciliationVisible,obsadaTeamSelectTemplate,obsadaTeamRemoveTemplate,obsadaTeamClear,obsadaTeamDayStatus,obsadaTeamToggle,obsadaTeamPreset,obsadaTeamMovePeriod,obsadaTeamPeriodLabel,obsadaTeamAddShift,obsadaTeamOpenEmployee,obsadaHistoryOptions,obsadaHistoryRowKey,obsadaHistorySelect,obsadaHistoryManage,obsadaHistoryManageSelected,obsadaBridge,obsadaBridgeChooseFolder,documentOpenReportsFolder,kpiAttrOpts,kpiToggleAttr,kpiClearAttr,kpiToggleBrand,kpiBrandOptions,kpiIdentity,pracownicyKpiLookup};
 }}).component('mr-obsada-date',window.MRObsadaControls.date).component('mr-obsada-select',window.MRObsadaControls.select).component('mr-personal-picker',window.MRPersonal.picker).component('mr-hub-signature',window.MRHubSignature?.component||{template:'<h1 id="wordmark-stage" aria-label="Mr. Robot">Mr. Robot</h1>'}).mount('#app');
 
