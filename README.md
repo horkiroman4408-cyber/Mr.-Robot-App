@@ -9,13 +9,21 @@
 <p align="center"><b>English</b> · <a href="./README.pl.md">Polski</a> · <a href="./README.ru.md">Русский</a></p>
 
 <p align="center">
-  <img alt="Version 4.2.1" src="./docs/media/badges/version.svg">
+  <img alt="Version 4.2.2" src="./docs/media/badges/version.svg">
   <img alt="Installable PWA" src="./docs/media/badges/pwa.svg">
   <img alt="Local-first" src="./docs/media/badges/local-first.svg">
   <img alt="Four interface languages" src="./docs/media/badges/languages.svg">
 </p>
 
 <p align="center"><sub>Conceptual cover artwork · not an image of a real facility or a software screenshot.</sub></p>
+
+---
+
+## New in 4.2.2 · 2 January 2027
+
+- **Roster period:** KPI → Rosters. Set the month and year or use the month arrows; the current period appears on the button. The period applies to SINSAY and MOHITO rosters.
+- **Employee profile → Processes:** an authorized cloud account reads published assignments from shared Obsada, without opening the planner or writing to the database. Guest/local profiles use local planning data. A roster is still needed for the employee schedule; a planned assignment is not proof of attendance.
+- **Interface:** compact source and refresh indicator, centered empty table states, and a HUB description reflecting local reports and shared collaboration.
 
 ---
 
@@ -58,7 +66,7 @@ The goal is not to replace the WMS or HR system, but to make the data that is al
     <td width="50%" valign="top">
       <h3>Obsada · Workforce planning</h3>
       <p>Hourly assignments, overlapping teams, competency matrix, smart rotation and hourly staffing recommendations, tomorrow’s plan and local database exchange or shared cloud mode.</p>
-      <p><b>Planowanie · Rozstawienie · Umiejętności · Historia · Intelligence</b></p>
+      <p><b>Rozstawienie · Planowanie · Plan na jutro · Umiejętności · Analiza</b></p>
       <a href="./docs/WORKFLOWS.md#mr-obsada">Explore Obsada →</a>
     </td>
   </tr>

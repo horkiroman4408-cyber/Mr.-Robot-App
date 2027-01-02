@@ -9,13 +9,21 @@
 <p align="center"><a href="./README.md">English</a> · <a href="./README.pl.md">Polski</a> · <b>Русский</b></p>
 
 <p align="center">
-  <img alt="Version 4.2.1" src="./docs/media/badges/version.svg">
+  <img alt="Version 4.2.2" src="./docs/media/badges/version.svg">
   <img alt="Installable PWA" src="./docs/media/badges/pwa.svg">
   <img alt="Local-first" src="./docs/media/badges/local-first.svg">
   <img alt="Four interface languages" src="./docs/media/badges/languages.svg">
 </p>
 
 <p align="center"><sub>Концептуальная иллюстрация · не фотография реального склада и не скриншот приложения.</sub></p>
+
+---
+
+## Что нового в 4.2.2 · 2 января 2027
+
+- **Период графика:** KPI → Базы. Выбери месяц и год или используй стрелки; текущий период виден на кнопке и применяется к графикам SINSAY и MOHITO.
+- **Карточка сотрудника → Процессы:** облачный аккаунт с доступом читает опубликованные назначения общей Obsada, не открывая планирование и не записывая в базу. Локальный профиль/гость использует локальные назначения. XLSX-график по-прежнему нужен для графика сотрудника; назначение не доказывает присутствие.
+- **Интерфейс:** компактный источник Obsada с обновлением, центрированные пустые состояния и описание HUB с учётом локальных отчётов и совместной работы.
 
 ---
 
@@ -58,7 +66,7 @@
     <td width="50%" valign="top">
       <h3>Obsada · Планирование</h3>
       <p>Почасовые назначения, параллельные команды, матрица компетенций, рекомендации процессов, план на завтра и обмен локальными базами или общая облачная база.</p>
-      <p><b>Planowanie · Rozstawienie · Umiejętności · Historia · Intelligence (ротация и умный план)</b></p>
+      <p><b>Rozstawienie · Planowanie · Plan na jutro · Umiejętności · Analiza</b></p>
       <a href="./docs/WORKFLOWS.ru.md#mr-obsada">Подробнее про Obsada →</a>
     </td>
   </tr>
