@@ -20,8 +20,18 @@ for(const [theme,bgs] of Object.entries(surfaces))test(theme+' selected controls
  for(const [a,b] of [['--mr-obs-selected-fg','--mr-obs-selected-bg'],['--mr-bot-action-fg','--mr-bot-action-bg']])assert.ok(contrast(v[a],v[b])>=4.5,a+' '+contrast(v[a],v[b]));
  for(const fg of ['--mr-process-muted','--mr-process-today'])for(const bg of bgs)assert.ok(contrast(v[fg],bg)>=4.5,fg+' '+bg+' '+contrast(v[fg],bg));
 });
-test('Evergreen gold endpoints contrast with dark ink and stylesheet is available offline',()=>{
- for(const bg of ['#e7cc92','#c9a45c'])assert.ok(contrast('#2b2110',bg)>=4.5);
+test('Evergreen keeps the original indigo badge and button, with readable lettering and offline assets',()=>{
+ assert.ok(contrast('#2b2110','#e7cc92')>=4.5); // unchanged startup primary action
+ assert.match(css,/html\[data-theme="evergreen"\] \.changelog-version \{color:#05050f\}/);
+ assert.doesNotMatch(css,/changelog-pill/); // no overrides of the original floating button or emoji
+ const style=read('css/styles.css');
+ for(const selector of ['.changelog-version','.changelog-pill .ico-wrap']){
+  const rule=style.slice(style.indexOf(selector+'{'));
+  assert.ok(rule.slice(0,rule.indexOf('}')).includes('linear-gradient(135deg,#a5b4fc 0%,#6366f1 100%)'));
+ }
+ for(const bg of ['#a5b4fc','#6366f1'])assert.ok(contrast('#05050f',bg)>=4.5);
+ for(const bg of surfaces.evergreen)assert.ok(contrast('#b9b7ff',bg)>=4.5);
+ assert.ok(contrast('#ffffff','#206c82')>=4.5); // MR. BOT category chip
  assert.ok(read('index.html').includes('css/theme-contrast.css?v=4.2.3'));
  assert.ok(read('sw.js').includes('css/theme-contrast.css?v=4.2.3'));
  assert.doesNotMatch(read('css/obsada-module.css'),/\.obs-db-compact\b/);
