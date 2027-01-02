@@ -19,14 +19,6 @@
 
 ---
 
-## New in 4.2.2 · 2 January 2027
-
-- **Roster period:** KPI → Rosters. Set the month and year or use the month arrows; the current period appears on the button. The period applies to SINSAY and MOHITO rosters.
-- **Employee profile → Processes:** an authorized cloud account reads published assignments from shared Obsada, without opening the planner or writing to the database. Guest/local profiles use local planning data. A roster is still needed for the employee schedule; a planned assignment is not proof of attendance.
-- **Interface:** compact source and refresh indicator, centered empty table states, and a HUB description reflecting local reports and shared collaboration.
-
----
-
 <a name="mr-start"></a>
 
 ## Quick start
@@ -102,8 +94,8 @@ The goal is not to replace the WMS or HR system, but to make the data that is al
 
 ### A few details that matter
 
-- **KPI:** NADWE and VAS share their source report but retain independent filters and norms. Dec Oversell uses only DecScal records, including time on rows with no item quantity.
-- **Obsada:** multiple teams can share shift hours, including shifts that cross midnight. Local XLSX exchange previews conflicts rather than silently overwriting records.
+- **KPI:** NADWE and VAS share their source report but retain independent filters and norms. Dec Oversell uses only DecScal records, including time on rows with no item quantity. The employee roster menu provides a common month and year selector for SINSAY and MOHITO.
+- **Obsada:** multiple teams can share shift hours, including shifts that cross midnight. Local XLSX exchange previews conflicts rather than silently overwriting records. Employee profiles can show published assignments from shared Obsada for authorized cloud accounts, or local assignments in local/guest mode. Viewing assignments does not modify the database or confirm attendance.
 - **Intelligence:** supported figures link to context and calculation rules. Mr. Bot uses predefined offline knowledge, not a cloud AI service.
 
 ---

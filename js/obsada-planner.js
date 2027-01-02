@@ -638,16 +638,26 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
  function exportPartKey(login,process){return JSON.stringify([login,process]);}
  function exportWorkerChecked(p){
   if(selectionWorkers()[exportWorkerKey(p)]===true)return false;
-  // Do not show a checked Excel worker if every process has been excluded.
-  return state.exportMode==='print'||p.absent||!p.processes?.length||p.processes.some(name=>exportPartChecked(p,name));
+  // The worker checkbox must agree with the effective process selection.
+  return p.absent||!p.processes?.length||p.processes.some(name=>exportPartChecked(p,name));
  }
- function exportPartChecked(p,process){return selectionProcesses()[exportPartKey(p.login,process)]!==true;}
+ function printPartChecked(p,process){
+  // A single-process worker has no separate process checkbox. A remembered
+  // exclusion from a previous multi-process day must not hide that worker.
+  return (p?.processes?.length===1&&p.processes[0]===process)||state.printExcludedProcesses[exportPartKey(p?.login,process)]!==true;
+ }
+ function exportPartChecked(p,process){return state.exportMode==='print'?printPartChecked(p,process):state.exportExcludedProcesses[exportPartKey(p.login,process)]!==true;}
  function setExportWorker(p,checked){
   const map=selectionWorkers(),key=exportWorkerKey(p);
   if(checked){
    delete map[key];
-   // Re-selecting a worker (also via Select visible) restores all Excel processes.
-   if(state.exportMode==='excel')for(const name of p.processes||[])delete state.exportExcludedProcesses[exportPartKey(p.login,name)];
+   // Re-select restores all Excel processes. For print retain deliberate
+   // partial choices, but restore processes if all were excluded.
+   const names=p.processes||[];
+   if(state.exportMode==='excel'||names.length===1||(names.length&&!names.some(name=>exportPartChecked(p,name)))){
+    const parts=selectionProcesses();
+    for(const name of names)delete parts[exportPartKey(p.login,name)];
+   }
   }else map[key]=true;
   rememberSelection();
  }
@@ -662,7 +672,7 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
   state.exportMode='print';state.exportSearch='';state.exportTeam='all';state.exportOpen=true;return true;
  }
  function closeTomorrowExport(){state.exportOpen=false;}
- const exportSelectedCount=computed(()=>[...exportCandidates.value.workers,...exportCandidates.value.absent].filter(p=>exportWorkerChecked(p)&&(p.absent||!p.processes.length||p.processes.some(name=>exportPartChecked(p,name)))).length);
+ const exportSelectedCount=computed(()=>[...exportCandidates.value.workers,...exportCandidates.value.absent].filter(exportWorkerChecked).length);
  function confirmTomorrowExport(){
   const ok=state.exportMode==='print'?printTomorrowPlan(true):exportTomorrowExcel();
   if(ok)state.exportOpen=false;return ok;
@@ -676,7 +686,8 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
  function printTomorrowPlan(selectedOnly=false){
   const original=tomorrowPlan.value;
   const keep=(p)=>state.printExcludedWorkers[exportWorkerKey(p)]!==true;
-  const keepProcess=(login,key)=>state.printExcludedProcesses[exportPartKey(login,key)]!==true;
+  const workerByLogin=selectedOnly?new Map(exportCandidates.value.workers.map(p=>[p.login,p])):null;
+  const keepProcess=(login,key)=>printPartChecked(workerByLogin.get(login),key);
   const workersWithProcesses=new Set(original.teams.flatMap(t=>t.people.filter(p=>p.parts.length).map(p=>p.login)));
   const report=selectedOnly?{
    ...original,

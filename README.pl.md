@@ -19,14 +19,6 @@
 
 ---
 
-## Nowości w 4.2.2 · 2 stycznia 2027
-
-- **Okres grafiku:** KPI → Bazy. Wybierz miesiąc i rok lub użyj strzałek. Bieżący okres jest widoczny na przycisku i dotyczy grafików SINSAY oraz MOHITO.
-- **Karta pracownika → Procesy:** uprawnione konto w chmurze odczytuje opublikowane przydziały ze wspólnej Obsada, bez otwierania planowania i zapisu do bazy. Profil lokalny lub gość korzysta z danych lokalnych. Grafik pracownika wymaga pliku grafiku; przydział nie potwierdza obecności.
-- **Interfejs:** kompaktowe źródło z odświeżaniem, wyśrodkowane puste stany i opis HUB uwzględniający lokalne raporty oraz współpracę.
-
----
-
 <a name="mr-start"></a>
 
 ## Szybki start
@@ -102,8 +94,8 @@ Celem nie jest zastąpienie WMS ani HR, lecz wygodniejsze wykorzystanie już dos
 
 ### Istotne szczegóły
 
-- **KPI:** NADWE i VAS korzystają z jednego raportu, ale mają niezależne filtry i normy. Dec Oversell uwzględnia wyłącznie rekordy DecScal, również czas z wierszy bez liczby sztuk.
-- **Obsada:** kilka zespołów może mieć te same godziny zmiany, również po północy. Wymiana lokalnych baz XLSX pokazuje konflikty przed scaleniem.
+- **KPI:** NADWE i VAS korzystają z jednego raportu, ale mają niezależne filtry i normy. Dec Oversell uwzględnia wyłącznie rekordy DecScal, również czas z wierszy bez liczby sztuk. Menu baz pracowników pozwala wybrać wspólny miesiąc i rok dla grafików SINSAY i MOHITO.
+- **Obsada:** kilka zespołów może mieć te same godziny zmiany, również po północy. Wymiana lokalnych baz XLSX pokazuje konflikty przed scaleniem. Karty pracowników pokazują opublikowane przydziały ze wspólnej Obsada dla uprawnionych kont w chmurze lub dane lokalne w trybie lokalnym i gościa. Podgląd nie zmienia bazy i nie potwierdza obecności.
 - **Intelligence:** obsługiwane wartości są powiązane z kontekstem i regułami obliczeń. Mr. Bot korzysta z przygotowanej wiedzy offline, a nie z usługi AI w chmurze.
 
 ---
