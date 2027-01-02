@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Publish release for a new version
+      - name: Publish or update release for the current version
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
@@ -30,15 +30,23 @@ jobs:
             exit 1
           fi
           tag="v$version"
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
-            echo "Tag $tag already exists; skipping release."
-            exit 0
+          if gh release view "$tag" >/dev/null 2>&1; then
+            release_exists=true
+          else
+            release_exists=false
           fi
-          VERSION="$version" node <<'NODE' > release-notes.md
+          if [ "$release_exists" = true ]; then
+            entry_mode=top
+          else
+            entry_mode=version
+          fi
+          ENTRY_MODE="$entry_mode" VERSION="$version" node <<'NODE' > release-notes.md
           const fs = require('fs');
           const code = fs.readFileSync('js/changelog.js', 'utf8');
           const entries = new Function(code + '; return CHANGELOG_ALL;')();
-          const entry = entries.find((item) => item.version === process.env.VERSION) || entries[0] || {};
+          const entry = process.env.ENTRY_MODE === 'top'
+            ? (entries[0] || {})
+            : (entries.find((item) => item.version === process.env.VERSION) || entries[0] || {});
           const title = (entry.titleI18n && entry.titleI18n.en) || entry.title || '';
           const changes = Array.isArray(entry.changes) ? entry.changes : [];
           console.log("## What's new");
@@ -49,4 +57,12 @@ jobs:
           }
           if (!changes.length && !title) console.log('- Mr. Robot v' + process.env.VERSION);
           NODE
-          gh release create "$tag" --target "$GITHUB_SHA" --title "Mr. Robot v$version" --notes-file release-notes.md --latest
+          if [ "$release_exists" = true ]; then
+            echo "Release $tag already exists; updating its notes from the latest changelog entry."
+            gh release edit "$tag" --notes-file release-notes.md
+          elif gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "Tag $tag already exists without a release; creating the release for it."
+            gh release create "$tag" --title "Mr. Robot v$version" --notes-file release-notes.md --latest
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --title "Mr. Robot v$version" --notes-file release-notes.md --latest
+          fi
