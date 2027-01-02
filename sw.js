@@ -17,9 +17,9 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.2.5-20270102-history-enriched';
+const CACHE_REVISION = 'v4.2.5-20270102-history-curated';
 // Keep APP_BUILD aligned with index.html mr-app-build on every UI release.
-const APP_BUILD = '4.2.5-history-20270102-2';
+const APP_BUILD = '4.2.5-history-20270102-3';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
