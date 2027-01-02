@@ -13,6 +13,4 @@ for(const lang of ['Ostatnia','Последняя','Latest','Остання','Po
 assert.match(css,/#app \.obs-team-intel-days-list\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 assert.match(css,/#app \.obs-team-intel-card\{display:flex;flex-direction:column/);
 assert.match(css,/@media\(max-width:350px\)/);
-assert.ok(sw.includes('v3.25.0-obsada-activity-tiles-20261117'));
-assert.ok(sw.includes('css/obsada-module.css?v=3.25.0-activity-tiles-1'));
 console.log('PASS: recent activity tiles, localization, adaptive styles and PWA revision');

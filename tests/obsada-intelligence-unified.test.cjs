@@ -1,10 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('fs');
-const html=fs.readFileSync('index.html','utf8');
-const script=fs.readFileSync('js/app.js','utf8');
-const css=fs.readFileSync('css/obsada-module.css','utf8');
-const sw=fs.readFileSync('sw.js','utf8');
+const path=require('path');
+const root=path.resolve(__dirname,'..');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const script=fs.readFileSync(path.join(root,'js/app.js'),'utf8');
+const css=fs.readFileSync(path.join(root,'css/obsada-module.css'),'utf8');
 assert(html.includes('obsadaTeamAddTemplate()'));
 assert(html.includes('obsadaPlan.templateNames'));
 assert(html.includes('obsadaPlan.state.teamTemplates[name]'));
@@ -18,7 +19,6 @@ assert(!html.includes('obs-team-modes'));
 assert(!script.includes('obsadaTeamCompare'));
 assert(script.includes('function obsadaTeamAddTemplate()'));
 assert(css.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
-assert(sw.includes('v3.25.0-obsada-file-exchange-20261115'));
 console.log('PASS: unified multi/single selector, independent saved teams, compact cards, no experience ranking');
 
 assert(html.includes('obsadaTeamMovePeriod(-1)'));

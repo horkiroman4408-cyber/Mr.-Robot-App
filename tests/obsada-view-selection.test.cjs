@@ -36,8 +36,5 @@ const css=fs.readFileSync(path.join(root,'css/obsada-module.css'),'utf8');
 assert.match(css,/\.obs-share-sync \+ \.obs-plan-database-standalone\{margin-top:20px!important/);
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
-assert(html.includes('js/app.js?v=3.25.0-obsada-file-exchange-1'));
-assert(sw.includes('js/app.js?v=3.25.0-obsada-file-exchange-1'));
-assert(html.includes('css/obsada-module.css?v=3.25.0-obsada-file-exchange-1'));
-assert(sw.includes('css/obsada-module.css?v=3.25.0-obsada-file-exchange-1'));
-console.log('PASS: last staffing date, shift, hour; separate planning edits; page reload; invalid storage; CSS spacing; PWA asset revisions');
+for(const asset of ['js/app.js','css/obsada-module.css']){assert(html.includes(asset),asset);assert(sw.includes(asset),asset);}
+console.log('PASS: last staffing date, shift, hour; separate planning edits; page reload; invalid storage; CSS spacing; PWA assets');

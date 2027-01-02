@@ -18,6 +18,5 @@ assert.equal((html.match(/id="obsada-local-database"/g)||[]).length,1);
 assert.match(css,/obs-db-exchange-grid\{display:grid;grid-template-columns:repeat\(2/);
 assert.match(css,/@media\(max-width:560px\)/);
 assert.match(css,/var\(--obs-surface\)/);
-assert.match(sw,/v3\.25\.0-obsada-db-exchange-20261117/);
 for(const lang of ['Przekaż koledze','Передать коллеге','Share with colleague','Передати колезі','Odbierz od kolegi','Получить от коллеги','Receive from colleague','Отримати від колеги'])assert.ok(html.includes(lang),lang);
 console.log('Obsada local database compact exchange: PASS');

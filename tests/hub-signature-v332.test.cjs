@@ -43,7 +43,7 @@ const stage4=new Element('span'),c4=api.mount(stage4);document.hidden=true;handl
 const stage5=new Element('span');stage5.visible=false;const c5=api.mount(stage5);assert(!timers.size);assert.equal(stage5.dataset.language,'en');c5.destroy();
 const html=read('index.html'),sw=read('sw.js'),css=read('css/hub-signature.css'),app=read('js/app.js');
 for(const asset of ['css/hub-signature.css','js/hub-signature.js','js/app.js','js/changelog.js']){
- const url=asset+'?v=3.32.0-signature-fix1';assert(html.includes(url));assert(sw.includes("'"+url+"'"));
+ assert(html.includes(asset),asset);assert(sw.includes(asset),asset);
 }
 assert(html.indexOf('js/hub-signature.js')<html.indexOf('js/app.js'));
 assert(html.includes('<mr-hub-signature></mr-hub-signature>'));

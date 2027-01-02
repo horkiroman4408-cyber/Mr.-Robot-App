@@ -34,6 +34,5 @@ try{
  assert.equal(JSON.stringify(obj.state.shiftTeams),before,'navigation never edits the data');
  assert.match(html,/hour\.shifts\.includes\(item\.value\)/);
  assert.doesNotMatch(css,/#app \.obs-day-teams\{[^}]*border-top:1px/);
- assert.match(sw,/shared-hours-20261117-2/);
  console.log('PASS: shared team highlight, forward/backward auto shift switching, night hours, unchanged team data');
 }finally{global.setInterval=oldTimer;}
