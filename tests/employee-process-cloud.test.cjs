@@ -56,7 +56,7 @@ test('invalid workbook or failed download does not masquerade as zero assignment
 });
 test('profile integration is isolated from shared planner and Vue compiles both profile tabs',()=>{
  const html=read('index.html'),sw=read('sw.js'),app=read('js/app.js');
- for(const url of ['js/employee-process-cloud.js?v=4.2.2','css/employee-process-cloud.css?v=4.2.2','js/app.js?v=4.2.2']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
+ for(const url of ['js/employee-process-cloud.js?v=4.2.2','css/employee-process-cloud.css?v=4.2.2','js/app.js?v=4.2.6']){assert.ok(html.includes(url));assert.ok(sw.includes(url))}
  assert.match(app,/watch\(employeeProcessIdentity,\(\)=>employeeProcessCloud\.reset\(\),\{flush:'sync'\}\)/);
  assert.match(app,/employeeProcessCloudState\.records:\[\]\):localObsadaPlan\.state\.records/);
  assert.match(app,/validate:bytes=>readObsadaWorkbook\(bytes\)/);

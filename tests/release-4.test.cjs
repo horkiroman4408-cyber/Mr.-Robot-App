@@ -13,6 +13,8 @@ for(const l of ['pl','ru','en','uk']){
 const releases=vm.runInNewContext(read('js/changelog.js')+';CHANGELOG_ALL');
 const latest=releases[0],update=releases.find(r=>r.version==='4.2.5');assert.equal(update.changes.length,4);
 assert.ok(read('index.html').includes('Mr. Robot v'+latest.version));assert.ok(read('sw.js').includes('v'+latest.version));
+assert.equal(latest.version,'4.2.6');assert.equal(latest.changes.length,3);
+for(const c of latest.changes)for(const l of ['ru','en','uk'])assert.ok(c.textI18n[l]&&c.headingI18n[l]);
 const prior=releases.find(r=>r.version==='4.2.4');assert.equal(prior.changes.length,2);
 assert.deepEqual(Array.from(prior.changes,c=>c.module),['hub','mrbot']);
 assert.equal(prior.title,'HUB i MR. BOT');
@@ -23,10 +25,10 @@ assert.equal(labels.mrbot.label,'MR. BOT');assert.equal(labels.hub.label,'HUB');
 const previous=releases.find(r=>r.version==='4.2.2');assert.equal(previous.changes.length,8);
 assert.ok(releases.some(r=>r.version==='3.33.0'));
 for(const item of update.changes){assert.ok(item.text);for(const l of ['ru','en','uk'])assert.ok(item.textI18n[l]);}
-for(const f of ['sw.js','index.html'])for(const js of ['changelog','mrbot','mrbot-knowledge','mrbot-dialogue-data','app'])assert.ok(read(f).includes('js/'+js+'.js?v='+(['app','changelog','mrbot-knowledge','mrbot-dialogue-data'].includes(js)?'4.2.2':'4.1.0')));
+for(const f of ['sw.js','index.html'])for(const js of ['changelog','mrbot','mrbot-knowledge','mrbot-dialogue-data','app'])assert.ok(read(f).includes('js/'+js+'.js?v='+(['app','changelog'].includes(js)?'4.2.6':['mrbot-knowledge','mrbot-dialogue-data'].includes(js)?'4.2.2':'4.1.0')));
 for(const f of ['README.md','README.pl.md','README.ru.md']){assert.ok(read(f).includes('Version '+releases[0].version));assert.ok(read(f).includes('Supabase Auth'));}
 assert.ok(read('docs/media/badges/version.svg').includes(releases[0].version));
-console.log('PASS 4.2.5 release metadata, 4 changes in 4 languages, multilingual bot guides and dialogues, related links, README and PWA assets');
+console.log('PASS 4.2.6 release metadata, 3 changes in 4 languages, multilingual bot guides and dialogues, related links, README and PWA assets');
 
 assert.ok(releases.some(r=>r.version==='4.2.3'));assert.equal(releases.find(r=>r.version==='4.2.1').changes.length,8);
 assert.equal(update.date,'2027-01-02');

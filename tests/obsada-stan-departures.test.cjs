@@ -1,34 +1,40 @@
-const assert=require('node:assert/strict');
-const planner=require('../js/obsada-planner.js');
-const oldInterval=global.setInterval;
-global.setInterval=()=>0;
-let plan;
-try{plan=planner.create({reactive:x=>x,computed:fn=>({get value(){return fn();}}),roster:()=>[],source:()=>({intervals:[],history:[]}),sourceName:()=>'',language:()=> 'ru'});}finally{global.setInterval=oldInterval;}
-const day='2030-01-01',shift='18-06',now=new Date('2030-01-01T23:30:00').getTime();
-const records=Array.from({length:12},(_,slot)=>({day,shift,slot,login:'PD0009361',process:'METKI',updated:'2029-12-31T00:00:00Z'}));
-const source={intervals:[
- {label:'18:00–19:00',people:[{login:'PD0009361',process:'METKI'},{login:'PD000532',process:'AUDYT'}]},
- {label:'22:00–23:00',people:[{login:'PD000532',process:'AUDYT'}]}
-]};
-const diffs=plan.compareStanPlan(source,day,shift,records,now);
-const removal=diffs.filter(x=>x.login==='PD0009361');
-assert.equal(removal.length,2,'elapsed and future removals are separate');
-assert.deepEqual(removal.map(x=>[x.slot,x.endSlot,x.past,x.choice,x.incoming]),[[4,5,true,'mine',''],[5,12,false,'stan','']]);
-assert.equal(plan.compareStanPlan({intervals:[{label:'22:00–23:00',people:[]}]},day,shift,records,now).length,0,'blank intervals never delete');
-assert.equal(plan.compareStanPlan({intervals:[{label:'00:00–01:00',people:[{login:'PD000532',process:'AUDYT'}]}]},day,shift,records,now).filter(x=>x.removal)[0].slot,6,'only hours from populated snapshot are authoritative');
-const previousIDB=global.indexedDB;
+// Issue #7: migration coverage replaces the removed STAN review path.
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const P=require('../js/obsada-planner.js');
+const ctx={console,setTimeout,clearTimeout,Uint8Array,ArrayBuffer,Date};
+vm.runInNewContext(fs.readFileSync(__dirname+'/../js/xlsx.js','utf8'),ctx);
+const X=ctx.XLSX;
+const day='2030-01-01',shift='18-06';
+const records=Array.from({length:12},(_,slot)=>({day,shift,slot,login:'PD001',process:'METKI',updated:'2029-12-31T00:00:00Z'}));
+const stan={day,shift,updatedAt:'2030-01-01T22:00:00Z',intervals:[{label:'18:00–19:00',people:[{login:'PD001',process:'METKI'}]},{label:'22:00–23:00',people:[{login:'PD002',process:'AUDYT'}]}]};
+const history=[{date:day,login:'PD001',process:'METKI',hours:4,source:'Styczeń',sourceType:'main',raw:'METKI (4h)'}];
+const bytes=X.write(P.buildWorkbook(X,records,history,[],{[day+'|'+shift]:['PD001']},stan),{type:'array',bookType:'xlsx'});
+const old={indexedDB:global.indexedDB,setInterval:global.setInterval,XLSX:global.XLSX};
 const storage=new Map();
+global.setInterval=()=>0;global.XLSX=X;
 global.indexedDB={open(){const req={};queueMicrotask(()=>{req.result={createObjectStore(){},close(){},transaction(){const tx={objectStore(){return {get(k){const r={};queueMicrotask(()=>{r.result=storage.get(k);r.onsuccess?.()});return r;},put(v,k){storage.set(k,v);queueMicrotask(()=>tx.oncomplete?.());return {};}};}};return tx;}};req.onsuccess?.();});return req;}};
+const create=()=>P.create({reactive:x=>x,computed:fn=>({get value(){return fn();}}),roster:()=>[],source:()=>({intervals:[],history:[]}),language:()=> 'ru'});
 (async()=>{
  try{
-  const pause=global.setInterval;global.setInterval=()=>0;
-  let p;try{p=planner.create({reactive:x=>x,computed:fn=>({get value(){return fn();}}),roster:()=>[],source:()=>({intervals:[],history:[]}),sourceName:()=>'',language:()=> 'ru'});}finally{global.setInterval=pause;}
-  await new Promise(r=>setTimeout(r,10));
-  p.state.records=records.map(x=>({...x}));p.state.stanChanges=diffs;p.state.stanReviewDay=day;p.state.stanReviewShift=shift;
-  assert.equal(await p.applyStanReview(),true);
-  assert.deepEqual(p.state.records.filter(x=>x.login==='PD0009361').map(x=>x.slot),[0,1,2,3,4], 'past hours retained, future assignment removed');
-  assert.equal(p.state.records.some(x=>!x.process),false,'never insert empty process');
-  assert.equal(storage.get('records').records.filter(x=>x.login==='PD0009361').length,5,'departure persisted to browser');
-  console.log('PASS: departed employee removed from future plan, past preserved, blank STAN safe');
- }finally{global.indexedDB=previousIDB;}
-})().catch(e=>{console.error(e);process.exitCode=1});
+  const p=create();await new Promise(r=>setTimeout(r,10));
+  await p.importFile({target:{files:[{name:'legacy.xlsx',arrayBuffer:async()=>bytes}],value:'legacy.xlsx'}});
+  assert.equal(p.state.error,'');
+  assert.equal(p.state.records.length,12,'legacy local plan is not overwritten by snapshot');
+  assert.ok(p.state.records.every(r=>r.login==='PD001'&&r.process==='METKI'));
+  assert.equal(p.state.importedHistory.length,1);
+  assert.deepEqual(p.state.stanSnapshot,stan);
+  assert.equal(storage.get('records').records.length,12);
+  const reopened=create();await new Promise(r=>setTimeout(r,10));
+  assert.equal(reopened.state.records.length,12);
+  assert.deepEqual(reopened.state.stanSnapshot,stan);
+  let out;const originalWrite=X.writeFile;
+  try{X.writeFile=(wb)=>{out=X.write(wb,{type:'array',bookType:'xlsx'});};reopened.download();}finally{X.writeFile=originalWrite;}
+  assert.ok(out);
+  const round=P.readDatabase(X,X.read(out,{type:'array'}));
+  assert.deepEqual(round.stan,stan);
+  assert.equal(round.records.length,12);
+  assert.equal(round.history.length,1);
+  console.log('PASS: legacy STAN snapshot, manual plan, and history imported, persisted, reopened and exported without reconciliation');
+ }finally{Object.assign(global,old);}
+})().catch(e=>{console.error(e);process.exitCode=1;});

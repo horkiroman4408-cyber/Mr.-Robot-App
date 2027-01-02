@@ -3965,3 +3965,31 @@ html[data-theme="evergreen"] .mr-holiday-changelog{--cl-surface:#263a35;--cl-bor
 .cl-ui-dialog{border:1px solid var(--cl-border);background:var(--cl-surface);border-radius:7px;padding:7px;width:min(78%,220px);margin:auto;display:grid;gap:5px;box-shadow:0 3px 10px #0002}
 .cl-ui-toast,.cl-ui-update{justify-self:end;max-width:90%;border:1px solid var(--cl-border);border-radius:5px;padding:3px 5px;font-size:.62rem;background:var(--cl-surface)}
 @media(max-width:640px){.changelog-change.cl-compact{grid-template-columns:minmax(0,1fr);gap:.35rem}}
+
+/* 4.2.6 — editorial milestone releases, visually distinct without expanding ordinary patches. */
+.cl-major-badge{display:inline-flex;align-items:center;font-size:.7rem;font-weight:700;border:1px solid var(--cl-category-border);border-radius:999px;padding:.25rem .55rem;line-height:1.4;white-space:normal}
+.cl-featured .cl-title-line .changelog-title{font-size:1.14rem}
+.cl-featured-highlights{display:flex;flex-wrap:wrap;gap:.45rem;width:100%;margin:.1rem 0}
+.cl-featured-highlight{display:flex;align-items:center;gap:.45rem;min-width:0;flex:1 1 190px;background:var(--cl-surface);border:1px solid var(--cl-border);border-radius:10px;padding:.55rem .65rem;font-size:.79rem;font-weight:650;color:var(--cl-fg);line-height:1.4;overflow-wrap:anywhere}
+.cl-featured-highlight i{display:block;width:9px;height:9px;border-radius:3px;flex:none}
+@media(max-width:640px){.cl-featured .changelog-entry-header{flex-wrap:wrap}.cl-featured .cl-title-line .changelog-title{font-size:1.04rem}.cl-featured-highlight{flex-basis:100%}}
+
+/* Release categories are editorial markers, not module or change-type colors. */
+.cl-release-filters{display:grid;gap:.45rem;margin-bottom:.75rem}
+.cl-release-filter-row{display:flex;flex-wrap:wrap;gap:.4rem}
+.cl-release-filter{display:inline-flex;align-items:center;gap:.4rem;min-height:32px;padding:.32rem .66rem;border:1px solid var(--cl-border);border-radius:999px;background:var(--cl-surface);color:var(--cl-fg);font-size:.76rem;font-weight:650;line-height:1.35;cursor:pointer;text-align:start}
+.cl-release-filter.is-active{border-color:var(--cl-upd);background:var(--cl-upd);color:var(--cl-surface)}
+.cl-category-filter{color:var(--cl-category-fg);border-color:var(--cl-category-border);background:var(--cl-category-bg)}
+.cl-category-filter.is-active{color:var(--cl-category-fg);background:var(--cl-category-bg);border-color:var(--cl-category-fg);box-shadow:inset 0 0 0 1px var(--cl-category-fg);font-weight:750}
+.cl-category-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.mr-holiday-changelog [data-release-kind="generation"]{--cl-category-fg:#6841aa;--cl-category-border:#b5a2e3;--cl-category-bg:#eee9fa}
+.mr-holiday-changelog [data-release-kind="major"]{--cl-category-fg:#145481;--cl-category-border:#82b5d8;--cl-category-bg:#e2f1fc}
+.mr-holiday-changelog [data-release-kind="milestone"]{--cl-category-fg:#166443;--cl-category-border:#86ba9e;--cl-category-bg:#e3f3e9}
+.mr-holiday-changelog [data-release-kind="special"]{--cl-category-fg:#795016;--cl-category-border:#d1b275;--cl-category-bg:#fff0d4}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) .mr-holiday-changelog [data-release-kind="generation"]{--cl-category-fg:#e1d5ff;--cl-category-border:#7764a2;--cl-category-bg:#3a3150}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) .mr-holiday-changelog [data-release-kind="major"]{--cl-category-fg:#b8e4ff;--cl-category-border:#5486ab;--cl-category-bg:#243c50}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) .mr-holiday-changelog [data-release-kind="milestone"]{--cl-category-fg:#b6edca;--cl-category-border:#51856a;--cl-category-bg:#263f35}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) .mr-holiday-changelog [data-release-kind="special"]{--cl-category-fg:#ffe0a4;--cl-category-border:#a58955;--cl-category-bg:#493d28}
+.mr-holiday-changelog .cl-release.cl-featured{border-color:var(--cl-category-border);border-inline-start:3px solid var(--cl-category-border)}
+.cl-featured .cl-major-badge{gap:.35rem;color:var(--cl-category-fg);background:var(--cl-category-bg);border-color:var(--cl-category-border)}
+@media(max-width:640px){.cl-release-filter{min-height:36px;font-size:.73rem}}

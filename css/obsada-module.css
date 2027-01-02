@@ -675,20 +675,10 @@ html[data-theme="ivory"] #app .app-card[data-app="obsada"]{--obs-hub-caption:#6d
 .obs-merge-conflict>span{min-width:0;overflow-wrap:anywhere}
 .obs-merge-conflict select{min-width:130px;max-width:48%;padding:5px;border-radius:7px;border:1px solid var(--obs-border,rgba(120,120,120,.3));background:var(--obs-surface,#fff);color:inherit}
 
-/* STAN hourly review and historical reconciliation · v3.26.0 */
-.obs-stan-review{margin:10px 0;padding:14px 16px;border-left:3px solid #b94f5c}
-.obs-stan-review-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}
-.obs-stan-review-list{max-height:270px;overflow:auto;overscroll-behavior:contain;margin:10px 0}
-.obs-stan-review-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 2px;border-bottom:1px solid var(--border-color,rgba(128,128,128,.18))}
-.obs-stan-review-row>div{min-width:0;font-size:13px}
-.obs-stan-review-row small{display:block;font-size:11px;opacity:.75;margin-top:3px}
-.obs-stan-review-row select{max-width:190px;min-width:145px;padding:7px 9px;border:1px solid rgba(128,128,128,.3);border-radius:9px;background:var(--card-bg,transparent);color:inherit;font:inherit;font-size:12px}
-.obs-stan-review-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.obs-stan-past{font-size:10px;opacity:.7;margin-left:6px}
+/* Historical reconciliation · v3.26.0 */
 .obs-history-reconciliation{padding:12px 16px;margin:12px 0;border-left:3px solid #b94f5c}
 .obs-history-reconciliation-rows{max-height:170px;overflow:auto;font-size:12px;line-height:1.8}
 .obs-intel-reconcile-note{margin:8px 0;color:inherit}
-@media(max-width:600px){.obs-stan-review-row{align-items:stretch;flex-direction:column;gap:5px}.obs-stan-review-row select{max-width:100%;width:100%}}
 
 /* Obsada compact locale-independent day.month.year fields, native calendar still available. */
 #app .mr-obs-date-field{display:flex;align-items:center;position:relative;width:100%;min-width:0;background:var(--obs-surface);border:1px solid var(--obs-border);border-radius:10px;color:var(--obs-text);height:40px;overflow:hidden}
@@ -707,22 +697,12 @@ html[data-theme="ivory"] #app .app-card[data-app="obsada"]{--obs-hub-caption:#6d
 .obsada-module .obs-table tr.obs-history-focused>td{background:rgba(185,79,92,.10)}
 .obsada-module .obs-table tr.obs-history-focused>td:first-child{box-shadow:inset 3px 0 #b94f5c}
 
-/* Compact STAN selection and unified process entry */
-#app .obs-stan-review-list{max-height:none;overflow:visible;margin:10px 0}
-#app .obs-stan-review-bulk{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
-#app .obs-stan-selected-count{font-size:11px;font-weight:700;color:var(--obs-muted);white-space:nowrap}
-#app .obs-stan-review-row{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:10px 12px;border:1px solid var(--obs-border);border-radius:11px;margin-bottom:6px;cursor:pointer;transition:background .15s ease,border-color .15s ease}
-#app .obs-stan-review-row.is-selected{border-color:rgba(185,79,92,.45);background:rgba(185,79,92,.055)}
-#app .obs-stan-review-row>input[type=checkbox]{flex:0 0 auto;width:16px;height:16px;accent-color:#b94f5c;cursor:pointer}
-#app .obs-stan-review-details{min-width:0;display:block;flex:1;font-size:12px}
-#app .obs-stan-review-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:4px}
-#app .obs-stan-review-compare{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px;color:var(--obs-muted)}
-#app .obs-stan-review-compare strong{color:var(--obs-text);font-weight:650}
+/* Unified process entry */
 #app .obs-plan-unified-process{display:flex;align-items:stretch;gap:8px;min-width:0}
 #app .obs-plan-unified-process input{min-width:0;flex:1}
 #app .obs-plan-unified-process button{flex:0 0 auto;min-height:38px;border-radius:10px;border:1px solid var(--obs-border);padding:0 13px;background:var(--obs-surface);color:var(--obs-text);font-size:12px;font-weight:700;cursor:pointer}
 #app .obs-plan-unified-process button:disabled{opacity:.45;cursor:default}
-@media(max-width:600px){#app .obs-stan-review-head{align-items:flex-start;flex-wrap:wrap}#app .obs-plan-unified-process button{padding:0 9px}}
+@media(max-width:600px){#app .obs-plan-unified-process button{padding:0 9px}}
 
 #app .obs-plan-process-entry{position:relative;flex:1;min-width:0}
 #app .obs-plan-process-entry input{width:100%}
@@ -1165,7 +1145,7 @@ html:is([data-theme="dark"],[data-theme="evergreen"],[data-theme="titan"]) #app 
 #app .obs-top-connection-row {background:var(--obs-surface);border:1px solid var(--obs-border);border-radius:20px;box-shadow:0 10px 34px rgba(12,28,54,.045);padding:14px 16px;gap:0 18px}
 #app .obs-top-connection-row>.obs-share-sync {background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0}
 #app .obs-top-connection-row .obs-share-sync-identity {min-height:47px}
-#app .obs-top-connection-row>.obs-share-sync:has(.obs-stan-review,.obs-share-sync-config-v2,.obs-bridge-permission) {padding-bottom:12px}
+#app .obs-top-connection-row>.obs-share-sync:has(.obs-share-sync-config-v2,.obs-bridge-permission) {padding-bottom:12px}
 
 @media(max-width:1050px){
  #app .obs-top-connection-row {gap:12px;padding:13px 15px}
@@ -1188,7 +1168,6 @@ html:is([data-theme="dark"],[data-theme="evergreen"],[data-theme="titan"]) #app 
 #app .obs-top-source-controls .obs-bridge-refresh{flex:none;min-height:39px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:9px 15px;border:0;border-radius:999px;background:var(--obs-text);color:var(--obs-surface);font-size:12px;font-weight:750;box-shadow:none}
 #app .obs-top-source-details,#app .obs-top-db-details{grid-column:1/-1;min-width:0;padding:14px 0 0;margin-top:14px;border-top:1px solid var(--obs-border)}
 #app .obs-top-source-details .obs-share-sync-config-v2{margin:0}
-#app .obs-top-source-details .obs-stan-review{margin:0 0 12px}
 #app .obs-top-db-details .obs-db-exchange-grid{min-width:0}
 #app .obs-top-db-details{background:transparent;color:var(--obs-text)}
 #app .obsada-module .obs-tomorrow-actions{display:flex;align-items:center;gap:9px;margin-left:auto;flex:0 0 auto}

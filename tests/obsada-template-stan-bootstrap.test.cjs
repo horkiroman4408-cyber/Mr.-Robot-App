@@ -13,7 +13,7 @@ global.indexedDB={open(){
  });return req;
 }};
 const computed=fn=>({get value(){return fn();}});
-const model={intervals:[{label:'18:00-19:00',people:[{login:'PD1',process:'AUDYT'},{login:'PD2',process:'METKI'}]}],history:[],statuses:[],sheetNames:['STAN'],unexpected:[]};
+const model={intervals:[{label:'18:00-19:00',people:[{login:'PD1',process:'AUDYT'},{login:'PD2',process:'METKI'}]}],history:[{date:'2026-11-14',login:'PD1',process:'METKI',hours:8,source:'Listopad'}],statuses:[],sheetNames:['STAN','Listopad'],unexpected:[]};
 (async()=>{
  const app=p.create({reactive:x=>x,computed,roster:()=>[],source:()=>model,language:()=> 'ru'});
  await new Promise(r=>setTimeout(r,10));
@@ -37,18 +37,15 @@ const model={intervals:[{label:'18:00-19:00',people:[{login:'PD1',process:'AUDYT
  assert.deepEqual([...app.team.value],['PD1','PD2']);
  assert.equal(app.state.records.length,0,'removed member assignments are deleted immediately');
  assert.ok(!app.dayTeams.value.some(g=>g.members.includes('PD3')),'no phantom legacy team');
- const result=await app.syncFromSharePoint(model,'example.xlsx','2026-11-15','18-06');
- assert.equal(result,true);
- assert.equal(app.state.records.length,24,'first hour fills each worker across all 12 hours');
- assert.equal(app.state.records[23].slot,11);
- assert.deepEqual([...app.team.value],['PD1','PD2']);
- // A subsequent SharePoint sync must preserve manual editing, even if STAN changed.
+ // The active history import must never create assignments from a STAN snapshot.
  await app.assign('PD1','NADWE');
- const edited=app.state.records.find(r=>r.slot===0&&r.login==='PD1');
- assert.equal(edited.process,'NADWE');
- const changed={...model,intervals:[{label:'18:00-19:00',people:[{login:'PD1',process:'QC'}]}]};
- await app.syncFromSharePoint(changed,'example.xlsx','2026-11-15','18-06');
- assert.equal(app.state.records.find(r=>r.slot===0&&r.login==='PD1').process,'NADWE','manual plan protected');
- assert.equal(app.state.records.length,24);
- console.log('PASS: switch saved teams, preserve on cancel, seed first STAN hour through shift, re-sync safe');
+ const edited=JSON.stringify(app.state.records);
+ assert.ok(app.state.records.length);
+ assert.equal(await app.importFromCurrent(),true);
+ assert.equal(JSON.stringify(app.state.records),edited,'history import preserves all manual assignments');
+ assert.equal(app.state.importedHistory.length,1);
+ assert.equal(await app.importFromCurrent(),true);
+ assert.equal(JSON.stringify(app.state.records),edited,'re-import preserves all manual assignments');
+ assert.equal(app.state.importedHistory.length,1,'no duplicate history');
+ console.log('PASS: saved teams, cancel, current history import, manual plan preserved and re-import safe');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{global.indexedDB=originals.indexedDB;global.confirm=originals.confirm;global.setInterval=originals.setInterval;});

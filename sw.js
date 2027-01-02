@@ -17,9 +17,9 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.2.5-20270102-history-curated';
+const CACHE_REVISION = 'v4.2.6-20270102-categories';
 // Keep APP_BUILD aligned with index.html mr-app-build on every UI release.
-const APP_BUILD = '4.2.5-history-20270102-3';
+const APP_BUILD = '4.2.6-20270102-categories';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -36,18 +36,18 @@ const PRECACHE_URLS = [
   'assets/holiday/snow-2.webp',
   'assets/holiday/snow-3.webp',
   'assets/holiday/snow-4.webp',
-  'css/obsada-module.css?v=3.33.0-smart-modes-fix',
+  'css/obsada-module.css?v=4.2.6',
   'css/obsada-shared-cloud.css?v=4.0.0-shared-obsada1',
   'js/obsada.js?v=3.24.0-obsada-roster-20261113',
   'js/obsada-module.js?v=3.33.0-holiday',
   'js/obsada-merge.js?v=3.33.0-team-merge-fix',
-  'js/obsada-planner.js?v=4.2.1',
+  'js/obsada-planner.js?v=4.2.6',
   'js/obsada-workbook-worker.js?v=4.2.1',
   'js/obsada-team-intelligence.js?v=3.26.0-last-workdays-1',
   'js/obsada-unified-history.js?v=3.28.0-individual-overtime-20261218-1',
   './',
   'index.html',
-  'css/styles.css?v=3.33.1-release',
+  'css/styles.css?v=4.2.6',
   'css/kpi-roster-period.css?v=4.2.2',
   'css/employee-process-cloud.css?v=4.2.2',
   'css/theme-contrast.css?v=4.2.3',
@@ -59,7 +59,7 @@ const PRECACHE_URLS = [
   'js/xlsx.js',
   'js/vue.global.js',
   'js/data/shifts.js',
-  'js/changelog.js?v=4.2.2',
+  'js/changelog.js?v=4.2.6',
   'js/workers/kpi.js?v=3.29.1-kpi',
   'js/workers/tote.js',
   'js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108',
@@ -81,7 +81,7 @@ const PRECACHE_URLS = [
   'js/obsada-activity.js?v=4.2.0-activity1',
   'js/notification-catalog.js?v=4.2.1-notification-typed',
   'js/notification-center.js?v=4.2.1-notification-typed',
-  'js/app.js?v=4.2.2',
+  'js/app.js?v=4.2.6',
   'js/personal.js?v=4.1.0',
   'js/vendor-supabase.js?v=2.121.0',
   'js/cloud-account.js?v=4.1.1',

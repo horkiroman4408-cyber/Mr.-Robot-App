@@ -396,7 +396,7 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
  function saveTomorrowDisplayPrefs(){
   try{root.localStorage?.setItem(TOMORROW_DISPLAY_KEY,JSON.stringify(Object.fromEntries(Object.keys(tomorrowDisplayDefaults).map(key=>[key,!!state[key]]))));}catch(_){/* Private mode or storage disabled: toggles still work for this session. */}
  }
- const state=reactive({day:localDate(),printDay:nextDate(),printShift:'all',printShowAbsent:false,...tomorrowDisplay,shift:'06-18',mode:false,records:[],competencies:[],competenceSearch:'',competenceScope:'all',competenceSelectedProcesses:[],competenceProcessSearch:'',competencePickerOpen:true,competencePage:1,competenceSaving:false,selectedLogin:'',search:'',newProcess:'',from:0,to:1,folderName:'',busy:false,dirty:false,status:'',error:'',active:false,additionalProcesses:[],hiddenProcesses:[],historyWindow:'week',importedHistory:[],importedStatuses:[],importedSource:'',importedAt:'',unrecognized:0,stanSnapshot:null,stanDate:'',stanShift:'',showDatabase:false,staffFilter:'all',processFilter:'',processDropdownOpen:false,showAllProcesses:false,visibleWorkers:45,removingLogin:'',shiftTeams:{},teamGroups:[],activeTeamId:'',teamTemplates:{},templateName:'',selectedTemplate:'',confirmations:{},excludedHistory:[],teamSearch:'',teamPicker:false,undoAvailable:false,undoLabel:'',lastExcelSync:'',lastBrowserSave:'',syncError:'',pendingChanges:0,tombstones:[],mergePreview:null,mergeChoices:{},mergeFileName:'',mergeBusy:false,mergeMessage:'',mergeFolderAccess:'unknown',dataCenterOpen:false,dataCenterTab:'files',backups:[],backupsBusy:false,backupsError:'',backupsAccess:'unknown',backupPreview:null,stanChanges:[],stanReviewDay:'',stanReviewShift:'',stanNotice:'',actionLogin:'',actionPanel:'menu',processHighlight:'',actionSelected:[],actionType:'WOLNY',actionFrom:localDate(),actionTo:localDate(),actionHour:0,readonlyHourStamp:null,combinedView:true,extraTemplate:'',extraShift:'14-22',teamConflictPreview:null,teamConflictChoices:{},teamSetupOpen:false,teamSetupMode:'saved',teamSetupTemplate:'',teamSetupShift:'14-22',teamSetupName:'',teamRosterOpen:false,dayTeamMenu:'',processMenuLogin:'',dayTeamScheduleOpen:false,dayTeamTargetShift:'',dayTeamTargetId:'',dayTeamTargetDay:'',dayTeamNewShift:'',dayTeamDropConfirm:false,dayTeamPastDropConfirm:false,templateManagerOpen:false,templateDraftName:'',templateDraftMembers:[],templateDraftSearch:'',templateDraftError:'',otherDepartmentProcesses:readOtherDepartmentSelection(),functionalProcesses:readFunctionalProcessSelection(),otherDepartmentSettingsOpen:false,departmentDragProcess:"",departmentDragOver:""});
+ const state=reactive({day:localDate(),printDay:nextDate(),printShift:'all',printShowAbsent:false,...tomorrowDisplay,shift:'06-18',mode:false,records:[],competencies:[],competenceSearch:'',competenceScope:'all',competenceSelectedProcesses:[],competenceProcessSearch:'',competencePickerOpen:true,competencePage:1,competenceSaving:false,selectedLogin:'',search:'',newProcess:'',from:0,to:1,folderName:'',busy:false,dirty:false,status:'',error:'',active:false,additionalProcesses:[],hiddenProcesses:[],historyWindow:'week',importedHistory:[],importedStatuses:[],importedSource:'',importedAt:'',unrecognized:0,stanSnapshot:null,showDatabase:false,staffFilter:'all',processFilter:'',processDropdownOpen:false,showAllProcesses:false,visibleWorkers:45,removingLogin:'',shiftTeams:{},teamGroups:[],activeTeamId:'',teamTemplates:{},templateName:'',selectedTemplate:'',confirmations:{},excludedHistory:[],teamSearch:'',teamPicker:false,undoAvailable:false,undoLabel:'',lastExcelSync:'',lastBrowserSave:'',syncError:'',pendingChanges:0,tombstones:[],mergePreview:null,mergeChoices:{},mergeFileName:'',mergeBusy:false,mergeMessage:'',mergeFolderAccess:'unknown',dataCenterOpen:false,dataCenterTab:'files',backups:[],backupsBusy:false,backupsError:'',backupsAccess:'unknown',backupPreview:null,actionLogin:'',actionPanel:'menu',processHighlight:'',actionSelected:[],actionType:'WOLNY',actionFrom:localDate(),actionTo:localDate(),actionHour:0,readonlyHourStamp:null,combinedView:true,extraTemplate:'',extraShift:'14-22',teamConflictPreview:null,teamConflictChoices:{},teamSetupOpen:false,teamSetupMode:'saved',teamSetupTemplate:'',teamSetupShift:'14-22',teamSetupName:'',teamRosterOpen:false,dayTeamMenu:'',processMenuLogin:'',dayTeamScheduleOpen:false,dayTeamTargetShift:'',dayTeamTargetId:'',dayTeamTargetDay:'',dayTeamNewShift:'',dayTeamDropConfirm:false,dayTeamPastDropConfirm:false,templateManagerOpen:false,templateDraftName:'',templateDraftMembers:[],templateDraftSearch:'',templateDraftError:'',otherDepartmentProcesses:readOtherDepartmentSelection(),functionalProcesses:readFunctionalProcessSelection(),otherDepartmentSettingsOpen:false,departmentDragProcess:"",departmentDragOver:""});
 
  // Team instance identity is independent from working hours. Legacy ZESPOLY remains
  // the union of memberships per day/schedule for backwards-compatible assignments.
@@ -1815,138 +1815,8 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
   state.error=unknown?`${unknown} wpisów nierozpoznanych w źródle; nie przeniesiono ich automatycznie.`:'';
   await save();return state.status!=='BROWSER_SAVE_FAILED';
  }
- // STAN contains hourly snapshots, not a historical clock-in record.
- // On an untouched shift, make the latest populated STAN interval continue until
- // the next populated interval or shift end. Re-sync must not overwrite manual plans.
- function planFromStanIntervals(model,day,shift){
-  const slots=makeSlots(day,shift),bySlot=new Map();
-  const timeRx=/^(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})$/;
-  for(const iv of model?.intervals||[]){
-   const m=timeRx.exec(norm(iv.label));if(!m||Number(m[1])>23||Number(m[2])>59)continue;
-   const at=`${pad(m[1])}:${pad(m[2])}`;
-   const index=slots.findIndex(slot=>slot.from===at);
-   if(index<0)continue;
-   const people=(iv.people||[]).filter(p=>norm(p.login)&&norm(p.process));
-   if(!people.length)continue; // Blank future columns mean unknown, not an empty shift.
-   bySlot.set(index,people);
-  }
-  if(!bySlot.size)return {records:[],team:[]};
-  const first=Math.min(...bySlot.keys());
-  const team=new Set(),records=[];let current=[];
-  const updated=new Date().toISOString();
-  for(let slot=first;slot<slots.length;slot++){
-   if(bySlot.has(slot))current=bySlot.get(slot);
-   const seen=new Set();
-   for(const person of current){const login=norm(person.login),process=norm(person.process);
-    if(seen.has(login))continue;seen.add(login);team.add(login);
-    records.push({day,shift,slot,login,process,updated});
-   }
-  }
-  return {records,team:[...team]};
- }
-
- // Compare each hour covered by a populated STAN snapshot, including workers
- // absent from the refreshed snapshot. A blank STAN interval is unknown: it
- // must not be interpreted as an empty workforce or delete assignments.
- function compareStanPlan(model,day,shift,records,now=Date.now()){
-  const incoming=planFromStanIntervals(model,day,shift).records;
-  const hours=makeSlots(day,shift);
-  if(!incoming.length)return [];
-  const incomingMap=new Map(incoming.map(r=>[[r.slot,r.login].join('|'),r]));
-  const local=new Map(records.filter(r=>r.day===day&&r.shift===shift&&r.slot<hours.length).map(r=>[[r.slot,r.login].join('|'),r]));
-  // planFromStanIntervals starts at the earliest populated snapshot and
-  // carries the last known distribution through later blank intervals.
-  const first=Math.min(...incoming.map(r=>r.slot));
-  const keys=new Set([...incomingMap.keys(),...local.keys()].filter(key=>Number(key.split('|')[0])>=first));
-  const differences=[];
-  for(const key of keys){
-   const fresh=incomingMap.get(key),old=local.get(key);
-   if(!old&&!fresh)continue;
-   if(old&&fresh&&processKey(old.process)===processKey(fresh.process))continue;
-   const slot=(fresh||old).slot,login=(fresh||old).login;
-   differences.push({day,shift,slot,login,local:old?.process||'',incoming:fresh?.process||'',
-    past:hours[slot]?.end<=now,removal:!!old&&!fresh});
-  }
-  differences.sort((a,b)=>a.login.localeCompare(b.login)||a.slot-b.slot);
-  const grouped=[];
-  for(const r of differences){
-   const prev=grouped[grouped.length-1];
-   if(prev&&prev.login===r.login&&prev.endSlot===r.slot&&prev.local===r.local&&prev.incoming===r.incoming&&prev.past===r.past){
-    prev.endSlot++;prev.label=(hours[prev.slot]?.from||'')+'–'+(hours[prev.endSlot-1]?.to||'');
-   }else grouped.push({...r,id:[day,shift,r.slot,r.login].join('|'),endSlot:r.slot+1,
-    label:hours[r.slot]?.label||'',choice:r.past?'mine':'stan'});
-  }
-  return grouped;
- }
- const stanSelectedCount=computed(()=>state.stanChanges.filter(c=>c.choice==='stan').length);
- function selectStanReview(which){if(which!=='future'&&which!=='none')return;for(const c of state.stanChanges)c.choice=which==='future'&&!c.past?'stan':'mine';}
- async function applyStanReview(){
-  try{
-  const changes=state.stanChanges;
-  if(!changes.length)return false;
-  if(changes.some(c=>c.day!==state.stanReviewDay||c.shift!==state.stanReviewShift))return false;
-  const selected=changes.filter(c=>c.choice==='stan');
-  if(!selected.length){state.stanChanges=[];state.stanNotice='STAN_NO_CHANGES_SELECTED';return false;}
-  // The plan may have been edited after the preview. Do not overwrite such edits.
-  for(const c of selected)for(let slot=c.slot;slot<c.endSlot;slot++){
-   const current=state.records.find(r=>r.day===c.day&&r.shift===c.shift&&r.slot===slot&&r.login===c.login);
-   if((current?.process||'')!==c.local){state.error='STAN_PREVIEW_OUTDATED';return false;}
-  }
-  // If an XLSX folder is connected, retain the complete pre-change workbook.
-  if(folderHandle){
-   const storage=await get('storageRoot')||folderHandle;
-   if(await storage.queryPermission({mode:'readwrite'})==='granted'){
-    const backupDir=await storage.getDirectoryHandle('Backup',{create:true});
-    const name='Obsada_before_STAN_'+new Date().toISOString().replace(/[-:.]/g,'')+'_'+Math.random().toString(36).slice(2,7)+'.xlsx';
-    const workbook=buildWorkbook(root.XLSX,state.records,state.importedHistory,state.importedStatuses,state.shiftTeams,state.stanSnapshot,state.hiddenProcesses,state.confirmations,state.excludedHistory,state.teamTemplates,state.tombstones,state.teamGroups,state.competencies);
-    const content=root.XLSX.write(workbook,{type:'array',bookType:'xlsx'});
-    const file=await backupDir.getFileHandle(name,{create:true});
-    const writer=await file.createWritable();try{await writer.write(content);await writer.close();}catch(err){await writer.abort().catch(()=>{});throw err;}
-   }else {state.error='FOLDER_PERMISSION_REQUIRED';return false;}
-  }
-  snapshot('stan-review');
-  const keys=new Set(selected.flatMap(c=>Array.from({length:c.endSlot-c.slot},(_,n)=>[c.day,c.shift,c.slot+n,c.login].join('|'))));
-  state.records=state.records.filter(r=>!keys.has([r.day,r.shift,r.slot,r.login].join('|')));
-  const updated=new Date().toISOString();
-  state.records.push(...selected.filter(c=>c.incoming).flatMap(c=>Array.from({length:c.endSlot-c.slot},(_,n)=>({day:c.day,shift:c.shift,slot:c.slot+n,login:c.login,process:c.incoming,updated}))));
-  const key=shiftKey(state.stanReviewDay,state.stanReviewShift);
-  state.shiftTeams={...state.shiftTeams,[key]:[...new Set([...(state.shiftTeams[key]||[]),...selected.map(c=>c.login)])]};
-  await save();
-  if(state.status==='BROWSER_SAVE_FAILED')return false;
-  state.stanNotice='STAN_APPLIED_'+selected.length;
-  state.stanChanges=[];
-  return true;
-  }catch(err){state.error=err.message||String(err);return false;}
- }
- function dismissStanReview(){state.stanChanges=[];state.stanNotice='STAN_REVIEW_DISMISSED';}
- async function syncFromSharePoint(model,fileName,day,shift){if(shared)return false;
-  if(!model?.intervals||!Array.isArray(model.intervals))throw Error('INVALID_STAN');
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!SHIFT_OPTIONS.some(s=>s[0]===shift))throw Error('STAN_DATE_SHIFT_REQUIRED');
-  const stanData={updatedAt:new Date().toISOString(),day,shift,intervals:model.intervals.map(iv=>({label:norm(iv.label),people:(iv.people||[]).map(p=>({login:norm(p.login),process:norm(p.process)})).filter(p=>p.login&&p.process)}))};
-  const previous={stan:state.stanSnapshot,records:state.records,teams:state.shiftTeams};
-  // An untouched shift is seeded. Otherwise prepare an explicit, hourly
-  // review instead of ignoring the refreshed STAN or overwriting local edits.
-  const populated=state.records.some(r=>r.day===day&&r.shift===shift)||workerExt('',day,shift)>0;
-  const seed=populated?{records:[],team:[]}:planFromStanIntervals(model,day,shift);
-  const changes=populated?compareStanPlan(model,day,shift,state.records):[];
-  state.stanChanges=changes;
-  state.stanReviewDay=day;state.stanReviewShift=shift;
-  state.stanNotice=changes.length?'STAN_REVIEW_REQUIRED':seed.records.length?'STAN_INITIAL_PLAN':'STAN_NO_DIFFERENCES';
-  state.stanSnapshot=stanData;
-  if(seed.records.length){
-   snapshot('stan-initial-plan');
-   state.records=[...state.records,...seed.records];
-   state.shiftTeams={...state.shiftTeams,[shiftKey(day,shift)]:seed.team};
-  }
-  try{
-   const imported=await importFromModel(model,fileName,{silent:true});
-   if(!imported){state.error='';await save();}
-   if(state.status==='BROWSER_SAVE_FAILED')throw Error('BROWSER_SAVE_FAILED');
-   // Show the shift that was actually imported, not a previously selected shift.
-   if(seed.records.length){state.day=day;state.shift=shift;state.from=0;state.staffFilter='all';}
-   return true;
-  }catch(err){state.stanSnapshot=previous.stan;state.records=previous.records;state.shiftTeams=previous.teams;throw err;}
- }
+ // Legacy STAN snapshots remain in the database model for XLSX compatibility.
+ // Only the active history import is exposed; obsolete review and refresh flow removed.
  async function importFromCurrent(){if(shared)return false;try{return await importFromModel(source(),sourceName?.()||'SharePoint / STAN');}catch(err){state.error=err.message||String(err);return false;}}
  async function importHistoryFile(event){const file=event.target?.files?.[0];if(event.target)event.target.value='';if(!file)return false;try{if(!/\.xlsx?$/i.test(file.name))throw Error('EXPECTED_XLSX');const wb=root.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});const model=root.ObsadaParser.extract(wb,root.XLSX);return await importFromModel(model,file.name);}catch(err){state.error=err.message||String(err);return false;}}
  // Historia editor: imported rows stay in the source workbook and are excluded locally.
@@ -2496,7 +2366,7 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
  function undoSmart(){if(state.undoLabel!=='smart-plan'||state.smartApplying)return false;const ok=restoreUndo();if(ok){resetSmartPreview();state.smartNotice='undo';}return ok;}
 
  init().then(()=>{if(planningEntryPending)enterPlanning();});
- return {workerExt,sharedWorkbookBytes,adoptSharedDatabase,markSharedSaved,disposeShared,smartKey,smartProcessOptions,smartStaffingRows,smartTeamCount,smartMembers,smartMin,setSmartMin,smartToggle,resetSmartPreview,toggleSmart,smartActive,smartGroups,smartChosen,smartSummary,smartDiagnostics,smartRange,smartReviewTab,smartReviewMove,smartReviewGroup,smartReviewPerson,smartMark,smartIncoming,smartOutgoing,smartCards,smartSelectionSafe,smartReviewSafe,smartReviewSingleSafe,applySmart,undoSmart,competenceProcesses,competencePeople,competenceScopePeople,competenceRosterTotal,competenceProcessChoices,isCompetenceProcessSelected,toggleCompetenceProcess,selectAllCompetenceProcesses,clearCompetenceProcesses,removeCompetenceProcess,competenceVisibleProcesses,competencePages,competencePage,competencePagePeople,competenceCoverage,competenceLevel,competenceOrigin,isCompetenceProcess,competenceRecommendations,assignCompetenceRecommendation,competenceToday,competenceTodayTeams,competenceTeams,competenceTeamTotal,competenceScope,selectCompetenceTeam,setCompetence,toggleCompetence,mergeCompetenceLevel,exportCompetences,extensionEnd,extensionOptions,extensionProcess,actionSlots,openExtension,applyExtension,tomorrowPlan,tomorrowPlanAvailableShifts,saveTomorrowDisplayPrefs,printTomorrowPlan,openTomorrowPrint,exportTomorrowExcel,exportCandidates,exportVisiblePeople,exportVisibleAbsent,exportSelectedCount,exportWorkerChecked,exportPartChecked,setExportWorker,setExportPart,toggleVisibleExport,openTomorrowExport,closeTomorrowExport,confirmTomorrowExport,openProcessMenu,openProcessActions,removeProcessPerson,staffStatus,staffWorkingCount,isWorkerAbsentAt,canAssignPerson,state,templateNames,templateDraftCandidates,newTeamTemplate,addTemplateDraftMember,removeTemplateDraftMember,saveTemplateDraft,sharedTimeline,activeTeamShifts,dayTeams,chooseTemplateForManagement,selectDayShift,enterPlanning,leavePlanning,selectPlanningTeam,openDayTeamRoster,openDayTeamSchedule,closeDayTeamEditor,dayTeamSchedulePreview,changeDayTeamSchedule,setupDayTeam,removeDayTeam,chooseSharedHour,combinedAtHour,displayedAssignments,combinedScheduled,staffEntries,listedStaffEntries,visibleStaffEntries,staffTotal,staffAssignedCount,staffFreeCount,focusStaffEntry,dragStaffEntry,staffProcess,openStaffActions,removeStaffMember,combinedConflicts,foreignCount,assignmentContext,focusAssignment,addParallelTeam,confirmParallelTeamConflicts,cancelTeamConflicts,selectedWorkerProcess,saveTeamTemplate,loadTeamTemplate,deleteTeamTemplate,renameTeamTemplate,historyExclusionKey,isExcluded,toggleHistoryExclusion,removeHistoryPlan,manageHistoryRows,shifts,slots,teamKey,isConfirmed,finishedHours,futureHours,clockNow:computed(()=>clock.now),shiftHasEnded,shiftStatus,selectedSlot,current,readonlyRoster,readonlyDepartments,readonlyProcessChoices,isOtherDepartmentProcess,isFunctionalProcess,setOtherDepartmentProcess,setProcessDisplayGroup,restoreOtherDepartmentDefaults,startDepartmentDrag,endDepartmentDrag,leaveDepartmentDrop,dropDepartmentCard,readonlyTimeline,readonlyDisplayShifts,readonlySelectedHour,readonlyActiveShifts,chooseReadonlyHour,syncFromSharePoint,team,teamFree,teamCandidates,initialWorkers,listedWorkers,visibleWorkerList,unassigned,processes,processCatalog,existingProcess,processFilterExisting,processSuggestions,selectProcessSuggestion,processCards,currentPeopleCount,days,historyRows,importPreview,importFromCurrent,importHistoryFile,selectLogin,assign,remove,removeRange,chooseRemoval,confirmRemoval,openWorkerActions,toggleActionWorker,closeWorkerActions,applyDayStatus,markEarlyExit,markLateArrival,clearLateArrival,lateArrival,clearWorkerStatus,resumeWorker,removeFromSelectedHour,localAbsence,earlyExit,addTeamMember,removeTeamMember,restoreUndo,syncKind,canClose,syncTimeText,startDrag,drop,addProcess,hideProcess,seedFromSource,compareStanPlan,stanSelectedCount,selectStanReview,applyStanReview,dismissStanReview,chooseFolder,syncIfAllowed,resolveConflictWithBackup,download,importFile,getSharePointFolder,mergeKindLabel,previewColleagueFile,checkMergeFolderAccess,reconnectMergeFolder,applyColleagueMerge,cancelColleagueMerge,backupsRefresh,backupsPreview,backupsDownload,backupsRemove,backupsRestore};
+ return {workerExt,sharedWorkbookBytes,adoptSharedDatabase,markSharedSaved,disposeShared,smartKey,smartProcessOptions,smartStaffingRows,smartTeamCount,smartMembers,smartMin,setSmartMin,smartToggle,resetSmartPreview,toggleSmart,smartActive,smartGroups,smartChosen,smartSummary,smartDiagnostics,smartRange,smartReviewTab,smartReviewMove,smartReviewGroup,smartReviewPerson,smartMark,smartIncoming,smartOutgoing,smartCards,smartSelectionSafe,smartReviewSafe,smartReviewSingleSafe,applySmart,undoSmart,competenceProcesses,competencePeople,competenceScopePeople,competenceRosterTotal,competenceProcessChoices,isCompetenceProcessSelected,toggleCompetenceProcess,selectAllCompetenceProcesses,clearCompetenceProcesses,removeCompetenceProcess,competenceVisibleProcesses,competencePages,competencePage,competencePagePeople,competenceCoverage,competenceLevel,competenceOrigin,isCompetenceProcess,competenceRecommendations,assignCompetenceRecommendation,competenceToday,competenceTodayTeams,competenceTeams,competenceTeamTotal,competenceScope,selectCompetenceTeam,setCompetence,toggleCompetence,mergeCompetenceLevel,exportCompetences,extensionEnd,extensionOptions,extensionProcess,actionSlots,openExtension,applyExtension,tomorrowPlan,tomorrowPlanAvailableShifts,saveTomorrowDisplayPrefs,printTomorrowPlan,openTomorrowPrint,exportTomorrowExcel,exportCandidates,exportVisiblePeople,exportVisibleAbsent,exportSelectedCount,exportWorkerChecked,exportPartChecked,setExportWorker,setExportPart,toggleVisibleExport,openTomorrowExport,closeTomorrowExport,confirmTomorrowExport,openProcessMenu,openProcessActions,removeProcessPerson,staffStatus,staffWorkingCount,isWorkerAbsentAt,canAssignPerson,state,templateNames,templateDraftCandidates,newTeamTemplate,addTemplateDraftMember,removeTemplateDraftMember,saveTemplateDraft,sharedTimeline,activeTeamShifts,dayTeams,chooseTemplateForManagement,selectDayShift,enterPlanning,leavePlanning,selectPlanningTeam,openDayTeamRoster,openDayTeamSchedule,closeDayTeamEditor,dayTeamSchedulePreview,changeDayTeamSchedule,setupDayTeam,removeDayTeam,chooseSharedHour,combinedAtHour,displayedAssignments,combinedScheduled,staffEntries,listedStaffEntries,visibleStaffEntries,staffTotal,staffAssignedCount,staffFreeCount,focusStaffEntry,dragStaffEntry,staffProcess,openStaffActions,removeStaffMember,combinedConflicts,foreignCount,assignmentContext,focusAssignment,addParallelTeam,confirmParallelTeamConflicts,cancelTeamConflicts,selectedWorkerProcess,saveTeamTemplate,loadTeamTemplate,deleteTeamTemplate,renameTeamTemplate,historyExclusionKey,isExcluded,toggleHistoryExclusion,removeHistoryPlan,manageHistoryRows,shifts,slots,teamKey,isConfirmed,finishedHours,futureHours,clockNow:computed(()=>clock.now),shiftHasEnded,shiftStatus,selectedSlot,current,readonlyRoster,readonlyDepartments,readonlyProcessChoices,isOtherDepartmentProcess,isFunctionalProcess,setOtherDepartmentProcess,setProcessDisplayGroup,restoreOtherDepartmentDefaults,startDepartmentDrag,endDepartmentDrag,leaveDepartmentDrop,dropDepartmentCard,readonlyTimeline,readonlyDisplayShifts,readonlySelectedHour,readonlyActiveShifts,chooseReadonlyHour,team,teamFree,teamCandidates,initialWorkers,listedWorkers,visibleWorkerList,unassigned,processes,processCatalog,existingProcess,processFilterExisting,processSuggestions,selectProcessSuggestion,processCards,currentPeopleCount,days,historyRows,importPreview,importFromCurrent,importHistoryFile,selectLogin,assign,remove,removeRange,chooseRemoval,confirmRemoval,openWorkerActions,toggleActionWorker,closeWorkerActions,applyDayStatus,markEarlyExit,markLateArrival,clearLateArrival,lateArrival,clearWorkerStatus,resumeWorker,removeFromSelectedHour,localAbsence,earlyExit,addTeamMember,removeTeamMember,restoreUndo,syncKind,canClose,syncTimeText,startDrag,drop,addProcess,hideProcess,seedFromSource,chooseFolder,syncIfAllowed,resolveConflictWithBackup,download,importFile,getSharePointFolder,mergeKindLabel,previewColleagueFile,checkMergeFolderAccess,reconnectMergeFolder,applyColleagueMerge,cancelColleagueMerge,backupsRefresh,backupsPreview,backupsDownload,backupsRemove,backupsRestore};
 }
 root.MRObsadaPlanner={create,buildSmartPlan,smartImpact,smartDiagnosis,isCompetenceProcess,normalizeCompetencies,competenceKey,scheduleChangePlan,assignFromHour,autoHourConfirmed,finishedHourCount,historyExclusionKey,processKey,findProcessMatch,makeSlots,recordSlot,extensionHours,sheetRows,readWorkbook,readDatabase,buildWorkbook,validRecord,applyAssignment,dropAssignments,localDate,replaceImported,absenceDates,updateLocalAbsences,cutAfterHour,simultaneousAssignments,shiftHourForTimestamp,combinedTimeline,rosterAtTimestamp,splitRosterDepartments};
 if(typeof module==='object'&&module.exports)module.exports=root.MRObsadaPlanner;
