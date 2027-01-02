@@ -115,7 +115,7 @@ function fixture(snapshot=new Map()){
  const start=app.indexOf('function settingsReleaseHighlights(entry){'),end=app.indexOf('\nfunction introChangeLabel',start);
  assert.ok(start>=0&&end>start);
  const highlights=vm.runInNewContext(app.slice(start,end)+';settingsReleaseHighlights');
- assert.deepEqual(Array.from(highlights(releases[0]),item=>item.module),['ui','ui']);
+ assert.deepEqual(Array.from(highlights(releases[0]),item=>item.module),['hub','mrbot']);
  assert.equal(highlights(null).length,0);
  assert.equal(highlights({changes:[{module:'ui',type:'upd'}]}).length,1);
  assert.equal(highlights({changes:[{module:'ui',type:'new'},{module:'ui',type:'new'},{module:'ui',type:'new'}]}).length,3);

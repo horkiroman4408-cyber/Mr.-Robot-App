@@ -12,6 +12,12 @@ for(const l of ['pl','ru','en','uk']){
 }
 const releases=vm.runInNewContext(read('js/changelog.js')+';CHANGELOG_ALL');
 assert.equal(releases[0].version,'4.2.4');assert.equal(releases[0].changes.length,2);
+assert.deepEqual(Array.from(releases[0].changes,c=>c.module),['hub','mrbot']);
+assert.equal(releases[0].title,'HUB i MR. BOT');
+for(const label of Object.values(releases[0].titleI18n))assert.ok(label.includes('HUB')&&label.includes('MR. BOT'));
+const labels=vm.runInNewContext(read('js/app.js').match(/const MODULE_LABELS=(\{[^\n]*\});/)[0]+';MODULE_LABELS');
+assert.equal(labels.mrbot.label,'MR. BOT');assert.equal(labels.hub.label,'Hub');
+
 const previous=releases.find(r=>r.version==='4.2.2');assert.equal(previous.changes.length,8);
 assert.ok(releases.some(r=>r.version==='3.33.0'));
 for(const item of releases[0].changes){assert.ok(item.text);for(const l of ['ru','en','uk'])assert.ok(item.textI18n[l]);}

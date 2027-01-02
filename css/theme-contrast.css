@@ -47,7 +47,6 @@ html #mrbot-root :is(.mrbot-message.user,#mrbot-send) {
 html[data-theme="evergreen"] .mr-startup-action-primary {
  background:#e7cc92;color:#2b2110;
 }
-html[data-theme="evergreen"] :is(.changelog-version,.changelog-pill .ico-wrap) {
- background:linear-gradient(135deg,#e7cc92,#c9a45c);color:#2b2110;
-}
-html[data-theme="evergreen"] #app .changelog-pill {color:#e7cc92}
+/* Preserve the original indigo gradient and the separate emoji icon.
+   Only the badge lettering needs a darker ink for contrast. */
+html[data-theme="evergreen"] .changelog-version {color:#05050f}
