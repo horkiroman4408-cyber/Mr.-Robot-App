@@ -6,7 +6,7 @@ const app=read('js/app.js'),html=read('index.html'),css=read('css/styles.css');
 const start=app.indexOf('const MODULE_LABELS='),end=app.indexOf('function median',start);
 const {labels,filter,counts,kind,keys}=vm.runInNewContext(app.slice(start,end)+';({labels:MODULE_LABELS,filter:clFilterEntries,counts:clCounts,kind:clType,keys:clModuleKeys})');
 const releases=vm.runInNewContext(read('js/changelog.js')+';CHANGELOG_ALL');
-const presentation=vm.runInNewContext(read('js/changelog.js')+';CHANGELOG_PRESENTATION');
+const {presentation,renderChangelogPreview}=vm.runInNewContext(read('js/changelog.js')+';({presentation:CHANGELOG_PRESENTATION,renderChangelogPreview})');
 const copy=JSON.stringify(releases);
 const update=releases.find(r=>r.version==='4.2.5'),releaseIndex=releases.indexOf(update),total=releases.reduce((n,r)=>n+r.changes.length,0);
 test('all 126 versions and 615 changes preceding 4.2.5 remain filterable',()=>{
@@ -46,6 +46,11 @@ test('localized headings, toggles, counts, filters, reset and both visual exampl
  assert.match(html,/:aria-expanded="clIsOpen\(entry\)"/);assert.match(html,/@click="clToggle\(entry\)"/);
  assert.match(html,/v-if="clIsOpen\(entry\)"/);assert.match(html,/clCounts\(entry.matched.map/);
  assert.match(html,/item.change.preview==='palette'/);assert.match(html,/item.change.preview==='filters'/);
+ const fragment=html.slice(html.indexOf('class="changelog-change cl-change"'),html.indexOf('</main>',html.indexOf('class="changelog-change cl-change"')));
+ const comparison=fragment.match(/<details[^>]+class="cl-change-details"[^>]*>/)[0];
+ assert.doesNotMatch(comparison,/\bopen\b/,'All comparison panels start closed, even in the latest release');
+ assert.ok(fragment.indexOf('class="text" v-html=')<fragment.indexOf('<details'),'Full text is always visible outside the comparison');
+
  assert.match(html,/mr-holiday-tree mr-release-tree/);assert.match(css,/\.cl-compare\{display:grid/);
  assert.ok(app.includes("clExpanded.value[entry.version]??(clActiveFilter.value||entry.version===latestChangelog?.version)"));
  assert.ok(app.includes("watch([clModule,clKind],()=>{clExpanded.value={};})"));
@@ -57,7 +62,7 @@ test('the actual Vue release-history template compiles and renders filtered vers
  const start=html.indexOf('<div class="changelog-era current">',html.indexOf('<template v-else-if="view === \'changelog\'">'));
  const fragment=html.slice(start,html.indexOf('</main>',start));
  const render=context.Vue.compile(fragment,{onError:e=>{throw e}});
- const opts=vm.runInNewContext(app.slice(app.indexOf('function clPreview('),app.indexOf('const startupChanges='))+';({clPreview,clPreviewSide,clText,clHeading})',{CHANGELOG_PRESENTATION:presentation,uiLanguage:{value:'en'},tr:s=>String(s)});
+ const opts=vm.runInNewContext(app.slice(app.indexOf('function clPreview('),app.indexOf('const startupChanges='))+';({clPreview,clPreviewMarkup,clHeading})',{CHANGELOG_PRESENTATION:presentation,renderChangelogPreview,uiLanguage:{value:'en'},tr:s=>String(s)});
  const mock={...opts,tr:s=>String(s),clWord:s=>s,clLabel:k=>labels[k].label,clType:kind,clCounts:counts,clChip:k=>({background:labels[k].color,color:labels[k].fg}),clModule:'rs',clKind:'fix',clModuleOptions:keys(releases),clFiltered:filter(releases,'rs','fix'),clTotal:filter(releases,'rs','fix').reduce((n,r)=>n+r.matched.length,0),clActiveFilter:true,clReset(){},clToggle(){},clIsOpen:()=>true,isChangelogEntryNew:()=>false,uiLanguage:'en',latestChangelog:releases[0],moduleLabels:labels};
  const vnode=render.call(mock,mock,[]);
  assert.ok(vnode);
@@ -65,13 +70,18 @@ test('the actual Vue release-history template compiles and renders filtered vers
  const nodes=[];visit(vnode,nodes);
  assert.equal(nodes.filter(n=>String(n.props?.class||'').includes('cl-release-toggle')).length,mock.clFiltered.length);
  assert.equal(nodes.filter(n=>String(n.props?.class||'').includes('cl-change-meta')).length,mock.clTotal);
- // Render every version in each locale, including the 152 data-driven comparisons.
+ // Render every version in each locale, including only the deliberately curated comparisons.
  for(const language of ['pl','ru','en','uk']){
-  const localized=vm.runInNewContext(app.slice(app.indexOf('function clPreview('),app.indexOf('const startupChanges='))+';({clPreview,clPreviewSide,clText,clHeading})',{CHANGELOG_PRESENTATION:presentation,uiLanguage:{value:language},tr:v=>String(v)});
+  const localized=vm.runInNewContext(app.slice(app.indexOf('function clPreview('),app.indexOf('const startupChanges='))+';({clPreview,clPreviewMarkup,clHeading})',{CHANGELOG_PRESENTATION:presentation,renderChangelogPreview,uiLanguage:{value:language},tr:v=>String(v)});
   const all={...mock,...localized,uiLanguage:language,clModule:'',clKind:'',clActiveFilter:false,clFiltered:filter(releases,'',''),clTotal:total};
   const allNodes=[];visit(render.call(all,all,[]),allNodes);
   assert.equal(allNodes.filter(n=>String(n.props?.class||'').includes('cl-visual-comparison')).length,Object.keys(presentation).length,language);
   assert.equal(allNodes.filter(n=>String(n.props?.class||'').includes('cl-change-meta')).length,total,language);
+  const previews=allNodes.filter(n=>n.type==='details'&&String(n.props?.class||'').includes('cl-change-details'));
+  assert.equal(previews.length,Object.keys(presentation).length+2,language);
+  assert.ok(previews.every(n=>!n.props?.open),language);
+  assert.equal(allNodes.filter(n=>n.props?.class==='text'&&n.props?.innerHTML!==undefined).length,total,language);
+
  }
 
 });
@@ -92,12 +102,28 @@ test('release expansion state follows filters, supports toggling and resets clea
 
 test('historical comparisons are localized and attached only to real changes',()=>{
  const historic=Object.keys(presentation).filter(k=>!k.startsWith('4.2.5:'));
- assert.ok(historic.length>=150);assert.ok(new Set(historic.map(k=>k.split(':')[0])).size>=60);
- const allowed=['panel','flow','status','theme','calendar','cloud','table','print','list','grid'];
- for(const [key,p] of Object.entries(presentation)){
-  const [v,i]=key.split(':');assert.ok(releases.find(r=>r.version===v)?.changes[Number(i)],key);assert.ok(allowed.includes(p.kind),key);
-  for(const s of ['before','after'])for(const lang of ['pl','ru','en','uk']){assert.ok(p[s][lang][0],key+' '+lang);assert.ok(p[s][lang].length<=2);}
+ assert.ok(historic.length>0&&historic.length<30);
+ assert.notEqual(presentation['4.2.2:1'],undefined);
+ assert.ok(!presentation['4.2.3:0']&&!presentation['4.2.3:2'],'logic-only changes must not acquire filler visuals');
+ assert.doesNotMatch(html,/cl-viz-token|cl-viz-head/);
+ assert.doesNotMatch(app,/plain\.slice\(0,98\)/);
+ for(const [key,scene] of Object.entries(presentation)){
+  const [v,i]=key.split(':');assert.ok(releases.find(r=>r.version===v)?.changes[Number(i)],key);
+  for(const lang of ['pl','ru','en','uk']){
+   const before=renderChangelogPreview(scene,'before',lang),after=renderChangelogPreview(scene,'after',lang);
+   assert.ok(before.includes('cl-ui-')&&after.includes('cl-ui-'),key+' '+lang);
+   assert.notEqual(before,after,key+' '+lang);
+   assert.doesNotMatch(before+after,/undefined|NaN|<script|<button|<input/);
+  }
  }
+ assert.match(renderChangelogPreview('period','after','ru'),/01\/2027[\s\S]*cl-ui-menu[\s\S]*SINSAY[\s\S]*MOHITO/);
+ assert.doesNotMatch(renderChangelogPreview('period','before','ru'),/cl-ui-menu/);
+ assert.match(renderChangelogPreview('empty','after','ru'),/cl-ui-centered/);
+ assert.doesNotMatch(renderChangelogPreview('empty','before','ru'),/cl-ui-centered/);
+ assert.match(renderChangelogPreview('dec-tsu','before','en'),/>TSU</);
+ assert.doesNotMatch(renderChangelogPreview('dec-tsu','after','en'),/>TSU</);
+ assert.match(renderChangelogPreview('startup','before','ru'),/cl-ui-toast[\s\S]*cl-ui-dialog[\s\S]*cl-ui-update/);
+ assert.doesNotMatch(renderChangelogPreview('startup','after','ru'),/cl-ui-toast|cl-ui-update/);
  const raw=read('js/changelog.js');const old=JSON.stringify(releases.slice(releaseIndex+1));
  assert.equal(require('node:crypto').createHash('sha256').update(old).digest('hex'),'fe6db250ef0066d24f7de937211da9af94a716557162c7ebffb1316411498bdc');
 });
