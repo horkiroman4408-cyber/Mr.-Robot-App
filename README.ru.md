@@ -9,7 +9,7 @@
 <p align="center"><a href="./README.md">English</a> · <a href="./README.pl.md">Polski</a> · <b>Русский</b></p>
 
 <p align="center">
-  <img alt="Version 4.2.4" src="./docs/media/badges/version.svg">
+  <img alt="Version 4.2.5" src="./docs/media/badges/version.svg">
   <img alt="Installable PWA" src="./docs/media/badges/pwa.svg">
   <img alt="Local-first" src="./docs/media/badges/local-first.svg">
   <img alt="Four interface languages" src="./docs/media/badges/languages.svg">

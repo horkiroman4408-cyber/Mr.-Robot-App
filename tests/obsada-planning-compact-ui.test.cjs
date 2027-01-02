@@ -19,5 +19,8 @@ assert(planning.includes('obsadaPlan.chooseTemplateForManagement()'),'Saved team
 assert(planning.includes('obsadaPlan.setupDayTeam()'),'Apply saved team to the day retained');
 assert(planning.includes('obsadaPlan.deleteTeamTemplate()'),'Delete team retained');
 assert(css.includes('.obs-plan-controlbar'));
-assert(js.includes("obsada:{label:'Obsada',color:'#b94f5c',bg:'rgba(185,79,92,.12)'}"),'Only changelog module badge changed to red');
+const labels=JSON.parse(js.match(/const MODULE_LABELS=(\{[^\n]*\});/)[1]);
+assert.equal(labels.obsada.color,'#B34358','Obsada changelog badge remains rose/red');
+assert.equal(labels.obsada.label,'Obsada');
 console.log('PASS: compact planning header, no plan-hour totals, single rename control, Obsada changelog accent');
+

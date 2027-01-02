@@ -1,0 +1,80 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+const app=read('js/app.js'),html=read('index.html'),css=read('css/styles.css');
+const start=app.indexOf('const MODULE_LABELS='),end=app.indexOf('function median',start);
+const {labels,filter,counts,kind,keys}=vm.runInNewContext(app.slice(start,end)+';({labels:MODULE_LABELS,filter:clFilterEntries,counts:clCounts,kind:clType,keys:clModuleKeys})');
+const releases=vm.runInNewContext(read('js/changelog.js')+';CHANGELOG_ALL');
+const copy=JSON.stringify(releases);
+const update=releases.find(r=>r.version==='4.2.5'),releaseIndex=releases.indexOf(update),total=releases.reduce((n,r)=>n+r.changes.length,0);
+test('all 126 versions and 615 changes preceding 4.2.5 remain filterable',()=>{
+ assert.ok(releaseIndex>=0);assert.equal(releases.slice(releaseIndex+1).length,126);
+ assert.equal(releases.slice(releaseIndex+1).reduce((sum,r)=>sum+r.changes.length,0),615);
+ assert.equal(filter(releases,'','').length,releases.length);
+ assert.equal(filter(releases,'','').reduce((n,r)=>n+r.matched.length,0),total);
+ assert.equal(new Set(releases.map(r=>r.version)).size,releases.length);
+ for(const module of keys(releases)){
+  assert.ok(labels[module],module);
+  for(const type of ['', 'new','upd','fix']){
+   const got=filter(releases,module,type);
+   const expected=releases.flatMap(r=>r.changes).filter(c=>c.module===module&&(!type||kind(c.type)===type));
+   assert.equal(got.reduce((n,r)=>n+r.matched.length,0),expected.length);
+   for(const r of got)for(const item of r.matched)assert.equal(item.change,r.changes[item.index]);
+  }
+ }
+ assert.equal(filter(releases,'missing','fix').length,0);
+ assert.equal(JSON.stringify(releases),copy,'No history mutation');
+});
+test('historical improvement aliases count as improvements; displayed totals match filter results',()=>{
+ for(const t of ['improve','improved','improvement','upd'])assert.equal(kind(t),'upd');
+ const changes=releases.flatMap(r=>r.changes);
+ const c=counts(changes);assert.equal(c.new+c.upd+c.fix,total);
+ for(const k of ['new','upd','fix'])assert.equal(c[k],filter(releases,'',k).reduce((n,r)=>n+r.matched.length,0));
+});
+function lum(hex){return hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0)}
+function ratio(a,b){return (Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05)}
+test('all new chips and both version-gradient stops reach 4.5:1 contrast',()=>{
+ for(const [k,v] of Object.entries(labels))assert.ok(ratio(v.color,v.fg)>=4.5,k);
+ assert.notEqual(labels.cloud.color,labels.rs.color);assert.notEqual(labels.hub.color,labels.ui.color);
+ assert.ok(ratio('#585acb','#ffffff')>=4.5);assert.ok(ratio('#4f46e5','#ffffff')>=4.5);
+});
+test('localized headings, toggles, counts, filters, reset and both visual examples are present',()=>{
+ for(const c of update.changes)for(const lang of ['pl','ru','en','uk'])assert.ok(c.headingI18n[lang]&&(lang==='pl'?c.text:c.textI18n[lang]));
+ assert.match(html,/v-model="clModule"/);assert.match(html,/v-model="clKind"/);assert.match(html,/@click="clReset"/);
+ assert.match(html,/:aria-expanded="clIsOpen\(entry\)"/);assert.match(html,/@click="clToggle\(entry\)"/);
+ assert.match(html,/v-if="clIsOpen\(entry\)"/);assert.match(html,/clCounts\(entry.matched.map/);
+ assert.match(html,/item.change.preview==='palette'/);assert.match(html,/item.change.preview==='filters'/);
+ assert.match(html,/mr-holiday-tree mr-release-tree/);assert.match(css,/\.cl-compare\{display:grid/);
+ assert.ok(app.includes("clExpanded.value[entry.version]??(clActiveFilter.value||entry.version===latestChangelog?.version)"));
+ assert.ok(app.includes("watch([clModule,clKind],()=>{clExpanded.value={};})"));
+});
+test('the actual Vue release-history template compiles and renders filtered versions with the real Vue runtime',()=>{
+ // Lightweight renderer-independent compile/render check. Real browser visual testing is separate.
+ const context=vm.createContext({console:{warn(){},error:console.error},document:{createElement(){return {set innerHTML(s){this.textContent=s;this.children=[{getAttribute:()=>s.match(/foo="([\s\S]*)">/)[1]}]}}}}});
+ vm.runInContext(read('js/vue.global.js'),context);
+ const start=html.indexOf('<div class="changelog-era current">',html.indexOf('<template v-else-if="view === \'changelog\'">'));
+ const fragment=html.slice(start,html.indexOf('</main>',start));
+ const render=context.Vue.compile(fragment,{onError:e=>{throw e}});
+ const mock={tr:s=>String(s),clWord:s=>s,clLabel:k=>labels[k].label,clType:kind,clCounts:counts,clChip:k=>({background:labels[k].color,color:labels[k].fg}),clModule:'rs',clKind:'fix',clModuleOptions:keys(releases),clFiltered:filter(releases,'rs','fix'),clTotal:filter(releases,'rs','fix').reduce((n,r)=>n+r.matched.length,0),clActiveFilter:true,clReset(){},clToggle(){},clIsOpen:()=>true,isChangelogEntryNew:()=>false,uiLanguage:'en',latestChangelog:releases[0],moduleLabels:labels};
+ const vnode=render.call(mock,mock,[]);
+ assert.ok(vnode);
+ function visit(v,out){if(Array.isArray(v)){for(const x of v)visit(x,out);return;}if(!v||typeof v!=='object')return;out.push(v);visit(v.children,out);}
+ const nodes=[];visit(vnode,nodes);
+ assert.equal(nodes.filter(n=>String(n.props?.class||'').includes('cl-release-toggle')).length,mock.clFiltered.length);
+ assert.equal(nodes.filter(n=>String(n.props?.class||'').includes('cl-change-meta')).length,mock.clTotal);
+});
+test('release expansion state follows filters, supports toggling and resets cleanly',async()=>{
+ const context=vm.createContext({console});
+ vm.runInContext(read('js/vue.global.js'),context);
+ const start=app.indexOf('const clModule=ref('),end=app.indexOf('const startupChanges=',start);
+ const model=vm.runInContext("const {ref,computed,watch}=Vue; const view=ref('changelog'),uiLanguage=ref('pl');"+app.slice(app.indexOf('const MODULE_LABELS='),app.indexOf('function median'))+";"+read('js/changelog.js')+";const changelogAll=CHANGELOG_ALL,moduleLabels=MODULE_LABELS,latestChangelog=CHANGELOG_ALL[0];"+app.slice(start,end)+";({clModule,clKind,clFiltered,clTotal,clIsOpen,clToggle,clReset,view,nextTick:Vue.nextTick,latestChangelog})",context);
+ const older=releases[1];assert.equal(model.clIsOpen(model.latestChangelog),true);assert.equal(model.clIsOpen(older),false);
+ model.clToggle(older);assert.equal(model.clIsOpen(older),true);model.clToggle(older);assert.equal(model.clIsOpen(older),false);
+ model.clModule.value='rs';model.clKind.value='fix';await model.nextTick();
+ assert.ok(model.clFiltered.value.length>0);assert.ok(model.clIsOpen(model.clFiltered.value[0]));
+ model.clToggle(model.clFiltered.value[0]);assert.equal(model.clIsOpen(model.clFiltered.value[0]),false);
+ model.clReset();await model.nextTick();assert.equal(model.clTotal.value,total);assert.equal(model.clIsOpen(older),false);
+ model.clModule.value='obsada';await model.nextTick();model.view.value='hub';await model.nextTick();
+ assert.equal(model.clModule.value,'');assert.equal(model.clKind.value,'');
+});
