@@ -24,3 +24,10 @@ html[data-theme="evergreen"] #app .mr-hub-three-column > .app-card[data-app] > .
   z-index: 1;
   pointer-events: none;
 }
+
+/* Keep the final HUB card actions clear of fixed corner controls, even in Evergreen. */
+#app[data-active-module="hub"]{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));}
+#app[data-active-module="hub"] .app-card{scroll-margin-bottom:112px;}
+@media(max-width:550px){
+ #app[data-active-module="hub"]{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px));}
+}
