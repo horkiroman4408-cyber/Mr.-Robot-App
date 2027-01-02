@@ -1,0 +1,21 @@
+/* Only employee profile / processes. Do not change global theme tokens. */
+#app .employee-process-section .employee-process-heading small,
+#app .employee-process-section .employee-process-disclaimer,
+#app .employee-process-section .employee-process-empty,
+#app .employee-process-section .employee-process-overview-card>span,
+#app .employee-process-section .employee-process-overview-card>small,
+#app .employee-process-section .employee-process-browse-card>small{
+ color:var(--mr-control-text,#475569);opacity:1;
+}
+#app .employee-process-source-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#app .employee-process-refresh{
+ display:grid;place-items:center;flex:none;width:32px;height:32px;
+ border:1px solid var(--mr-control-border,#cbd5e1);border-radius:10px;
+ background:var(--mr-control-bg,#fff);color:var(--mr-control-text,#475569);cursor:pointer;
+}
+#app .employee-process-refresh:disabled{opacity:.55;cursor:wait}
+#app .employee-process-refresh:focus-visible{outline:2px solid var(--mr-focus,#0a84ff);outline-offset:2px}
+#app .employee-process-calendar-notice{margin:0 0 9px;color:var(--mr-control-text,#475569);font-size:11px;line-height:1.55}
+#app .employee-process-section .employee-process-cloud-notice{margin:0;min-height:60px;display:grid;place-items:center}
+html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app .employee-process-navigation .employee-process-today{color:#ffa3b2}
+html:is([data-theme="ivory"],[data-theme="cashmere"]) #app .employee-process-navigation .employee-process-today{color:#a1384e}

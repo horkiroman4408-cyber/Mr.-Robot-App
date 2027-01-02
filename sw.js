@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.2.1-roster-period-20270102';
+const CACHE_REVISION = 'v4.2.1-cloud-process-20270102';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -47,6 +47,7 @@ const PRECACHE_URLS = [
   'index.html',
   'css/styles.css?v=3.33.1-release',
   'css/kpi-roster-period.css?v=4.2.1-period-20270102',
+  'css/employee-process-cloud.css?v=4.2.1-cloud-process-20270102',
   'css/mrbot.css?v=3.33.1-mobile-fix1',
   'js/i18n.js',
   'js/theme.js?v=3.31.0-intelligence',
@@ -71,12 +72,13 @@ const PRECACHE_URLS = [
   'js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1',
   'js/obsada-controls.js?v=3.26.1-source-help-1',
   'js/obsada-shared-cloud.js?v=4.2.1',
+  'js/employee-process-cloud.js?v=4.2.1-cloud-process-20270102',
   'js/team-admin.js?v=4.1.1',
   'js/obsada-version-history.js?v=4.2.0',
   'js/obsada-activity.js?v=4.2.0-activity1',
   'js/notification-catalog.js?v=4.2.1-notification-typed',
   'js/notification-center.js?v=4.2.1-notification-typed',
-  'js/app.js?v=4.2.1-notification-typed',
+  'js/app.js?v=4.2.1-notification-typed-cloud-process',
   'js/personal.js?v=4.1.0',
   'js/vendor-supabase.js?v=2.121.0',
   'js/cloud-account.js?v=4.1.1',
