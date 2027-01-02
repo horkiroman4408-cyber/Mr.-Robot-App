@@ -110,12 +110,13 @@ function fixture(snapshot=new Map()){
  assert.doesNotMatch(css,/background-size:100% 100vh/);
  const changelog=fs.readFileSync(path.join(__dirname,'../js/changelog.js'),'utf8');
  const releases=vm.runInNewContext(changelog+';CHANGELOG_ALL');
- assert.equal(releases[0].version,'4.2.4');assert.equal(releases[0].changes.length,2);
+ const update=releases.find(r=>r.version==='4.2.5');assert.equal(update.changes.length,3);
  const app=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
  const start=app.indexOf('function settingsReleaseHighlights(entry){'),end=app.indexOf('\nfunction introChangeLabel',start);
  assert.ok(start>=0&&end>start);
  const highlights=vm.runInNewContext(app.slice(start,end)+';settingsReleaseHighlights');
- assert.deepEqual(Array.from(highlights(releases[0]),item=>item.module),['hub','mrbot']);
+ assert.deepEqual(Array.from(highlights(releases.find(r=>r.version==='4.2.4')),item=>item.module),['hub','mrbot']);
+ assert.equal(highlights(update).length,3);
  assert.equal(highlights(null).length,0);
  assert.equal(highlights({changes:[{module:'ui',type:'upd'}]}).length,1);
  assert.equal(highlights({changes:[{module:'ui',type:'new'},{module:'ui',type:'new'},{module:'ui',type:'new'}]}).length,3);
@@ -123,7 +124,7 @@ function fixture(snapshot=new Map()){
  assert.match(html,/latestChangelog\.titleI18n\[uiLanguage\]/);
  assert.match(html,/introChangeSummary\(change\)/);
  assert.match(html,/latestChangelog\.changes\.length/);
- for(const entry of releases[0].changes)for(const locale of ['ru','en','uk'])assert.ok(entry.textI18n[locale]);
+ for(const entry of update.changes)for(const locale of ['ru','en','uk'])assert.ok(entry.textI18n[locale]);
  console.log('PASS profile creation, startup language (4 locales), F5 profile and guest restoration, fresh window chooser, sign-out restoration, switching, stale identity, individual preferences, editing, import validation and refresh, storage failure, guest fallback, MR.BOT active identity, logo layer CSS, PWA assets and localized changelog');
 })().catch(e=>{console.error(e);process.exit(1)});
 
