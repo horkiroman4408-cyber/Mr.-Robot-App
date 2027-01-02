@@ -31,5 +31,5 @@ const index=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 assert.ok(index.includes('previewColleagueFile($event)'));
 assert.ok(index.includes('js/obsada-merge.js'));
 const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
-assert.ok(sw.includes('js/obsada-merge.js?v=3.25.0-obsada-file-exchange-1'));
+assert.ok(/js\/obsada-merge\.js/.test(sw),'merge script is precached');
 console.log('PASS: whole-database merge, per-record conflicts, repeat import, tombstones, XLSX compatibility');

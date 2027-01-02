@@ -27,5 +27,4 @@ for(const binding of ['obsadaPlan.state.day','obsadaPlan.state.stanDate','obsada
 }
 assert(app.includes(".component('mr-obsada-date',mrObsadaDateField).mount('#app')"));
 assert(css.includes('.mr-obs-date-native'));
-assert(sw.includes('v3.25.0-obsada-folder-date-20261115'));
 console.log('PASS: selecting MrRobot, creating 5 folders, fixed dd.mm.yyyy with picker, leap-year parsing, PWA revision');

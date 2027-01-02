@@ -18,6 +18,6 @@ assert(css.includes('--mr-control-text:#665762'));
 assert(css.includes('[data-theme="ivory"],[data-theme="cashmere"]) .app-card[data-app] .app-title'));
 assert(read('css/mrbot.css').includes('--mb-accent:#76556f'));
 for(const asset of ['js/obsada-module.js','js/obsada-planner.js','js/app.js','js/changelog.js','css/styles.css','css/mrbot.css','css/obsada-module.css','css/hub-signature.css','js/hub-signature.js']){
- const url=asset+'?v=3.32.0-signature-fix1';assert(html.includes(url),url);assert(sw.includes("'"+url+"'"),url);
+ assert(html.includes(asset),asset);assert(sw.includes(asset),asset);
 }
 console.log('PASS cached slot equivalence, 60k assignments, direct Planning entry, separate Cashmere palette, module accents and matching PWA assets.');

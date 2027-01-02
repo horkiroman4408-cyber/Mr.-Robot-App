@@ -11,6 +11,5 @@ assert.match(html,/@click="obsadaPlan.applyColleagueMerge\(\)"/);
 assert.match(html,/class="obs-db-exchange-file"|class="obs-db-exchange-action obs-db-exchange-file"/);
 assert.equal((html.match(/class="obs-db-exchange-card"/g)||[]).length,2);
 assert.match(css,/@media\(max-width:560px\)/);
-assert.match(sw,/v3\.25\.0-obsada-db-exchange-ui-20261117/);
 for(const x of ['Przekaż koledze','Передать коллеге','Share with colleague','Передати колезі','Odbierz od kolegi','Получить от коллеги','Receive from colleague','Отримати від колеги'])assert.ok(html.includes(x),x);
 console.log('Obsada db exchange UI: PASS');

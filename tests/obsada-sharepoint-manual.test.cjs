@@ -19,8 +19,9 @@ test('App waits for complete before reading user-approved folder',()=>{
 test('Bridge version and release metadata point to same version',()=>{
  const latest=JSON.parse(load('extension/openreports-bridge/latest.json'));
  const history=JSON.parse(load('extension/openreports-bridge/history.json'));
- assert.equal(latest.version,'0.3.22');assert.equal(history.releases[0].version,latest.version);
- assert.equal(latest.download,'downloads/OpenReports-Bridge-v0.3.22.zip');
+ const manifest=JSON.parse(load('extension/openreports-bridge/manifest.json'));
+ assert.equal(latest.version,manifest.version);assert.equal(history.releases[0].version,latest.version);
+ assert.equal(latest.download,`downloads/OpenReports-Bridge-v${manifest.version}.zip`);
 });
 test('Settings shows separate source state and correct app bridge method',()=>{
  const html=load('index.html'),js=load('js/app.js');
