@@ -13,7 +13,14 @@ const computed=fn=>({get value(){return fn()}});
  app.state.shiftTeams={[day+'|06-18']:['PD1']};
  app.state.records=p.assignFromHour([],{day,shift:'06-18',from:8,login:'PD1',process:'AUDYT'});
  app.state.extraTemplate='AGENCY';app.state.extraShift='14-22';
- assert.equal(await app.addParallelTeam(),true);
+ // 14-22 overlaps the existing 06-18 team: adding is no longer silent, it
+ // first returns a preview for review and changes nothing until confirmed.
+ assert.equal(await app.addParallelTeam(),false);
+ assert.deepEqual(app.state.teamConflictPreview.overlapShifts.map(x=>x.shift),['06-18']);
+ assert.equal(app.state.teamConflictPreview.conflicts.length,0);
+ assert.equal(app.state.shiftTeams[day+'|14-22'],undefined);
+ app.state.teamSetupTemplate='AGENCY';app.state.teamSetupShift='14-22';
+ assert.equal(await app.confirmParallelTeamConflicts(),true);
  assert.deepEqual(app.state.shiftTeams[day+'|14-22'],['PD2']);
  assert.deepEqual(app.state.shiftTeams[day+'|06-18'],['PD1']);
  assert.equal(memory.get('records').shiftTeams[day+'|14-22'][0],'PD2');
@@ -26,7 +33,10 @@ const computed=fn=>({get value(){return fn()}});
  assert.equal(app.state.error,'TEAM_HOUR_CONFLICT');
  app.state.extraTemplate='MAIN';
  assert.equal(await app.addParallelTeam(),false);
- assert(app.state.error.startsWith('TEAM_ROSTER_CONFLICT'));
+ // PD1 already works 06-18, so the preview flags the roster conflict and
+ // nothing is moved/added until the user resolves it.
+ assert.deepEqual(app.state.teamConflictPreview.conflicts.map(x=>x.login),['PD1']);
+ app.cancelTeamConflicts();assert.equal(app.state.teamConflictPreview,null);
  assert.equal(app.state.records.filter(r=>r.login==='PD1').length,4);
  assert.equal(app.state.records.filter(r=>r.login==='PD2').length,8);
  console.log('PASS non-destructive parallel roster, IndexedDB, combined processes, cross-shift collision');

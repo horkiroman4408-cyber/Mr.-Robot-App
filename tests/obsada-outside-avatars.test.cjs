@@ -33,19 +33,22 @@ test('Initials use name and surname, never a login',()=>{
  assert.equal(o.personInitials(''),'');assert.equal(o.personInitials('36001214'),'');
  assert.equal(o.personInitials('Anna'),'');
 });
-test('Third KPI appears conditionally and all workers retain shared profile action',()=>{
- assert.match(html,/v-if="obsada.otherPeopleCount" class="obs-today-stat obs-today-stat-other"/);
- assert.match(html,/v-for="\(item,i\) in obsada.otherAssignments"/);
- assert.equal((html.match(/@click="employeeOpen\(person.login\)"/g)||[]).length,2);
- assert.equal((html.match(/obsada\.personInitials\(pracownicyKpiLookup\(person.login\)\?\.name\)/g)||[]).length,4);
+test('Outside-department KPI and cards shown, all workers retain shared profile action',()=>{
+ // 4.2.1 STAN view is planner-driven: total/local/functional/other stats,
+ // with process cards grouped per department instead of obsada.otherAssignments.
+ assert.match(html,/class="obs-today-stat obs-today-stat-other"><strong>\{\{ obsadaPlan\.readonlyDepartments\.other\.count \}\}<\/strong>/);
+ assert.match(html,/<article v-for="\(item,i\) in obsadaPlan\.readonlyDepartments\.other\.groups"/);
+ assert.equal((html.match(/@click="employeeOpen\(p\.login\)"/g)||[]).length,3);
+ assert.equal((html.match(/obsada\.personInitials\(pracownicyKpiLookup\(p\.login\)\?\.name\)/g)||[]).length,3);
  assert.doesNotMatch(html,/String\(person.login\)\.slice\(0,1\)/);
 });
 test('Cache references and responsive design reflect new code',()=>{
- const rev='3.24.0-obsada-roster-hover-20261113';
+ // Asset revisions are per-file now; HTML and SW must agree, whatever they are.
  for(const name of ['obsada-module.css','obsada-module.js']){
-  assert.ok(html.includes(name+'?v='+rev));assert.ok(sw.includes(name+'?v='+rev));
+  const m=html.match(new RegExp(name.replace('.','\\.')+'\\?v=([^"\']+)'));
+  assert.ok(m,name+' referenced with a revision in HTML');
+  assert.ok(sw.includes(name+'?v='+m[1]),name+' revision matches service worker');
  }
- assert.ok(sw.includes('v'+rev));
  assert.match(css,/obs-today-stats\.has-other/);
  assert.match(css,/@media\(max-width:430px\)/);
 });

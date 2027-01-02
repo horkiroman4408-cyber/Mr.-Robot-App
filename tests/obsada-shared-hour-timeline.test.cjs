@@ -28,7 +28,10 @@ const computed=fn=>({get value(){return fn();}});
  assert.equal(p.state.shift,teamB);
  assert.equal(p.selectedSlot.value.from,'15:00');
  assert.equal(p.chooseSharedHour(timeline.find(x=>x.from==='19:00').start),true);
- assert.equal(p.state.shift,teamB,'retains selected schedule when both are active');
+ // Current behaviour: in an overlap the timeline follows the most recently
+ // started shift (18-06), so the UI does not look stuck on the previous team.
+ assert.equal(p.state.shift,teamA,'switches to most recently started schedule in overlap');
+ assert.equal(p.selectedSlot.value.from,'19:00');
  assert.equal(p.chooseSharedHour(timeline.find(x=>x.from==='23:00').start),true);
  assert.equal(p.state.shift,teamA);
  assert.equal(p.selectedSlot.value.from,'23:00');

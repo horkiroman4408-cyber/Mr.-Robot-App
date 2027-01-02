@@ -23,9 +23,14 @@ test('Bridge version and release metadata point to same version',()=>{
  assert.equal(latest.version,manifest.version);assert.equal(history.releases[0].version,latest.version);
  assert.equal(latest.download,`downloads/OpenReports-Bridge-v${manifest.version}.zip`);
 });
-test('Settings shows separate source state and correct app bridge method',()=>{
+test('Settings shows separate bridge source states and app exports bridge methods',()=>{
  const html=load('index.html'),js=load('js/app.js');
- assert.match(html,/obs-sp-settings-state/);
- assert.match(html,/@click="obsadaBridgeCheck"/);
- assert.match(js,/obsadaBridgeRefresh,obsadaBridgeCheck/);
+ // Settings is now a bridge dashboard with a tile per source instead of the
+ // old SharePoint settings block.
+ assert.match(html,/id="settings-openreports"[^>]*mr-bridge-settings/);
+ assert.match(html,/aria-label="OpenReports"/);
+ assert.match(html,/aria-label="MrRobot folder"/);
+ assert.match(html,/@click="obsadaBridgeChooseFolder"/);
+ assert.match(js,/obsadaBridgeRefresh/);
+ assert.match(js,/obsadaBridgeCheck/);
 });

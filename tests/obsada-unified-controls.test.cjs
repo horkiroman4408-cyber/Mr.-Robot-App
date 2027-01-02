@@ -3,11 +3,16 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const html=read('index.html'),app=read('js/app.js'),ui=read('js/obsada-controls.js'),css=read('css/obsada-module.css'),sw=read('sw.js');
-test('all dropdowns inside Obsada use a single custom select with native model preserved',()=>{
- const section=html.split('\n').slice(193,470).join('\n');
- assert.equal((section.match(/<select\s/g)||[]).length,0);
- assert.equal((section.match(/<mr-obsada-select\s/g)||[]).length,14);
- assert.equal((section.match(/<\/mr-obsada-select>/g)||[]).length,14);
+test('dropdowns inside Obsada use a single custom select with native model preserved',()=>{
+ const start=html.indexOf('<template v-else-if="view === \'obsada\'">');
+ const section=html.slice(start,html.indexOf('<template v-else-if="view === \'kpi\'">',start));
+ assert.ok(start>0&&section.length>0);
+ // Known native exceptions in 4.2.1: activity-modal filters, smart
+ // threshold and tomorrow-export team filter. New native selects fail here.
+ const native=[...section.matchAll(/<select\s[^>]*v-model(?:\.number)?="([^"]+)"/g)].map(m=>m[1]).sort();
+ assert.deepEqual(native,['obsadaActivity.s.author','obsadaActivity.s.kind','obsadaActivity.s.period','obsadaPlan.state.exportTeam','obsadaPlan.state.smartThreshold']);
+ assert.equal((section.match(/<mr-obsada-select\s/g)||[]).length,18);
+ assert.equal((section.match(/<\/mr-obsada-select>/g)||[]).length,18);
  assert.match(ui,/emits:\['update:modelValue','change'\]/);
  assert.match(ui,/modelModifiers/);
  assert.match(app,/\.component\('mr-obsada-select',window\.MRObsadaControls\.select\)/);
@@ -22,9 +27,11 @@ test('calendar, language and theme styling remain scoped to Obsada',()=>{
  assert.match(ui,/role="listbox"/);
 });
 test('all new files are in the PWA shell',()=>{
- assert.match(html,/js\/obsada-controls\.js\?v=3\.25\.0-popovers-1/);
- assert.match(sw,/js\/obsada-controls\.js\?v=3\.25\.0-popovers-1/);
- assert.match(sw,/css\/obsada-module\.css\?v=3\.25\.0-popovers-1/);
+ for(const asset of ['js/obsada-controls.js','css/obsada-module.css']){
+  const url=html.match(new RegExp(asset.replace(/[/.]/g,'\\$&')+'\\?v=[^" ]+'))?.[0];
+  assert.ok(url,asset+' referenced with a version in index.html');
+  assert.ok(sw.includes(url),url+' in sw.js');
+ }
 });
 test('date parsing validates days and keeps ISO values',()=>{
  const sandbox={window:{MRI18N:{language:'pl'}}};vm.runInNewContext(ui,sandbox);

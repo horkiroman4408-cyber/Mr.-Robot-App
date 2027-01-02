@@ -36,10 +36,17 @@ const computed=fn=>({get value(){return fn();}});
  const app=m.create({reactive:x=>x,computed,roster:()=>[],source:()=>({employees:[login,'PD2','PD3'],intervals:[]}),language:()=> 'ru'});
  await new Promise(r=>setTimeout(r,10));
  app.state.day=d;app.state.shift=shift;app.state.from=0;
- await app.addTeamMember(login);await app.addTeamMember('PD2');
+ // A shift roster is a team group now: create the (empty) day team first,
+ // addTeamMember only edits an existing group.
+ app.state.teamSetupMode='new';app.state.teamSetupShift=shift;app.state.teamSetupName='INCYDENTY';
+ assert.equal(await app.setupDayTeam(),true);
+ assert.equal(await app.addTeamMember(login),true);assert.equal(await app.addTeamMember('PD2'),true);
  app.state.templateName='INCYDENTY';assert.equal(await app.saveTeamTemplate(),true);
  assert.deepEqual(app.state.teamTemplates.INCYDENTY,[login,'PD2']);
- app.state.day='2026-11-15';app.state.shift='06-18';app.state.selectedTemplate='INCYDENTY';
+ app.state.day='2026-11-15';app.state.shift='06-18';
+ app.state.teamSetupMode='new';app.state.teamSetupShift='06-18';app.state.teamSetupName='Zespół 1';
+ assert.equal(await app.setupDayTeam(),true);
+ app.state.selectedTemplate='INCYDENTY';
  assert.equal(await app.loadTeamTemplate(),true);
  assert.deepEqual(app.team.value,[login,'PD2']);
  assert.equal(await app.loadTeamTemplate(),true);

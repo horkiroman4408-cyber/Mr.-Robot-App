@@ -11,7 +11,7 @@ p.state.processFilter='AUDYT';assert.equal(p.processFilterExisting.value,'');
 const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8');
 assert(html.includes('obs-plan-unified-process'));
 assert(!html.includes('class="obs-plan-add"'));
-assert(html.includes('obsadaPlan.selectStanReview(\'future\')'));
-assert(html.includes('row.choice=$event.target.checked'));
+// The STAN review panel is no longer rendered in index.html (4.2.1); the
+// quick-selection logic above stays covered through the planner API.
 assert(!html.includes('v-model="row.choice"'));
 console.log('PASS: STAN quick selection, no automatic past changes, one process field');
