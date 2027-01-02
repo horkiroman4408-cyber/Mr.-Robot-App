@@ -3337,6 +3337,8 @@ const mrBotHelpState=()=>{
   module=rsView.value==='geek'?'audyt-geek':rsView.value==='scalanieGeek'?'scalanie-geek':rsView.value==='manual'?'rs-manual':rsView.value==='tote'?'rs-tote':'rs';
   source=module==='audyt-geek'?geek:module==='scalanie-geek'?null:toteRs;
   hasResult=module==='audyt-geek'?!!geek.result:false;
+ }else if(viewName==='obsada'){
+  module='obsada-'+obsada.state.tab;
  }else if(viewName==='przestoje'){
   module='przestoje';source=przestoje;
  }else if(viewName==='artltt'||viewName==='kreseczki')module=viewName;
@@ -3345,8 +3347,8 @@ const mrBotHelpState=()=>{
  return {view:viewName,module,stage:source?(loading?'loading':hasResult?'analyzed':loaded?'loaded':'empty'):null,fileName:source?.fileName||''};
 };
 window.__MRBOT_HELP_STATE__=mrBotHelpState;
-const mrBotContext=()=>({view:view.value,rsView:rsView.value,mpView:mpView.value,kpiTab:kpiTab.value,kpiStatsTab:kpiStatsTab.value,audytTab:audytTab.value,scalanieTab:scalanieTab.value});
-watch([view,rsView,mpView,kpiTab,kpiStatsTab,audytTab,scalanieTab],()=>{window.__MRBOT_CONTEXT__=mrBotContext();mrBotEmit('mrbot:context',window.__MRBOT_CONTEXT__);});
+const mrBotContext=()=>({view:view.value,rsView:rsView.value,mpView:mpView.value,kpiTab:kpiTab.value,kpiStatsTab:kpiStatsTab.value,audytTab:audytTab.value,scalanieTab:scalanieTab.value,obsadaTab:obsada.state.tab});
+watch([view,rsView,mpView,kpiTab,kpiStatsTab,audytTab,scalanieTab,()=>obsada.state.tab],()=>{window.__MRBOT_CONTEXT__=mrBotContext();mrBotEmit('mrbot:context',window.__MRBOT_CONTEXT__);});
 window.__MRBOT_CONTEXT__=mrBotContext();
 // Keep the helper's loading/loaded/analyzed hint current without touching data.
 watch(()=>{const info=mrBotHelpState();return info.module+'|'+(info.stage||'');},()=>mrBotEmit('mrbot:context',mrBotContext()));
