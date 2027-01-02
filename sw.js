@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.2.2-20270102-print-fix-notes';
+const CACHE_REVISION = 'v4.2.3-20270102-template-contrast';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -48,6 +48,7 @@ const PRECACHE_URLS = [
   'css/styles.css?v=3.33.1-release',
   'css/kpi-roster-period.css?v=4.2.2',
   'css/employee-process-cloud.css?v=4.2.2',
+  'css/theme-contrast.css?v=4.2.3',
   'css/mrbot.css?v=3.33.1-mobile-fix1',
   'js/i18n.js',
   'js/theme.js?v=3.31.0-intelligence',

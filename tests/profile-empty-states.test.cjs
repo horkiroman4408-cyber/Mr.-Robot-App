@@ -32,5 +32,7 @@ test('source and refresh stay in the same no-wrap group; revision remains a tool
  assert.match(html,/employee-process-source-tools[\s\S]*?employee-process-refresh/);
  assert.ok(html.includes('css/employee-process-cloud.css?v=4.2.2'));
  assert.ok(sw.includes('css/employee-process-cloud.css?v=4.2.2'));
- assert.ok(sw.includes('v4.2.2-20270102'));
+ const version=vm.runInNewContext(read('js/changelog.js')+';CHANGELOG_ALL')[0].version;
+ assert.ok(sw.includes('v'+version+'-20270102'));
 });
+

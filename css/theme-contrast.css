@@ -1,0 +1,53 @@
+/* Targeted 4.2.3 readability fixes. Theme IDs are unchanged (dark = Eclipse).
+   Explicit foregrounds on selected controls; no global surface/animation changes. */
+html {
+ --mr-process-muted:#465469;--mr-process-today:#a1384e;
+ --mr-obs-selected-bg:#a1384e;--mr-obs-selected-fg:#fff;
+ --mr-bot-action-bg:#0969c2;--mr-bot-action-fg:#fff;
+}
+html[data-theme="dark"] {
+ --mr-process-muted:#d1dbea;--mr-process-today:#ffa3b2;
+ --mr-obs-selected-bg:#f2a2aa;--mr-obs-selected-fg:#301a20;
+ --mr-bot-action-bg:#4aa3ff;--mr-bot-action-fg:#10243b;
+}
+html[data-theme="titan"] {
+ --mr-process-muted:#d1dbea;--mr-process-today:#ffa3b2;
+ --mr-obs-selected-bg:#eba0ae;--mr-obs-selected-fg:#301a20;
+ --mr-bot-action-bg:#78b9ff;--mr-bot-action-fg:#10243b;
+}
+html[data-theme="evergreen"] {
+ --mr-process-muted:#d9e6e1;--mr-process-today:#ffa3b2;
+ --mr-obs-selected-bg:#ec9da9;--mr-obs-selected-fg:#301a20;
+ --mr-bot-action-bg:#e7cc92;--mr-bot-action-fg:#2b2110;
+}
+html[data-theme="ivory"] {
+ --mr-process-muted:#46564b;
+ --mr-bot-action-bg:#246951;
+}
+html[data-theme="cashmere"] {
+ --mr-process-muted:#594956;
+ --mr-bot-action-bg:#76556f;
+}
+#app .employee-process-section :is(.employee-process-heading small,.employee-process-disclaimer,.employee-process-empty,.employee-process-calendar-notice,.employee-process-overview-card>span,.employee-process-overview-card>small,.employee-process-browse-card>small,.employee-process-browse-card>span:first-child,.employee-process-browse-card .employee-process-shift-time,.employee-process-day-head>span,.employee-process-details small,.employee-process-state,.employee-process-calendar-more,.employee-process-source) {
+ color:var(--mr-process-muted);opacity:1;
+}
+html #app .employee-process-section .employee-process-navigation .employee-process-today,
+html #app .employee-process-section .employee-process-calendar-marker {
+ color:var(--mr-process-today);opacity:1;
+}
+html #app .obsada-module :is(.obs-comp-team.active,.obs-comp-process-option.active) {
+ color:var(--mr-obs-selected-fg);background:var(--mr-obs-selected-bg);border-color:var(--mr-obs-selected-bg);
+}
+html #app .obsada-module .obs-comp-team.active b {
+ color:inherit;background:transparent;
+}
+html #mrbot-root :is(.mrbot-message.user,#mrbot-send) {
+ color:var(--mr-bot-action-fg);background:var(--mr-bot-action-bg);
+}
+html[data-theme="evergreen"] .mr-startup-action-primary {
+ background:#e7cc92;color:#2b2110;
+}
+html[data-theme="evergreen"] :is(.changelog-version,.changelog-pill .ico-wrap) {
+ background:linear-gradient(135deg,#e7cc92,#c9a45c);color:#2b2110;
+}
+html[data-theme="evergreen"] #app .changelog-pill {color:#e7cc92}

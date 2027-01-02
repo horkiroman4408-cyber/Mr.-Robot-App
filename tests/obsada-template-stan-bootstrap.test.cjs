@@ -35,13 +35,8 @@ const model={intervals:[{label:'18:00-19:00',people:[{login:'PD1',process:'AUDYT
  confirmValue=true;app.state.selectedTemplate='TEAM A';
  assert.equal(await app.loadTeamTemplate(),true);
  assert.deepEqual([...app.team.value],['PD1','PD2']);
- // BUG (4.2.1, reported, app code untouched): despite the confirm dialog
- // promising removal, PD3's record survives as an implicit legacy team,
- // because buildGroupsForDay re-creates a group from the orphaned record
- // and loadTeamTemplate treats it as another parallel team.
- assert.equal(app.state.records.length,1,'known bug: removed member record resurrects as legacy team');
- assert.ok(app.dayTeams.value.some(g=>g.id.startsWith('legacy:')&&g.members.includes('PD3')));
- app.state.records=[]; // isolate the STAN bootstrap checks below from that bug
+ assert.equal(app.state.records.length,0,'removed member assignments are deleted immediately');
+ assert.ok(!app.dayTeams.value.some(g=>g.members.includes('PD3')),'no phantom legacy team');
  const result=await app.syncFromSharePoint(model,'example.xlsx','2026-11-15','18-06');
  assert.equal(result,true);
  assert.equal(app.state.records.length,24,'first hour fills each worker across all 12 hours');

@@ -1,0 +1,25 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+test('template replacement publishes only intended deletions, keeps parallel teams and survives workbook reload',async()=>{
+ let confirmed=true, saves=[];
+ const c=vm.createContext({console,Date,Uint8Array,ArrayBuffer,setTimeout,clearTimeout,setInterval:()=>0,clearInterval(){},confirm:()=>confirmed});
+ for(const f of ['xlsx','obsada-planner'])vm.runInContext(fs.readFileSync(require.resolve('../js/'+f+'.js'),'utf8'),c);
+ const p=c.MRObsadaPlanner,x=c.XLSX,day='2027-01-03',shift='06-16';
+ const read=b=>p.readDatabase(x,x.read(b,{type:'array'}));
+ const newApp=()=>p.create({reactive:v=>v,computed:f=>({get value(){return f()}}),roster:()=>[],source:()=>null,language:()=> 'en',shared:{save:async b=>{saves.push(b);return true},flush:async()=>true}});
+ const rec=(login,d=day,s=shift,slot=0)=>({day:d,shift:s,slot,login,process:'PACK',updated:'2027-01-02T08:00:00Z'});
+ const records=[rec('PD1'),rec('PD1',day,shift,1),rec('PD2'),rec('PD3'),rec('PD4'),rec('PD1',day,'16-02'),rec('PD1','2027-01-04')];
+ const groups=[{id:'a',day,shift,name:'A',members:['PD1','PD2']},{id:'b',day,shift,name:'B',members:['PD3','PD4']}];
+ const init=x.write(p.buildWorkbook(x,records,[],[],{},null,[],{},[],{NEW:['PD2','PD5']},[],groups),{type:'array',bookType:'xlsx'});
+ const app=newApp();app.adoptSharedDatabase(read(init));app.state.day=day;app.state.shift=shift;app.state.activeTeamId='a';
+ confirmed=false;app.state.selectedTemplate='NEW';assert.equal(await app.loadTeamTemplate(),false);assert.equal(saves.length,0);assert.equal(app.state.records.length,7);
+ confirmed=true;app.state.selectedTemplate='NEW';assert.equal(await app.loadTeamTemplate(),true);assert.equal(saves.length,1);
+ const result=read(saves[0]);assert.equal(result.records.length,5);assert.ok(result.records.some(r=>r.login==='PD2'));assert.ok(result.records.some(r=>r.login==='PD3'));assert.ok(result.records.some(r=>r.login==='PD4'));assert.ok(result.records.some(r=>r.login==='PD1'&&r.shift==='16-02'));assert.ok(result.records.some(r=>r.login==='PD1'&&r.day==='2027-01-04'));
+ assert.deepEqual(Array.from(result.tombstones,t=>t.key).sort(),[day+'|'+shift+'|0|PD1',day+'|'+shift+'|1|PD1']);
+ const viewer=newApp();viewer.adoptSharedDatabase(result);viewer.state.day=day;viewer.state.shift=shift;viewer.state.activeTeamId='a';assert.ok(!viewer.dayTeams.value.some(g=>g.shift===shift&&g.members.includes('PD1')));
+ assert.equal(await viewer.removeTeamMember('PD2'),true);assert.equal(saves.length,2);
+ const after=read(saves[1]);assert.ok(!after.records.some(r=>r.login==='PD2'));assert.ok(after.tombstones.some(t=>t.key===day+'|'+shift+'|0|PD2'));
+ app.disposeShared();viewer.disposeShared();
+});

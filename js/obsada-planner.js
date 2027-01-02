@@ -1447,15 +1447,23 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
   if(!Array.isArray(members)||!members.length)return false;
   const next=[...new Set(members.map(norm).filter(Boolean))];
   const keep=new Set(next);
-  const oldRoster=new Set(team.value);if([...oldRoster].some(login=>!keep.has(login)&&workerExt(login)))return extensionGuard();const removed=state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&oldRoster.has(r.login)&&!keep.has(r.login));
+  if(!canEditShift())return false;
+  const group=getActiveGroup();
+  if(!group)return false;
+  const oldRoster=new Set(group.members);if([...oldRoster].some(login=>!keep.has(login)&&workerExt(login)))return extensionGuard();
+  // Capture real parallel memberships before editing the roster. After the
+  // edit, buildGroupsForDay would otherwise invent a legacy group for the
+  // very assignments we are about to delete.
+  const otherMembers=new Set(groupsForDay(group.day).filter(g=>g.id!==group.id&&g.shift===group.shift).flatMap(g=>g.members));
+  const removedLogins=new Set([...oldRoster].filter(login=>!keep.has(login)&&!otherMembers.has(login)));
+  const shouldRemove=r=>r.day===group.day&&r.shift===group.shift&&removedLogins.has(r.login);
+  const removed=state.records.filter(shouldRemove);
   if(removed.length&&typeof root.confirm==='function'&&!root.confirm({pl:'Zmiana zespołu usunie przydziały pracowników, których nie ma w nowym szablonie, tylko dla tej zmiany. Kontynuować?',ru:'Смена команды удалит назначения сотрудников, которых нет в новом шаблоне, только для этой смены. Продолжить?',en:'Switching teams will remove this shift’s assignments for workers missing from the new template. Continue?',uk:'Зміна команди видалить призначення працівників поза новим шаблоном лише для цієї зміни. Продовжити?'}[language?.()]||'Replace shift team?')){
    state.selectedTemplate='';state.templateName='';return false;
   }
   snapshot('switch-template');
-  if(!getActiveGroup())return false;
-  updateGroupMembers(getActiveGroup().id,next);
-  const otherMembers=new Set(groupsForDay(state.day).filter(g=>g.id!==state.activeTeamId&&g.shift===state.shift).flatMap(g=>g.members));
-  if(removed.length)state.records=state.records.filter(r=>r.day!==state.day||r.shift!==state.shift||keep.has(r.login)||otherMembers.has(r.login));
+  updateGroupMembers(group.id,next);
+  if(removed.length)state.records=state.records.filter(r=>!shouldRemove(r));
   if(state.selectedLogin&&!keep.has(state.selectedLogin))state.selectedLogin='';
   state.templateName=state.selectedTemplate;state.staffFilter='all';state.visibleWorkers=45;
   await save();return state.status!=='BROWSER_SAVE_FAILED';
@@ -1611,8 +1619,9 @@ function create({reactive,computed,roster,source,sourceName,language,shared=null
   snapshot('add');updateGroupMembers(group.id,[...group.members,login]);
   state.teamSearch='';state.teamPicker=false;state.error='';await save();return true;
  }
- async function removeTeamMember(login){if(!canEditShift())return false;login=norm(login);if(!team.value.includes(login))return false;if(workerExt(login))return extensionGuard();const existing=state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&r.login===login);state.error='';if(existing.length&&typeof root.confirm==='function'&&!root.confirm(({ru:'Удалить сотрудника из смены и все его назначения на эту смену?',en:'Remove the worker from this shift and all assignments on this shift?',uk:'Прибрати працівника зі зміни та всі його призначення?',pl:'Usunąć pracownika ze zmiany i wszystkie jego przydziały?'}[language?.()]||'Usunąć pracownika ze zmiany i wszystkie jego przydziały?')))return false;snapshot('remove-team');const group=getActiveGroup();if(group)updateGroupMembers(group.id,group.members.filter(x=>x!==login));
+ async function removeTeamMember(login){if(!canEditShift())return false;login=norm(login);if(!team.value.includes(login))return false;if(workerExt(login))return extensionGuard();const existing=state.records.filter(r=>r.day===state.day&&r.shift===state.shift&&r.login===login);state.error='';if(existing.length&&typeof root.confirm==='function'&&!root.confirm(({ru:'Удалить сотрудника из смены и все его назначения на эту смену?',en:'Remove the worker from this shift and all assignments on this shift?',uk:'Прибрати працівника зі зміни та всі його призначення?',pl:'Usunąć pracownika ze zmiany i wszystkie jego przydziały?'}[language?.()]||'Usunąć pracownika ze zmiany i wszystkie jego przydziały?')))return false;snapshot('remove-team');const group=getActiveGroup();
  const inOther=groupsForDay(state.day).some(g=>g.id!==group?.id&&g.shift===state.shift&&g.members.includes(login));
+ if(group)updateGroupMembers(group.id,group.members.filter(x=>x!==login));
  if(!inOther)state.records=state.records.filter(r=>!(r.day===state.day&&r.shift===state.shift&&r.login===login));state.selectedLogin=state.selectedLogin===login?'':state.selectedLogin;await save();return true;}
  async function assign(login,process){if(!canEditShift())return false;login=norm(login);process=norm(process);if(!login||!process||state.from<0||state.from>=slots.value.length)return false;
   if(groupsForDay(state.day).filter(g=>g.shift===state.shift).length>1&&!team.value.includes(login)){state.error='TEAM_ROSTER_CONFLICT';return false;}
