@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.2.1-hub-polish-20261230';
+const CACHE_REVISION = 'v4.2.1-roster-period-20270102';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -46,6 +46,7 @@ const PRECACHE_URLS = [
   './',
   'index.html',
   'css/styles.css?v=3.33.1-release',
+  'css/kpi-roster-period.css?v=4.2.1-period-20270102',
   'css/mrbot.css?v=3.33.1-mobile-fix1',
   'js/i18n.js',
   'js/theme.js?v=3.31.0-intelligence',

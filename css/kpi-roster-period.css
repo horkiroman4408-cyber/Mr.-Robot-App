@@ -1,0 +1,39 @@
+/* KPI roster period: reuse the existing theme tokens and selectors only
+   inside the roster popover. Existing report and calendar logic is unchanged. */
+#app .mr-kpi-base-toggle .mr-roster-period-summary{
+  color:var(--mr-compact-text,var(--kpi-text));font-size:11px;font-weight:650;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+  padding-left:7px;border-left:1px solid var(--mr-compact-line,var(--kpi-border));
+}
+#app #mr-kpi-base-panel .mr-roster-period{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:8px 10px;margin:0 0 9px;padding:10px;border-radius:13px;
+  background:var(--mr-pop-row-bottom,var(--kpi-well));border:1px solid var(--mr-pop-line,var(--kpi-border));
+  color:var(--mr-compact-text,var(--kpi-text));
+}
+#app #mr-kpi-base-panel .employee-period-title{
+  display:inline-flex;align-items:center;gap:6px;min-width:0;
+  white-space:nowrap;font-size:12px;font-weight:700;
+}
+#app #mr-kpi-base-panel .employee-period-title svg{flex:none;color:var(--mr-compact-muted,var(--kpi-muted))}
+#app #mr-kpi-base-panel .employee-period-pickers{
+  display:flex;align-items:center;gap:5px;flex:1 1 232px;min-width:0;justify-content:flex-end;
+}
+#app #mr-kpi-base-panel :is(.employee-period-pickers select,.mr-roster-period-step){
+  min-height:34px;box-sizing:border-box;border:1px solid var(--mr-compact-line,var(--kpi-border));
+  border-radius:9px;background:var(--mr-compact-top,var(--kpi-surface));color:var(--mr-compact-text,var(--kpi-text));
+  font:inherit;font-size:12px;font-weight:650;cursor:pointer;color-scheme:var(--kpi-scheme,light);
+}
+#app #mr-kpi-base-panel .employee-period-pickers select{padding:4px 5px;min-width:0}
+#app #mr-kpi-base-panel .employee-period-month{flex:1 1 99px;width:99px}
+#app #mr-kpi-base-panel .employee-period-year{flex:0 0 67px;width:67px}
+#app #mr-kpi-base-panel .mr-roster-period-step{width:30px;flex:0 0 30px;padding:0;display:grid;place-items:center}
+#app #mr-kpi-base-panel .mr-roster-period-step:hover:not(:disabled){border-color:var(--mr-compact-accent,var(--kpi-accent));background:var(--mr-compact-selected,var(--kpi-well))}
+#app #mr-kpi-base-panel :is(.employee-period-pickers select,.mr-roster-period-step):focus-visible{outline:2px solid var(--mr-compact-accent,var(--kpi-accent));outline-offset:2px}
+#app #mr-kpi-base-panel :is(.employee-period-pickers select,.mr-roster-period-step):disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:480px){
+  #app #mr-kpi-base-panel .mr-roster-period{gap:8px;padding:9px}
+  #app #mr-kpi-base-panel .employee-period-pickers{flex-basis:100%}
+  #app #mr-kpi-base-panel .mr-roster-period-step{min-height:38px;flex-basis:34px;width:34px}
+  #app #mr-kpi-base-panel .employee-period-pickers select{min-height:38px;font-size:13px}
+}
