@@ -13,8 +13,8 @@ test('roster period is only in the common KPI roster popover, and cache includes
  assert.equal((html.match(/class="employee-period-control mr-roster-period"/g)||[]).length,1);
  assert.ok(!html.slice(html.indexOf("v-if=\"kpiTab==='pracownicy'\"")).includes('class="employee-period-control mr-roster-period"'));
  assert.ok(html.includes('mr-roster-period-summary'));
- assert.ok(html.includes('css/kpi-roster-period.css?v=4.2.1-period-20270102'));
- assert.ok(sw.includes('css/kpi-roster-period.css?v=4.2.1-period-20270102'));
+ assert.ok(html.includes('css/kpi-roster-period.css?v=4.2.2'));
+ assert.ok(sw.includes('css/kpi-roster-period.css?v=4.2.2'));
  assert.ok(!html.includes('mr-hub-editorial-description">{{ tr(35) }}'));
  assert.ok(html.includes('Работайте с отчётами, планируйте смены'));
 });

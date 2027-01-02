@@ -9,13 +9,21 @@
 <p align="center"><a href="./README.md">English</a> · <b>Polski</b> · <a href="./README.ru.md">Русский</a></p>
 
 <p align="center">
-  <img alt="Version 4.2.1" src="./docs/media/badges/version.svg">
+  <img alt="Version 4.2.2" src="./docs/media/badges/version.svg">
   <img alt="Installable PWA" src="./docs/media/badges/pwa.svg">
   <img alt="Local-first" src="./docs/media/badges/local-first.svg">
   <img alt="Four interface languages" src="./docs/media/badges/languages.svg">
 </p>
 
 <p align="center"><sub>Ilustracja koncepcyjna · nie jest zdjęciem rzeczywistego obiektu ani zrzutem ekranu aplikacji.</sub></p>
+
+---
+
+## Nowości w 4.2.2 · 2 stycznia 2027
+
+- **Okres grafiku:** KPI → Bazy. Wybierz miesiąc i rok lub użyj strzałek. Bieżący okres jest widoczny na przycisku i dotyczy grafików SINSAY oraz MOHITO.
+- **Karta pracownika → Procesy:** uprawnione konto w chmurze odczytuje opublikowane przydziały ze wspólnej Obsada, bez otwierania planowania i zapisu do bazy. Profil lokalny lub gość korzysta z danych lokalnych. Grafik pracownika wymaga pliku grafiku; przydział nie potwierdza obecności.
+- **Interfejs:** kompaktowe źródło z odświeżaniem, wyśrodkowane puste stany i opis HUB uwzględniający lokalne raporty oraz współpracę.
 
 ---
 
@@ -58,7 +66,7 @@ Celem nie jest zastąpienie WMS ani HR, lecz wygodniejsze wykorzystanie już dos
     <td width="50%" valign="top">
       <h3>Obsada · Planowanie</h3>
       <p>Przydziały godzinowe, równoległe zespoły, matryca kompetencji, propozycje procesów, plan na jutro i wymiana baz lokalnych lub wspólna baza w chmurze.</p>
-      <p><b>Planowanie · Rozstawienie · Umiejętności · Historia · Intelligence (rotacja i inteligentny plan)</b></p>
+      <p><b>Rozstawienie · Planowanie · Plan na jutro · Umiejętności · Analiza</b></p>
       <a href="./docs/WORKFLOWS.pl.md#mr-obsada">Poznaj Obsada →</a>
     </td>
   </tr>

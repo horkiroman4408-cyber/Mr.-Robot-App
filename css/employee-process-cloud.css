@@ -7,7 +7,18 @@
 #app .employee-process-section .employee-process-browse-card>small{
  color:var(--mr-control-text,#475569);opacity:1;
 }
-#app .employee-process-source-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+/* The preceding module rule styles all direct heading divs as grids.
+   Match the actual heading child explicitly to keep the refresh inline. */
+#app .employee-process-heading > .employee-process-source-tools{
+ display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:none;
+}
+#app .employee-process-heading .employee-process-source{
+ display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+ padding:0;background:transparent;border-radius:0;color:var(--mr-control-text,#475569);opacity:1;
+ font-size:12px;font-weight:600;
+}
+#app .employee-process-heading .employee-process-source svg{flex:none}
+
 #app .employee-process-refresh{
  display:grid;place-items:center;flex:none;width:32px;height:32px;
  border:1px solid var(--mr-control-border,#cbd5e1);border-radius:10px;
@@ -19,3 +30,16 @@
 #app .employee-process-section .employee-process-cloud-notice{margin:0;min-height:60px;display:grid;place-items:center}
 html:is([data-theme="dark"],[data-theme="titan"],[data-theme="evergreen"]) #app .employee-process-navigation .employee-process-today{color:#ffa3b2}
 html:is([data-theme="ivory"],[data-theme="cashmere"]) #app .employee-process-navigation .employee-process-today{color:#a1384e}
+
+/* Empty results are cells, never left-aligned text below the table.
+   Scope the styling to explicitly marked empty rows, not normal results. */
+#app table .mr-table-empty-row:hover{background:transparent}
+#app table td.mr-table-empty{
+ text-align:center!important;vertical-align:middle;white-space:normal;
+ padding:25px 12px!important;font-size:13px;font-weight:500;line-height:1.55;
+ color:var(--mr-control-text,#475569);opacity:1;
+}
+@media(max-width:480px){
+ #app .employee-process-heading > .employee-process-source-tools{max-width:100%;margin-left:auto}
+ #app table td.mr-table-empty{padding:21px 10px!important;font-size:12px}
+}

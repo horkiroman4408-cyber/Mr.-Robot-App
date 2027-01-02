@@ -17,7 +17,7 @@
 'use strict';
 
 const APP_PREFIX = 'Mr.-Robot-App';
-const CACHE_REVISION = 'v4.2.1-cloud-process-20270102';
+const CACHE_REVISION = 'v4.2.2-20270102';
 const SCOPE_KEY = new URL(self.registration.scope).pathname;
 const CACHE = APP_PREFIX + '@' + SCOPE_KEY + '@' + CACHE_REVISION;
 
@@ -46,8 +46,8 @@ const PRECACHE_URLS = [
   './',
   'index.html',
   'css/styles.css?v=3.33.1-release',
-  'css/kpi-roster-period.css?v=4.2.1-period-20270102',
-  'css/employee-process-cloud.css?v=4.2.1-cloud-process-20270102',
+  'css/kpi-roster-period.css?v=4.2.2',
+  'css/employee-process-cloud.css?v=4.2.2',
   'css/mrbot.css?v=3.33.1-mobile-fix1',
   'js/i18n.js',
   'js/theme.js?v=3.31.0-intelligence',
@@ -56,7 +56,7 @@ const PRECACHE_URLS = [
   'js/xlsx.js',
   'js/vue.global.js',
   'js/data/shifts.js',
-  'js/changelog.js?v=4.2.1-notification-typed',
+  'js/changelog.js?v=4.2.2',
   'js/workers/kpi.js?v=3.29.1-kpi',
   'js/workers/tote.js',
   'js/workers/audyt.js?v=3.22.0-audyt-intel-detail-20261108',
@@ -72,13 +72,13 @@ const PRECACHE_URLS = [
   'js/employee-processes.js?v=3.28.0-individual-overtime-20261218-1',
   'js/obsada-controls.js?v=3.26.1-source-help-1',
   'js/obsada-shared-cloud.js?v=4.2.1',
-  'js/employee-process-cloud.js?v=4.2.1-cloud-process-20270102',
+  'js/employee-process-cloud.js?v=4.2.2',
   'js/team-admin.js?v=4.1.1',
   'js/obsada-version-history.js?v=4.2.0',
   'js/obsada-activity.js?v=4.2.0-activity1',
   'js/notification-catalog.js?v=4.2.1-notification-typed',
   'js/notification-center.js?v=4.2.1-notification-typed',
-  'js/app.js?v=4.2.1-notification-typed-cloud-process',
+  'js/app.js?v=4.2.2',
   'js/personal.js?v=4.1.0',
   'js/vendor-supabase.js?v=2.121.0',
   'js/cloud-account.js?v=4.1.1',
@@ -93,9 +93,9 @@ const PRECACHE_URLS = [
   'js/hub-signature.js?v=3.33.0-eclipse-reference',
   'css/hub-signature.css?v=3.33.0-holiday-fix8',
   'js/bridge-setup.js?v=4.2.0-inbox1',
-  'js/mrbot-dialogue-data.js?v=4.2.1-notification-typed',
+  'js/mrbot-dialogue-data.js?v=4.2.2',
   'js/mrbot.js?v=4.1.0-hub-polish',
-  'js/mrbot-knowledge.js?v=4.2.1-hub-polish',
+  'js/mrbot-knowledge.js?v=4.2.2',
   'assets/mrbot-pet/wait.webp',
   'assets/mrbot-pet/stretch.webp',
   'assets/mrbot-pet/sit.webp',
