@@ -4,13 +4,13 @@ const storage=new Map([['mrrobot.kpi.norm-thresholds.v1',JSON.stringify({audit:3
 const loc={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
 const noop=()=>{},classList={add:noop,remove:noop,toggle:noop,contains:()=>false};
 const document={createElement(){return {style:{},classList,setAttribute:noop,append:noop,remove:noop,set innerHTML(x){const dec=v=>v.replace(/&(?:amp|lt|gt|quot|apos|#39);/g,m=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'"})[m]);this.textContent=dec(x);this.children=[{getAttribute:()=>dec(x.slice(10,-2))}]},textContent:''}},documentElement:{dataset:{theme:'light'},classList},body:{classList},getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop,removeEventListener:noop,dispatchEvent:noop,baseURI:'http://localhost/'};
-const ctx=vm.createContext({console,document,localStorage:loc,sessionStorage:loc,MutationObserver:class{observe(){}disconnect(){}},Event:class{},CustomEvent:class{},navigator:{},location:{origin:'http://localhost',href:'http://localhost/'},requestAnimationFrame:noop,setTimeout:()=>0,clearTimeout:noop,setInterval:()=>0,clearInterval:noop,addEventListener:noop,removeEventListener:noop,dispatchEvent:noop,matchMedia:()=>({matches:false}),scrollTo:noop,URL,Blob,TextDecoder,TextEncoder,Uint8Array,ArrayBuffer,performance:{now:()=>0}});
+const ctx=vm.createContext({console,document,localStorage:loc,sessionStorage:loc,MutationObserver:class{observe(){}disconnect(){}},Event:class{},CustomEvent:class{},navigator:{},location:{origin:'http://localhost',href:'http://localhost/',search:'',hash:'',pathname:'/'},requestAnimationFrame:noop,setTimeout:()=>0,clearTimeout:noop,setInterval:()=>0,clearInterval:noop,addEventListener:noop,removeEventListener:noop,dispatchEvent:noop,matchMedia:()=>({matches:false}),scrollTo:noop,URL,URLSearchParams,crypto:require("node:crypto").webcrypto,structuredClone,Blob,TextDecoder,TextEncoder,Uint8Array,ArrayBuffer,performance:{now:()=>0}});
 ctx.window=ctx;ctx.self=ctx;
 const run=p=>vm.runInContext(fs.readFileSync(root+'/'+p,'utf8'),ctx,{filename:p});
 run('js/vue.global.js');
 let setup;ctx.Vue.createApp=arg=>{setup=arg.setup;const chain={component:()=>chain,mount:()=>{ctx.state=setup();}};return chain;};
 ctx.MRI18N={language:'pl',subscribe:noop,t:x=>String(x)};ctx.MRTheme={set:noop};
-for(const p of ['js/data/shifts.js','js/changelog.js','js/cptable.js','js/xlsx.js','js/workers/kpi.js','js/workers/common.js','js/mrbot-intelligence.js','js/stock-intelligence.js','js/obsada.js','js/obsada-module.js','js/obsada-merge.js','js/obsada-planner.js','js/obsada-team-intelligence.js','js/obsada-unified-history.js','js/obsada-controls.js','js/employee-processes.js','js/app.js'])run(p);
+for(const p of ['js/data/shifts.js','js/changelog.js','js/cptable.js','js/xlsx.js','js/workers/kpi.js','js/workers/common.js','js/mrbot-intelligence.js','js/stock-intelligence.js','js/obsada.js','js/obsada-module.js','js/obsada-merge.js','js/obsada-planner.js','js/obsada-team-intelligence.js','js/obsada-unified-history.js','js/obsada-controls.js','js/employee-processes.js','js/hub-signature.js','js/cloud-account.js','js/personal.js','js/obsada-shared-cloud.js','js/employee-process-cloud.js','js/team-admin.js','js/obsada-version-history.js','js/obsada-activity.js','js/notification-catalog.js','js/notification-center.js','js/app.js'])run(p);
 const s=ctx.state;
 
 const html=fs.readFileSync(root+'/index.html','utf8'),start=html.indexOf('>',html.indexOf('<div id="app"'))+1,end=html.lastIndexOf('</div>',html.indexOf('<script src="js/data/shifts.js"'));let compileErrors=[];
@@ -46,22 +46,20 @@ s.obsadaPlan.state.competencies.push({login:'PD1',process:'VAS',level:'independe
 v=render(ctx.Vue.proxyRefs(s),[]);
 const planningClasses=[];
 walk(v,n=>{if(typeof n.props?.class==='string')planningClasses.push(n.props.class);else if(Array.isArray(n.props?.class))planningClasses.push(...n.props.class.filter(k=>typeof k==='string'));});
-assert(planningClasses.some(c=>c.includes('obs-plan-competence-recommend')));
-assert(!planningClasses.some(c=>c.includes('obs-plan-competence-toggle')||c.includes('obs-plan-competence-card')||c.includes('obs-plan-selected-knowledge')||c.includes('obs-plan-competence-warning')));
-assert(planningClasses.some(c=>c.includes('obs-plan-rec-assign')));
-console.log('PASS Vue planning competency recommendations render');
+// The recommendation panel was removed from Planning (superseded by the smart panel);
+// the underlying competenceRecommendations logic remains and is checked directly.
+assert(!planningClasses.some(c=>c.includes('obs-plan-competence-recommend')||c.includes('obs-plan-competence-toggle')||c.includes('obs-plan-competence-card')||c.includes('obs-plan-selected-knowledge')||c.includes('obs-plan-competence-warning')||c.includes('obs-plan-rec-assign')));
+assert.deepEqual(Array.from(s.obsadaPlan.competenceRecommendations,r=>r.process).sort(),['METKI','VAS']);
+console.log('PASS planning has no legacy recommendation panel; competence recommendations computed for selected employee');
 
-// The first three suggestions are immediately accessible, others remain in native details.
 for(const process of ['AUDYT','NADWE','PICK','MDT','DEC'])s.obsadaPlan.state.competencies.push({login:'PD1',process,level:'independent',updated:'2026-12-21T11:00:00Z'});
+assert.deepEqual(Array.from(s.obsadaPlan.competenceRecommendations,r=>r.process).sort(),['AUDYT','DEC','MDT','METKI','NADWE','PICK','VAS']);
+s.obsadaPlan.state.selectedLogin='';
+assert.equal(s.obsadaPlan.competenceRecommendations.length,0);
 v=render(ctx.Vue.proxyRefs(s),[]);
-let quick,more;
-walk(v,n=>{if(n.props?.class==='obs-plan-rec-list')quick=n;if(n.type==='details'&&n.props?.class==='obs-plan-rec-more')more=n;});
-assert(quick);assert(more);
-const recButtons=n=>{let count=0;walk(n,v=>{if(v.type==='button'&&[].concat(v.props?.class||[]).some(c=>typeof c==='string'&&c.includes('obs-plan-rec-assign')))count++});return count;};
-assert.equal(recButtons(quick),3);assert.equal(recButtons(more),s.obsadaPlan.competenceRecommendations.length-3);
-s.obsadaPlan.state.selectedLogin='';v=render(ctx.Vue.proxyRefs(s),[]);
 let visible=false;walk(v,n=>{if(n.props?.class==='obs-plan-competence-recommend')visible=true;});assert(!visible);
-console.log('PASS compact quick assignment: first three, expandable remainder, clean process cards, hidden when no employee selected');
+console.log('PASS competence recommendations cover all known processes and clear when no employee selected');
+s.personal.gate=''; // hub shortcuts are only reachable after entering a profile
 s.view.value='hub';s.obsada.state.tab='today';v=render(ctx.Vue.proxyRefs(s),[]);
 let hubObsada,skillsTile;
 walk(v,n=>{if(n.props?.['data-app']==='obsada')hubObsada=n;if(n.type==='details'&&String(n.props?.class||'').includes('obsada-wide-feature-skills'))skillsTile=n;});
@@ -94,5 +92,5 @@ s.obsadaPlan.smartReviewMove('PD1');v=render(ctx.Vue.proxyRefs(s),[]);
 let review=false;walk(v,n=>{if(n.props?.class==='obs-smart-review')review=true});assert(review);
 s.view.value='settings';v=render(ctx.Vue.proxyRefs(s),[]);
 let themeChoices=[];walk(v,n=>{if(n.props?.['data-theme-choice'])themeChoices.push(n.props['data-theme-choice'])});
-assert.deepEqual(themeChoices,['light','dark','evergreen','ivory','titan','cashmere']);
+assert.deepEqual(themeChoices,['light','ivory','cashmere','dark','titan','evergreen']);
 console.log('PASS Vue Intelligence preview, incoming cards, employee review and all six theme choices');

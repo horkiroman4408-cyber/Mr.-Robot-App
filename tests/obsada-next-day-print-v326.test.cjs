@@ -32,5 +32,5 @@ test('early departure is excluded from work and optionally listed',()=>{
 test('print escapes worker names/processes and opens printable document without mutations',()=>{
  let html='';const prior=JSON.stringify(app.state.records);
  const old=global.open;global.open=()=>({document:{open(){},write(x){html=x},close(){}},focus(){}});
- try{assert.equal(app.printTomorrowPlan(),true);assert.match(html,/A4 landscape/);assert.match(html,/P001/);assert.match(html,/PICK/);assert.match(html,/21:00/);assert.equal(JSON.stringify(app.state.records),prior);}finally{global.open=old;}
+ try{assert.equal(app.printTomorrowPlan(),true);assert.match(html,/@page\{size:A4 portrait/);assert.match(html,/P001/);assert.match(html,/PICK/);assert.match(html,/P003/);assert.match(html,/METKI/);assert.match(html,/19\.11\.2026/);assert.doesNotMatch(html,/EARLY_EXIT|WCZESNIEJSZE/);assert.equal(JSON.stringify(app.state.records),prior);}finally{global.open=old;}
 });

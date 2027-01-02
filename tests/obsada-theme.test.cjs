@@ -18,7 +18,7 @@ test('Obsada is themed in all six app themes',()=>{
 test('Accessible summary labels and normal animated module badge',()=>{
  assert.match(html,/class="obs-icon module-context-badge obs-context-badge"/);
  assert.match(css,/\.obs-today-stat small,/);
- assert.match(html,/class="obs-today-stats"/);
+ assert.match(html,/class="obs-today-stats[ "]/);
 });
 test('Wide card, no old standalone route',()=>{
  assert.match(html,/obsada-wide/);

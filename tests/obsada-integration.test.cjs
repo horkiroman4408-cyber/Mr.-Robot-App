@@ -8,7 +8,7 @@ const get=name=>fs.readFileSync(path.join(dir,name),'utf8');
 test('Obsada remains inside SPA',()=>{
  const html=get('index.html');
  assert.match(html,/view === 'obsada'/);
- assert.match(html,/@click="view = 'obsada'"/);
+ assert.match(html,/@click="[^"]*view='obsada'"/);
  assert.match(html,/src="js\/obsada-module\.js(?:\?[^"]*)?"/);
  assert.doesNotMatch(html,/href="obsada\.html"/);
  assert.ok(!fs.existsSync(path.join(dir,'obsada.html')));

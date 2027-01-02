@@ -46,7 +46,7 @@ for(const asset of ['css/hub-signature.css','js/hub-signature.js','js/app.js','j
  assert(html.includes(asset),asset);assert(sw.includes(asset),asset);
 }
 assert(html.indexOf('js/hub-signature.js')<html.indexOf('js/app.js'));
-assert(html.includes('<mr-hub-signature></mr-hub-signature>'));
+assert(/<mr-hub-signature(\s[^>]*)?>/.test(html));
 assert(app.includes("component('mr-hub-signature'"));
 assert(css.includes('var(--ios-text)'));assert(css.includes('data:font/woff;base64,'));
 assert(!/word-replay|prototype-toast|theme-pick/.test(read('js/hub-signature.js')));

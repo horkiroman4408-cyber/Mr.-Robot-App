@@ -39,7 +39,7 @@ const computed=fn=>({get value(){return fn();}});
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
  assert(html.includes('v-for="person in obsadaPlan.visibleStaffEntries"'));
  assert(html.includes('obsadaPlan.dragStaffEntry($event,person)'));
- assert(html.includes('obsadaPlan.focusStaffEntry(person)'));
+ assert(html.includes('obsadaPlan.openStaffActions(person)')); // click opens staff actions; openStaffActions focuses the entry internally
  assert(html.includes('obsadaPlan.staffAssignedCount'));
  assert(html.includes('obsadaPlan.staffFreeCount'));
  console.log('PASS shared sidebar displays both rosters; shifts selected safely; counts and XLSX unaffected');

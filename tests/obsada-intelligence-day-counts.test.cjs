@@ -20,8 +20,12 @@ assert.equal(card.days,2,'unique working dates rather than process rows');
 assert.equal(card.dayOffDays,1,'unique WOLNY dates only');
 assert.equal(card.leaveDays,2,'unique URLOP dates within range only');
 assert.equal(card.sickDays,3,'each recognized sick-day status');
-assert.deepEqual(card.lastShifts.map(s=>s.date),['2026-11-03','2026-11-02'],'last shifts are actual work dates even if yesterday was leave');
-assert.deepEqual(card.lastShifts[1].processes.map(p=>p.process),['AUDYT','METKI'],'all processes are kept in a shift');
+// Recent activity now mixes work and explicit statuses: the newest events are
+// the 15.11 leave and the 09.11 sick day (excluded/superseded/unknown ignored).
+assert.deepEqual(card.lastActivities.map(s=>[s.date,s.kind,s.status]),[['2026-11-15','status','leave'],['2026-11-09','status','sick']]);
+const workOnly=team.summarize(rows.filter(r=>r.kind==='work'),[login],'2026-11-01','2026-11-14','2026-11-16').cards[0];
+assert.deepEqual(workOnly.lastActivities.map(s=>s.date),['2026-11-03','2026-11-02'],'last shifts are actual work dates');
+assert.deepEqual(workOnly.lastActivities[1].processes.map(p=>p.process),['AUDYT','METKI'],'all processes are kept in a shift');
 const past=team.summarize(rows,[login],'2026-10-01','2026-10-31','2026-11-16').cards[0];
 assert.equal(past.dayOffDays,1);
 assert.equal(past.leaveDays,0);
@@ -35,8 +39,8 @@ assert.match(html,/card\.dayOffDays/);
 assert.match(html,/card\.leaveDays/);
 assert.match(html,/card\.sickDays/);
 assert.match(html,/obsadaTeamOpenEmployee\(card\.login\)/);
-assert.match(html,/v-for="proc in card\.processes"/);
-assert.match(html,/card\.lastShifts/);
+assert.match(html,/v-for="proc in card\.processes(?:\.filter\(|\")/);
+assert.match(html,/card\.lastActivities/);
 const css=fs.readFileSync(__dirname+'/../css/obsada-module.css','utf8');
 assert.match(css,/\.obs-team-intel-stats/);
 console.log('PASS Intelligence compact day summary, status dedup, period, leave, KPI entry and processes');

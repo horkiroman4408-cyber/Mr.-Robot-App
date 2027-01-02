@@ -24,7 +24,8 @@ assert.deepEqual(p.sheetRows(obj.state.records).assignments,original,'selecting 
 obj.selectDayShift('14-22');
 assert.deepEqual(p.sheetRows(obj.state.records).assignments,original,'selecting a schedule must not alter XLSX assignments');
 const shiftsBefore=Object.keys(obj.state.teamTemplates);
-const already=awaitPromise(obj.removeDayTeam('14-22'));
+const teamId=shift=>obj.dayTeams.value.find(t=>t.value===shift).id;
+const already=awaitPromise(obj.removeDayTeam(teamId('14-22')));
 function awaitPromise(prom){return prom;}
 already.then(()=>{
  assert.equal(obj.state.records.filter(r=>r.shift==='14-22').length,0,'future shift assignments can be removed');
@@ -33,7 +34,7 @@ already.then(()=>{
  const past='2020-11-17';
  obj.state.day=past;obj.state.shift='18-06';obj.state.shiftTeams={[`${past}|18-06`]:['A']};
  obj.state.records=p.applyAssignment([],{day:past,shift:'18-06',from:0,to:2,login:'A',process:'AUDYT'});
- return obj.removeDayTeam('18-06').then(result=>{
+ return obj.removeDayTeam(teamId('18-06')).then(result=>{
   assert.equal(result,false);
   assert.equal(obj.state.error,'TEAM_HAS_COMPLETED_HOURS');
   assert.equal(obj.state.records.length,2,'finished assignments protected');

@@ -37,7 +37,8 @@ try{
  assert.equal(obj.displayedAssignments.value.length,1);
  obj.state.readonlyHourStamp=slots[7].start;
  assert.equal(obj.readonlyRoster.value.count,1);
- assert.match(html,/obsadaPlan\.openProcessMenu\(person\)/);
+ assert.match(html,/class="obs-plan-process-popup" role="menu" popover="manual"/);
+ assert.match(html,/obsadaPlan\.openProcessActions\(person,'early'\)/);
  assert.match(html,/obsadaPlan\.openStaffActions\(person\)/);
  assert.match(html,/obsadaPlan\.state\.staffFilter==='absent'/);
  assert.doesNotMatch(html,/class="obs-plan-worker-actions"/);

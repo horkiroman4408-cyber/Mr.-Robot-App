@@ -21,10 +21,13 @@ assert(planner.includes("if(name!=='mrrobot')throw Error('MRROBOT_FOLDER_REQUIRE
 assert(!planner.includes('DOWNLOADS_FOLDER_REQUIRED'));
 assert(planner.includes('const storageRoot=selected;'));
 for(const name of ['OpenReports','SharePoint','Obsada','Import','Backup'])assert(planner.includes("'"+name+"'"));
-for(const binding of ['obsadaPlan.state.day','obsadaPlan.state.stanDate','obsadaTeam.from','obsadaTeam.to']){
- assert(html.includes('<mr-obsada-date v-model="'+binding+'"'));
+// stanDate is no longer edited in the UI; the live date fields are the shift
+// day, the print day and the intelligence period (attributes may precede v-model).
+for(const binding of ['obsadaPlan.state.day','obsadaPlan.state.printDay','obsadaTeam.from','obsadaTeam.to']){
+ assert(new RegExp('<mr-obsada-date[^>]*v-model="'+binding.replace(/\./g,'\\.')+'"').test(html),binding);
  assert(!html.includes('<input type="date" v-model="'+binding+'"'));
 }
-assert(app.includes(".component('mr-obsada-date',mrObsadaDateField).mount('#app')"));
+assert(app.includes(".component('mr-obsada-date',window.MRObsadaControls.date)"));
+assert(app.includes(".mount('#app')"));
 assert(css.includes('.mr-obs-date-native'));
-console.log('PASS: selecting MrRobot, creating 5 folders, fixed dd.mm.yyyy with picker, leap-year parsing, PWA revision');
+console.log('PASS: selecting MrRobot, creating 5 folders, fixed dd.mm.yyyy with picker, leap-year parsing');

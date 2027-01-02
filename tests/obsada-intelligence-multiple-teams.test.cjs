@@ -24,7 +24,8 @@ state.templateChoice='INCYDENTY';add();assert.deepEqual(new Set(state.selected),
 remove('INCYDENTY-LPP');assert.deepEqual([...state.selected],['Z','A','B','C'],'shared worker remains from other team');
 clear();assert.deepEqual([...state.selected],[]);assert.deepEqual([...state.selectedTemplates],[]);
 state.templateChoice='INCYDENTY';add();shift();assert.deepEqual([...state.selected],['X','Y'],'current shift resets multi-team selection');
-assert.match(html,/obs-team-intel-team-tags/);assert.match(html,/obsadaTeamRemoveTemplate\(name\)/);
+assert.match(html,/obs-intel-modal-teams/);assert.match(html,/obs-intel-team-choice/);
+assert.match(html,/obsadaTeam\.selectedTemplates\.includes\(name\)\?obsadaTeamRemoveTemplate\(name\):\(obsadaTeam\.templateChoice=name,obsadaTeamSelectTemplate\(\)\)/);
 assert.match(html,/obsadaTeamClear\(\)/);
-assert.match(html,/js\/app\.js\?v=3\.25\.0-intelligence-multiteam-1/);
+assert.match(html,/src="js\/app\.js(?:\?[^"]*)?"/);
 console.log('PASS: two teams, overlap deduplication, manual edits, team removal, reset, current shift and UI');
