@@ -904,20 +904,8 @@ html[data-theme="light"] .mr-obs-control-layer.obsada-module{--obs-accent:#b54a5
 #app .obs-team-intel-activity-empty{grid-column:1/-1}
 @media(max-width:350px){#app .obs-team-intel-days-list{grid-template-columns:1fr}}
 
-/* Obsada: dense database exchange, shared with all app themes. */
-#app .obs-db-compact{margin:12px 0 16px;border:1px solid var(--obs-border);background:var(--obs-surface);border-radius:15px;color:var(--obs-text);overflow:visible}
-#app .obs-db-compact-head{display:flex;align-items:center;gap:10px;padding:9px 13px}
-#app .obs-db-compact-toggle{flex:1;min-width:0;display:flex;align-items:center;text-align:left;gap:11px;border:0;background:transparent;color:var(--obs-text);font:inherit;cursor:pointer;padding:0;min-height:40px}
-#app .obs-db-compact-icon{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--mr-c104,rgba(186,76,96,.075));color:var(--obs-accent);font-size:19px}
-#app .obs-db-compact-heading{min-width:0;display:flex;flex-direction:column;gap:3px}
-#app .obs-db-compact-heading>strong{font-size:13px;font-weight:750}
-#app .obs-db-compact-status{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;line-height:1.35;color:var(--obs-muted,var(--obs-text))}
-#app .obs-db-compact-chevron{margin-left:auto;color:var(--obs-muted,var(--obs-text));display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;transition:transform .18s ease;transform:rotate(0deg);transform-origin:center}
-#app .obs-db-compact-chevron.is-open{transform:rotate(180deg)}
-#app .obs-db-compact-chevron svg{display:block;flex:none}
-#app .obs-db-compact-toggle:hover .obs-db-compact-heading>strong{color:var(--obs-accent)}
-#app .obs-db-compact-toggle:focus-visible,#app .obs-db-exchange-action:focus-visible{outline:2px solid var(--obs-accent);outline-offset:3px;border-radius:8px}
-#app .obs-db-compact-body{padding:11px 13px 12px;border-top:1px solid var(--obs-border)}
+/* Obsada: database exchange controls retained for active merge UI. */
+#app .obs-db-exchange-action:focus-visible{outline:2px solid var(--obs-accent);outline-offset:3px;border-radius:8px}
 #app .obs-db-exchange-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #app .obs-db-exchange-card{min-width:0;display:grid;grid-template-columns:29px minmax(0,1fr) auto;align-items:center;gap:10px;padding:14px;border:1px solid var(--obs-border);border-radius:12px;background:var(--obs-surface);transition:border-color .18s ease,background .18s ease}
 #app .obs-db-exchange-card:hover{border-color:var(--obs-accent);background:var(--mr-c104,rgba(186,76,96,.075))}
@@ -930,9 +918,9 @@ html[data-theme="light"] .mr-obs-control-layer.obsada-module{--obs-accent:#b54a5
 #app .obs-db-exchange-file input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 #app .obs-db-exchange-merge{margin-top:12px;padding:12px;border:1px solid var(--obs-border);border-radius:12px}
 @media(max-width:1000px){#app .obs-db-exchange-card{grid-template-columns:26px minmax(0,1fr)}#app .obs-db-exchange-action{grid-column:2;justify-self:start}}
-@media(max-width:560px){#app .obs-db-compact-head{align-items:flex-start;flex-wrap:wrap}#app .obs-db-exchange-grid{grid-template-columns:minmax(0,1fr)}#app .obs-db-exchange-card{grid-template-columns:26px minmax(0,1fr) auto;gap:8px;padding:11px}#app .obs-db-exchange-action{grid-column:3;justify-self:end}#app .obs-db-compact-head>.obs-bridge-small-btn{margin-left:47px}}
+@media(max-width:560px){#app .obs-db-exchange-grid{grid-template-columns:minmax(0,1fr)}#app .obs-db-exchange-card{grid-template-columns:26px minmax(0,1fr) auto;gap:8px;padding:11px}#app .obs-db-exchange-action{grid-column:3;justify-self:end}}
 @media(max-width:390px){#app .obs-db-exchange-card{grid-template-columns:26px minmax(0,1fr)}#app .obs-db-exchange-action{grid-column:2;justify-self:start}}
-@media(prefers-reduced-motion:reduce){#app .obs-db-exchange-card,#app .obs-db-compact-chevron{transition:none}}
+@media(prefers-reduced-motion:reduce){#app .obs-db-exchange-card{transition:none}}
 
 /* Obsada: SharePoint minimal v2. Header / work row / discreet source settings. */
 #app .obs-share-sync{padding:14px 16px;overflow:visible}
@@ -1176,32 +1164,22 @@ html:is([data-theme="dark"],[data-theme="evergreen"],[data-theme="titan"]) #app 
 /* One unified data-management surface with two independently operated sources. */
 #app .obs-top-connection-row {background:var(--obs-surface);border:1px solid var(--obs-border);border-radius:20px;box-shadow:0 10px 34px rgba(12,28,54,.045);padding:14px 16px;gap:0 18px}
 #app .obs-top-connection-row>.obs-share-sync {background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0}
-#app .obs-top-connection-row>.obs-db-compact {background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:0}
-#app .obs-top-connection-row .obs-db-compact-head {padding:4px 0;min-height:47px}
 #app .obs-top-connection-row .obs-share-sync-identity {min-height:47px}
-#app .obs-top-connection-row .obs-db-compact-body {padding:13px 0 0;margin-top:10px;border-color:var(--obs-border)}
-#app .obs-top-connection-row .obs-db-compact:has(.obs-db-compact-body) {border-top:1px solid var(--obs-border);margin-top:13px;padding-top:13px}
 #app .obs-top-connection-row>.obs-share-sync:has(.obs-stan-review,.obs-share-sync-config-v2,.obs-bridge-permission) {padding-bottom:12px}
-@media(min-width:1051px){
- #app .obs-top-connection-row>.obs-db-compact:not(:has(.obs-db-compact-body)) {border-left:1px solid var(--obs-border);padding-left:18px}
-}
+
 @media(max-width:1050px){
  #app .obs-top-connection-row {gap:12px;padding:13px 15px}
- #app .obs-top-connection-row>.obs-db-compact {border-top:1px solid var(--obs-border);padding-top:10px}
 }
 @media(max-width:560px){
  #app .obs-top-connection-row {padding:12px;border-radius:16px}
- #app .obs-top-connection-row .obs-db-compact-head {min-height:42px}
 }
 
 /* v3.26 · Unified Obsada source controls: stable headings, full-width shared actions. */
 #app .obs-top-connection-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:22px;row-gap:0;padding:14px 17px;background:var(--obs-surface);border:1px solid var(--obs-border);border-radius:18px;box-shadow:0 8px 26px rgba(12,28,54,.035);min-width:0}
-#app .obs-top-connection-row>.obs-share-sync,#app .obs-top-connection-row>.obs-db-compact{min-width:0;margin:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+#app .obs-top-connection-row>.obs-share-sync{min-width:0;margin:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
 #app .obs-top-connection-row .obs-share-sync-reference{display:block!important;margin:0!important}
-#app .obs-top-connection-row .obs-share-sync-identity,#app .obs-top-connection-row .obs-db-compact-head{min-height:44px;display:flex;align-items:center;padding:0}
-#app .obs-top-connection-row .obs-share-sync-icon,#app .obs-top-connection-row .obs-db-compact-icon{width:37px;height:37px;flex:0 0 37px;border-radius:11px}
-#app .obs-top-connection-row .obs-db-compact-toggle{min-height:44px}
-#app .obs-top-connection-row>.obs-db-compact{border-left:1px solid var(--obs-border);padding-left:22px}
+#app .obs-top-connection-row .obs-share-sync-identity{min-height:44px;display:flex;align-items:center;padding:0}
+#app .obs-top-connection-row .obs-share-sync-icon{width:37px;height:37px;flex:0 0 37px;border-radius:11px}
 #app .obs-top-source-controls{min-width:0;padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--obs-border)}
 #app .obs-top-source-controls .obs-share-sync-controls{margin:0;padding:0;border:0;width:100%;display:flex;align-items:end;gap:12px;min-width:0}
 #app .obs-top-source-controls .obs-stan-date-set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1 1 0;width:auto;min-width:0;max-width:660px}
@@ -1218,7 +1196,6 @@ html:is([data-theme="dark"],[data-theme="evergreen"],[data-theme="titan"]) #app 
 #app .obsada-module .obs-tomorrow-actions>button{min-height:38px;white-space:nowrap}
 @media(max-width:760px){
  #app .obs-top-connection-row{grid-template-columns:minmax(0,1fr);padding:13px 14px}
- #app .obs-top-connection-row>.obs-db-compact{grid-column:1;border-left:0;border-top:1px solid var(--obs-border);padding:10px 0 0;margin-top:10px}
  #app .obs-top-source-controls{margin:0 0 12px;padding:0 0 12px}
  #app .obs-top-source-controls .obs-share-sync-controls{flex-wrap:wrap}
  #app .obs-top-source-controls .obs-stan-date-set{max-width:none;flex-basis:100%}

@@ -11,16 +11,18 @@ for(const l of ['pl','ru','en','uk']){
  for(const q of grp.items){assert.ok(q.q[l]&&q.a[l].length===2);assert.ok(q.a[l].every(x=>x.length>40))}
 }
 const releases=vm.runInNewContext(read('js/changelog.js')+';CHANGELOG_ALL');
-assert.equal(releases[0].version,'4.2.2');assert.equal(releases[0].changes.length,8);
+assert.equal(releases[0].version,'4.2.3');assert.equal(releases[0].changes.length,3);
+const previous=releases.find(r=>r.version==='4.2.2');assert.equal(previous.changes.length,8);
 assert.ok(releases.some(r=>r.version==='3.33.0'));
 for(const item of releases[0].changes){assert.ok(item.text);for(const l of ['ru','en','uk'])assert.ok(item.textI18n[l]);}
 for(const f of ['sw.js','index.html'])for(const js of ['changelog','mrbot','mrbot-knowledge','mrbot-dialogue-data','app'])assert.ok(read(f).includes('js/'+js+'.js?v='+(['app','changelog','mrbot-knowledge','mrbot-dialogue-data'].includes(js)?'4.2.2':'4.1.0')));
-for(const f of ['README.md','README.pl.md','README.ru.md']){assert.ok(read(f).includes('Version 4.2.2'));assert.ok(read(f).includes('Supabase Auth'));}
-assert.ok(read('docs/media/badges/version.svg').includes('4.2.2'));
-console.log('PASS 4.2.2 release metadata, 8 changes in 4 languages, multilingual bot guides and dialogues, related links, README and PWA assets');
+for(const f of ['README.md','README.pl.md','README.ru.md']){assert.ok(read(f).includes('Version '+releases[0].version));assert.ok(read(f).includes('Supabase Auth'));}
+assert.ok(read('docs/media/badges/version.svg').includes(releases[0].version));
+console.log('PASS 4.2.3 release metadata, 3 changes in 4 languages, multilingual bot guides and dialogues, related links, README and PWA assets');
 
-assert.equal(releases[1].version,'4.2.1');assert.equal(releases[1].changes.length,8);
+assert.equal(releases[1].version,'4.2.2');assert.equal(releases.find(r=>r.version==='4.2.1').changes.length,8);
 assert.equal(releases[0].date,'2027-01-02');
 for(const l of ['pl','ru','en','uk']){const k=docs.find(d=>d.id==='kpi');assert.ok(k.topics.find(t=>t.id==='calendar').basic[l].includes('KPI'));assert.ok(k.topics.find(t=>t.id==='processes').related.some(r=>r.topic==='shared-obsada'));assert.ok(dlg.find(g=>g.id==='help').items.slice(-2).every(t=>t.q[l]&&t.a[l].length));}
 
-const printFix=releases[0].changes.find(c=>c.module==='obsada'&&c.type==='fix'&&c.text.includes('PDF'));assert.ok(printFix);for(const locale of ['ru','en','uk'])assert.ok(printFix.textI18n[locale].includes('PDF'));
+const printFix=previous.changes.find(c=>c.module==='obsada'&&c.type==='fix'&&c.text.includes('PDF'));assert.ok(printFix);for(const locale of ['ru','en','uk'])assert.ok(printFix.textI18n[locale].includes('PDF'));
+
