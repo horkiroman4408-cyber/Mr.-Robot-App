@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pl" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><title>Mr. Robot v4.2.5</title><meta name="author" content="Raman Horki"><meta name="copyright" content="© 2026 Mr. Robot · Made by Raman Horki · LPP">
+<!DOCTYPE html><html lang="pl" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><title>Mr. Robot v4.2.5</title><meta name="mr-app-build" content="4.2.5-history-20270102-2"><meta name="author" content="Raman Horki"><meta name="copyright" content="© 2026 Mr. Robot · Made by Raman Horki · LPP">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Mr. Robot — Centrum narzędzi operacyjnych. Lokalne przetwarzanie raportów i opcjonalne konta w chmurze.">
@@ -4015,14 +4015,14 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
 <div v-if="!clFiltered.length" class="cl-empty glass-strong" role="status">{{ clWord('empty') }}</div>
 <div v-for="(entry,idx) in clFiltered" :key="entry.version" :lang="uiLanguage" class="changelog-entry cl-release" :class="{'float-up':idx<4,'cl-open':clIsOpen(entry)}" :style="idx<4 ? {animationDelay:(idx*.06)+'s'} : null">
  <button type="button" class="cl-release-toggle" :aria-expanded="clIsOpen(entry)" :aria-controls="'cl-release-'+entry.version" @click="clToggle(entry)">
-  <span class="changelog-entry-header"><span class="changelog-version">v{{ entry.version }}</span><span v-if="isChangelogEntryNew(entry)" class="changelog-fresh">{{ tr(685) }}</span><span class="changelog-date">{{ entry.date }}</span><span class="changelog-count">{{ entry.matched.length }} {{ tr(686) }}</span></span>
+  <span class="changelog-entry-header"><span class="changelog-version">v{{ entry.version }}</span><span v-if="isChangelogEntryNew(entry)" class="changelog-fresh">{{ tr(685) }}</span><span class="changelog-date">{{ entry.date }}</span><span class="changelog-count">{{ clWord('results') }}: {{ entry.matched.length }}</span></span>
   <span class="cl-title-line"><span class="changelog-title">{{ (entry.titleI18n && entry.titleI18n[uiLanguage]) || tr(entry.title) }}</span><svg class="cl-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
   <span class="cl-counts"><span v-for="(count,key) in clCounts(entry.matched.map(item=>item.change))" v-show="count" :key="key" class="cl-count-chip" :data-kind="key">{{ clWord(key) }} <b>{{ count }}</b></span></span>
  </button>
  <div v-if="clIsOpen(entry)" :id="'cl-release-'+entry.version" class="changelog-changes">
   <div v-for="item in entry.matched" :key="item.index" class="changelog-change cl-change" :style="{background:(moduleLabels[item.change.module] || moduleLabels.ui).bg}">
    <div class="cl-change-meta"><span class="module-chip" :style="clChip(item.change.module)">{{ clLabel(item.change.module) }}</span><span class="type-tag" :data-kind="clType(item.change.type)">{{ tr(clType(item.change.type)==='new'?'NEW':clType(item.change.type)==='fix'?'FIX':'UPD') }}</span></div>
-   <details v-if="item.change.headingI18n" class="cl-change-details" :open="item.change.preview==='palette' && entry.version===latestChangelog.version"><summary><span>{{ item.change.headingI18n[uiLanguage] || item.change.headingI18n.pl }}</span><svg class="cl-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+   <details v-if="clHeading(item.change,entry.version,item.index)" class="cl-change-details" :open="!clActiveFilter && (entry.version===latestChangelog.version || !!clPreview(entry.version,item.index))"><summary><span>{{ clHeading(item.change,entry.version,item.index) }}</span><svg class="cl-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="text" v-html="(item.change.textI18n && item.change.textI18n[uiLanguage]) || tr(item.change.text)"></div>
     <div v-if="item.change.preview==='palette'" class="cl-compare">
      <div class="cl-compare-panel"><span class="cl-compare-label">{{ clWord('before') }}</span><div class="cl-samples"><span class="cl-old-sample"><i aria-hidden="true" style="background:#6366f1"></i>HUB</span><span class="cl-old-sample"><i aria-hidden="true" style="background:#6366f1"></i>{{ clLabel('ui') }}</span><span class="cl-old-sample"><i aria-hidden="true" style="background:#159b76"></i>Supabase</span><span class="cl-old-sample"><i aria-hidden="true" style="background:#059669"></i>RS</span></div></div>
@@ -4032,6 +4032,32 @@ html[data-theme="evergreen"] #app .obs-plan-person-menu-wrap .obs-plan-process-p
      <div class="cl-compare-panel"><span class="cl-compare-label">{{ clWord('before') }}</span><div class="cl-mini-title">{{ clWord('list') }}</div><div class="cl-mini-list"><span v-for="key in ['kpi','rs','obsada']" :key="key" class="module-chip" :style="clChip(key)">{{ clLabel(key) }}</span></div></div>
      <div class="cl-compare-panel"><span class="cl-compare-label">{{ clWord('after') }}</span><div class="cl-mini-title">{{ clWord('filter') }}</div><div class="cl-mini-list"><span class="cl-mini-filter">{{ clWord('module') }}: KPI Norms</span><span class="module-chip" :style="clChip('kpi')">KPI Norms</span></div></div>
     </div>
+    <template v-if="clPreview(entry.version,item.index)">
+     <div class="cl-illustration-caption">{{ clWord('illustration') }}</div>
+     <div class="cl-compare cl-visual-comparison" :data-preview="entry.version+':'+item.index">
+      <div v-for="side in ['before','after']" :key="side" class="cl-compare-panel cl-viz-panel" :data-side="side" :data-viz="clPreview(entry.version,item.index).kind">
+       <span class="cl-compare-label">{{ clWord(side) }}</span>
+       <div class="cl-viz-head">
+        <svg class="cl-viz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+         <path v-if="clPreview(entry.version,item.index).kind==='cloud' && side==='before'" d="M6 3h8l4 4v14H6zM14 3v5h5M9 13h6m-6 4h6"/>
+         <path v-else-if="clPreview(entry.version,item.index).kind==='cloud'" d="M7 18H6a4 4 0 1 1 1-7.9A5 5 0 0 1 17 10a4 4 0 0 1 0 8h-2M9 18l3-3 3 3m-3-3v6"/>
+         <path v-else-if="clPreview(entry.version,item.index).kind==='calendar'" d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2m4 0h2"/>
+         <path v-else-if="clPreview(entry.version,item.index).kind==='print'" d="M7 7V3h10v4M7 17H4V8h16v9h-3M7 14h10v7H7zm10-3h.01"/>
+         <path v-else-if="clPreview(entry.version,item.index).kind==='grid'" d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/>
+         <path v-else-if="clPreview(entry.version,item.index).kind==='table'" d="M3 4h18v16H3zM3 9h18M3 14h18M9 9v11"/>
+         <path v-else-if="clPreview(entry.version,item.index).kind==='flow'" d="M3 8h6v8H3zm12 0h6v8h-6zM9 12h6m-2-2 2 2-2 2"/>
+         <path v-else-if="clPreview(entry.version,item.index).kind==='theme'" d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 .8-2.8H17A4 4 0 0 0 21 10c0-4-4-7-9-7zM7 11h.01M10 7h.01M15 7h.01M18 10h.01"/>
+         <path v-else-if="clPreview(entry.version,item.index).kind==='status'" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6"/>
+         <path v-else d="M3 4h18v16H3zM3 9h18M8 13h8m-8 3h6"/>
+        </svg>
+        <strong>{{ clPreviewSide(clPreview(entry.version,item.index),side)[0] }}</strong>
+       </div>
+       <div v-if="clPreviewSide(clPreview(entry.version,item.index),side)[1]" class="cl-viz-items">
+        <span v-for="(token,t) in clPreviewSide(clPreview(entry.version,item.index),side)[1].split(' · ')" :key="t" class="cl-viz-token">{{ token }}</span>
+       </div>
+      </div>
+     </div>
+    </template>
    </details>
    <span v-else class="text" v-html="(item.change.textI18n && item.change.textI18n[uiLanguage]) || tr(item.change.text)"></span>
   </div>
